@@ -67,9 +67,9 @@ export function ActionSheet({
             {/* Options Group */}
             <GlassSurface className="rounded-[24px] overflow-hidden flex flex-col shadow-2xl">
               {(title || message) && (
-                <div className="px-4 py-3.5 text-center">
-                  {title && <div className="text-sm font-semibold text-white">{title}</div>}
-                  {message && <div className="text-xs text-[rgba(235,235,245,0.60)] mt-0.5">{message}</div>}
+                <div className="px-4 py-3 text-center">
+                  {title && <div className="text-[13px] font-semibold text-white">{title}</div>}
+                  {message && <div className="text-[11.5px] text-[rgba(235,235,245,0.60)] mt-0.5">{message}</div>}
                 </div>
               )}
 
@@ -82,7 +82,7 @@ export function ActionSheet({
                     onClose();
                     opt.onClick();
                   }}
-                  className={`w-full py-3.5 px-4 flex items-center justify-center gap-3 font-semibold text-[17px] active:bg-white/10 select-none cursor-pointer ${
+                  className={`w-full py-3 px-4 flex items-center justify-center gap-2.5 font-semibold text-[14.5px] active:bg-white/10 select-none cursor-pointer ${
                     i > 0 || title || message ? 'border-t border-white/[0.06]' : ''
                   }`}
                   style={{ color: opt.destructive ? '#FF453A' : 'var(--app-accent-text, #64D2FF)' }}
@@ -101,7 +101,7 @@ export function ActionSheet({
                 triggerHaptic('light');
                 onClose();
               }}
-              className="w-full py-3.5 px-4 rounded-[24px] text-center font-bold text-[17px] select-none cursor-pointer shadow-xl"
+              className="w-full py-3 px-4 rounded-[24px] text-center font-bold text-[14.5px] select-none cursor-pointer shadow-xl"
               style={{ color: 'var(--app-accent-text, #64D2FF)' }}
             >
               {cancelLabel}

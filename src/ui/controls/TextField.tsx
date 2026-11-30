@@ -22,15 +22,15 @@ export function TextField({
 
   return (
     <div className="w-full flex flex-col gap-1.5">
-      {label && <label className="text-[13px] font-medium text-[rgba(235,235,245,0.60)] pl-1">{label}</label>}
+      {label && <label className="text-[12px] font-medium text-[rgba(235,235,245,0.62)] pl-1">{label}</label>}
       <div
-        className={`relative flex items-center bg-[#2C2C2E] rounded-[14px] px-3.5 h-[44px] transition-colors ${className}`}
+        className={`relative flex items-center bg-[#2C2C2E] rounded-[13px] px-3.5 h-[40px] transition-colors ${className}`}
       >
         {leadingIcon && <div className="text-[rgba(235,235,245,0.50)] mr-2 shrink-0">{leadingIcon}</div>}
         <input
           value={value}
           onChange={onChange}
-          className="w-full bg-transparent text-[17px] text-white placeholder-[rgba(235,235,245,0.30)] focus:outline-none"
+          className="w-full bg-transparent text-[14.5px] text-white placeholder-[rgba(235,235,245,0.32)] focus:outline-none"
           {...props}
         />
         {hasValue && onClear && (

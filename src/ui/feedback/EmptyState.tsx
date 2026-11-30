@@ -27,9 +27,9 @@ export function EmptyState({
       <div className="w-14 h-14 text-[rgba(235,235,245,0.30)] flex items-center justify-center text-4xl mb-4">
         {icon}
       </div>
-      <h3 className="text-[20px] font-bold text-white tracking-tight leading-snug">{title}</h3>
+      <h3 className="text-[16px] font-bold text-white tracking-tight leading-snug">{title}</h3>
       {description && (
-        <p className="text-[15px] text-[rgba(235,235,245,0.60)] mt-1.5 max-w-xs leading-relaxed">
+        <p className="text-[13px] text-[rgba(235,235,245,0.60)] mt-1.5 max-w-xs leading-relaxed">
           {description}
         </p>
       )}

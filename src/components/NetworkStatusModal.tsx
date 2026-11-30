@@ -75,7 +75,7 @@ export default function NetworkStatusModal() {
 
               {/* Title & Description */}
               <div className="space-y-2">
-                <h3 className="text-[19px] font-bold text-white tracking-tight">
+                <h3 className="text-[16px] font-bold text-white tracking-tight">
                   No Internet Connection
                 </h3>
                 <p className="text-[13px] text-white/60 leading-relaxed">

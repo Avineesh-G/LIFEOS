@@ -698,8 +698,8 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
               <LunaComicBubbleIcon size={18} />
             </div>
             <div className="flex flex-col min-w-0 text-left">
-              <span className="font-bold text-[17px] text-white tracking-tight leading-tight font-sans-flex">Luna AI</span>
-              <span className="text-[11px] text-[rgba(235,235,245,0.60)] leading-none font-sans-flex">Powered by Groq</span>
+              <span className="font-bold text-[15px] text-white tracking-tight leading-tight font-sans-flex">Luna AI</span>
+              <span className="text-[10.5px] text-[rgba(235,235,245,0.60)] leading-none font-sans-flex">Powered by Groq</span>
             </div>
           </div>
 
@@ -797,7 +797,7 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                   </div>
 
                   <div>
-                    <h3 className="text-2xl font-bold text-white tracking-tight font-sans-flex">
+                    <h3 className="text-lg font-bold text-white tracking-tight font-sans-flex">
                       Hi, {userGreetingName}
                     </h3>
                     <p className="text-xs sm:text-sm text-white/60 max-w-xs mx-auto mt-1 leading-relaxed font-sans-flex">

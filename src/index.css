@@ -139,6 +139,7 @@
   }
 
   html {
+    font-size: 14px;
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
     -webkit-user-select: none;
@@ -156,10 +157,16 @@
     color: #FFFFFF !important;
   }
 
+  @media (min-width: 640px) {
+    html {
+      font-size: 15px;
+    }
+  }
+
   body {
     font-family: var(--font-google-sans-flex);
-    font-size: 16px;
-    line-height: 24px;
+    font-size: 14px;
+    line-height: 20px;
     font-weight: 400;
     letter-spacing: -0.01em;
     color: #FFFFFF;
@@ -235,17 +242,17 @@
 
   h1 {
     font-family: var(--font-family-primary);
-    font-size: 30px;
-    line-height: 36px;
+    font-size: 22px;
+    line-height: 28px;
     font-weight: 600;
-    letter-spacing: -0.25px;
+    letter-spacing: -0.2px;
     color: var(--text-primary);
   }
 
   h2 {
     font-family: var(--font-family-primary);
-    font-size: 22px;
-    line-height: 28px;
+    font-size: 18px;
+    line-height: 24px;
     font-weight: 600;
     letter-spacing: 0;
     color: var(--text-primary);
@@ -253,8 +260,8 @@
 
   h3 {
     font-family: var(--font-family-primary);
-    font-size: 18px;
-    line-height: 24px;
+    font-size: 15.5px;
+    line-height: 21px;
     font-weight: 500;
     letter-spacing: 0;
     color: var(--text-primary);
@@ -293,8 +300,8 @@
   }
 
   button {
-    font-size: 15px;
-    line-height: 20px;
+    font-size: 13.5px;
+    line-height: 18px;
     font-weight: 500;
     letter-spacing: 0;
   }
@@ -497,97 +504,89 @@
     font-variation-settings: 'wght' 500, 'wdth' 100, 'ROND' 45;
   }
 
-  /* ── Pixel-Style Responsive Type Scale (No Font Mixing) ── */
+  /* ── Pixel-Style Responsive Type Scale (Normalized Normal Mobile Sizing) ── */
   .text-display-lg {
     font-family: var(--font-family-primary);
-    font-size: 44px;
-    line-height: 48px;
+    font-size: 32px;
+    line-height: 36px;
     font-weight: 600;
-    font-variation-settings: 'wght' 600, 'wdth' 100, 'opsz' 44, 'ROND' 55;
-    letter-spacing: -0.6px;
-  }
-  .text-display-md {
-    font-family: var(--font-family-primary);
-    font-size: 36px;
-    line-height: 42px;
-    font-weight: 600;
-    font-variation-settings: 'wght' 600, 'wdth' 100, 'opsz' 36, 'ROND' 55;
+    font-variation-settings: 'wght' 600, 'wdth' 100, 'opsz' 32, 'ROND' 55;
     letter-spacing: -0.4px;
   }
-  .text-display-sm {
-    font-family: var(--font-family-primary);
-    font-size: 30px;
-    line-height: 36px;
-    font-weight: 600;
-    font-variation-settings: 'wght' 600, 'wdth' 100, 'opsz' 30, 'ROND' 55;
-    letter-spacing: -0.25px;
-  }
-  .text-headline-lg {
-    font-family: var(--font-family-primary);
-    font-size: 30px;
-    line-height: 36px;
-    font-weight: 600;
-    font-variation-settings: 'wght' 600, 'wdth' 100, 'opsz' 30, 'ROND' 55;
-    letter-spacing: -0.25px;
-  }
-  .text-headline-md {
+  .text-display-md {
     font-family: var(--font-family-primary);
     font-size: 26px;
     line-height: 32px;
     font-weight: 600;
-    font-variation-settings: 'wght' 600, 'wdth' 100, 'opsz' 26, 'ROND' 50;
-    letter-spacing: -0.15px;
+    font-variation-settings: 'wght' 600, 'wdth' 100, 'opsz' 26, 'ROND' 55;
+    letter-spacing: -0.3px;
   }
-  .text-headline-sm {
+  .text-display-sm {
     font-family: var(--font-family-primary);
     font-size: 22px;
     line-height: 28px;
     font-weight: 600;
-    font-variation-settings: 'wght' 600, 'wdth' 100, 'opsz' 22, 'ROND' 50;
+    font-variation-settings: 'wght' 600, 'wdth' 100, 'opsz' 22, 'ROND' 55;
+    letter-spacing: -0.2px;
+  }
+  .text-headline-lg {
+    font-family: var(--font-family-primary);
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 600;
+    font-variation-settings: 'wght' 600, 'wdth' 100, 'opsz' 22, 'ROND' 55;
+    letter-spacing: -0.2px;
+  }
+  .text-headline-md {
+    font-family: var(--font-family-primary);
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 600;
+    font-variation-settings: 'wght' 600, 'wdth' 100, 'opsz' 20, 'ROND' 50;
+    letter-spacing: -0.15px;
+  }
+  .text-headline-sm {
+    font-family: var(--font-family-primary);
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+    font-variation-settings: 'wght' 600, 'wdth' 100, 'opsz' 18, 'ROND' 50;
     letter-spacing: 0;
   }
   /* Standard Headings (moderately weighted 500 for titles) */
   .text-title-lg {
     font-family: var(--font-family-primary);
-    font-size: 20px;
-    line-height: 26px;
+    font-size: 17px;
+    line-height: 22px;
     font-weight: 500;
-    font-variation-settings: 'wght' 500, 'wdth' 100, 'opsz' 20, 'ROND' 50;
+    font-variation-settings: 'wght' 500, 'wdth' 100, 'opsz' 17, 'ROND' 50;
     letter-spacing: 0;
   }
   .text-title-md {
     font-family: var(--font-family-primary);
-    font-size: 18px;
-    line-height: 24px;
+    font-size: 15.5px;
+    line-height: 21px;
     font-weight: 500;
-    font-variation-settings: 'wght' 500, 'wdth' 100, 'opsz' 18, 'ROND' 50;
+    font-variation-settings: 'wght' 500, 'wdth' 100, 'opsz' 16, 'ROND' 50;
     letter-spacing: 0;
   }
   .text-title-sm {
     font-family: var(--font-family-primary);
-    font-size: 15px;
-    line-height: 22px;
+    font-size: 14px;
+    line-height: 19px;
     font-weight: 500;
-    font-variation-settings: 'wght' 500, 'wdth' 100, 'opsz' 15, 'ROND' 50;
+    font-variation-settings: 'wght' 500, 'wdth' 100, 'opsz' 14, 'ROND' 50;
     letter-spacing: 0;
   }
   .text-body-lg {
     font-family: var(--font-family-primary);
-    font-size: 16px;
-    line-height: 24px;
-    font-weight: 400;
-    font-variation-settings: 'wght' 400, 'wdth' 100, 'opsz' 16, 'ROND' 40;
-    letter-spacing: 0;
-  }
-  .text-body-md {
-    font-family: var(--font-family-primary);
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 14.5px;
+    line-height: 21px;
     font-weight: 400;
     font-variation-settings: 'wght' 400, 'wdth' 100, 'opsz' 14, 'ROND' 40;
     letter-spacing: 0;
   }
-  .text-body-sm {
+  .text-body-md {
     font-family: var(--font-family-primary);
     font-size: 13px;
     line-height: 18px;
@@ -595,23 +594,23 @@
     font-variation-settings: 'wght' 400, 'wdth' 100, 'opsz' 13, 'ROND' 40;
     letter-spacing: 0;
   }
-  .text-label-lg {
+  .text-body-sm {
     font-family: var(--font-family-primary);
-    font-size: 14px;
-    line-height: 20px;
-    font-weight: 500;
-    font-variation-settings: 'wght' 500, 'wdth' 100, 'opsz' 14, 'ROND' 50;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 400;
+    font-variation-settings: 'wght' 400, 'wdth' 100, 'opsz' 12, 'ROND' 40;
     letter-spacing: 0;
   }
-  .text-label-md {
+  .text-label-lg {
     font-family: var(--font-family-primary);
     font-size: 13px;
     line-height: 18px;
     font-weight: 500;
-    font-variation-settings: 'wght' 500, 'wdth' 100, 'opsz' 13, 'ROND' 45;
-    letter-spacing: 0.05px;
+    font-variation-settings: 'wght' 500, 'wdth' 100, 'opsz' 13, 'ROND' 50;
+    letter-spacing: 0;
   }
-  .text-label-sm {
+  .text-label-md {
     font-family: var(--font-family-primary);
     font-size: 12px;
     line-height: 16px;
@@ -619,18 +618,26 @@
     font-variation-settings: 'wght' 500, 'wdth' 100, 'opsz' 12, 'ROND' 45;
     letter-spacing: 0.05px;
   }
+  .text-label-sm {
+    font-family: var(--font-family-primary);
+    font-size: 11px;
+    line-height: 15px;
+    font-weight: 500;
+    font-variation-settings: 'wght' 500, 'wdth' 100, 'opsz' 11, 'ROND' 45;
+    letter-spacing: 0.05px;
+  }
 
   /* Numeric stat clamp sizing for overflow-safe widgets */
   .stat-clamp-hero {
-    font-size: clamp(2.25rem, 8vw, 3.5rem);
-    line-height: 1.05;
+    font-size: clamp(1.75rem, 6.5vw, 2.5rem);
+    line-height: 1.08;
   }
   .stat-clamp-card {
-    font-size: clamp(1.4rem, 5.5vw, 2rem);
+    font-size: clamp(1.2rem, 4.5vw, 1.65rem);
     line-height: 1.15;
   }
   .stat-clamp-tile {
-    font-size: clamp(1.1rem, 4vw, 1.5rem);
+    font-size: clamp(1rem, 3.5vw, 1.3rem);
     line-height: 1.2;
   }
 

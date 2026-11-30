@@ -98,13 +98,13 @@ export function Sheet({
 
             {/* Optional Title Header */}
             {title && (
-              <div className="px-6 py-2 text-center text-lg font-bold text-white shrink-0 select-none">
+              <div className="px-6 py-2 text-center text-[15.5px] font-bold text-white shrink-0 select-none">
                 {title}
               </div>
             )}
 
             {/* Scrollable Content Area */}
-            <div className={`flex-1 ${contentClassName ? contentClassName : 'overflow-y-auto px-5 py-4 overscroll-contain touch-pan-y'}`}>
+            <div className={`flex-1 ${contentClassName ? contentClassName : 'overflow-y-auto px-5 py-3.5 overscroll-contain touch-pan-y'}`}>
               {children}
             </div>
 

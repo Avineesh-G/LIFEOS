@@ -180,7 +180,7 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
       <div className="flex-1 flex flex-col items-center justify-center gap-6 py-6 select-none max-w-sm mx-auto w-full">
         {/* Exercise Title & Set Status */}
         <div className="text-center flex flex-col gap-1">
-          <h1 className="text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl font-extrabold text-white tracking-tight">
             {currentExercise.name}
           </h1>
           <p className="text-sm font-semibold text-[rgba(235,235,245,0.60)]">

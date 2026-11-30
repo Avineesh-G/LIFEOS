@@ -270,7 +270,7 @@ export default function Laundry({ data, updateData }: LaundryProps) {
             </div>
             <div className="flex items-baseline gap-1.5">
               <span
-                className="text-3xl font-bold tracking-tight leading-none tabular-nums"
+                className="text-2xl font-bold tracking-tight leading-none tabular-nums"
                 style={{ color: 'var(--app-accent-text, #64D2FF)' }}
               >
                 {clothesAtLaundry}
@@ -298,7 +298,7 @@ export default function Laundry({ data, updateData }: LaundryProps) {
               </div>
             </div>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-3xl font-bold text-white tracking-tight leading-none tabular-nums">
+              <span className="text-2xl font-bold text-white tracking-tight leading-none tabular-nums">
                 {batches.length}
               </span>
               <span className="text-xs text-[rgba(235,235,245,0.58)]">logged</span>

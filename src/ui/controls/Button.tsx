@@ -34,7 +34,7 @@ export function Button({
     if (onClick) onClick(e);
   };
 
-  const heightClass = size === 'sm' ? 'h-9 px-3.5 text-xs' : size === 'md' ? 'h-11 px-5 text-sm' : 'h-[50px] px-6 text-[16px]';
+  const heightClass = size === 'sm' ? 'h-8 px-3 text-[11.5px]' : size === 'md' ? 'h-10 px-4 text-[13px]' : 'h-[44px] px-5 text-[14px]';
 
   if (variant === 'pill' || variant === 'glass') {
     return (
@@ -43,7 +43,7 @@ export function Button({
         transition={{ type: 'spring', stiffness: 520, damping: 40 }}
         onClick={handleClick}
         disabled={disabled}
-        className={`${variant === 'pill' ? 'h-9 px-3.5 text-[13px]' : heightClass} rounded-full inline-flex items-center justify-center gap-2 font-semibold glass-nav nav-rim-light select-none cursor-pointer transition-opacity ${
+        className={`${variant === 'pill' ? 'h-8 px-3 text-[12px]' : heightClass} rounded-full inline-flex items-center justify-center gap-1.5 font-semibold glass-nav nav-rim-light select-none cursor-pointer transition-opacity ${
           disabled ? 'opacity-40 pointer-events-none' : ''
         } ${className}`}
         style={{ color: accentText }}
@@ -63,7 +63,7 @@ export function Button({
         onClick={handleClick}
         disabled={disabled}
         className={`inline-flex items-center justify-center gap-1.5 font-medium select-none cursor-pointer ${
-          size === 'sm' ? 'text-xs' : 'text-[15px]'
+          size === 'sm' ? 'text-[11.5px]' : 'text-[13.5px]'
         } ${disabled ? 'opacity-40 pointer-events-none' : ''} ${className}`}
         style={{ color: accentText }}
         {...props}

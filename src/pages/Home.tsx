@@ -144,7 +144,7 @@ export default function Home({ data, refresh, updateData }: HomeProps) {
           />
           <span>{greeting} · {todayDisplay}</span>
         </p>
-        <h1 className="text-[34px] leading-[41px] font-bold text-white tracking-tight mt-0.5 truncate">
+        <h1 className="text-[24px] leading-[30px] font-bold text-white tracking-tight mt-0.5 truncate">
           {userName}
         </h1>
       </div>

@@ -173,7 +173,7 @@ export function MoreHubSheet({
               }}
               className="flex items-center gap-1.5 cursor-pointer select-none group"
             >
-              <span className="text-[16px] font-bold text-white tracking-tight group-hover:text-white/90">
+              <span className="text-[14.5px] font-bold text-white tracking-tight group-hover:text-white/90">
                 {userName}
               </span>
               <CaretUpDown size={13} weight="bold" className="text-white/40 group-hover:text-white/70 transition-colors" />
@@ -218,7 +218,7 @@ export function MoreHubSheet({
                   >
                     {item.icon}
                   </div>
-                  <span className="text-[15px] font-medium tracking-tight truncate">
+                  <span className="text-[13.5px] font-medium tracking-tight truncate">
                     {item.label}
                   </span>
                 </div>
@@ -400,7 +400,7 @@ export function MoreHubSheet({
             {/* Modal Scrollable Body */}
             <div className="overflow-y-auto no-scrollbar py-3 space-y-3.5 flex-1 pr-0.5 pb-2">
               <div>
-                <h3 className="text-[17px] font-bold text-white tracking-tight">
+                <h3 className="text-[15px] font-bold text-white tracking-tight">
                   {selectedUpdate.title}
                 </h3>
                 <p className="text-[12.5px] text-white/75 mt-1 leading-relaxed">

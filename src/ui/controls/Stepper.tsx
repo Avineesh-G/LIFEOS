@@ -40,8 +40,8 @@ export function Stepper({
     }
   };
 
-  const btnSize = size === 'lg' ? 'w-12 h-12 text-xl' : size === 'sm' ? 'w-8 h-8 text-sm' : 'w-10 h-10 text-base';
-  const valSize = size === 'lg' ? 'text-4xl' : size === 'sm' ? 'text-base' : 'text-2xl';
+  const btnSize = size === 'lg' ? 'w-11 h-11 text-lg' : size === 'sm' ? 'w-8 h-8 text-sm' : 'w-9 h-9 text-base';
+  const valSize = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-sm' : 'text-xl';
 
   return (
     <div className={`inline-flex items-center gap-3 select-none ${className}`}>

@@ -278,7 +278,7 @@ export const SplitCalorieCircle: React.FC<SplitCalorieCircleProps> = React.memo(
 
         {/* ── Center Metric Content ── */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-          <span className="text-[34px] font-black text-white tabular-nums tracking-tight leading-none">
+          <span className="text-[28px] font-black text-white tabular-nums tracking-tight leading-none">
             {caloriesRemaining}
           </span>
           <span className="text-[10px] font-bold text-[rgba(235,235,245,0.50)] uppercase tracking-widest mt-1.5">

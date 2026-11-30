@@ -25,13 +25,32 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-3-0-spending-lent-returned-workflow-normalized-typography',
+    category: 'Lent & Borrowed Overhaul & Normal Mobile Typography',
+    icon: React.createElement(Wallet, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.3.0: Lent & Borrowed Settlement Flow & Normalized Typography Across All Views',
+    dateTime: '30 Nov 2026, 01:28 PM',
+    fullDateTime: 'Monday, November 30, 2026 at 01:28:00 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Redesigned the Spending (Lent & Borrowed) interface with symmetrical summary cards and an intuitive Returned selection workflow for every entity, and normalized mobile font sizing across all 26 interfaces, sub-interfaces, and pop-up modals.',
+    points: [
+      'Entity Returned Settlement Flow: Tapping any person in Lent & Borrowed opens a full Details & Settlement sheet with explicit Pending / Returned selection, edit fields, and delete, alongside a direct 1-tap row status toggle.',
+      'Redesigned Spending & Lent Cards: Aligned To Receive and To Pay cards symmetrically, removed header & segmented-tab clipping, and unified filter pills with the Warm Brown theme.',
+      'Normalized Typography Scale: Reduced oversized headings, stat blocks, list rows, buttons, steppers, and pop-up sheet titles to clean mobile-first proportions (14px base, 24px page titles) verified across all 26 routes and 10 modals.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-2-0-top-header-scrim-meal-card-mobile-polish',
     category: 'Top Header Fade & Nutrition Mobile Layout',
     icon: React.createElement(ForkKnife, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.2.0: Progressive Top Header Fade & Refined Mobile Nutrition Meal Cards',
     dateTime: '28 Nov 2026, 10:06 PM',
     fullDateTime: 'Saturday, November 28, 2026 at 10:06:00 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.2.0',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Fixed status-bar content bleed behind top floating headers with a progressive 8-stop OLED edge gradient and rearranged Nutrition meal cards and logged food rows for crisp, untruncated mobile typography.',

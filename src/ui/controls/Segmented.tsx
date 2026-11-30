@@ -40,7 +40,7 @@ export function Segmented<T extends string = string>({
                 onChange(opt.value);
               }
             }}
-            className={`relative flex-1 min-w-0 py-1.5 px-2.5 rounded-full text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors duration-150 z-10 cursor-pointer active:scale-[0.97] ${
+            className={`relative flex-1 min-w-0 py-1.5 px-2 rounded-full text-[12px] font-semibold flex items-center justify-center gap-1 transition-colors duration-150 z-10 cursor-pointer active:scale-[0.97] ${
               isSelected ? 'droplet-active' : 'text-[rgba(240,240,245,0.68)] hover:text-white'
             }`}
             style={

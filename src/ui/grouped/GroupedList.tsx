@@ -19,7 +19,7 @@ export function GroupedList({
     <div className={`w-full flex flex-col gap-1.5 my-1.5 ${className}`}>
       {header && (
         <div
-          className="text-[12px] uppercase tracking-wider font-semibold px-3 select-none flex items-center gap-1.5"
+          className="text-[11px] uppercase tracking-wider font-semibold px-3 select-none flex items-center gap-1.5"
           style={{ color: 'color-mix(in srgb, var(--app-accent-text, #5AC8FA) 40%, rgba(235, 235, 245, 0.72))' }}
         >
           <span>{header}</span>
@@ -29,7 +29,7 @@ export function GroupedList({
         {children}
       </div>
       {footer && (
-        <div className="text-[12.5px] text-[rgba(240,240,245,0.58)] px-4 leading-relaxed">
+        <div className="text-[11.5px] text-[rgba(240,240,245,0.58)] px-4 leading-relaxed">
           {footer}
         </div>
       )}
