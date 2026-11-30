@@ -25,31 +25,27 @@ export const GlassOrb = React.forwardRef<HTMLButtonElement, GlassOrbProps>(({
       transition={{ type: 'spring', stiffness: 320, damping: 26 }}
       className={`
         group relative flex h-12 w-12 items-center justify-center rounded-2xl
-        border border-[var(--rim,rgba(255,255,255,0.15))]
-        bg-[var(--glass-3)] text-primary
+        bg-[#19191E]/95 text-primary
         shadow-md transition-[transform,opacity,background-color,color] duration-300 touch-manipulation outline-none
         ${active ? 'bg-[rgba(var(--app-accent-rgb),0.22)] text-[var(--app-accent-text,#D29B7E)]' : ''}
         ${className}
       `}
       style={{
-        backdropFilter: isLite ? 'none' : 'blur(20px) saturate(140%)',
-        WebkitBackdropFilter: isLite ? 'none' : 'blur(20px) saturate(140%)',
+        backdropFilter: 'none',
+        WebkitBackdropFilter: 'none',
         ...style,
       }}
       {...props}
     >
-      {/* Slow breathing aura (Full performance mode only) */}
+      {/* Subtle radial aura (Zero blur filter for Android compositor stability) */}
       {!isLite && (
         <div
-          className="pointer-events-none absolute -inset-1 rounded-2xl opacity-40 blur-md transition-opacity duration-500 group-hover:opacity-80"
+          className="pointer-events-none absolute -inset-1 rounded-2xl opacity-35 transition-opacity duration-500 group-hover:opacity-75"
           style={{
             background: 'radial-gradient(circle, var(--app-accent, #7B4B36) 0%, transparent 70%)',
           }}
         />
       )}
-
-      {/* Subtle top rim highlight */}
-      <div className="pointer-events-none absolute inset-x-2 top-0 h-[1px] bg-white/30" />
 
       <div className="relative z-10 flex items-center justify-center">
         {icon}

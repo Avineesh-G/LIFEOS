@@ -14,7 +14,6 @@ import {
   Chart,
   Heatmap,
   Sheet,
-  ActionSheet,
   SearchPill,
   EmptyState,
   Chip,
@@ -34,6 +33,7 @@ import {
   Flame,
   Brain,
 } from '../../ui';
+import { ActionSheet } from '../feedback/ActionSheet';
 
 export default function KitPreview() {
   const [segmentedVal, setSegmentedVal] = useState('one');

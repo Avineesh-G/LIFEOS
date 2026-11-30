@@ -1,5 +1,5 @@
 import { auth } from '../firebase';
-import React, { useState, useMemo, useCallback, startTransition } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { motion } from 'framer-motion';
@@ -164,9 +164,7 @@ export default function Home({ data, refresh, updateData }: HomeProps) {
           <div
             onClick={() => {
               triggerHaptic('medium');
-              startTransition(() => {
-                navigate('/nutrition');
-              });
+              navigate('/nutrition');
             }}
             className="glass-tile p-4 flex flex-col justify-between h-[124px] cursor-pointer select-none"
           >
@@ -190,9 +188,7 @@ export default function Home({ data, refresh, updateData }: HomeProps) {
             onPointerDown={() => prefetchRoute('/spending')}
             onClick={() => {
               triggerHaptic('medium');
-              startTransition(() => {
-                navigate('/spending');
-              });
+              navigate('/spending');
             }}
             className="glass-tile p-4 flex flex-col justify-between h-[124px] cursor-pointer select-none"
           >
@@ -223,9 +219,7 @@ export default function Home({ data, refresh, updateData }: HomeProps) {
           <div
             onClick={() => {
               triggerHaptic('medium');
-              startTransition(() => {
-                navigate('/gym');
-              });
+              navigate('/gym');
             }}
             className="glass-tile p-4 flex flex-col justify-between h-[124px] cursor-pointer select-none"
           >
@@ -258,9 +252,7 @@ export default function Home({ data, refresh, updateData }: HomeProps) {
           <div
             onClick={() => {
               triggerHaptic('medium');
-              startTransition(() => {
-                navigate('/nutrition');
-              });
+              navigate('/nutrition');
             }}
             className="glass-tile p-4 flex flex-col justify-between h-[124px] cursor-pointer group select-none"
           >
@@ -328,9 +320,7 @@ export default function Home({ data, refresh, updateData }: HomeProps) {
             }
             onClick={() => {
               prefetchRoute('/tasks');
-              startTransition(() => {
-                navigate('/tasks');
-              });
+              navigate('/tasks');
             }}
             showSeparator={false}
           />
@@ -353,9 +343,7 @@ export default function Home({ data, refresh, updateData }: HomeProps) {
                 onPointerDown={() => prefetchRoute(hub.route)}
                 onClick={() => {
                   triggerHaptic('nav');
-                  startTransition(() => {
-                    navigate(hub.route);
-                  });
+                  navigate(hub.route);
                 }}
                 className="glass-tile p-3 flex flex-col items-center justify-center gap-1.5 cursor-pointer"
               >

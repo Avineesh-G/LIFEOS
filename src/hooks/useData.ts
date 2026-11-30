@@ -1,12 +1,13 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
-import { getData, saveData, sanitizeAppData, migrateAppData, clearAllData, DEFAULT_DATA } from '../db';
+import { getData, saveData, sanitizePartialData, migrateAppData, clearAllData, DEFAULT_DATA } from '../db';
 import type { AppData } from '../types';
 import { User } from 'firebase/auth';
 import { scheduleWidgetSync } from '../utils/widgetBridge';
 import { Preferences } from '@capacitor/preferences';
 import { clearAllReceiptBlobs, clearAllOutingsData } from '../features/outings/storage/outingsIdb';
+import { getIdbItem, setIdbItem } from '../utils/idbStorage';
 import { registerPlugin, Capacitor } from '@capacitor/core';
 
 const SyncManager = registerPlugin<any>('SyncManager');
@@ -49,6 +50,8 @@ export function useData(user: User | null) {
   // Keep a ref to current data to avoid stale closures in optimistic updates
   const dataRef = useRef<AppData>(data);
   const cacheWriteTimerRef = useRef<any>(null);
+  const hasInitialSnapshotRef = useRef<string | null>(null);
+  const lastLocalMutationAtRef = useRef<number>(0);
 
   // Schedule non-blocking cache serialization so taps & navigation never stall on JSON.stringify
   const scheduleLocalCacheWrite = useCallback((uid: string, payload: AppData) => {
@@ -61,19 +64,21 @@ export function useData(user: User | null) {
         if (activeUidRef.current !== uid) return;
         const ownerUid = (payload as any)._ownerUid;
         if (ownerUid && ownerUid !== uid) return;
+        const dataWithOwner = { ...payload, _ownerUid: uid };
+        // Persist async in IndexedDB first (large-capacity store)
+        setIdbItem(CACHE_KEY_PREFIX + uid, dataWithOwner).catch(() => {});
         try {
-          const dataWithOwner = { ...payload, _ownerUid: uid };
           localStorage.setItem(CACHE_KEY_PREFIX + uid, JSON.stringify(dataWithOwner));
         } catch {
-          // quota exceeded or private mode
+          // quota exceeded or private mode — IDB holds full copy
         }
       };
       if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-        (window as any).requestIdleCallback(write, { timeout: 1000 });
+        (window as any).requestIdleCallback(write, { timeout: 1200 });
       } else {
         write();
       }
-    }, 180);
+    }, 220);
   }, []);
 
   // Flush pending cache write cleanly when backgrounding/unloading
@@ -121,6 +126,7 @@ export function useData(user: User | null) {
     if (activeUidRef.current !== currentUid) {
       console.log('[LifeOS Tenant Isolation] Auth user transitioned from', activeUidRef.current, 'to', currentUid);
       activeUidRef.current = currentUid;
+      hasInitialSnapshotRef.current = null;
 
       if (!currentUid) {
         // User logged out: immediately reset in-memory state to clean DEFAULT_DATA
@@ -132,6 +138,7 @@ export function useData(user: User | null) {
       }
 
       // User logged in / switched: hydrate strictly from this user's private cache
+      let hydratedFromLs = false;
       try {
         const cached = localStorage.getItem(CACHE_KEY_PREFIX + currentUid);
         if (cached) {
@@ -144,6 +151,7 @@ export function useData(user: User | null) {
             const parsedWithOwner = { ...parsed, _ownerUid: currentUid };
             setData(parsedWithOwner);
             dataRef.current = parsedWithOwner;
+            hydratedFromLs = true;
           }
           setLoading(false);
         } else {
@@ -155,6 +163,17 @@ export function useData(user: User | null) {
         setData(DEFAULT_DATA);
         dataRef.current = DEFAULT_DATA;
         setLoading(true);
+      }
+      if (!hydratedFromLs) {
+        getIdbItem<AppData>(CACHE_KEY_PREFIX + currentUid).then((idbCached) => {
+          if (activeUidRef.current !== currentUid || hasInitialSnapshotRef.current === currentUid) return;
+          if (idbCached && (!((idbCached as any)._ownerUid) || (idbCached as any)._ownerUid === currentUid)) {
+            const hydrated = { ...migrateAppData(idbCached), _ownerUid: currentUid };
+            setData(hydrated);
+            dataRef.current = hydrated;
+            setLoading(false);
+          }
+        }).catch(() => {});
       }
       setError(null);
     }
@@ -180,15 +199,27 @@ export function useData(user: User | null) {
           return;
         }
 
+        // Skip Firestore local-echo snapshots triggered by our own optimistic updateData writes
+        const isFirstSnapshotForUser = hasInitialSnapshotRef.current !== currentUid;
+        if (
+          !isFirstSnapshotForUser &&
+          snapshot.metadata.hasPendingWrites &&
+          Date.now() - lastLocalMutationAtRef.current < 5000
+        ) {
+          return;
+        }
+        hasInitialSnapshotRef.current = currentUid;
+
         if (snapshot.exists()) {
           const serverData = snapshot.data() as Partial<AppData>;
           const fresh = migrateAppData(serverData);
 
-          // Auto-healing protection: ONLY preserve local progress if the cache explicitly belongs to THIS user
-          try {
-            const cachedRaw = localStorage.getItem(CACHE_KEY_PREFIX + currentUid);
-            if (cachedRaw) {
-              const localData = JSON.parse(cachedRaw);
+          // Auto-healing protection: run on first snapshot hydrate for this session only
+          if (isFirstSnapshotForUser) {
+            try {
+              const cachedRaw = localStorage.getItem(CACHE_KEY_PREFIX + currentUid);
+              if (cachedRaw) {
+                const localData = JSON.parse(cachedRaw);
               // Strict verification: ensure local cache belongs to currentUid
               if (localData && typeof localData === 'object' && (!localData._ownerUid || localData._ownerUid === currentUid)) {
                 let needsCloudRestore = false;
@@ -349,17 +380,16 @@ export function useData(user: User | null) {
                 }
               }
             }
-          } catch (e) {
-            console.warn('Auto-healing check error:', e);
+            } catch (e) {
+              console.warn('Auto-healing check error:', e);
+            }
           }
 
           const freshWithOwner = { ...fresh, _ownerUid: currentUid };
           setData(freshWithOwner);
           dataRef.current = freshWithOwner;
           scheduleWidgetSync(freshWithOwner, 300);
-          try {
-            localStorage.setItem(CACHE_KEY_PREFIX + currentUid, JSON.stringify(freshWithOwner));
-          } catch {}
+          scheduleLocalCacheWrite(currentUid, freshWithOwner);
           setLoading(false);
           setError(null);
         } else {
@@ -378,9 +408,7 @@ export function useData(user: User | null) {
           setData(cleanInitialData);
           dataRef.current = cleanInitialData;
           setLoading(false);
-          try {
-            localStorage.setItem(CACHE_KEY_PREFIX + currentUid, JSON.stringify(cleanInitialData));
-          } catch {}
+          scheduleLocalCacheWrite(currentUid, cleanInitialData);
           // Auto-seed clean user document in Firestore cloud so subsequent saves merge seamlessly
           saveData(currentUid, cleanInitialData).catch(err => {
             console.warn('Initial clean cloud seed notice:', err);
@@ -438,8 +466,9 @@ export function useData(user: User | null) {
     if (!user || activeUidRef.current !== user.uid) return DEFAULT_DATA;
 
     const current = dataRef.current || DEFAULT_DATA;
-    const optimistic = sanitizeAppData({ ...current, ...partial });
+    const optimistic = sanitizePartialData(current, partial);
     (optimistic as any)._ownerUid = user.uid;
+    lastLocalMutationAtRef.current = Date.now();
 
     // 1. Instantly update React state (cache persisted asynchronously via scheduleLocalCacheWrite)
     setData(optimistic);
@@ -481,15 +510,13 @@ export function useData(user: User | null) {
       setData(freshWithOwner);
       dataRef.current = freshWithOwner;
       scheduleWidgetSync(freshWithOwner, 200);
-      try {
-        localStorage.setItem(CACHE_KEY_PREFIX + user.uid, JSON.stringify(freshWithOwner));
-      } catch {}
+      scheduleLocalCacheWrite(user.uid, freshWithOwner);
       return freshWithOwner;
     } catch (err) {
       console.error('Force sync error:', err);
       return dataRef.current || DEFAULT_DATA;
     }
-  }, [user]);
+  }, [user, scheduleLocalCacheWrite]);
 
   // Permanent and total data reset: wipes Firestore document, clears localStorage, sessionStorage, and IndexedDB
   const resetAllData = useCallback(async (): Promise<void> => {

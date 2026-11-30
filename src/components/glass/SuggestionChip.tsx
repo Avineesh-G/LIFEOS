@@ -37,23 +37,22 @@ export const SuggestionChip = React.forwardRef<HTMLButtonElement, SuggestionChip
       transition={{ type: 'spring', stiffness: 300, damping: 24 }}
       className={`
         group relative flex items-center gap-3 overflow-hidden rounded-[22px] px-4 py-3 text-left
-        border border-white/20 dark:border-white/20
-        bg-white/10 dark:bg-white/10 hover:bg-accent/20 text-white
+        bg-[#1A1A20]/95 hover:bg-accent/20 text-white shadow-md
         transition-[transform,opacity,background-color,color] duration-200 touch-manipulation outline-none select-none
-        ${active ? 'border-[var(--accent)] bg-[rgba(var(--accent-rgb),0.12)]' : ''}
+        ${active ? 'bg-[rgba(var(--accent-rgb),0.16)]' : ''}
         ${className}
       `}
       style={{
-        backdropFilter: isLite ? 'none' : 'blur(20px) saturate(140%)',
-        WebkitBackdropFilter: isLite ? 'none' : 'blur(20px) saturate(140%)',
+        backdropFilter: 'none',
+        WebkitBackdropFilter: 'none',
         ...style,
       }}
       {...props}
     >
-      {/* Soft teal/cyan radial blob behind chip */}
+      {/* Soft radial gradient tint without blur filter */}
       {!isLite && (
         <div
-          className="pointer-events-none absolute -bottom-4 -right-4 h-16 w-16 rounded-full blur-xl opacity-20 transition-opacity group-hover:opacity-40"
+          className="pointer-events-none absolute -bottom-4 -right-4 h-16 w-16 rounded-full opacity-20 transition-opacity group-hover:opacity-40"
           style={{
             background: 'radial-gradient(circle, var(--accent, #2DD4BF) 0%, transparent 70%)',
           }}
@@ -61,8 +60,8 @@ export const SuggestionChip = React.forwardRef<HTMLButtonElement, SuggestionChip
       )}
 
       {/* Sparkle or Custom Icon Badge */}
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/20 text-accent border border-accent/30">
-        {icon || <SparkleIcon className="w-4 h-4 text-accent animate-pulse" />}
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/20 text-accent">
+        {icon || <SparkleIcon className="w-4 h-4 text-accent" />}
       </div>
 
       {/* Title & Subtitle */}

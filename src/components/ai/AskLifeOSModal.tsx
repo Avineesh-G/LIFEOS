@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -8,7 +8,6 @@ import {
   Microphone,
   Stop,
   Copy,
-  Trash,
   X,
   WifiSlash,
   WarningCircle,
@@ -21,7 +20,6 @@ import {
   NotePencil,
   ChatCircleText,
   ClockCounterClockwise,
-  MagnifyingGlass,
   Plus,
   SpeakerHigh,
   ShareNetwork,
@@ -37,7 +35,8 @@ import {
   Scales,
 } from '../../ui/tokens/icons';
 import { Capacitor } from '@capacitor/core';
-import WebcamCaptureModal from './WebcamCaptureModal';
+const WebcamCaptureModal = lazy(() => import('./WebcamCaptureModal'));
+import AskHistoryTab from '../../features/ai/components/AskHistoryTab';
 import {
   capturePhotoFromCamera,
   pickPhotoFromGallery,
@@ -158,6 +157,7 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
   const [isImageMenuOpen, setIsImageMenuOpen] = useState(false);
   const [pickingImage, setPickingImage] = useState(false);
   const [isWebcamOpen, setIsWebcamOpen] = useState(false);
+  const [hasOpenedWebcam, setHasOpenedWebcam] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const imageMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -337,6 +337,7 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
     }
 
     // On Laptop / Desktop: Open sleek webcam capture modal
+    setHasOpenedWebcam(true);
     setIsWebcamOpen(true);
   };
 
@@ -688,13 +689,13 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
       isOpen={isOpen}
       onClose={onClose}
       detent="full"
-      className="bg-[#000000]/95 backdrop-blur-2xl"
+      className="bg-[#000000]/95"
       contentClassName="flex flex-col h-full p-0 overflow-hidden"
       title={
         <div className="flex items-center justify-between w-full px-1 font-sans-flex">
           {/* Left: Luna AI Branding */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-full glass-flat border border-white/10 flex items-center justify-center shrink-0 shadow-sm text-white">
+            <div className="w-8 h-8 rounded-full glass-flat flex items-center justify-center shrink-0 shadow-sm text-white">
               <LunaComicBubbleIcon size={18} />
             </div>
             <div className="flex flex-col min-w-0 text-left">
@@ -1224,72 +1225,13 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
             </div>
           </div>
         ) : (
-          /* ── History Tab View ── */
-          <div className="flex-1 flex flex-col min-h-0 space-y-3 px-4 py-2 font-sans-flex">
-            {/* Search History Pill */}
-            <div className="flex items-center gap-2 px-3 py-2 rounded-full glass-flat text-white/80">
-              <MagnifyingGlass size={16} className="text-white/50" />
-              <input
-                type="text"
-                value={searchHistoryQuery}
-                onChange={(e) => setSearchHistoryQuery(e.target.value)}
-                placeholder="Search past conversations..."
-                className="flex-1 bg-transparent text-sm text-white placeholder-white/40 focus:outline-none font-sans-flex"
-              />
-              {searchHistoryQuery && (
-                <button type="button" onClick={() => setSearchHistoryQuery('')}>
-                  <X size={14} className="text-white/50 hover:text-white" />
-                </button>
-              )}
-            </div>
-
-            {/* History List */}
-            <div className="flex-1 overflow-y-auto space-y-2 overscroll-contain touch-pan-y">
-              {filteredHistory.length === 0 ? (
-                <div className="py-12 text-center text-white/40 text-sm font-sans-flex">
-                  {searchHistoryQuery ? 'No matching conversations found.' : 'No conversation history saved yet.'}
-                </div>
-              ) : (
-                filteredHistory.map((session) => (
-                  <div
-                    key={session.id}
-                    onClick={() => handleReopenSession(session)}
-                    className="p-3.5 rounded-[22px] glass-tile active:scale-[0.98] transition-[transform,opacity,background-color,color] flex items-center justify-between cursor-pointer group"
-                  >
-                    <div className="flex items-center gap-3 min-w-0 flex-1 pr-2">
-                      <div className="w-9 h-9 rounded-2xl glass-flat text-[#BF5AF2] flex items-center justify-center shrink-0">
-                        <ChatCircleText size={18} weight="duotone" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h4 className="text-xs font-bold text-white truncate leading-tight group-hover:text-[#BF5AF2] font-sans-flex">
-                          {session.title}
-                        </h4>
-                        <span className="text-[10px] text-white/40 mt-0.5 block font-sans-flex">
-                          {new Date(session.updatedAt).toLocaleDateString(undefined, {
-                            month: 'short',
-                            day: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                          {' • '}
-                          {session.messages.length} messages
-                        </span>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={(e) => handleDeleteSession(session.id, e)}
-                      className="p-2 rounded-full text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-colors shrink-0"
-                      title="Delete Session"
-                    >
-                      <Trash size={15} />
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+          <AskHistoryTab
+            searchQuery={searchHistoryQuery}
+            onSearchChange={setSearchHistoryQuery}
+            filteredHistory={filteredHistory}
+            onReopenSession={handleReopenSession}
+            onDeleteSession={handleDeleteSession}
+          />
         )}
       </div>
 
@@ -1304,20 +1246,24 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
         onChange={handleFileInputChange}
       />
 
-      {/* Live Webcam Snapshot Modal for laptop/desktop */}
-      <WebcamCaptureModal
-        isOpen={isWebcamOpen}
-        onClose={() => setIsWebcamOpen(false)}
-        onCaptured={(img) => {
-          setAttachedImages((prev) => [...prev.slice(0, 2), img]);
-        }}
-        onFallbackToFile={() => {
-          if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-            fileInputRef.current.click();
-          }
-        }}
-      />
+      {/* Lazy Webcam Snapshot Modal for laptop/desktop */}
+      {hasOpenedWebcam && (
+        <Suspense fallback={null}>
+          <WebcamCaptureModal
+            isOpen={isWebcamOpen}
+            onClose={() => setIsWebcamOpen(false)}
+            onCaptured={(img) => {
+              setAttachedImages((prev) => [...prev.slice(0, 2), img]);
+            }}
+            onFallbackToFile={() => {
+              if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+                fileInputRef.current.click();
+              }
+            }}
+          />
+        </Suspense>
+      )}
     </Sheet>
   );
 }

@@ -7,7 +7,6 @@ import { useNavigate } from 'react-router-dom';
 import {
   TShirt,
   Plus,
-  Minus,
   Check,
   CalendarBlank,
   Clock,
@@ -24,10 +23,7 @@ import InteractiveLaundryDrum from '../components/interactive/InteractiveLaundry
 import { LargeTitleHeader } from '../ui/navigation/LargeTitleHeader';
 import { Button } from '../ui/controls/Button';
 import { Badge } from '../ui/controls/Badge';
-import { Stepper } from '../ui/controls/Stepper';
-import { Sheet } from '../ui/feedback/Sheet';
 import { EmptyState } from '../ui/feedback/EmptyState';
-import { TextField } from '../ui/controls/TextField';
 import { useM3Feedback } from '../components/m3/M3FeedbackContext';
 import {
   sendInstantLaundryDispatchedNotification,
@@ -35,6 +31,8 @@ import {
   syncLaundryNotifications,
 } from '../utils/notifications';
 import type { AppData, LaundryBatch, LaundryItemCount } from '../types';
+
+import { LaundryLogSheet, LaundryEditSheet } from '../features/laundry/sheets/LaundrySheets';
 
 interface LaundryProps {
   data: AppData;
@@ -56,8 +54,10 @@ export default function Laundry({ data, updateData }: LaundryProps) {
   const navigate = useNavigate();
   const { confirmDelete } = useM3Feedback();
   const [showAddModal, setShowAddModal] = useState(false);
+  const [hasOpenedAddModal, setHasOpenedAddModal] = useState(false);
   const [expandedBatchId, setExpandedBatchId] = useState<string | null>(null);
   const [batchToEdit, setBatchToEdit] = useState<LaundryBatch | null>(null);
+  const [hasOpenedEditModal, setHasOpenedEditModal] = useState(false);
   const [editItemCounts, setEditItemCounts] = useState<Record<string, number>>({});
   const [editSubmitDate, setEditSubmitDate] = useState('');
   const [editReturnDate, setEditReturnDate] = useState('');
@@ -207,6 +207,7 @@ export default function Laundry({ data, updateData }: LaundryProps) {
     setEditSubmitDate(batch.submitDate);
     setEditReturnDate(batch.returnDate || '');
     setEditNotes(batch.notes || '');
+    setHasOpenedEditModal(true);
     setBatchToEdit(batch);
   };
 
@@ -248,6 +249,7 @@ export default function Laundry({ data, updateData }: LaundryProps) {
           <button
             onClick={() => {
               triggerHaptic('light');
+              setHasOpenedAddModal(true);
               setShowAddModal(true);
             }}
             className="p-2 rounded-full glass-flat text-[#63E6E2] active:scale-95 transition-[transform,opacity,background-color,color]"
@@ -457,174 +459,43 @@ export default function Laundry({ data, updateData }: LaundryProps) {
         </div>
       </div>
 
-      {/* ── Log New Batch Sheet ── */}
-      <Sheet
-        isOpen={showAddModal}
-        onClose={() => setShowAddModal(false)}
-        title={`Log Laundry (${totalClothesInNewBatch} items)`}
-      >
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#8E8E93] block mb-1">
-                Submit Date
-              </label>
-              <input
-                type="date"
-                value={submitDate}
-                onChange={(e) => setSubmitDate(e.target.value)}
-                className="w-full bg-[#2C2C2E] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#63E6E2]"
-              />
-            </div>
+      {/* ── Laundry Sheets (Mount-on-First-Open, 0ms open) ── */}
+      {hasOpenedAddModal && (
+        <LaundryLogSheet
+          isOpen={showAddModal}
+          onClose={() => setShowAddModal(false)}
+          totalClothesInNewBatch={totalClothesInNewBatch}
+          submitDate={submitDate}
+          returnDate={returnDate}
+          allCategoriesForNew={allCategoriesForNew}
+          itemCounts={itemCounts}
+          customItemName={customItemName}
+          notes={notes}
+          onChangeSubmitDate={setSubmitDate}
+          onChangeReturnDate={setReturnDate}
+          onUpdateItemCount={updateItemCount}
+          onChangeCustomItemName={setCustomItemName}
+          onAddCustomCategory={addCustomCategory}
+          onChangeNotes={setNotes}
+          onCreateBatch={handleCreateBatch}
+        />
+      )}
 
-            <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#8E8E93] block mb-1">
-                Return Date
-              </label>
-              <input
-                type="date"
-                value={returnDate}
-                onChange={(e) => setReturnDate(e.target.value)}
-                className="w-full bg-[#2C2C2E] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#63E6E2]"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-            <label className="text-[11px] uppercase tracking-wider text-[#8E8E93] block">
-              Item Breakdown
-            </label>
-            {allCategoriesForNew.map((cat) => (
-              <div
-                key={cat}
-                className="flex items-center justify-between p-2.5 rounded-xl bg-[#2C2C2E] border border-white/[0.04]"
-              >
-                <span className="text-xs text-white font-medium">{cat}</span>
-                <Stepper
-                  value={itemCounts[cat] || 0}
-                  onChange={(val) => updateItemCount(cat, val)}
-                  min={0}
-                  max={99}
-                  size="sm"
-                />
-              </div>
-            ))}
-          </div>
-
-          {/* Add custom item */}
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              value={customItemName}
-              onChange={(e) => setCustomItemName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  addCustomCategory();
-                }
-              }}
-              placeholder="Add custom item..."
-              className="flex-1 bg-[#2C2C2E] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none placeholder:text-[#636366]"
-            />
-            <Button size="sm" variant="glass" onClick={addCustomCategory}>
-              Add
-            </Button>
-          </div>
-
-          <TextField
-            label="Notes (optional)"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="e.g. Iron only shirts, separate whites..."
-          />
-
-          <div className="flex items-center justify-end gap-2 pt-2">
-            <Button variant="glass" onClick={() => setShowAddModal(false)}>
-              Cancel
-            </Button>
-            <Button
-              variant="prominent"
-              tint="#63E6E2"
-              disabled={totalClothesInNewBatch === 0}
-              onClick={handleCreateBatch}
-            >
-              Save Batch
-            </Button>
-          </div>
-        </div>
-      </Sheet>
-
-      {/* ── Edit Batch Sheet ── */}
-      <Sheet
-        isOpen={!!batchToEdit}
-        onClose={() => setBatchToEdit(null)}
-        title="Edit Laundry Batch"
-      >
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#8E8E93] block mb-1">
-                Submit Date
-              </label>
-              <input
-                type="date"
-                value={editSubmitDate}
-                onChange={(e) => setEditSubmitDate(e.target.value)}
-                className="w-full bg-[#2C2C2E] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#63E6E2]"
-              />
-            </div>
-
-            <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#8E8E93] block mb-1">
-                Return Date
-              </label>
-              <input
-                type="date"
-                value={editReturnDate}
-                onChange={(e) => setEditReturnDate(e.target.value)}
-                className="w-full bg-[#2C2C2E] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#63E6E2]"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-            <label className="text-[11px] uppercase tracking-wider text-[#8E8E93] block">
-              Item Breakdown
-            </label>
-            {Object.keys(editItemCounts).map((cat) => (
-              <div
-                key={cat}
-                className="flex items-center justify-between p-2.5 rounded-xl bg-[#2C2C2E] border border-white/[0.04]"
-              >
-                <span className="text-xs text-white font-medium">{cat}</span>
-                <Stepper
-                  value={editItemCounts[cat] || 0}
-                  onChange={(val) => updateEditItemCount(cat, val)}
-                  min={0}
-                  max={99}
-                  size="sm"
-                />
-              </div>
-            ))}
-          </div>
-
-          <TextField
-            label="Notes (optional)"
-            value={editNotes}
-            onChange={(e) => setEditNotes(e.target.value)}
-            placeholder="e.g. Iron only shirts..."
-          />
-
-          <div className="flex items-center justify-end gap-2 pt-2">
-            <Button variant="glass" onClick={() => setBatchToEdit(null)}>
-              Cancel
-            </Button>
-            <Button variant="prominent" tint="#63E6E2" onClick={handleSaveEdit}>
-              Save Changes
-            </Button>
-          </div>
-        </div>
-      </Sheet>
+      {hasOpenedEditModal && (
+        <LaundryEditSheet
+          batchToEdit={batchToEdit}
+          onClose={() => setBatchToEdit(null)}
+          editSubmitDate={editSubmitDate}
+          editReturnDate={editReturnDate}
+          editItemCounts={editItemCounts}
+          editNotes={editNotes}
+          onChangeSubmitDate={setEditSubmitDate}
+          onChangeReturnDate={setEditReturnDate}
+          onUpdateEditItemCount={updateEditItemCount}
+          onChangeEditNotes={setEditNotes}
+          onSaveEdit={handleSaveEdit}
+        />
+      )}
     </div>
   );
 }

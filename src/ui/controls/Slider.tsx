@@ -94,20 +94,14 @@ export function Slider({
       {/* Liquid Lens Knob */}
       <motion.div
         animate={{
-          left: `${percentage}%`,
-          scale: isDragging ? 1.18 : 1,
-          width: isDragging ? 32 : 24,
-          height: isDragging ? 32 : 24,
+          scale: isDragging ? 1.28 : 1,
         }}
         transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-        className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rounded-full glass-nav nav-rim-light flex items-center justify-center pointer-events-none"
+        className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full glass-nav nav-rim-light flex items-center justify-center pointer-events-none"
         style={{
-          backgroundColor: isDragging ? 'rgba(255, 255, 255, 0.28)' : 'rgba(255, 255, 255, 0.95)',
-          boxShadow: isDragging
-            ? '0 8px 24px rgba(0,0,0,0.6), inset 0 1px 2px rgba(255,255,255,0.8)'
-            : '0 4px 12px rgba(0,0,0,0.4), inset 0 1px 0.5px rgba(255,255,255,0.9)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
+          left: `${percentage}%`,
+          backgroundColor: isDragging ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.95)',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.45)',
         }}
       >
         {/* Optical Lens Center Core when dragged */}

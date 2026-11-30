@@ -46,6 +46,10 @@ export function HomeCalendarSync({ data, updateData }: HomeCalendarSyncProps) {
   const [newTaskText, setNewTaskText] = useState('');
   const [isAddingTask, setIsAddingTask] = useState(false);
   const [isEventPopupOpen, setIsEventPopupOpen] = useState(false);
+  const [hasOpenedEventPopup, setHasOpenedEventPopup] = useState(false);
+  useEffect(() => {
+    if (isEventPopupOpen) setHasOpenedEventPopup(true);
+  }, [isEventPopupOpen]);
 
   // Load Outings from IDB
   useEffect(() => {
@@ -646,7 +650,7 @@ export function HomeCalendarSync({ data, updateData }: HomeCalendarSyncProps) {
       </div>
 
       {/* ── Today's Event Schedule Popup ── */}
-      {updateData && (
+      {updateData && hasOpenedEventPopup && (
         <CalendarQuickPopup
           isOpen={isEventPopupOpen}
           onClose={() => setIsEventPopupOpen(false)}

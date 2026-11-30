@@ -1,4 +1,3 @@
-import { startTransition } from 'react';
 import type { NavigateFunction } from 'react-router-dom';
 
 const prefetchedRoutes = new Set<string>();
@@ -43,6 +42,9 @@ export function prefetchRoute(routePath: string): void {
   prefetchedRoutes.add(bucket);
 
   switch (bucket) {
+    case '/gym':
+      // Statically bundled primary tab
+      break;
     case '/nutrition':
       import('../data/messMenu').catch(() => {});
       break;
@@ -125,41 +127,69 @@ export function prefetchRoute(routePath: string): void {
 }
 
 /**
- * Pre-warms primary secondary modules after initial paint settles.
+ * Pre-warms core secondary modules gently during idle gaps after initial paint
+ * so tapping secondary destinations commits without network wait or CPU bursts.
  */
 export function scheduleIdleRoutePrefetch(): () => void {
-  const routes = ['/nutrition', '/spending', '/tasks', '/calendar', '/ai', '/notes', '/settings', '/timetable'];
+  const routes = [
+    '/nutrition',
+    '/spending',
+    '/tasks',
+    '/calendar',
+    '/settings',
+    '/ai',
+    '/notes',
+    '/timetable',
+    '/focus',
+    '/journal',
+    '/circle',
+    '/projects',
+    '/trips',
+    '/decisions',
+    '/drive',
+    '/laundry',
+    '/history',
+    '/shopping',
+    '/outings',
+    '/gym/workout',
+    '/gym/split',
+  ];
   let cancelled = false;
-  const run = () => {
-    if (cancelled) return;
-    routes.forEach((r, idx) => {
-      setTimeout(() => {
-        if (!cancelled) prefetchRoute(r);
-      }, idx * 140);
-    });
+  let timerId: ReturnType<typeof setTimeout> | null = null;
+  let idx = 0;
+
+  const scheduleNext = () => {
+    if (cancelled || idx >= routes.length) return;
+    const runStep = () => {
+      if (cancelled) return;
+      const end = Math.min(idx + 3, routes.length);
+      for (; idx < end; idx++) {
+        prefetchRoute(routes[idx]);
+      }
+      if (idx < routes.length) {
+        timerId = setTimeout(scheduleNext, 260);
+      }
+    };
+
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      (window as any).requestIdleCallback(runStep, { timeout: 1200 });
+    } else {
+      timerId = setTimeout(runStep, 180);
+    }
   };
 
-  if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-    const id = (window as any).requestIdleCallback(run, { timeout: 2200 });
-    return () => {
-      cancelled = true;
-      (window as any).cancelIdleCallback?.(id);
-    };
-  }
-  const timer = setTimeout(run, 1600);
+  timerId = setTimeout(scheduleNext, 650);
   return () => {
     cancelled = true;
-    clearTimeout(timer);
+    if (timerId !== null) clearTimeout(timerId);
   };
 }
 
 /**
- * Non-blocking route switch wrapper keeping tap feedback & sheet close animations at 120 FPS.
+ * Direct synchronous route switch with route module pre-warming.
  */
 export function navigateSmooth(navigate: NavigateFunction, to: string): void {
   prefetchRoute(to);
-  startTransition(() => {
-    navigate(to);
-  });
+  navigate(to);
 }
 

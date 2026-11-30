@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, startTransition } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -11,7 +11,6 @@ import {
   Trash,
   ShieldCheck,
   Check,
-  WarningCircle,
   SlidersHorizontal,
   User,
   Lightning,
@@ -24,8 +23,8 @@ import { GroupedList } from '../ui/grouped/GroupedList';
 import { ListRow } from '../ui/grouped/ListRow';
 import { Switch } from '../ui/controls/Switch';
 import { Button } from '../ui/controls/Button';
-import { TextField } from '../ui/controls/TextField';
-import { Sheet } from '../ui/feedback/Sheet';
+
+import { SettingsAiKeySheet, SettingsResetSheet } from '../features/settings/sheets/SettingsSheets';
 import { triggerHaptic, getHapticLevel, setHapticLevel, HapticLevel } from '../utils/haptics';
 import { getSecurityConfig, saveSecurityConfig, SecurityConfig } from '../utils/security';
 import {
@@ -64,21 +63,7 @@ export default function Settings({
 }: SettingsProps) {
   const navigate = useNavigate();
   const deviceTier = useDeviceTier();
-
-  // Two-phase progressive mount so initial navigation renders profile & top cards in <6ms
-  const [showLowerSections, setShowLowerSections] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    const t = setTimeout(() => {
-      if (!cancelled) {
-        startTransition(() => setShowLowerSections(true));
-      }
-    }, 180);
-    return () => {
-      cancelled = true;
-      clearTimeout(t);
-    };
-  }, []);
+  const showLowerSections = true;
 
   // Notifications
   const [hasNotifications, setHasNotifications] = useState(true);
@@ -121,6 +106,7 @@ export default function Settings({
   const [groqKey, setGroqKeyState] = useState(() => getGroqApiKey() || '');
   const [aiReadData, setAiReadDataState] = useState(() => getLetAiReadData());
   const [aiSheetOpen, setAiSheetOpen] = useState(false);
+  const [hasOpenedAiSheet, setHasOpenedAiSheet] = useState(false);
 
   const handleSaveAiKey = (key: string) => {
     setGroqApiKey(key.trim());
@@ -192,6 +178,7 @@ export default function Settings({
 
   // Reset Confirmation Sheet
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [hasOpenedResetSheet, setHasOpenedResetSheet] = useState(false);
 
   const userProfile = useUserProfile();
   const currentUser = { ...auth.currentUser, photoURL: userProfile.photoURL || auth.currentUser?.photoURL, displayName: userProfile.displayName || auth.currentUser?.displayName, email: userProfile.email || auth.currentUser?.email };
@@ -547,7 +534,10 @@ export default function Settings({
           title="Groq AI Configuration"
           subtitle={groqKey ? 'API Key Configured' : 'Using default intelligence proxy'}
           showChevron
-          onClick={() => setAiSheetOpen(true)}
+          onClick={() => {
+            setHasOpenedAiSheet(true);
+            setAiSheetOpen(true);
+          }}
         />
         <ListRow
           icon={<Sparkle size={18} weight="duotone" />}
@@ -628,7 +618,10 @@ export default function Settings({
           title="Reset All Local Data"
           subtitle="Erase local database & restore defaults"
           destructive
-          onClick={() => setResetConfirmOpen(true)}
+          onClick={() => {
+            setHasOpenedResetSheet(true);
+            setResetConfirmOpen(true);
+          }}
           showSeparator={false}
         />
       </GroupedList>
@@ -643,102 +636,25 @@ export default function Settings({
         </div>
       )}
 
-      {/* AI Key Configuration Modal */}
-      <Sheet
-        isOpen={aiSheetOpen}
-        onClose={() => setAiSheetOpen(false)}
-        title={
-          <div className="flex items-center justify-center gap-2">
-            <LunaComicBubbleIcon size={20} />
-            <span>Groq AI Settings</span>
-          </div>
-        }
-        footer={
-          <div className="flex justify-end">
-            <Button
-              variant="prominent"
-              className="w-full font-bold"
-              onClick={() => {
-                triggerHaptic('medium');
-                setAiSheetOpen(false);
-              }}
-            >
-              Save Key
-            </Button>
-          </div>
-        }
-      >
-        <div className="space-y-4 py-2 text-white">
-          {/* Refined Luna AI Engine Header Card */}
-          <div className="p-3.5 rounded-2xl glass-card flex items-center gap-3.5 shadow-lg">
-            <div
-              className="w-12 h-12 rounded-2xl glass-tile shrink-0 shadow-md flex items-center justify-center"
-              style={{ color: 'var(--app-accent-text, #D29B7E)' }}
-            >
-              <LunaComicBubbleIcon size={26} />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <h4 className="text-sm font-bold text-white tracking-tight">Luna AI Engine</h4>
-                <span
-                  className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
-                  style={{
-                    backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                    color: 'var(--app-accent-text, #D29B7E)',
-                  }}
-                >
-                  {groqKey ? 'Direct Key' : 'Proxy Mode'}
-                </span>
-              </div>
-              <p className="text-[11px] text-white/60 mt-0.5 leading-snug">
-                High-speed conversational inference with automated model fallback.
-              </p>
-            </div>
-          </div>
+      {/* AI & Reset Confirmation Sheets (Mount-on-first-open, 0ms open) */}
+      {hasOpenedAiSheet && (
+        <SettingsAiKeySheet
+          isOpen={aiSheetOpen}
+          onClose={() => setAiSheetOpen(false)}
+          groqKey={groqKey}
+          onChangeGroqKey={handleSaveAiKey}
+        />
+      )}
 
-          <p className="text-xs text-white/70 leading-relaxed">
-            Enter your custom Groq API key to power Luna AI directly with high-speed Llama models, or leave empty to use the built-in LifeOS intelligence proxy.
-          </p>
-          <TextField
-            label="Groq API Key"
-            value={groqKey}
-            onChange={(e) => handleSaveAiKey(e.target.value)}
-            placeholder="gsk_..."
-          />
-        </div>
-      </Sheet>
-
-      {/* Reset Confirmation Sheet */}
-      <Sheet
-        isOpen={resetConfirmOpen}
-        onClose={() => setResetConfirmOpen(false)}
-        title="Reset All Data?"
-      >
-        <div className="space-y-4 py-2 text-white text-center">
-          <WarningCircle size={40} className="text-[#FF453A] mx-auto" />
-          <p className="text-sm text-white/80 leading-relaxed">
-            This will permanently delete all local tasks, workout logs, nutrition history, and routines.
-          </p>
-          <div className="grid grid-cols-2 gap-3 pt-2">
-            <Button
-              variant="glass"
-              onClick={() => setResetConfirmOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={async () => {
-                triggerHaptic('error');
-                setResetConfirmOpen(false);
-                if (resetAllData) await resetAllData();
-              }}
-            >
-              Reset Data
-            </Button>
-          </div>
-        </div>
-      </Sheet>
+      {hasOpenedResetSheet && (
+        <SettingsResetSheet
+          isOpen={resetConfirmOpen}
+          onClose={() => setResetConfirmOpen(false)}
+          onConfirmReset={async () => {
+            if (resetAllData) await resetAllData();
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -75,7 +75,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
   return (
     <div
       id={`meal-slot-${slotConfig.slot}`}
-      className={`p-4 flex flex-col gap-3 transition-opacity duration-200 ${
+      className={`lifeos-contain-item p-4 flex flex-col gap-3 transition-opacity duration-200 ${
         isSkipped ? 'droplet-card opacity-65' : 'glass-card'
       }`}
       style={

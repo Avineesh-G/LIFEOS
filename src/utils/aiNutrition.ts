@@ -147,7 +147,27 @@ const FOOD_DATABASE: FoodDbItem[] = [
  * Cache for AI estimation results to avoid repeated API requests
  */
 const MEMORY_CACHE = new Map<string, NutritionEstimate>();
+const LOCAL_PROTEIN_CACHE = new Map<string, number>();
 const MACRO_CACHE_STORAGE_KEY = 'lifeos_ai_food_macros_v1';
+
+const NON_VEG_RE = /\b(chicken|mutton|fish|egg|eggs|prawn|meat|beef|pork|murgh|tikka)\b/;
+const VEG_QUERY_RE = /\b(paneer|panner|veg|vegetable|sabzi|sabji|aloo|alu|gobi|dal|palak|soya|tofu|mushroom|chana|rajma)\b/;
+const STRICT_VEG_RE = /\b(paneer|panner|soya|tofu)\b/;
+
+interface IndexedFoodDbItem {
+  item: FoodDbItem;
+  isNonVeg: boolean;
+  isStrictlyVeg: boolean;
+}
+
+const INDEXED_FOOD_DATABASE: IndexedFoodDbItem[] = FOOD_DATABASE.map((item) => {
+  const fullText = (item.canonical + ' ' + item.keywords.join(' ')).toLowerCase();
+  return {
+    item,
+    isNonVeg: NON_VEG_RE.test(fullText),
+    isStrictlyVeg: STRICT_VEG_RE.test(fullText),
+  };
+});
 
 interface CachedMacroEntry {
   protein: number;
@@ -205,12 +225,18 @@ export function resolveItemProteinLocal(foodName: string, estCalories?: number, 
   if (store[key] && typeof store[key].protein === 'number') {
     return store[key].protein;
   }
-  const dbMatch = matchLocalFoodDatabase(foodName, 1);
-  if (dbMatch?.macros?.protein !== undefined) {
-    return Math.round(dbMatch.macros.protein * 10) / 10;
+  const memoKey = `${key}|${estCalories || 0}`;
+  const memoized = LOCAL_PROTEIN_CACHE.get(memoKey);
+  if (memoized !== undefined) {
+    return memoized;
   }
-  // Light fallback before AI batch finishes (~4.5g per 100 kcal heuristic)
-  return Math.round(((estCalories || 150) * 0.042) * 10) / 10;
+  const dbMatch = matchLocalFoodDatabase(foodName, 1);
+  const result =
+    dbMatch?.macros?.protein !== undefined
+      ? Math.round(dbMatch.macros.protein * 10) / 10
+      : Math.round(((estCalories || 150) * 0.042) * 10) / 10;
+  LOCAL_PROTEIN_CACHE.set(memoKey, result);
+  return result;
 }
 
 /**
@@ -282,22 +308,19 @@ export function matchLocalFoodDatabase(inputFood: string, explicitPortion = 1): 
   const targetPortion = extractedPortion !== null ? extractedPortion : explicitPortion;
   const searchStr = cleanName.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').trim();
 
-  // Try exact and token keyword matching
+  // Try exact and token keyword matching using pre-indexed diet flags
   let bestMatch: FoodDbItem | null = null;
   let highestScore = 0;
 
-  const isVegQuery = /\b(paneer|panner|veg|vegetable|sabzi|sabji|aloo|alu|gobi|dal|palak|soya|tofu|mushroom|chana|rajma)\b/i.test(searchStr);
-  const isNonVegQuery = /\b(chicken|mutton|fish|egg|eggs|prawn|meat|beef|pork|murgh|tikka)\b/i.test(searchStr);
+  const isVegQuery = VEG_QUERY_RE.test(searchStr);
+  const isNonVegQuery = NON_VEG_RE.test(searchStr);
 
-  for (const item of FOOD_DATABASE) {
-    const itemFullText = (item.canonical + ' ' + item.keywords.join(' ')).toLowerCase();
-    const isItemNonVeg = /\b(chicken|mutton|fish|egg|eggs|prawn|meat|beef|pork|murgh)\b/i.test(itemFullText);
-    const isItemStrictlyVeg = /\b(paneer|panner|soya|tofu)\b/i.test(itemFullText);
-
+  for (const entry of INDEXED_FOOD_DATABASE) {
     // Prevent cross-dietary false positives (e.g., paneer matching chicken biryani)
-    if (isVegQuery && isItemNonVeg) continue;
-    if (isNonVegQuery && isItemStrictlyVeg) continue;
+    if (isVegQuery && entry.isNonVeg) continue;
+    if (isNonVegQuery && entry.isStrictlyVeg) continue;
 
+    const item = entry.item;
     for (const kw of item.keywords) {
       if (searchStr === kw) {
         bestMatch = item;

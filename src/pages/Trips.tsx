@@ -1,4 +1,4 @@
-import React, { useState, useMemo, startTransition } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
 import type { AppData, TripCategory, TripPlan } from '../types';
@@ -158,9 +158,7 @@ export default function Trips({ data, updateData }: TripsProps) {
 
   const handleCreateOrOpenOuting = async (trip: TripPlan) => {
     if (trip.linkedOutingId) {
-      startTransition(() => {
-        navigate(`/outings/${trip.linkedOutingId}`);
-      });
+      navigate(`/outings/${trip.linkedOutingId}`);
       return;
     }
 
@@ -178,9 +176,7 @@ export default function Trips({ data, updateData }: TripsProps) {
       updatedAt: new Date().toISOString(),
     });
 
-    startTransition(() => {
-      navigate(`/outings/${outingId}`);
-    });
+    navigate(`/outings/${outingId}`);
   };
 
   const getCountdownLabel = (dateStr: string): string => {

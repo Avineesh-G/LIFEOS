@@ -38,26 +38,16 @@ import { auth } from '../firebase';
 import { triggerHaptic } from '../utils/haptics';
 import { handleAppBack } from '../utils/backNavigation';
 import { prefetchRoute } from '../utils/routePrefetch';
-import {
-  checkNotificationPermission,
-  syncAllNotifications,
-} from '../utils/notifications';
+import { checkNotificationPermission } from '../utils/notifications';
 import { getModuleTint } from '../ui/tokens/colors';
 import { useEdgeSwipeBack } from '../hooks/useEdgeSwipeBack';
 import { useM3Theme } from '../theme/ThemeContext';
 import type { AppData, AppSettings } from '../types';
+import { useLifeDomain, useLifeDataActions } from '../hooks/useLifeDataStore';
+import LayoutPopupBridge from './common/LayoutPopupBridge';
 
-const MoreHubSheet = lazy(() =>
-  import('../ui/navigation/MoreHubSheet').then((m) => ({ default: m.MoreHubSheet }))
-);
-const SlotCustomizerSheet = lazy(() =>
-  import('../ui/navigation/SlotCustomizerSheet').then((m) => ({ default: m.SlotCustomizerSheet }))
-);
-const ActionSheet = lazy(() =>
-  import('../ui/feedback/ActionSheet').then((m) => ({ default: m.ActionSheet }))
-);
-const CalendarQuickPopup = lazy(() => import('./calendar/CalendarQuickPopup'));
-const AskLifeOSModal = lazy(() => import('./ai/AskLifeOSModal'));
+import { SlotCustomizerSheet } from '../ui/navigation/SlotCustomizerSheet';
+import { ActionSheet } from '../ui/feedback/ActionSheet';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -136,11 +126,16 @@ function getInterfaceHeaderMeta(pathname: string): { title: string; icon: React.
 }
 
 export default function Layout({
-  children, refresh, data, updateData }: LayoutProps) {
+  children, refresh: refreshProp, data: dataProp, updateData: updateDataProp }: LayoutProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const userProfile = useUserProfile();
   const { activePalette } = useM3Theme();
+  const storeSettings = useLifeDomain('settings');
+  const storeActions = useLifeDataActions();
+  const effectiveSettings = dataProp?.settings || storeSettings;
+  const refresh = refreshProp || storeActions.refresh;
+  const updateData = updateDataProp || storeActions.updateData;
 
   const [moreOpen, setMoreOpen] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -179,25 +174,10 @@ export default function Layout({
     return () => window.removeEventListener('lifeos-open-ai', handleOpenAi);
   }, []);
 
-  // Notification permission check on mount
+  // Notification permission check on mount (syncAllNotifications is owned centrally by App.tsx)
   useEffect(() => {
     checkNotificationPermission().catch(() => { });
   }, []);
-
-  // Defer and debounce background notification sync so it never competes with initial app navigation
-  useEffect(() => {
-    if (!data) return;
-    const timer = setTimeout(() => {
-      if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-        (window as any).requestIdleCallback(() => {
-          syncAllNotifications(data).catch(() => { });
-        }, { timeout: 4000 });
-      } else {
-        syncAllNotifications(data).catch(() => { });
-      }
-    }, 2500);
-    return () => clearTimeout(timer);
-  }, [data?.timetable, data?.tasks, data?.nutritionLogs, data?.workoutLogs, data?.calendarEvents, data?.laundryBatches]);
 
   // Reload & Refresh handler: syncs cloud data and cleanly refreshes the application
   const handleReload = async () => {
@@ -243,12 +223,12 @@ export default function Layout({
   // Customizable Quick Navigation: 4 slots (Home, Slot 2, Slot 3, Directory)
   const pinnedIds = useMemo(() => {
     const defaultPinned = ['gym', 'nutrition'];
-    const custom = data?.settings?.navPinned;
+    const custom = effectiveSettings?.navPinned;
     if (Array.isArray(custom) && custom.length === 2 && custom[0] && custom[1]) {
       return custom;
     }
     return defaultPinned;
-  }, [data?.settings?.navPinned]);
+  }, [effectiveSettings?.navPinned]);
 
   const slot2Item = useMemo(() => {
     return ALL_HUB_ITEMS.find((i) => i.id === pinnedIds[0]) || ALL_HUB_ITEMS.find((i) => i.id === 'gym')!;
@@ -313,14 +293,14 @@ export default function Layout({
       if (pathname === '/' || pathname === '') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
-        startTransition(() => { navigate('/'); });
+        navigate('/');
       }
     } else if (key === slot2Item.id) {
       prefetchRoute(slot2Item.route);
-      startTransition(() => { navigate(slot2Item.route); });
+      navigate(slot2Item.route);
     } else if (key === slot3Item.id) {
       prefetchRoute(slot3Item.route);
-      startTransition(() => { navigate(slot3Item.route); });
+      navigate(slot3Item.route);
     }
   }, [pathname, slot2Item.id, slot2Item.route, slot3Item.id, slot3Item.route, navigate]);
 
@@ -352,7 +332,7 @@ export default function Layout({
     }
     updateData({
       settings: {
-        ...(data?.settings || ({} as any)),
+        ...(effectiveSettings || ({} as any)),
         navPinned: [current[0], current[1]] as [string, string],
       },
     });
@@ -364,7 +344,7 @@ export default function Layout({
     triggerHaptic('success');
     updateData({
       settings: {
-        ...(data?.settings || ({} as any)),
+        ...(effectiveSettings || ({} as any)),
         navPinned: ['gym', 'nutrition'] as [string, string],
       },
     });
@@ -378,7 +358,7 @@ export default function Layout({
     current[0] = item.id;
     updateData({
       settings: {
-        ...(data?.settings || ({} as any)),
+        ...(effectiveSettings || ({} as any)),
         navPinned: [current[0], current[1]] as [string, string],
       },
     });
@@ -606,40 +586,16 @@ export default function Layout({
                 onCustomizeSlot={handleCustomizeSlot}
                 onAiClick={() => {
                   triggerHaptic('medium');
-                  startTransition(() => {
-                    if (pathname === '/ai' || pathname === '/chat') {
-                      navigate('/');
-                    } else {
-                      navigate('/ai');
-                    }
-                  });
+                  if (pathname === '/ai' || pathname === '/chat') {
+                    navigate('/');
+                  } else {
+                    navigate('/ai');
+                  }
                 }}
               />
             </div>
           </div>
         </>
-      )}
-
-      {/* ── Unified In-Line App Directory Modal (Lazy + mount-on-first-open) ── */}
-      {hasOpenedMore && (
-        <Suspense fallback={null}>
-          <MoreHubSheet
-            isOpen={moreOpen}
-            onClose={() => setMoreOpen(false)}
-            items={ALL_HUB_ITEMS}
-            data={data}
-            onSelect={(item) => {
-              const match = ALL_HUB_ITEMS.find((i) => i.id === item.id);
-              if (match) {
-                prefetchRoute(match.route);
-                startTransition(() => {
-                  navigate(match.route);
-                });
-              }
-            }}
-            onPinSlot={handlePinSlot}
-          />
-        </Suspense>
       )}
 
       {/* ── Home Tab Locked Notice Toast ── */}
@@ -660,54 +616,52 @@ export default function Layout({
         )}
       </AnimatePresence>
 
-      {/* ── Quick Slot Customizer Sheet (Lazy + mount-on-first-open) ── */}
+      {/* ── Quick Slot Customizer Sheet (Mount-on-first-open, 0ms open) ── */}
       {hasOpenedSlotCustom && (
-        <Suspense fallback={null}>
-          <SlotCustomizerSheet
-            isOpen={customizingSlotIndex !== null}
-            onClose={() => setCustomizingSlotIndex(null)}
-            slotIndex={customizingSlotIndex}
-            currentPinned={[slot2Item.id, slot3Item.id]}
-            onSelectSlotModule={handleSelectCustomSlotItem}
-            onResetDefaults={handleResetDefaults}
-          />
-        </Suspense>
+        <SlotCustomizerSheet
+          isOpen={customizingSlotIndex !== null}
+          onClose={() => setCustomizingSlotIndex(null)}
+          slotIndex={customizingSlotIndex}
+          currentPinned={[slot2Item.id, slot3Item.id]}
+          onSelectSlotModule={handleSelectCustomSlotItem}
+          onResetDefaults={handleResetDefaults}
+        />
       )}
 
       {/* ── Quick Add Action Sheet ── */}
       {hasOpenedQuickAdd && (
-        <Suspense fallback={null}>
-          <ActionSheet
-            isOpen={quickAddOpen}
-            onClose={() => setQuickAddOpen(false)}
-            title="Quick Actions"
-            options={quickAddOptions}
-          />
-        </Suspense>
+        <ActionSheet
+          isOpen={quickAddOpen}
+          onClose={() => setQuickAddOpen(false)}
+          title="Quick Actions"
+          options={quickAddOptions}
+        />
       )}
 
-      {/* ── Floating Calendar Quick Window ── */}
-      {hasOpenedCalendar && (
-        <Suspense fallback={null}>
-          <CalendarQuickPopup
-            isOpen={calendarPopupOpen}
-            onClose={() => setCalendarPopupOpen(false)}
-            data={data || ({} as any)}
-            updateData={updateData || (async () => ({} as any))}
-          />
-        </Suspense>
-      )}
-
-      {/* ── Ask LifeOS AI Assistant Modal ── */}
-      {hasOpenedAi && (
-        <Suspense fallback={null}>
-          <AskLifeOSModal
-            isOpen={aiSheetOpen}
-            onClose={() => setAiSheetOpen(false)}
-            data={data || ({} as any)}
-            updateData={updateData || (async () => ({} as any))}
-          />
-        </Suspense>
+      {/* ── Isolated Popup Data Bridge (never subscribes Layout chrome to full AppData) ── */}
+      {(hasOpenedMore || hasOpenedCalendar || hasOpenedAi) && (
+        <LayoutPopupBridge
+          hubItems={ALL_HUB_ITEMS}
+          moreOpen={moreOpen}
+          hasOpenedMore={hasOpenedMore}
+          onCloseMore={() => setMoreOpen(false)}
+          onSelectHubItem={(item) => {
+            const match = ALL_HUB_ITEMS.find((i) => i.id === item.id);
+            if (match) {
+              prefetchRoute(match.route);
+              startTransition(() => {
+                navigate(match.route);
+              });
+            }
+          }}
+          onPinSlot={handlePinSlot}
+          calendarOpen={calendarPopupOpen}
+          hasOpenedCalendar={hasOpenedCalendar}
+          onCloseCalendar={() => setCalendarPopupOpen(false)}
+          aiOpen={aiSheetOpen}
+          hasOpenedAi={hasOpenedAi}
+          onCloseAi={() => setAiSheetOpen(false)}
+        />
       )}
     </div>
   );

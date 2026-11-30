@@ -29,17 +29,16 @@ export const GlassPill = React.forwardRef<HTMLButtonElement, GlassPillProps>(({
       className={`
         relative inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium
         transition-[transform,opacity,background-color,color] duration-200 touch-manipulation select-none outline-none
-        border border-[var(--rim,rgba(255,255,255,0.10))]
         ${active 
-          ? 'bg-[var(--accent-soft,rgba(var(--accent-rgb),0.2))] text-[var(--accent-text,#38BDF8)] border-[var(--accent,rgba(59,130,246,0.5))] shadow-sm' 
-          : 'bg-[var(--glass-2)] hover:bg-[var(--glass-3)] text-primary hover:border-white/20'
+          ? 'bg-[var(--accent-soft,rgba(var(--accent-rgb),0.2))] text-[var(--accent-text,#38BDF8)] shadow-sm' 
+          : 'bg-[#1C1C22]/95 hover:bg-[#23232A] text-primary'
         }
         ${variant === 'glowing' ? 'shadow-[0_0_16px_rgba(var(--accent-rgb),0.3)]' : ''}
         ${className}
       `}
       style={{
-        backdropFilter: isLite ? 'none' : 'var(--glass-blur, blur(24px) saturate(140%))',
-        WebkitBackdropFilter: isLite ? 'none' : 'var(--glass-blur, blur(24px) saturate(140%))',
+        backdropFilter: 'none',
+        WebkitBackdropFilter: 'none',
         ...style,
       }}
       {...props}

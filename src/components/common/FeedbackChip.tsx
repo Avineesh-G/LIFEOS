@@ -45,7 +45,7 @@ export const FeedbackChip: React.FC<FeedbackChipProps> = ({
           transition={{ type: 'spring', stiffness: 460, damping: 28 }}
           className={`fixed bottom-20 left-1/2 -translate-x-1/2 z-[99999] pointer-events-none select-none ${className}`}
         >
-          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--md-surface-container-highest,#36343b)] text-[var(--md-on-surface,#ffffff)] border border-[var(--md-outline-variant)] shadow-xl backdrop-blur-md">
+          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--md-surface-container-highest,#28282E)] text-[var(--md-on-surface,#ffffff)] shadow-xl">
             <span className="w-5 h-5 rounded-full bg-[var(--md-primary)] text-[var(--md-on-primary)] flex items-center justify-center shrink-0 shadow-xs">
               {displayIcon}
             </span>

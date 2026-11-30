@@ -9,8 +9,6 @@ import {
   Button,
   Badge,
   Stepper,
-  Sheet,
-  TextField,
   EmptyState,
   Play,
   Pause,
@@ -22,7 +20,6 @@ import {
   Flame,
   HourglassMedium,
   NotePencil,
-  RocketLaunch,
   Brain,
   SpinnerGap,
 } from '../ui';
@@ -35,6 +32,9 @@ import {
   cancelFocusCompleteNotification,
 } from '../utils/notifications';
 import { useFocusTimer, FOCUS_PRESETS } from '../hooks/useFocusTimer';
+import FocusTimerRing from '../features/focus/components/FocusTimerRing';
+import FocusTargetSheet from '../features/focus/sheets/FocusTargetSheet';
+import FocusNoteSheet from '../features/focus/sheets/FocusNoteSheet';
 import { FocusCompleteSheet } from '../components/focus/FocusCompleteSheet';
 
 interface FocusProps {
@@ -42,23 +42,17 @@ interface FocusProps {
   updateData: (partial: Partial<AppData>) => Promise<AppData>;
 }
 
-function formatCountdown(ms: number): string {
-  const totalSec = Math.max(0, Math.ceil(ms / 1000));
-  const mins = Math.floor(totalSec / 60);
-  const secs = totalSec % 60;
-  return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-}
-
 export default function Focus({ data, updateData }: FocusProps) {
   const [targetSheetOpen, setTargetSheetOpen] = useState(false);
+  const [hasOpenedTarget, setHasOpenedTarget] = useState(false);
   const [noteSheetOpen, setNoteSheetOpen] = useState(false);
-  const [customTargetInput, setCustomTargetInput] = useState('');
-  const [quickNoteInput, setQuickNoteInput] = useState('');
-  const [markDistraction, setMarkDistraction] = useState(false);
+  const [hasOpenedNote, setHasOpenedNote] = useState(false);
+  const [hasCompletedOnce, setHasCompletedOnce] = useState(false);
   const [aiPicking, setAiPicking] = useState(false);
   const [aiPickReason, setAiPickReason] = useState<string | null>(null);
 
-  const handleTimerZero = useCallback((phase: 'focus' | 'break', label: string, mins: number) => {
+  // ── Section 1: Timer Hook & Native Notification Sync ──────────────────────
+  const handleTimerZero = useCallback(() => {
     triggerHaptic('success');
     cancelStudyTimerNotification().catch(() => {});
     cancelFocusCompleteNotification().catch(() => {});
@@ -67,17 +61,15 @@ export default function Focus({ data, updateData }: FocusProps) {
         navigator.vibrate([120, 80, 120]);
       } catch {}
     }
-    if (phase === 'focus' && typeof document !== 'undefined' && document.visibilityState === 'visible') {
-      // Visual completion sheet auto-appears via state.status === 'completed'
-      void label;
-      void mins;
-    }
   }, []);
 
   const timer = useFocusTimer({ onTimerReachedZero: handleTimerZero });
-  const { state, remainingMs, progressRatio } = timer;
+  const { state } = timer;
 
-  // Sync ongoing native notification when status or target changes
+  useEffect(() => {
+    if (state.status === 'completed') setHasCompletedOnce(true);
+  }, [state.status]);
+
   useEffect(() => {
     if (state.status === 'running' && state.targetEndMs) {
       const secsLeft = Math.max(1, Math.round((state.targetEndMs - Date.now()) / 1000));
@@ -105,6 +97,7 @@ export default function Focus({ data, updateData }: FocusProps) {
     }
   }, [state.status, state.targetEndMs, state.phase, state.targetLabel, state.pausedRemainingMs]);
 
+  // ── Section 2: Derived Targets & Daily Stats ──────────────────────────────
   const todayStr = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
   const todayDayShort = useMemo(() => format(new Date(), 'EEE'), []);
 
@@ -162,6 +155,7 @@ export default function Focus({ data, updateData }: FocusProps) {
     [state.mode]
   );
 
+  // ── Section 3: Session Completion Persistence ─────────────────────────────
   const handleSaveCompletedSession = async ({
     notes,
     markTaskComplete,
@@ -205,10 +199,16 @@ export default function Focus({ data, updateData }: FocusProps) {
     }
   };
 
-  // Ring geometry
-  const radius = 104;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference * (1 - progressRatio);
+  const openTargetSheet = useCallback(() => {
+    setHasOpenedTarget(true);
+    setTargetSheetOpen(true);
+  }, []);
+
+  const openNoteSheet = useCallback(() => {
+    setHasOpenedNote(true);
+    setNoteSheetOpen(true);
+  }, []);
+
   const accentText = 'var(--app-accent-text, #D29B7E)';
 
   return (
@@ -216,15 +216,10 @@ export default function Focus({ data, updateData }: FocusProps) {
       <LargeTitleHeader
         title="Focus Studio"
         subtitle="Timed deep work synced to Tasks & History"
-        actions={
-          <Badge
-            count={`${stats.todayMinutes}m`}
-            label="Today"
-          />
-        }
+        actions={<Badge count={`${stats.todayMinutes}m`} label="Today" />}
       />
 
-      {/* ── Hero Liquid Glass Timer Stage ── */}
+      {/* ── Section 4: Hero Liquid Glass Timer Stage ─────────────────────── */}
       <section className="mt-2 p-5 rounded-[28px] liquid-glass space-y-5">
         <Segmented
           value={state.mode}
@@ -237,57 +232,17 @@ export default function Focus({ data, updateData }: FocusProps) {
           }))}
         />
 
-        {/* Circular Progress Ring & Tabular Countdown */}
-        <div className="relative flex flex-col items-center justify-center py-2">
-          <div className="relative w-[240px] h-[240px] flex items-center justify-center">
-            <svg className="w-full h-full -rotate-90" viewBox="0 0 240 240" aria-hidden="true">
-              <circle
-                cx="120"
-                cy="120"
-                r={radius}
-                fill="none"
-                stroke="rgba(255, 255, 255, 0.08)"
-                strokeWidth="10"
-              />
-              <circle
-                cx="120"
-                cy="120"
-                r={radius}
-                fill="none"
-                stroke={accentText}
-                strokeWidth="10"
-                strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={strokeDashoffset}
-              />
-            </svg>
+        <FocusTimerRing
+          status={state.status}
+          phase={state.phase}
+          totalMs={state.totalMs}
+          targetEndMs={state.targetEndMs}
+          pausedRemainingMs={state.pausedRemainingMs}
+          targetLabel={state.targetLabel}
+          accentText={accentText}
+          onOpenTargetPicker={openTargetSheet}
+        />
 
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
-              <span
-                className="text-[11px] font-bold uppercase tracking-[0.14em]"
-                style={{ color: accentText }}
-              >
-                {state.phase === 'break' ? 'Recovery Break' : state.status === 'paused' ? 'Paused' : 'Deep Focus'}
-              </span>
-              <div className="text-value-hero text-white mt-1 tabular-nums">
-                {formatCountdown(remainingMs)}
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic('selection');
-                  setTargetSheetOpen(true);
-                }}
-                className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.1] max-w-[180px] transition-colors"
-              >
-                <Target size={13} weight="duotone" style={{ color: accentText }} className="shrink-0" />
-                <span className="text-xs font-medium text-white truncate">{state.targetLabel}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Custom Duration Stepper when Custom mode & idle */}
         {state.mode === 'custom' && state.status === 'idle' && (
           <div className="flex flex-col items-center gap-1.5">
             <span className="text-label">Custom Block Length</span>
@@ -319,12 +274,7 @@ export default function Focus({ data, updateData }: FocusProps) {
               >
                 Start Focus
               </Button>
-              <Button
-                variant="glass"
-                size="lg"
-                icon={<Target size={18} weight="duotone" />}
-                onClick={() => setTargetSheetOpen(true)}
-              >
+              <Button variant="glass" size="lg" icon={<Target size={18} weight="duotone" />} onClick={openTargetSheet}>
                 Link
               </Button>
               <Button
@@ -380,12 +330,7 @@ export default function Focus({ data, updateData }: FocusProps) {
               >
                 +5m
               </Button>
-              <Button
-                variant="glass"
-                size="md"
-                icon={<NotePencil size={16} weight="duotone" />}
-                onClick={() => setNoteSheetOpen(true)}
-              >
+              <Button variant="glass" size="md" icon={<NotePencil size={16} weight="duotone" />} onClick={openNoteSheet}>
                 Note
               </Button>
               <Button
@@ -453,7 +398,7 @@ export default function Focus({ data, updateData }: FocusProps) {
         )}
       </section>
 
-      {/* ── Daily Output Metrics ── */}
+      {/* ── Section 5: Daily Output Metrics ──────────────────────────────── */}
       <div className="grid grid-cols-3 gap-2.5 mt-4">
         <div className="p-3.5 rounded-[22px] glow-card">
           <span className="text-sub flex items-center gap-1">
@@ -478,7 +423,7 @@ export default function Focus({ data, updateData }: FocusProps) {
         </div>
       </div>
 
-      {/* ── Quick Focus Targets from Tasks & Timetable ── */}
+      {/* ── Section 6: Quick Focus Targets ───────────────────────────────── */}
       {(pendingTasks.length > 0 || todaySubjects.length > 0) && state.status === 'idle' && (
         <div className="mt-5 space-y-2">
           <span className="text-section-header px-2 block">Quick Anchor from Today</span>
@@ -525,7 +470,7 @@ export default function Focus({ data, updateData }: FocusProps) {
         </div>
       )}
 
-      {/* ── Recent Focus Log ── */}
+      {/* ── Section 7: Recent Focus Log ──────────────────────────────────── */}
       <div className="mt-6">
         {stats.recentSessions.length === 0 ? (
           <EmptyState
@@ -558,158 +503,41 @@ export default function Focus({ data, updateData }: FocusProps) {
         )}
       </div>
 
-      {/* ── Target Picker Sheet ── */}
-      <Sheet
-        isOpen={targetSheetOpen}
-        onClose={() => setTargetSheetOpen(false)}
-        detent="half"
-        title="Link Task or Subject"
-      >
-        <div className="space-y-4">
-          <div className="flex gap-2">
-            <TextField
-              placeholder="Custom focus topic..."
-              value={customTargetInput}
-              onChange={(e) => setCustomTargetInput(e.target.value)}
-              onClear={() => setCustomTargetInput('')}
-            />
-            <Button
-              variant="prominent"
-              onClick={() => {
-                if (customTargetInput.trim()) {
-                  timer.setTarget(customTargetInput.trim(), undefined);
-                  setCustomTargetInput('');
-                  setTargetSheetOpen(false);
-                }
-              }}
-            >
-              Set
-            </Button>
-          </div>
+      {/* ── Section 8: Focus Sheets (Mount-on-First-Open, 0ms open) ───────────── */}
+      {hasOpenedTarget && (
+        <FocusTargetSheet
+          isOpen={targetSheetOpen}
+          onClose={() => setTargetSheetOpen(false)}
+          pendingTasks={pendingTasks}
+          projects={data.projects || []}
+          todaySubjects={todaySubjects}
+          onSelectTarget={(label, taskId, projId) => timer.setTarget(label, taskId, projId)}
+        />
+      )}
 
-          {pendingTasks.length > 0 && (
-            <GroupedList header="PENDING TO-DO TASKS">
-              {pendingTasks.map((task, idx) => (
-                <ListRow
-                  key={task.id}
-                  icon={<CheckCircle size={18} weight="duotone" />}
-                  title={task.text}
-                  subtitle={task.subtask || task.date}
-                  onClick={() => {
-                    timer.setTarget(task.text, task.id, undefined);
-                    setTargetSheetOpen(false);
-                  }}
-                  showSeparator={idx < pendingTasks.length - 1}
-                />
-              ))}
-            </GroupedList>
-          )}
+      {hasOpenedNote && (
+        <FocusNoteSheet
+          isOpen={noteSheetOpen}
+          onClose={() => setNoteSheetOpen(false)}
+          accentText={accentText}
+          onSaveNote={timer.addQuickNote}
+        />
+      )}
 
-          {(data.projects || []).filter((p) => p.status === 'active').length > 0 && (
-            <GroupedList header="ACTIVE PROJECTS">
-              {(data.projects || [])
-                .filter((p) => p.status === 'active')
-                .slice(0, 10)
-                .map((proj, idx, arr) => {
-                  const nextMs = proj.milestones.find((m) => !m.completed);
-                  const label = nextMs ? `${proj.title} — ${nextMs.title}` : proj.title;
-                  return (
-                    <ListRow
-                      key={proj.id}
-                      icon={<RocketLaunch size={18} weight="duotone" />}
-                      title={proj.title}
-                      subtitle={nextMs ? `Next: ${nextMs.title}` : `${proj.milestones.length} milestones`}
-                      onClick={() => {
-                        timer.setTarget(label, undefined, proj.id);
-                        setTargetSheetOpen(false);
-                      }}
-                      showSeparator={idx < arr.length - 1}
-                    />
-                  );
-                })}
-            </GroupedList>
-          )}
-
-          {todaySubjects.length > 0 && (
-            <GroupedList header="TIMETABLE SUBJECTS">
-              {todaySubjects.map((subj, idx) => (
-                <ListRow
-                  key={subj}
-                  icon={<Clock size={18} weight="duotone" />}
-                  title={subj}
-                  onClick={() => {
-                    timer.setTarget(subj, undefined);
-                    setTargetSheetOpen(false);
-                  }}
-                  showSeparator={idx < todaySubjects.length - 1}
-                />
-              ))}
-            </GroupedList>
-          )}
-        </div>
-      </Sheet>
-
-      {/* ── Distraction / Thought Capture Sheet ── */}
-      <Sheet
-        isOpen={noteSheetOpen}
-        onClose={() => setNoteSheetOpen(false)}
-        detent="half"
-        title="Capture Thought Without Breaking Flow"
-      >
-        <div className="space-y-4 py-1">
-          <TextField
-            label="Quick note or parked idea"
-            placeholder="e.g., Check assignment submission format after block"
-            value={quickNoteInput}
-            onChange={(e) => setQuickNoteInput(e.target.value)}
-            onClear={() => setQuickNoteInput('')}
-          />
-          <div className="flex items-center justify-between p-3 rounded-2xl glow-card">
-            <span className="text-sm text-white font-medium">Log as distraction interruption</span>
-            <button
-              type="button"
-              onClick={() => setMarkDistraction((v) => !v)}
-              className="px-3 py-1 rounded-full text-xs font-bold"
-              style={{
-                background: markDistraction
-                  ? 'color-mix(in srgb, var(--app-accent-text, #D29B7E) 22%, #1C1C22)'
-                  : 'rgba(255,255,255,0.06)',
-                color: markDistraction ? accentText : 'rgba(240,240,245,0.7)',
-              }}
-            >
-              {markDistraction ? 'Counted' : 'Note Only'}
-            </button>
-          </div>
-          <Button
-            variant="prominent"
-            className="w-full"
-            onClick={() => {
-              if (quickNoteInput.trim()) {
-                timer.addQuickNote(quickNoteInput, markDistraction);
-                setQuickNoteInput('');
-                setMarkDistraction(false);
-                setNoteSheetOpen(false);
-              }
-            }}
-          >
-            Save Note & Stay Focused
-          </Button>
-        </div>
-      </Sheet>
-
-      {/* ── Session Completion Sheet ── */}
-      <FocusCompleteSheet
-        isOpen={state.status === 'completed'}
-        onClose={() => timer.resetToFocusIdle(false)}
-        phase={state.phase}
-        targetLabel={state.targetLabel}
-        durationMinutes={state.lastCompletedMinutes || currentPreset.focusMinutes}
-        hasLinkedTask={Boolean(state.linkedTaskId)}
-        initialNotes={state.quickNotes}
-        breakMinutes={currentPreset.breakMinutes}
-        onSaveFocus={handleSaveCompletedSession}
-        onDiscard={() => timer.resetToFocusIdle(false)}
-      />
+      {hasCompletedOnce && (
+        <FocusCompleteSheet
+          isOpen={state.status === 'completed'}
+          onClose={() => timer.resetToFocusIdle(false)}
+          phase={state.phase}
+          targetLabel={state.targetLabel}
+          durationMinutes={state.lastCompletedMinutes || currentPreset.focusMinutes}
+          hasLinkedTask={Boolean(state.linkedTaskId)}
+          initialNotes={state.quickNotes}
+          breakMinutes={currentPreset.breakMinutes}
+          onSaveFocus={handleSaveCompletedSession}
+          onDiscard={() => timer.resetToFocusIdle(false)}
+        />
+      )}
     </div>
   );
 }

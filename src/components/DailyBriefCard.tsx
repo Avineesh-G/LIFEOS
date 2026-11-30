@@ -50,17 +50,13 @@ export default function DailyBriefCard({ data }: DailyBriefCardProps) {
     const { actionRoute } = brief.recommendation;
 
     if (actionRoute) {
-      React.startTransition(() => {
-        navigate(actionRoute);
-      });
+      navigate(actionRoute);
     }
   }, [brief.recommendation, navigate]);
 
   const handleAction = useCallback((route: string) => {
     triggerHaptic('light');
-    React.startTransition(() => {
-      navigate(route);
-    });
+    navigate(route);
   }, [navigate]);
 
   // Helper to get module icon
@@ -104,7 +100,7 @@ export default function DailyBriefCard({ data }: DailyBriefCardProps) {
             </span>
           ) : brief.timeWindow.type === 'in_progress' ? (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-tag font-bold tracking-wide bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--app-accent-text)] animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--app-accent-text)]" />
               <span>In Session</span>
             </span>
           ) : (
@@ -239,9 +235,7 @@ export default function DailyBriefCard({ data }: DailyBriefCardProps) {
             onClick={() => {
               if (brief.attention?.actionRoute) {
                 triggerHaptic('light');
-                React.startTransition(() => {
-                  navigate(brief.attention!.actionRoute!);
-                });
+                navigate(brief.attention!.actionRoute!);
               }
             }}
             className="flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-[18px] bg-[var(--md-error-container)]/25 border border-[var(--md-error-container)]/50 text-[var(--md-on-surface)] cursor-pointer active:scale-[0.99] transition-transform"

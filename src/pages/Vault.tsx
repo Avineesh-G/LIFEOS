@@ -18,7 +18,6 @@ import {
   ArrowSquareOut,
   Trash,
   PencilSimple,
-  ArrowClockwise,
   Sparkle,
   User,
   WarningCircle,
@@ -40,15 +39,15 @@ import {
   encryptPassword,
   decryptPassword,
   generateSecurePassword,
-  evaluatePasswordStrength,
-  GeneratorOptions
+  GeneratorOptions,
 } from '../utils/cryptoVault';
 import { SearchPill } from '../ui/navigation/SearchPill';
 import { Button } from '../ui/controls/Button';
-import { Sheet } from '../ui/feedback/Sheet';
-import { TextField } from '../ui/controls/TextField';
 import { EmptyState } from '../ui/feedback/EmptyState';
 import type { AppData, VaultItem, VaultCategory, VaultConfig } from '../types';
+
+import VaultCredentialSheet from '../features/vault/sheets/VaultCredentialSheet';
+import VaultGeneratorSheet from '../features/vault/sheets/VaultGeneratorSheet';
 
 interface VaultProps {
   data: AppData;
@@ -92,6 +91,7 @@ export default function Vault({ data, updateData }: VaultProps) {
 
   // Add / Edit Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [hasOpenedCredentialModal, setHasOpenedCredentialModal] = useState(false);
   const [editingItem, setEditingItem] = useState<VaultItem | null>(null);
   const [modalForm, setModalForm] = useState({
     title: '',
@@ -101,10 +101,10 @@ export default function Vault({ data, updateData }: VaultProps) {
     websiteUrl: '',
     notes: '',
   });
-  const [showModalPassword, setShowModalPassword] = useState(false);
 
   // Generator Modal state
   const [isGenModalOpen, setIsGenModalOpen] = useState(false);
+  const [hasOpenedGenModal, setHasOpenedGenModal] = useState(false);
   const [genOptions, setGenOptions] = useState<GeneratorOptions>({
     length: 16,
     includeUppercase: true,
@@ -323,7 +323,7 @@ export default function Vault({ data, updateData }: VaultProps) {
       websiteUrl: '',
       notes: '',
     });
-    setShowModalPassword(false);
+    setHasOpenedCredentialModal(true);
     setIsModalOpen(true);
   };
 
@@ -347,7 +347,7 @@ export default function Vault({ data, updateData }: VaultProps) {
       websiteUrl: item.websiteUrl || '',
       notes: item.notes || '',
     });
-    setShowModalPassword(false);
+    setHasOpenedCredentialModal(true);
     setIsModalOpen(true);
   };
 
@@ -438,6 +438,7 @@ export default function Vault({ data, updateData }: VaultProps) {
     lastActiveRef.current = Date.now();
     const pw = generateSecurePassword(genOptions);
     setGeneratedPassword(pw);
+    setHasOpenedGenModal(true);
     setIsGenModalOpen(true);
   };
 
@@ -452,15 +453,6 @@ export default function Vault({ data, updateData }: VaultProps) {
     setModalForm((prev) => ({ ...prev, password: generatedPassword }));
     setIsGenModalOpen(false);
   };
-
-  const modalPasswordStrength = useMemo(
-    () => evaluatePasswordStrength(modalForm.password),
-    [modalForm.password]
-  );
-  const genPasswordStrength = useMemo(
-    () => evaluatePasswordStrength(generatedPassword),
-    [generatedPassword]
-  );
 
   // ── Locked State View ─────────────────────────────────────────────────────
   if (!isUnlocked) {
@@ -797,224 +789,38 @@ export default function Vault({ data, updateData }: VaultProps) {
         )}
       </div>
 
-      {/* ── Add / Edit Sheet ── */}
-      <Sheet
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title={editingItem ? 'Edit Credential' : 'New Password'}
-      >
-        <form onSubmit={handleSaveCredential} className="space-y-4">
-          <TextField
-            label="Service / Account Name"
-            value={modalForm.title}
-            onChange={(e) => setModalForm({ ...modalForm, title: e.target.value })}
-            placeholder="e.g. GitHub, Student Portal, Netflix"
-            required
-          />
+      {/* ── Vault Credential & Generator Sheets (Mount-on-First-Open, 0ms open) ── */}
+      {hasOpenedCredentialModal && (
+        <VaultCredentialSheet
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          editingItem={editingItem}
+          categoryConfig={CATEGORY_CONFIG}
+          modalForm={modalForm}
+          onChangeForm={setModalForm}
+          onOpenGenerator={handleOpenGenerator}
+          onSubmit={handleSaveCredential}
+        />
+      )}
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[#8E8E93]">Category</label>
-            <div className="grid grid-cols-3 gap-1.5">
-              {(Object.keys(CATEGORY_CONFIG) as VaultCategory[]).map((cat) => {
-                const c = CATEGORY_CONFIG[cat];
-                const active = modalForm.category === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic('light');
-                      setModalForm({ ...modalForm, category: cat });
-                    }}
-                    className={`flex items-center justify-center gap-1.5 p-2.5 rounded-xl text-xs font-semibold transition-[transform,opacity,background-color,color] ${
-                      active
-                        ? 'bg-[#8E7CFF] text-white shadow-sm'
-                        : 'glass-flat text-[#8E8E93]'
-                    }`}
-                  >
-                    <c.icon size={14} className={active ? 'text-white' : c.color} />
-                    <span className="truncate">{c.shortLabel}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <TextField
-            label="Username / Email"
-            value={modalForm.usernameOrEmail}
-            onChange={(e) => setModalForm({ ...modalForm, usernameOrEmail: e.target.value })}
-            placeholder="e.g. user@email.com"
-          />
-
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-[#8E8E93]">Password</label>
-              <button
-                type="button"
-                onClick={handleOpenGenerator}
-                className="text-xs font-semibold text-[#8E7CFF] flex items-center gap-1"
-              >
-                <Sparkle size={12} />
-                <span>Generate</span>
-              </button>
-            </div>
-            <div className="relative">
-              <input
-                type={showModalPassword ? 'text' : 'password'}
-                required
-                value={modalForm.password}
-                onChange={(e) => setModalForm({ ...modalForm, password: e.target.value })}
-                placeholder="••••••••••••"
-                className="w-full glass-flat rounded-xl px-3 py-2.5 pr-10 text-sm font-mono text-white focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => setShowModalPassword(!showModalPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8E8E93] hover:text-white"
-              >
-                {showModalPassword ? <EyeSlash size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
-
-            {modalForm.password && (
-              <div className="flex items-center justify-between text-[11px] pt-1">
-                <span className="text-[#8E8E93]">Strength</span>
-                <span className={`font-semibold ${modalPasswordStrength.color.split(' ')[0]}`}>
-                  {modalPasswordStrength.label}
-                </span>
-              </div>
-            )}
-          </div>
-
-          <TextField
-            label="Website URL (optional)"
-            value={modalForm.websiteUrl}
-            onChange={(e) => setModalForm({ ...modalForm, websiteUrl: e.target.value })}
-            placeholder="e.g. github.com"
-          />
-
-          <TextField
-            label="Private Notes (optional)"
-            value={modalForm.notes}
-            onChange={(e) => setModalForm({ ...modalForm, notes: e.target.value })}
-            placeholder="Recovery codes, security hints..."
-          />
-
-          <div className="flex items-center justify-end gap-2 pt-2">
-            <Button variant="glass" onClick={() => setIsModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant="prominent" tint="#8E7CFF" type="submit">
-              {editingItem ? 'Update' : 'Save Encrypted'}
-            </Button>
-          </div>
-        </form>
-      </Sheet>
-
-      {/* ── Password Generator Sheet ── */}
-      <Sheet
-        isOpen={isGenModalOpen}
-        onClose={() => setIsGenModalOpen(false)}
-        title="Password Generator"
-      >
-        <div className="space-y-4">
-          <div className="p-3.5 rounded-xl glass-card space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-sm font-bold text-white break-all select-all">
-                {generatedPassword}
-              </span>
-              <button
-                onClick={handleRegeneratePassword}
-                className="p-2 rounded-lg text-[#8E8E93] hover:text-white hover:bg-white/10"
-                title="Regenerate"
-              >
-                <ArrowClockwise size={16} />
-              </button>
-            </div>
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="text-[#8E8E93]">Strength</span>
-              <span className={`font-semibold ${genPasswordStrength.color.split(' ')[0]}`}>
-                {genPasswordStrength.label}
-              </span>
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs font-semibold text-[#8E8E93]">
-              <span>Length</span>
-              <span className="text-white font-mono">{genOptions.length} chars</span>
-            </div>
-            <input
-              type="range"
-              min="8"
-              max="32"
-              value={genOptions.length}
-              onChange={(e) => {
-                const l = Number(e.target.value);
-                const updated = { ...genOptions, length: l };
-                setGenOptions(updated);
-                setGeneratedPassword(generateSecurePassword(updated));
-              }}
-              className="w-full accent-[#8E7CFF] cursor-pointer"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            {[
-              { key: 'includeUppercase', label: 'A-Z Uppercase' },
-              { key: 'includeLowercase', label: 'a-z Lowercase' },
-              { key: 'includeNumbers', label: '0-9 Numbers' },
-              { key: 'includeSymbols', label: '!@#$ Symbols' },
-            ].map(({ key, label }) => {
-              const active = genOptions[key as keyof GeneratorOptions] as boolean;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic('light');
-                    const updated = { ...genOptions, [key]: !active };
-                    setGenOptions(updated);
-                    setGeneratedPassword(generateSecurePassword(updated));
-                  }}
-                  className={`p-2.5 rounded-xl text-xs font-semibold transition-[transform,opacity,background-color,color] flex items-center justify-between ${
-                    active
-                      ? 'bg-[#8E7CFF]/20 text-[#8E7CFF]'
-                      : 'glass-flat text-[#8E8E93]'
-                  }`}
-                >
-                  <span>{label}</span>
-                  {active && <Check size={12} weight="bold" />}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-2 pt-2">
-            <Button
-              variant="glass"
-              className="flex-1"
-              onClick={async () => {
-                triggerHaptic('light');
-                await navigator.clipboard.writeText(generatedPassword);
-                setToastMessage('Password copied to clipboard');
-                setIsGenModalOpen(false);
-              }}
-            >
-              Copy Only
-            </Button>
-            <Button
-              variant="prominent"
-              tint="#8E7CFF"
-              className="flex-1"
-              onClick={handleUseGeneratedPassword}
-            >
-              Use Password
-            </Button>
-          </div>
-        </div>
-      </Sheet>
+      {hasOpenedGenModal && (
+        <VaultGeneratorSheet
+          isOpen={isGenModalOpen}
+          onClose={() => setIsGenModalOpen(false)}
+          generatedPassword={generatedPassword}
+          genOptions={genOptions}
+          onChangeOptions={setGenOptions}
+          onChangePassword={setGeneratedPassword}
+          onRegenerate={handleRegeneratePassword}
+          onCopyOnly={async () => {
+            triggerHaptic('light');
+            await navigator.clipboard.writeText(generatedPassword);
+            setToastMessage('Password copied to clipboard');
+            setIsGenModalOpen(false);
+          }}
+          onUsePassword={handleUseGeneratedPassword}
+        />
+      )}
     </div>
   );
 }

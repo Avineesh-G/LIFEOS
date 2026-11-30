@@ -67,9 +67,7 @@ export default function ShoppingLists({ data, updateData }: ShoppingListsProps) 
     await updateData({ shoppingLists: updated });
     setShowNewModal(false);
     setNewListName('');
-    React.startTransition(() => {
-      navigate(`/shopping/${newList.id}`);
-    });
+    navigate(`/shopping/${newList.id}`);
   };
 
   const handleCreateFromTemplate = async (template: ShoppingList, customName?: string) => {
@@ -85,9 +83,7 @@ export default function ShoppingLists({ data, updateData }: ShoppingListsProps) 
       message: newList.name,
       section: 'shopping',
     });
-    React.startTransition(() => {
-      navigate(`/shopping/${newList.id}`);
-    });
+    navigate(`/shopping/${newList.id}`);
   };
 
   const handleCreateStarterTemplate = async (starter: typeof STARTER_TEMPLATES[0]) => {
@@ -100,9 +96,7 @@ export default function ShoppingLists({ data, updateData }: ShoppingListsProps) 
       message: newList.name,
       section: 'shopping',
     });
-    React.startTransition(() => {
-      navigate(`/shopping/${newList.id}`);
-    });
+    navigate(`/shopping/${newList.id}`);
   };
 
   const handleDeleteList = async (list: ShoppingList) => {
@@ -199,9 +193,7 @@ export default function ShoppingLists({ data, updateData }: ShoppingListsProps) 
                     key={list.id}
                     onClick={() => {
                       triggerHaptic('nav');
-                      React.startTransition(() => {
-                        navigate(`/shopping/${list.id}`);
-                      });
+                      navigate(`/shopping/${list.id}`);
                     }}
                     className="p-4 rounded-2xl glass-card cursor-pointer transition-[transform,opacity,background-color,color] select-none hover:bg-white/[0.08] active:scale-[0.98]"
                   >

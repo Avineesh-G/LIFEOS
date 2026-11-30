@@ -21,21 +21,31 @@ export type HapticLevel = 'off' | 'light' | 'medium' | 'heavy';
 let audioCtx: AudioContext | null = null;
 let lastHapticTime = 0;
 let lastHapticType: string = '';
+let cachedHapticLevel: HapticLevel | null = null;
+let cachedHapticIntensity: number | null = null;
+let pendingHapticTimer: ReturnType<typeof setTimeout> | null = null;
 
 export function getHapticLevel(): HapticLevel {
   if (typeof window === 'undefined') return 'medium';
+  if (cachedHapticLevel !== null) return cachedHapticLevel;
   try {
     const saved = localStorage.getItem('lifeos_haptics_level');
     if (saved === 'off' || saved === 'light' || saved === 'medium' || saved === 'heavy') {
+      cachedHapticLevel = saved;
       return saved;
     }
     // Backward compatibility for 'high'
-    if (saved === 'high') return 'heavy';
+    if (saved === 'high') {
+      cachedHapticLevel = 'heavy';
+      return 'heavy';
+    }
   } catch {}
+  cachedHapticLevel = 'medium';
   return 'medium';
 }
 
 export function setHapticLevel(level: HapticLevel) {
+  cachedHapticLevel = level;
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem('lifeos_haptics_level', level);
@@ -44,18 +54,22 @@ export function setHapticLevel(level: HapticLevel) {
 
 export function getHapticIntensity(): number {
   if (typeof window === 'undefined') return 50;
+  if (cachedHapticIntensity !== null) return cachedHapticIntensity;
   try {
     const saved = localStorage.getItem('lifeos_haptics_intensity');
     if (saved !== null) {
       const num = parseInt(saved, 10);
-      if (!isNaN(num) && num >= 0 && num <= 100) return num;
+      if (!isNaN(num) && num >= 0 && num <= 100) {
+        cachedHapticIntensity = num;
+        return num;
+      }
     }
     const level = getHapticLevel();
-    if (level === 'off') return 0;
-    if (level === 'light') return 25;
-    if (level === 'medium') return 50;
-    if (level === 'heavy') return 80;
+    const fallback = level === 'off' ? 0 : level === 'light' ? 25 : level === 'heavy' ? 80 : 50;
+    cachedHapticIntensity = fallback;
+    return fallback;
   } catch {}
+  cachedHapticIntensity = 50;
   return 50;
 }
 
@@ -63,6 +77,7 @@ export function setHapticIntensity(intensity: number) {
   if (typeof window === 'undefined') return;
   try {
     const clamped = Math.max(0, Math.min(100, intensity));
+    cachedHapticIntensity = clamped;
     localStorage.setItem('lifeos_haptics_intensity', String(clamped));
     if (clamped === 0) {
       setHapticLevel('off');
@@ -82,14 +97,9 @@ export function setHapticIntensity(intensity: number) {
  */
 function playSyntheticHapticAudio(type: HapticType, volumeMultiplier = 1.0) {
   try {
-    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioContextClass) return;
-    if (!audioCtx) {
-      audioCtx = new AudioContextClass();
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
+    // Only synthesize WebAudio click if AudioContext is already initialized (never spin up
+    // a cold audio rendering thread during interactive route transitions or button taps).
+    if (!audioCtx || audioCtx.state === 'suspended') return;
 
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
@@ -137,26 +147,7 @@ const CRISP_WEB_PULSES: Record<string, number | number[]> = {
   ai: [8, 35, 14],
 };
 
-/**
- * Central trigger for crisp, tactile, hardware-aligned haptic feedback across LifeOS.
- */
-export function triggerHaptic(pattern: HapticType = 'medium') {
-  if (typeof window === 'undefined') return;
-
-  const level = getHapticLevel();
-  if (level === 'off') return;
-
-  const patternStr = typeof pattern === 'string' ? pattern : 'custom';
-  const now = Date.now();
-
-  // Tight debounce for selection ticks (e.g. dragging the navbar droplet), 30ms for button taps
-  const minInterval = patternStr === 'selection' ? 18 : 30;
-  if (now - lastHapticTime < minInterval && lastHapticType === patternStr) {
-    return;
-  }
-  lastHapticTime = now;
-  lastHapticType = patternStr;
-
+function dispatchHapticHardware(pattern: HapticType, level: HapticLevel) {
   // 1. Android & iOS Hardware Linear Actuator (Taptic Engine / LRA) via Capacitor Bridge
   if (Capacitor.isNativePlatform()) {
     try {
@@ -254,6 +245,37 @@ export function triggerHaptic(pattern: HapticType = 'medium') {
   if (typeof pattern === 'string') {
     playSyntheticHapticAudio(pattern);
   }
+}
+
+/**
+ * Central trigger for crisp, tactile, hardware-aligned haptic feedback across LifeOS.
+ * Non-blocking: defers WebAudio/Vibration/Bridge work out of the tap event frame so
+ * UI navigation & state transitions commit first with zero tap latency.
+ */
+export function triggerHaptic(pattern: HapticType = 'medium') {
+  if (typeof window === 'undefined') return;
+
+  const level = getHapticLevel();
+  if (level === 'off') return;
+
+  const patternStr = typeof pattern === 'string' ? pattern : 'custom';
+  const now = Date.now();
+
+  // Tight debounce for selection ticks (e.g. dragging the navbar droplet), 30ms for button taps
+  const minInterval = patternStr === 'selection' ? 18 : 30;
+  if (now - lastHapticTime < minInterval && lastHapticType === patternStr) {
+    return;
+  }
+  lastHapticTime = now;
+  lastHapticType = patternStr;
+
+  if (pendingHapticTimer !== null) {
+    clearTimeout(pendingHapticTimer);
+  }
+  pendingHapticTimer = setTimeout(() => {
+    pendingHapticTimer = null;
+    dispatchHapticHardware(pattern, level);
+  }, 0);
 }
 
 /**

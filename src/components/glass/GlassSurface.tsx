@@ -50,15 +50,6 @@ export const GlassSurface = React.forwardRef<HTMLDivElement, GlassSurfaceProps>(
       }}
       {...props}
     >
-      {/* Subtle iOS Water Meniscus + Light Single-Hue Ambient Sheen */}
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-10 opacity-45"
-        style={{
-          background:
-            'radial-gradient(ellipse 90% 100% at 50% 0%, rgba(255,255,255,0.14) 0%, color-mix(in srgb, var(--tile-accent, var(--app-accent, #7B4B36)) 14%, transparent) 55%, transparent 100%)',
-        }}
-      />
-
       {/* Fine dotted grain overlay for tactile depth (Full performance mode only) */}
       {grain && !isLite && (
         <div

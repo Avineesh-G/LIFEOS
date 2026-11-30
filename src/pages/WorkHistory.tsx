@@ -549,7 +549,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
                 {monthlyNotes.slice(0, visibleCount).map((note) => (
                   <div
                     key={note.id}
-                    onClick={() => React.startTransition(() => { navigate('/notes'); })}
+                    onClick={() => navigate('/notes')}
                     className="p-3.5 rounded-2xl glass-card lifeos-contain-item hover:bg-white/[0.08] transition-colors cursor-pointer"
                   >
                     <span className="text-sm font-semibold text-white block truncate">{note.title || 'Untitled Note'}</span>

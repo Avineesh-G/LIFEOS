@@ -153,6 +153,14 @@ function computeTierFromSpecs(
   return 2;
 }
 
+function readCachedGpuRenderer(): string {
+  try {
+    return localStorage.getItem('lifeos_cached_gpu') || 'GPU Pending';
+  } catch {
+    return 'GPU Pending';
+  }
+}
+
 function getGpuRenderer(): string {
   try {
     const canvas = document.createElement('canvas');
@@ -160,7 +168,11 @@ function getGpuRenderer(): string {
     if (!gl) return 'Unknown';
     const debugInfo = (gl as WebGLRenderingContext).getExtension('WEBGL_debug_renderer_info');
     if (!debugInfo) return 'Generic WebGL';
-    return (gl as WebGLRenderingContext).getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || 'Generic WebGL';
+    const name = (gl as WebGLRenderingContext).getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || 'Generic WebGL';
+    try {
+      localStorage.setItem('lifeos_cached_gpu', name);
+    } catch {}
+    return name;
   } catch {
     return 'Unknown';
   }
@@ -185,9 +197,10 @@ export function detectDeviceTier(): PerformanceMetrics {
   const cores = typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency > 0
     ? navigator.hardwareConcurrency
     : 4;
-  const rawGpu = getGpuRenderer();
+  // Use cached GPU identifier synchronously; defer expensive WebGL context probe to idle
+  const rawGpu = readCachedGpuRenderer();
   const gpuLower = rawGpu.toLowerCase();
-  const cleanGpu = cleanGpuName(rawGpu);
+  const cleanGpu = rawGpu === 'GPU Pending' ? 'Hardware GPU' : cleanGpuName(rawGpu);
   const fallbackModel = getInitialDeviceModelFallback();
 
   const userOverride = getDeviceTierOverride();
@@ -219,8 +232,28 @@ export function detectDeviceTier(): PerformanceMetrics {
 
   cachedMetrics = metrics;
   applyTierToDom(metrics);
-  monitorBattery(metrics);
-  probeNativeHardwareAndModel(metrics);
+
+  const scheduleDeferredProbes = () => {
+    monitorBattery(metrics);
+    probeNativeHardwareAndModel(metrics);
+    if (rawGpu === 'GPU Pending') {
+      setTimeout(() => {
+        const detectedGpu = getGpuRenderer();
+        metrics.gpuRenderer = detectedGpu;
+        metrics.cleanGpu = cleanGpuName(detectedGpu);
+        const nextTier = computeTierFromSpecs(metrics.ramGb, metrics.cores, detectedGpu.toLowerCase(), metrics.userOverride);
+        metrics.tier = nextTier;
+        metrics.isLowEnd = nextTier === 3;
+        applyTierToDom(metrics);
+      }, 2800);
+    }
+  };
+
+  if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+    (window as any).requestIdleCallback(scheduleDeferredProbes, { timeout: 2200 });
+  } else {
+    setTimeout(scheduleDeferredProbes, 1200);
+  }
 
   return metrics;
 }

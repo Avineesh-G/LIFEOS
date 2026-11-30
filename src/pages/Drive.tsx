@@ -1,6 +1,6 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   CloudArrowUp,
   FolderSimplePlus,
@@ -12,19 +12,15 @@ import {
   Trash,
   MagnifyingGlass,
   CaretLeft,
-  CheckCircle,
   WarningCircle,
   X,
   HardDrive,
   BookOpen,
-  Camera,
-  ImageIcon,
 } from '../ui/tokens/icons';
 import { LargeTitleHeader } from '../ui/navigation/LargeTitleHeader';
 import { triggerHaptic } from '../utils/haptics';
 import { navigateBack } from '../utils/backNavigation';
 import { useM3Feedback } from '../components/m3/M3FeedbackContext';
-import { capturePhotoFromCamera } from '../utils/imagePicker';
 import {
   MAX_DRIVE_STORAGE_BYTES,
   formatStorageSize,
@@ -33,36 +29,18 @@ import {
   checkStorageQuota,
   UploadControlHandle,
 } from '../services/driveStorageService';
-import { FileReaderModal } from '../components/drive/FileReaderModal';
 import type { AppData, DriveFile, DriveFolder } from '../types';
 
-function dataUrlToFile(dataUrl: string, fileName: string): File {
-  const arr = dataUrl.split(',');
-  const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
-  const bstr = atob(arr[1]);
-  let n = bstr.length;
-  const u8arr = new Uint8Array(n);
-  while (n--) {
-    u8arr[n] = bstr.charCodeAt(n);
-  }
-  return new File([u8arr], fileName, { type: mime });
-}
+const FileReaderModal = lazy(() =>
+  import('../components/drive/FileReaderModal').then((m) => ({ default: m.FileReaderModal }))
+);
+import DriveNewFolderModal from '../features/drive/sheets/DriveNewFolderModal';
+import DriveUploadSheet from '../features/drive/sheets/DriveUploadSheet';
 
 interface DriveProps {
   data: AppData;
   updateData: (partial: Partial<AppData>) => Promise<any>;
 }
-
-const FOLDER_COLORS = [
-  '#9F1239', // Burgundy / Wine (User requested)
-  '#0A84FF', // Electric Blue (LifeOS Primary)
-  '#30D158', // Emerald Green (Health / Nutrition)
-  '#FF9F0A', // Warm Amber (Timetable / Focus)
-  '#BF5AF2', // Amethyst Violet (Notes / AI)
-  '#FF453A', // Crimson Rose (Vitality / Gym)
-  '#14B8A6', // Jewel Teal (Finance / Stability)
-  '#64D2FF', // Sky Blue (Drive / Cloud)
-];
 
 export default function Drive({ data, updateData }: DriveProps) {
   const navigate = useNavigate();
@@ -83,15 +61,16 @@ export default function Drive({ data, updateData }: DriveProps) {
 
   // New folder dialog state
   const [isNewFolderOpen, setIsNewFolderOpen] = useState(false);
-  const [newFolderName, setNewFolderName] = useState('');
-  const [newFolderColor, setNewFolderColor] = useState(FOLDER_COLORS[0]);
+  const [hasOpenedNewFolder, setHasOpenedNewFolder] = useState(false);
 
   // File Reader modal state (Reading mode)
   const [activeReadingFile, setActiveReadingFile] = useState<DriveFile | null>(null);
   const [isReaderOpen, setIsReaderOpen] = useState(false);
+  const [hasOpenedReader, setHasOpenedReader] = useState(false);
 
   const handleOpenFile = (file: DriveFile) => {
     triggerHaptic('light');
+    setHasOpenedReader(true);
     setActiveReadingFile(file);
     setIsReaderOpen(true);
   };
@@ -102,6 +81,7 @@ export default function Drive({ data, updateData }: DriveProps) {
 
   // Native Android Upload Action Sheet
   const [isUploadSheetOpen, setIsUploadSheetOpen] = useState(false);
+  const [hasOpenedUploadSheet, setHasOpenedUploadSheet] = useState(false);
 
   // Storage calculation
   const allFiles = useMemo(() => data.driveFiles || [], [data.driveFiles]);
@@ -258,12 +238,12 @@ export default function Drive({ data, updateData }: DriveProps) {
   };
 
   // Create folder
-  const handleCreateFolder = async () => {
-    if (!newFolderName.trim()) return;
+  const handleCreateFolder = async (folderName: string, folderColor: string) => {
+    if (!folderName.trim()) return;
     const newFolder: DriveFolder = {
       id: `folder_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-      name: newFolderName.trim(),
-      color: newFolderColor,
+      name: folderName.trim(),
+      color: folderColor,
       parentId: null,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -271,8 +251,6 @@ export default function Drive({ data, updateData }: DriveProps) {
 
     await updateData({ driveFolders: [...allFolders, newFolder] });
     triggerHaptic('success');
-    setNewFolderName('');
-    setIsNewFolderOpen(false);
   };
 
   // Delete file with native application confirmation dialog
@@ -398,6 +376,7 @@ export default function Drive({ data, updateData }: DriveProps) {
                 type="button"
                 onClick={() => {
                   triggerHaptic('light');
+                  setHasOpenedNewFolder(true);
                   setIsNewFolderOpen(true);
                 }}
                 className="flex items-center gap-1 px-2.5 py-1 rounded-full text-white/80 hover:text-white hover:bg-white/10 active:scale-95 transition-[transform,opacity,background-color,color] text-[12px] font-semibold cursor-pointer"
@@ -411,6 +390,7 @@ export default function Drive({ data, updateData }: DriveProps) {
                 type="button"
                 onClick={() => {
                   triggerHaptic('light');
+                  setHasOpenedUploadSheet(true);
                   setIsUploadSheetOpen(true);
                 }}
                 disabled={isQuotaFull || isUploading}
@@ -807,224 +787,40 @@ export default function Drive({ data, updateData }: DriveProps) {
         )}
       </div>
 
-      {/* ── New Folder Dialog Modal ── */}
-      <AnimatePresence>
-        {isNewFolderOpen && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/90">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-sm rounded-[28px] bg-[#1C1C1E] border border-white/10 p-5 sm:p-6 text-white space-y-4 shadow-2xl relative"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div
-                    className="w-8 h-8 rounded-xl flex items-center justify-center transition-colors"
-                    style={{ backgroundColor: `${newFolderColor}22`, color: newFolderColor }}
-                  >
-                    <FolderSimplePlus size={18} weight="duotone" />
-                  </div>
-                  <h3 className="text-[16px] font-bold text-white">Create New Folder</h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsNewFolderOpen(false)}
-                  className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-white/60 hover:text-white cursor-pointer"
-                >
-                  <X size={14} />
-                </button>
-              </div>
+      {/* ── Drive Modals & Lazy File Reader ── */}
+      {hasOpenedNewFolder && (
+        <DriveNewFolderModal
+          isOpen={isNewFolderOpen}
+          onClose={() => setIsNewFolderOpen(false)}
+          onCreateFolder={handleCreateFolder}
+        />
+      )}
 
-              <div>
-                <label className="text-[12px] text-white/50 mb-1.5 block">Folder Name</label>
-                <input
-                  type="text"
-                  autoFocus
-                  value={newFolderName}
-                  onChange={(e) => setNewFolderName(e.target.value)}
-                  placeholder="e.g. Academics, Receipts, Certificates"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.06] border border-white/10 text-[13.5px] text-white placeholder-white/30 focus:outline-none transition-colors"
-                  style={{ borderColor: `${newFolderColor}60` }}
-                />
-              </div>
+      {hasOpenedUploadSheet && (
+        <DriveUploadSheet
+          isOpen={isUploadSheetOpen}
+          onClose={() => setIsUploadSheetOpen(false)}
+          onUploadFiles={performUpload}
+          onTriggerGallery={() => galleryInputRef.current?.click()}
+          onTriggerFiles={() => fileInputRef.current?.click()}
+        />
+      )}
 
-              <div>
-                <label className="text-[12px] text-white/50 mb-1.5 block">Color Accent</label>
-                <div className="grid grid-cols-4 gap-2.5 sm:flex sm:items-center">
-                  {FOLDER_COLORS.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic('light');
-                        setNewFolderColor(c);
-                      }}
-                      className="w-8 h-8 rounded-full transition-[transform,opacity,background-color,color] active:scale-90 flex items-center justify-center cursor-pointer shadow-sm"
-                      style={{
-                        backgroundColor: c,
-                        boxShadow: newFolderColor === c ? `0 0 0 2px #1C1C1E, 0 0 0 4px ${c}` : 'none',
-                      }}
-                    >
-                      {newFolderColor === c && <CheckCircle size={15} weight="bold" className="text-white" />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsNewFolderOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-white/15 text-[13px] font-medium text-white/80 cursor-pointer active:scale-95 transition-[transform,opacity,background-color,color]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCreateFolder}
-                  disabled={!newFolderName.trim()}
-                  className="px-4 py-2 rounded-xl text-[13px] font-semibold text-white disabled:opacity-40 cursor-pointer active:scale-95 transition-[transform,opacity,background-color,color] shadow-md"
-                  style={{ backgroundColor: newFolderColor }}
-                >
-                  Create Folder
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* ── Native Android Mobile Upload Action Sheet ── */}
-      <AnimatePresence>
-        {isUploadSheetOpen && (
-          <>
-            <div
-              className="fixed inset-0 z-[110] bg-black/60"
-              onClick={() => setIsUploadSheetOpen(false)}
-            />
-            <motion.div
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-              className="fixed inset-x-0 bottom-0 z-[120] rounded-t-[32px] bg-[#1C1C1E] border-t border-white/10 p-5 shadow-2xl flex flex-col gap-3 select-none"
-              style={{
-                paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 24px)',
-              }}
-            >
-              <div className="w-10 h-1.5 rounded-full bg-white/20 mx-auto -mt-1 mb-2" />
-
-              <div className="flex items-center justify-between pb-2 border-b border-white/10">
-                <h3 className="text-[15px] font-bold text-white tracking-tight">Upload to Drive</h3>
-                <button
-                  type="button"
-                  onClick={() => setIsUploadSheetOpen(false)}
-                  className="p-1 rounded-full text-white/50 hover:text-white"
-                >
-                  <X size={16} weight="bold" />
-                </button>
-              </div>
-
-              {/* Option 1: Native Camera / Document Scan */}
-              <button
-                type="button"
-                onClick={async () => {
-                  setIsUploadSheetOpen(false);
-                  triggerHaptic('medium');
-                  try {
-                    const photo = await capturePhotoFromCamera();
-                    if (photo?.dataUrl) {
-                      const file = dataUrlToFile(photo.dataUrl, `Scan_${Date.now()}.jpg`);
-                      await performUpload([file]);
-                    }
-                  } catch (err) {
-                    console.warn('Camera capture cancelled or failed:', err);
-                  }
-                }}
-                className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] active:scale-[0.98] transition-[transform,opacity,background-color,color] text-left cursor-pointer border border-white/[0.06] touch-manipulation"
-              >
-                <div
-                  className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-                  style={{
-                    backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                    color: 'var(--app-accent-text, #D29B7E)',
-                  }}
-                >
-                  <Camera size={22} weight="duotone" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[14px] font-semibold text-white">Camera / Scan Document</div>
-                  <div className="text-[11.5px] text-white/50">Capture receipt, assignment, or document</div>
-                </div>
-              </button>
-
-              {/* Option 2: Photo Gallery */}
-              <button
-                type="button"
-                onClick={() => {
-                  setIsUploadSheetOpen(false);
-                  triggerHaptic('light');
-                  galleryInputRef.current?.click();
-                }}
-                className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] active:scale-[0.98] transition-[transform,opacity,background-color,color] text-left cursor-pointer border border-white/[0.06] touch-manipulation"
-              >
-                <div
-                  className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-                  style={{
-                    backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                    color: 'var(--app-accent-text, #D29B7E)',
-                  }}
-                >
-                  <ImageIcon size={22} weight="duotone" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[14px] font-semibold text-white">Photo Gallery</div>
-                  <div className="text-[11.5px] text-white/50">Select photos and screenshots from gallery</div>
-                </div>
-              </button>
-
-              {/* Option 3: Device Files / Documents */}
-              <button
-                type="button"
-                onClick={() => {
-                  setIsUploadSheetOpen(false);
-                  triggerHaptic('light');
-                  fileInputRef.current?.click();
-                }}
-                className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] active:scale-[0.98] transition-[transform,opacity,background-color,color] text-left cursor-pointer border border-white/[0.06] touch-manipulation"
-              >
-                <div
-                  className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-                  style={{
-                    backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                    color: 'var(--app-accent-text, #D29B7E)',
-                  }}
-                >
-                  <FileText size={22} weight="duotone" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[14px] font-semibold text-white">Files & Documents</div>
-                  <div className="text-[11.5px] text-white/50">Browse device storage for PDFs, sheets, or notes</div>
-                </div>
-              </button>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-
-      {/* ── File Reader & AI Intelligence Modal ── */}
-      <FileReaderModal
-        file={activeReadingFile}
-        isOpen={isReaderOpen}
-        onClose={() => {
-          setIsReaderOpen(false);
-          setActiveReadingFile(null);
-        }}
-        onDeleteFile={handleDeleteFile}
-        data={data}
-        updateData={updateData}
-      />
+      {hasOpenedReader && (
+        <Suspense fallback={null}>
+          <FileReaderModal
+            file={activeReadingFile}
+            isOpen={isReaderOpen}
+            onClose={() => {
+              setIsReaderOpen(false);
+              setActiveReadingFile(null);
+            }}
+            onDeleteFile={handleDeleteFile}
+            data={data}
+            updateData={updateData}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

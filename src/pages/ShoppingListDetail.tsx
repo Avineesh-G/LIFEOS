@@ -89,7 +89,7 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
       <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-6 text-center space-y-4">
         <h2 className="text-lg font-bold text-white">List Not Found</h2>
         <p className="text-xs text-[#8E8E93]">This shopping list may have been removed.</p>
-        <Button variant="glass" onClick={() => React.startTransition(() => { navigate('/shopping'); })}>
+        <Button variant="glass" onClick={() => navigate('/shopping')}>
           Back to Shopping Lists
         </Button>
       </div>

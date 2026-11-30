@@ -1,19 +1,22 @@
 import { clearAllOutingsData } from './features/outings/storage/outingsIdb';
 import { clearUserProfileCache } from './utils/userProfileCache';
-import React, { useEffect, useState, useMemo, useCallback, useRef, startTransition, Suspense, lazy } from 'react';
+import React, { useEffect, useState, useMemo, useCallback, startTransition, Suspense, lazy } from 'react';
 import { useRoutes, useLocation, useNavigate } from 'react-router-dom';
 import { App as CapApp } from '@capacitor/app';
 import { useTheme } from './hooks/useTheme';
-import { useData } from './hooks/useData';
-import Layout, { ALL_HUB_ITEMS } from './components/Layout';
+import Layout from './components/Layout';
 import Home from './pages/Home';
 import Gym from './pages/Gym';
 import Nutrition from './pages/Nutrition';
 import PageLoadingFallback from './components/common/PageLoadingFallback';
+import DomainRouteAdapter from './components/common/DomainRouteAdapter';
+import LifeDataSyncWorker from './components/common/LifeDataSyncWorker';
+import { LifeDataStore, LifeDataStoreContext } from './context/lifeDataStore';
 import { scheduleIdleRoutePrefetch } from './utils/routePrefetch';
 
-// Core primary tabs (Home, Gym, Nutrition) remain eager for 0ms navigation;
-// Secondary & heavy interfaces lazy-load with idle + pointerDown pre-warming for fast startup AND instant transitions.
+// Primary TabBar routes (Home, Gym, Nutrition) render eagerly for 0ms tab switches;
+// Secondary interfaces code-split & warm-up immediately in background idle windows.
+const OutingsRouteScope = lazy(() => import('./features/outings/components/OutingsRouteScope'));
 const GymWorkout = lazy(() => import('./pages/GymWorkout'));
 const GymSplit = lazy(() => import('./pages/GymSplit'));
 const GymExerciseHistory = lazy(() => import('./pages/GymExerciseHistory'));
@@ -45,7 +48,6 @@ const Trips = lazy(() => import('./pages/Trips'));
 const Decisions = lazy(() => import('./pages/Decisions'));
 const KitPreview = lazy(() => import('./ui/kit/KitPreview'));
 
-import { OutingsProvider } from './features/outings/context/OutingsContext';
 import { detectSquircleSupport } from './utils/squircleDetect';
 import { auth } from './firebase';
 import { onAuthStateChanged, User, signOut } from 'firebase/auth';
@@ -54,31 +56,19 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
 import { ErrorBoundary, RouteErrorBoundary } from './components/ErrorBoundary';
 import AppLockOverlay from './components/security/AppLockOverlay';
-import InAppUpdateModal from './components/InAppUpdateModal';
 import NetworkStatusModal from './components/NetworkStatusModal';
-import CloudMigrationModal from './components/CloudMigrationModal';
+const InAppUpdateModal = lazy(() => import('./components/InAppUpdateModal'));
 import { DayThemeProvider } from './theme/DayThemeProvider';
 import { ThemeProvider } from './theme/ThemeContext';
 import { M3FeedbackProvider } from './components/m3/M3FeedbackContext';
 const DevPaletteBoard = import.meta.env.DEV ? lazy(() => import('./components/dev/PaletteBoard')) : null;
 const DevShapeBoard = import.meta.env.DEV ? lazy(() => import('./components/dev/ShapeBoard')) : null;
-import { subscribeToLockState, isAppLocked, handleAppBackgrounded, handleAppForegrounded } from './utils/security';
-import { DEFAULT_DATA } from './db';
-import { checkNotificationPermission, requestAndSyncNotifications, syncAllNotifications } from './utils/notifications';
-import { scheduleWidgetSync } from './utils/widgetBridge';
-import { triggerTopDismissible, handleRootBackPress, recordNavigation, handleAppBack } from './utils/backNavigation';
+import { subscribeToLockState, isAppLocked } from './utils/security';
+import { recordNavigation, handleAppBack } from './utils/backNavigation';
 
 const MainContent = React.memo(function MainContent({
-  data,
-  refresh,
-  updateData,
-  resetAllData,
   onSignOut,
 }: {
-  data: any;
-  refresh: () => Promise<any>;
-  updateData: (partial: any) => Promise<any>;
-  resetAllData?: () => Promise<void>;
   onSignOut?: () => Promise<void> | void;
 }) {
   const location = useLocation();
@@ -105,67 +95,46 @@ const MainContent = React.memo(function MainContent({
     };
   }, [navigate]);
 
-  const pinnedTabs = useMemo(() => {
-    const defaultPinned = ['gym', 'nutrition'];
-    const custom = data?.settings?.navPinned;
-    const pinned =
-      Array.isArray(custom) && custom.length === 2 && custom[0] && custom[1]
-        ? custom
-        : defaultPinned;
-
-    const slot2 =
-      ALL_HUB_ITEMS.find((i) => i.id === pinned[0]) ||
-      ALL_HUB_ITEMS.find((i) => i.id === 'gym')!;
-    const slot3 =
-      ALL_HUB_ITEMS.find((i) => i.id === pinned[1]) ||
-      ALL_HUB_ITEMS.find((i) => i.id === 'nutrition')!;
-
-    return [
-      { id: slot2.id, route: slot2.route },
-      { id: slot3.id, route: slot3.route },
-    ];
-  }, [data?.settings?.navPinned]);
-
   // Non-blocking scroll reset post-paint (instant zero-transition route switch)
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
   const routeElements = useRoutes([
-    { path: '/', element: <RouteErrorBoundary routeName="Home"><Home data={data} refresh={refresh} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/gym', element: <RouteErrorBoundary routeName="Gym"><Gym data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/gym/onboarding', element: <RouteErrorBoundary routeName="Gym Onboarding"><GymOnboarding data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/gym/workout', element: <RouteErrorBoundary routeName="Workout"><GymWorkout data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/gym/split', element: <RouteErrorBoundary routeName="Gym Split"><GymSplit data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/gym/history/:exerciseName', element: <RouteErrorBoundary routeName="Exercise History"><GymExerciseHistory data={data} /></RouteErrorBoundary> },
-    { path: '/nutrition', element: <RouteErrorBoundary routeName="Nutrition"><Nutrition data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/spending', element: <RouteErrorBoundary routeName="Spending"><Spending data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/shopping', element: <RouteErrorBoundary routeName="Shopping Lists"><ShoppingLists data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/shopping/:listId', element: <RouteErrorBoundary routeName="Shopping List Detail"><ShoppingListDetail data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/outings', element: <RouteErrorBoundary routeName="Outing Expenses"><OutingsListPage /></RouteErrorBoundary> },
-    { path: '/outings/:id', element: <RouteErrorBoundary routeName="Outing Detail"><OutingDetailPage /></RouteErrorBoundary> },
-    { path: '/outings/:id/add', element: <RouteErrorBoundary routeName="Add Outing Expense"><OutingDetailPage /></RouteErrorBoundary> },
-    { path: '/outings/:id/expense/:expenseId', element: <RouteErrorBoundary routeName="Edit Outing Expense"><OutingDetailPage /></RouteErrorBoundary> },
-    { path: '/outings/:id/settle', element: <RouteErrorBoundary routeName="Settle Outing"><OutingDetailPage /></RouteErrorBoundary> },
-    { path: '/calendar', element: <RouteErrorBoundary routeName="Calendar"><CalendarPage data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/ai', element: <RouteErrorBoundary routeName="Luna AI"><LunaChatPage data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/chat', element: <RouteErrorBoundary routeName="Luna AI"><LunaChatPage data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/timetable', element: <RouteErrorBoundary routeName="Timetable"><Timetable data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/tasks', element: <RouteErrorBoundary routeName="Tasks"><Tasks data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/laundry', element: <RouteErrorBoundary routeName="Laundry"><Laundry data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/history', element: <RouteErrorBoundary routeName="History"><WorkHistory data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/settings', element: <RouteErrorBoundary routeName="Settings"><SettingsPage data={data} updateData={updateData} refresh={refresh} resetAllData={resetAllData} onSignOut={onSignOut} /></RouteErrorBoundary> },
+    { path: '/', element: <RouteErrorBoundary routeName="Home"><DomainRouteAdapter render={({ data, refresh, updateData }) => <Home data={data} refresh={refresh} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/gym', element: <RouteErrorBoundary routeName="Gym"><DomainRouteAdapter render={({ data, updateData }) => <Gym data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/gym/onboarding', element: <RouteErrorBoundary routeName="Gym Onboarding"><DomainRouteAdapter render={({ data, updateData }) => <GymOnboarding data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/gym/workout', element: <RouteErrorBoundary routeName="Workout"><DomainRouteAdapter render={({ data, updateData }) => <GymWorkout data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/gym/split', element: <RouteErrorBoundary routeName="Gym Split"><DomainRouteAdapter render={({ data, updateData }) => <GymSplit data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/gym/history/:exerciseName', element: <RouteErrorBoundary routeName="Exercise History"><DomainRouteAdapter render={({ data }) => <GymExerciseHistory data={data} />} /></RouteErrorBoundary> },
+    { path: '/nutrition', element: <RouteErrorBoundary routeName="Nutrition"><DomainRouteAdapter render={({ data, updateData }) => <Nutrition data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/spending', element: <RouteErrorBoundary routeName="Spending"><DomainRouteAdapter render={({ data, updateData }) => <Spending data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/shopping', element: <RouteErrorBoundary routeName="Shopping Lists"><DomainRouteAdapter render={({ data, updateData }) => <ShoppingLists data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/shopping/:listId', element: <RouteErrorBoundary routeName="Shopping List Detail"><DomainRouteAdapter render={({ data, updateData }) => <ShoppingListDetail data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/outings', element: <RouteErrorBoundary routeName="Outing Expenses"><OutingsRouteScope><OutingsListPage /></OutingsRouteScope></RouteErrorBoundary> },
+    { path: '/outings/:id', element: <RouteErrorBoundary routeName="Outing Detail"><OutingsRouteScope><OutingDetailPage /></OutingsRouteScope></RouteErrorBoundary> },
+    { path: '/outings/:id/add', element: <RouteErrorBoundary routeName="Add Outing Expense"><OutingsRouteScope><OutingDetailPage /></OutingsRouteScope></RouteErrorBoundary> },
+    { path: '/outings/:id/expense/:expenseId', element: <RouteErrorBoundary routeName="Edit Outing Expense"><OutingsRouteScope><OutingDetailPage /></OutingsRouteScope></RouteErrorBoundary> },
+    { path: '/outings/:id/settle', element: <RouteErrorBoundary routeName="Settle Outing"><OutingsRouteScope><OutingDetailPage /></OutingsRouteScope></RouteErrorBoundary> },
+    { path: '/calendar', element: <RouteErrorBoundary routeName="Calendar"><DomainRouteAdapter render={({ data, updateData }) => <CalendarPage data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/ai', element: <RouteErrorBoundary routeName="Luna AI"><DomainRouteAdapter render={({ data, updateData }) => <LunaChatPage data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/chat', element: <RouteErrorBoundary routeName="Luna AI"><DomainRouteAdapter render={({ data, updateData }) => <LunaChatPage data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/timetable', element: <RouteErrorBoundary routeName="Timetable"><DomainRouteAdapter render={({ data, updateData }) => <Timetable data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/tasks', element: <RouteErrorBoundary routeName="Tasks"><DomainRouteAdapter render={({ data, updateData }) => <Tasks data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/laundry', element: <RouteErrorBoundary routeName="Laundry"><DomainRouteAdapter render={({ data, updateData }) => <Laundry data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/history', element: <RouteErrorBoundary routeName="History"><DomainRouteAdapter render={({ data, updateData }) => <WorkHistory data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/settings', element: <RouteErrorBoundary routeName="Settings"><DomainRouteAdapter render={({ data, updateData, refresh, resetAllData }) => <SettingsPage data={data} updateData={updateData} refresh={refresh} resetAllData={resetAllData} onSignOut={onSignOut} />} /></RouteErrorBoundary> },
     { path: '/settings/appearance', element: <RouteErrorBoundary routeName="Appearance & Theme"><ThemeSettings /></RouteErrorBoundary> },
     { path: '/settings/interface-colors', element: <RouteErrorBoundary routeName="Appearance & Theme"><ThemeSettings /></RouteErrorBoundary> },
-    { path: '/notes', element: <RouteErrorBoundary routeName="Notes & Ideas"><Notes data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/notes/:id', element: <RouteErrorBoundary routeName="Notes & Ideas Editor"><Notes data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/focus', element: <RouteErrorBoundary routeName="Focus Studio"><Focus data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/journal', element: <RouteErrorBoundary routeName="Daily Journal"><Journal data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/circle', element: <RouteErrorBoundary routeName="Inner Circle"><Circle data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/projects', element: <RouteErrorBoundary routeName="Projects"><Projects data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/trips', element: <RouteErrorBoundary routeName="Trips & Packing"><Trips data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/decisions', element: <RouteErrorBoundary routeName="Decisions"><Decisions data={data} updateData={updateData} /></RouteErrorBoundary> },
-    { path: '/drive', element: <RouteErrorBoundary routeName="Drive & Docs"><Drive data={data} updateData={updateData} /></RouteErrorBoundary> },
+    { path: '/notes', element: <RouteErrorBoundary routeName="Notes & Ideas"><DomainRouteAdapter render={({ data, updateData }) => <Notes data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/notes/:id', element: <RouteErrorBoundary routeName="Notes & Ideas Editor"><DomainRouteAdapter render={({ data, updateData }) => <Notes data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/focus', element: <RouteErrorBoundary routeName="Focus Studio"><DomainRouteAdapter render={({ data, updateData }) => <Focus data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/journal', element: <RouteErrorBoundary routeName="Daily Journal"><DomainRouteAdapter render={({ data, updateData }) => <Journal data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/circle', element: <RouteErrorBoundary routeName="Inner Circle"><DomainRouteAdapter render={({ data, updateData }) => <Circle data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/projects', element: <RouteErrorBoundary routeName="Projects"><DomainRouteAdapter render={({ data, updateData }) => <Projects data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/trips', element: <RouteErrorBoundary routeName="Trips & Packing"><OutingsRouteScope><DomainRouteAdapter render={({ data, updateData }) => <Trips data={data} updateData={updateData} />} /></OutingsRouteScope></RouteErrorBoundary> },
+    { path: '/decisions', element: <RouteErrorBoundary routeName="Decisions"><DomainRouteAdapter render={({ data, updateData }) => <Decisions data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/drive', element: <RouteErrorBoundary routeName="Drive & Docs"><DomainRouteAdapter render={({ data, updateData }) => <Drive data={data} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/share/:shareId', element: <RouteErrorBoundary routeName="Shared Document"><PublicShareView /></RouteErrorBoundary> },
     { path: '/kit', element: <RouteErrorBoundary routeName="UI Kit Preview"><Suspense fallback={<PageLoadingFallback />}><KitPreview /></Suspense></RouteErrorBoundary> },
     { path: '/dev/shapes', element: <RouteErrorBoundary routeName="Squircle Shapes Board"><DevShapes /></RouteErrorBoundary> },
@@ -201,7 +170,7 @@ const MainContent = React.memo(function MainContent({
         )
       }
     ] : []),
-    { path: '*', element: <RouteErrorBoundary routeName="Home"><Home data={data} refresh={refresh} updateData={updateData} /></RouteErrorBoundary> },
+    { path: '*', element: <RouteErrorBoundary routeName="Home"><DomainRouteAdapter render={({ data, refresh, updateData }) => <Home data={data} refresh={refresh} updateData={updateData} />} /></RouteErrorBoundary> },
   ]);
 
   return (
@@ -318,7 +287,7 @@ function App() {
     };
   }, []);
 
-  const { data, loading: dataLoading, updateData, refresh, resetAllData } = useData(user);
+  const lifeDataStore = useMemo(() => new LifeDataStore(), []);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -330,10 +299,6 @@ function App() {
   useEffect(() => {
     return scheduleIdleRoutePrefetch();
   }, []);
-
-  // Keep latest data in a ref so native appStateChange/visibility listeners never churn on state updates
-  const latestDataRef = useRef(data);
-  latestDataRef.current = data;
 
   // Hardware / System Back Button: LIFO overlays -> Speed dial -> Sequential Path Memory -> Root Double-Tap Exit
   useEffect(() => {
@@ -395,9 +360,8 @@ function App() {
     };
   }, [navigate]);
 
-  // Immediate compositor wakeup helper: forces Android WebView & Chromium to repaint on wake
-  const triggerCompositorWakeup = () => {
-    window.dispatchEvent(new Event('resize'));
+  // Immediate compositor wakeup helper: forces Android WebView & Chromium to repaint on wake without resize storms
+  const triggerCompositorWakeup = useCallback(() => {
     requestAnimationFrame(() => {
       if (document.body) {
         document.body.style.transform = 'translateZ(0)';
@@ -406,49 +370,6 @@ function App() {
         });
       }
     });
-  };
-
-  // Background auto-lock & Cooldown: handle app minimize & resume (mounted once, zero listener re-registration)
-  useEffect(() => {
-    let stateListener: any;
-    const onForeground = () => {
-      handleAppForegrounded();
-      triggerCompositorWakeup();
-      const current = latestDataRef.current;
-      if (current) {
-        scheduleWidgetSync(current, 500);
-        syncAllNotifications(current).catch(() => {});
-      }
-    };
-
-    const registerStateListener = async () => {
-      try {
-        stateListener = await CapApp.addListener('appStateChange', (state) => {
-          if (!state.isActive) {
-            handleAppBackgrounded();
-          } else {
-            onForeground();
-          }
-        });
-      } catch {}
-    };
-    registerStateListener();
-
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        handleAppBackgrounded();
-      } else {
-        onForeground();
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    return () => {
-      if (stateListener) {
-        stateListener.remove();
-      }
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
   }, []);
 
   const [isLocked, setIsLocked] = useState(() => isAppLocked());
@@ -456,34 +377,6 @@ function App() {
   useEffect(() => {
     return subscribeToLockState(setIsLocked);
   }, []);
-
-  const safeData = data || DEFAULT_DATA;
-
-    // Prompt phone OS native notification permission directly on app start if not yet allowed (deferred for zero-jank initial navigation)
-  useEffect(() => {
-    if (user) {
-      checkNotificationPermission().then(granted => {
-        if (!granted) {
-          const t = setTimeout(() => {
-            requestAndSyncNotifications(safeData, updateData);
-          }, 2000);
-          return () => clearTimeout(t);
-        } else {
-          // Defer initial notification synchronization by 2.5s so startup page navigation is instantaneous
-          const t = setTimeout(() => {
-            if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-              (window as any).requestIdleCallback(() => {
-                syncAllNotifications(safeData).catch(() => {});
-              }, { timeout: 4000 });
-            } else {
-              syncAllNotifications(safeData).catch(() => {});
-            }
-          }, 2500);
-          return () => clearTimeout(t);
-        }
-      });
-    }
-  }, [user?.uid]);
 
   if (location.pathname.toLowerCase().startsWith('/share/')) {
     return (
@@ -533,37 +426,33 @@ function App() {
   }
 
   return (
-    <ThemeProvider>
-      <DayThemeProvider>
-        <M3FeedbackProvider>
-          <NetworkStatusModal />
-          <CloudMigrationModal user={user} data={safeData} updateData={updateData} />
-          <AppLockOverlay />
-          <InAppUpdateModal />
-          <div
-            className="w-full min-h-screen bg-black"
-            style={{
-              opacity: isLocked ? 0.2 : 1,
-              pointerEvents: isLocked ? 'none' : 'auto',
-            }}
-          >
-            <Layout refresh={refresh} data={safeData} updateData={updateData}>
-              <ErrorBoundary>
-                <OutingsProvider>
-                  <MainContent
-                    data={safeData}
-                    refresh={refresh}
-                    updateData={updateData}
-                    resetAllData={resetAllData}
-                    onSignOut={handleSignOut}
-                  />
-                </OutingsProvider>
-              </ErrorBoundary>
-            </Layout>
-          </div>
-        </M3FeedbackProvider>
-      </DayThemeProvider>
-    </ThemeProvider>
+    <LifeDataStoreContext.Provider value={lifeDataStore}>
+      <LifeDataSyncWorker user={user} store={lifeDataStore} onForegroundWakeup={triggerCompositorWakeup} />
+      <ThemeProvider>
+        <DayThemeProvider>
+          <M3FeedbackProvider>
+            <NetworkStatusModal />
+            <AppLockOverlay />
+            <Suspense fallback={null}>
+              <InAppUpdateModal />
+            </Suspense>
+            <div
+              className="w-full min-h-screen bg-black"
+              style={{
+                opacity: isLocked ? 0.2 : 1,
+                pointerEvents: isLocked ? 'none' : 'auto',
+              }}
+            >
+              <Layout>
+                <ErrorBoundary>
+                  <MainContent onSignOut={handleSignOut} />
+                </ErrorBoundary>
+              </Layout>
+            </div>
+          </M3FeedbackProvider>
+        </DayThemeProvider>
+      </ThemeProvider>
+    </LifeDataStoreContext.Provider>
   );
 }
 

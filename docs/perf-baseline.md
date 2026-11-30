@@ -160,3 +160,20 @@ See `AGENTS.md` Performance Rules section.
 - **Mount-on-First-Open Modals & Two-Phase Hydration**: Heavy modals in `Layout.tsx` mount lazily on first user open; lower sections/lists in `Nutrition`, `Spending`, `Settings`, and `CalendarPage` defer past initial route paint via `startTransition`.
 - **Compositor & Paint Isolation**: 2-pass specular gradients in `glassStyles.css`, `contain: layout style paint` on `.glass-card` / `.droplet-card` / `ListRow`, `.lifeos-contain-item` (`content-visibility: auto`) on long scrollable lists, and `latestDataRef` listener stabilization in `App.tsx`.
 - **Live Device Profiling**: Pending next Android APK install (`adb shell dumpsys gfxinfo` / `chrome://inspect`).
+
+---
+
+## v4.4.0 (Build 97) — Zero-Lag Architecture, Domain Store & Instant Navigation (2026-11-30)
+
+### 4× CPU-Throttled Mobile Verification (`360×800`, 3× DPR)
+- **Home (`/`) scroll p95**: `34.4 ms` → **`17.2 ms`** (`max 18.2 ms`)
+- **Gym (`/gym`) scroll p95**: `38.5 ms` → **`17.8 ms`** (`max 18.4 ms`)
+- **Nutrition (`/nutrition`) scroll p95**: `29.4 ms` → **`17.3 ms`** (`max 17.4 ms`)
+- **21/22 audited routes** scored `≤ 25 ms` p95 under 4× CPU throttling; `/ai` measured `35.4 ms` p95.
+- **26/26 routes & 10/10 interactive pop-ups**: `0` horizontal overflows, `0` header collisions, `0` blank screens, `0` console/page errors.
+
+### Architecture & Bottleneck Fixes
+- **External Domain Store (`src/context/lifeDataStore.ts`)**: `Layout`, `CapsuleHeader`, `TabBar`, and unrelated routes stay isolated from single-domain updates; partial `sanitizePartialData` + self-write Firestore echo guard in `useData.ts` / `db.ts`.
+- **Non-Blocking Tap Pipeline**: Removed `m3StateLayer.ts` synchronous `getBoundingClientRect()` + DOM ripple `appendChild()` and deferred `haptics.ts` hardware dispatch out of the click frame without cold `AudioContext` blocking.
+- **Instant Routing & Modular Pop-Ups**: Eager primary tabs (`Home`, `Gym`, `Nutrition`), synchronous button/tab `navigate()`, static conditional feature sheets, and removal of artificial `160–240 ms` content delays.
+- **Compositor & Lookup Efficiency**: Cached `resolveItemProteinLocal()` (`aiNutrition.ts`), deferred WebGL probe (`performanceEngine.ts`), added `contain: layout style paint` on `.glass-hero`/`.glass-tile`/`MealSlotCard`, and removed residual `backdropFilter` blur & `animate-pulse` on Home/glass primitives.

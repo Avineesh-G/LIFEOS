@@ -127,7 +127,6 @@ export interface UseFocusTimerOptions {
 
 export function useFocusTimer(options?: UseFocusTimerOptions) {
   const [state, setState] = useState<PersistedFocusState>(createInitialState);
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const onZeroRef = useRef(options?.onTimerReachedZero);
   onZeroRef.current = options?.onTimerReachedZero;
 
@@ -140,14 +139,12 @@ export function useFocusTimer(options?: UseFocusTimerOptions) {
     }
   }, [state]);
 
-  // High-precision wall-clock ticker while running + visibility sync
+  // Single completion timeout + visibility check while running (ZERO 250ms parent re-renders)
   useEffect(() => {
     if (state.status !== 'running' || !state.targetEndMs) return;
 
-    const tick = () => {
-      const current = Date.now();
-      setNowMs(current);
-      if (state.targetEndMs && current >= state.targetEndMs) {
+    const completeIfExpired = () => {
+      if (state.targetEndMs && Date.now() >= state.targetEndMs) {
         const completedMins = Math.max(1, Math.round(state.totalMs / 60000));
         setState((prev) => {
           if (prev.status !== 'running') return prev;
@@ -163,26 +160,18 @@ export function useFocusTimer(options?: UseFocusTimerOptions) {
       }
     };
 
-    tick();
-    const id = window.setInterval(tick, 250);
+    const delayMs = Math.max(0, state.targetEndMs - Date.now());
+    const timerId = window.setTimeout(completeIfExpired, delayMs);
     const onVisible = () => {
-      if (document.visibilityState === 'visible') tick();
+      if (document.visibilityState === 'visible') completeIfExpired();
     };
     document.addEventListener('visibilitychange', onVisible);
 
     return () => {
-      window.clearInterval(id);
+      window.clearTimeout(timerId);
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [state.status, state.targetEndMs, state.totalMs, state.phase, state.targetLabel]);
-
-  const remainingMs =
-    state.status === 'running' && state.targetEndMs
-      ? Math.max(0, state.targetEndMs - nowMs)
-      : state.pausedRemainingMs;
-
-  const progressRatio =
-    state.totalMs > 0 ? Math.min(1, Math.max(0, 1 - remainingMs / state.totalMs)) : 0;
 
   const selectMode = useCallback((mode: Exclude<FocusMode, 'stopwatch'>) => {
     setState((prev) => {
@@ -230,7 +219,6 @@ export function useFocusTimer(options?: UseFocusTimerOptions) {
 
   const start = useCallback(() => {
     const now = Date.now();
-    setNowMs(now);
     setState((prev) => {
       const durationMs =
         prev.status === 'paused' && prev.pausedRemainingMs > 0 ? prev.pausedRemainingMs : prev.totalMs;
@@ -260,8 +248,6 @@ export function useFocusTimer(options?: UseFocusTimerOptions) {
 
   const extend = useCallback((minutes: number) => {
     const deltaMs = minutes * 60 * 1000;
-    const now = Date.now();
-    setNowMs(now);
     setState((prev) => {
       if (prev.status === 'running' && prev.targetEndMs) {
         return {
@@ -333,7 +319,6 @@ export function useFocusTimer(options?: UseFocusTimerOptions) {
 
   const startBreak = useCallback((overrideMinutes?: number) => {
     const now = Date.now();
-    setNowMs(now);
     setState((prev) => {
       const preset = FOCUS_PRESETS.find((p) => p.mode === prev.mode) || FOCUS_PRESETS[0];
       const mins = overrideMinutes ?? preset.breakMinutes;
@@ -356,8 +341,6 @@ export function useFocusTimer(options?: UseFocusTimerOptions) {
 
   return {
     state,
-    remainingMs,
-    progressRatio,
     selectMode,
     setCustomDuration,
     setTarget,

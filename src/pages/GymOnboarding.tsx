@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, startTransition } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, ArrowLeft, Check, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -94,7 +94,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
       setStep(step + 1);
     } else {
       updateData({});
-      startTransition(() => { navigate('/gym'); });
+      navigate('/gym');
     }
   };
 

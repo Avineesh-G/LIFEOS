@@ -1,4 +1,4 @@
-import React, { useState, useMemo, startTransition } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { motion } from 'framer-motion';
@@ -67,9 +67,7 @@ export default function Gym({ data, updateData }: GymProps) {
 
   const handleStartWorkout = () => {
     triggerHaptic('save');
-    startTransition(() => {
-      navigate('/gym/workout');
-    });
+    navigate('/gym/workout');
   };
 
   return (
@@ -89,9 +87,7 @@ export default function Gym({ data, updateData }: GymProps) {
             size="sm"
             onClick={() => {
               triggerHaptic('nav');
-              startTransition(() => {
-                navigate('/gym/split');
-              });
+              navigate('/gym/split');
             }}
             icon={<SlidersHorizontal size={15} weight="bold" />}
           >
@@ -195,7 +191,7 @@ export default function Gym({ data, updateData }: GymProps) {
             title="Rest Day"
             description="No exercises planned for this day. Rest and recover."
             actionLabel="Customize Split"
-            onAction={() => startTransition(() => { navigate('/gym/split'); })}
+            onAction={() => navigate('/gym/split')}
             tint="#FF453A"
           />
         ) : (
@@ -210,15 +206,12 @@ export default function Gym({ data, updateData }: GymProps) {
                   {
                     key: 'history',
                     label: 'Exercise History',
-                    onClick: () =>
-                      startTransition(() => {
-                        navigate(`/gym/history/${encodeURIComponent(ex.name)}`);
-                      }),
+                    onClick: () => navigate(`/gym/history/${encodeURIComponent(ex.name)}`),
                   },
                   {
                     key: 'edit',
                     label: 'Edit Exercise',
-                    onClick: () => startTransition(() => { navigate('/gym/split'); }),
+                    onClick: () => navigate('/gym/split'),
                   },
                 ]}
               >
@@ -231,11 +224,7 @@ export default function Gym({ data, updateData }: GymProps) {
                   }
                   trailing={`${ex.sets} × ${ex.reps}`}
                   showChevron
-                  onClick={() =>
-                    startTransition(() => {
-                      navigate(`/gym/history/${encodeURIComponent(ex.name)}`);
-                    })
-                  }
+                  onClick={() => navigate(`/gym/history/${encodeURIComponent(ex.name)}`)}
                 />
               </ContextMenu>
             ))}
@@ -294,9 +283,7 @@ export default function Gym({ data, updateData }: GymProps) {
             size="sm"
             onClick={() => {
               triggerHaptic('nav');
-              startTransition(() => {
-                navigate('/gym/split');
-              });
+              navigate('/gym/split');
             }}
           >
             Review

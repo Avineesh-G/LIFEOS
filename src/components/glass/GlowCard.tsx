@@ -28,18 +28,18 @@ export const GlowCard = React.forwardRef<HTMLDivElement, GlowCardProps>(({
         ${className}
       `}
       style={{
-        backdropFilter: isLite ? 'none' : 'blur(28px) saturate(140%)',
-        WebkitBackdropFilter: isLite ? 'none' : 'blur(28px) saturate(140%)',
+        backdropFilter: 'none',
+        WebkitBackdropFilter: 'none',
         ...style,
       }}
       {...props}
     >
-      {/* Outer Glow behind bottom rim (Full performance mode only) */}
+      {/* Outer Glow behind bottom rim (Zero blur filter for zero GPU stalls) */}
       {!isLite && (
         <div
-          className="pointer-events-none absolute -bottom-6 -inset-x-4 h-24 rounded-full blur-xl transition-opacity duration-500"
+          className="pointer-events-none absolute -bottom-6 -inset-x-4 h-24 rounded-full transition-opacity duration-500"
           style={{
-            background: 'var(--glow-rim)',
+            background: 'radial-gradient(ellipse at center, var(--glow-rim) 0%, transparent 72%)',
             opacity: glowOpacity,
           }}
         />

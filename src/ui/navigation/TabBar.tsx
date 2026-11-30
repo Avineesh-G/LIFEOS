@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback, startTransition } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { triggerHaptic } from '../../utils/haptics';
 import { prefetchRoute } from '../../utils/routePrefetch';
@@ -75,12 +75,10 @@ export function TabBar({
     };
   }, []);
 
-  // Instant synchronous transition dispatch (no artificial rAF delay, zero route animation stall)
+  // Instant synchronous transition dispatch (no transition deferral or animation stall)
   const dispatchNavigation = useCallback((targetKey: string) => {
     setOptimisticKey(targetKey);
-    startTransition(() => {
-      onChange(targetKey);
-    });
+    onChange(targetKey);
   }, [onChange]);
 
   const calculateSlotFromCoord = useCallback((clientX: number): { index: number; offsetPx: number } => {

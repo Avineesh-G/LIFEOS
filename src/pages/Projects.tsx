@@ -1,4 +1,4 @@
-import React, { useState, useMemo, startTransition } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import type { AppData, ProjectItem, ProjectMilestone, Task } from '../types';
@@ -207,9 +207,7 @@ export default function Projects({ data, updateData }: ProjectsProps) {
         })
       );
     } catch {}
-    startTransition(() => {
-      navigate('/focus');
-    });
+    navigate('/focus');
   };
 
   return (

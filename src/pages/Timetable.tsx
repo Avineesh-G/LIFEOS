@@ -99,9 +99,7 @@ export default function Timetable({ data, updateData }: TimetableProps) {
 
   const handleStartTimer = (block: TimetableBlock) => {
     triggerHaptic('selection');
-    React.startTransition(() => {
-      navigate(`/tasks?subject=${encodeURIComponent(block.subject)}`);
-    });
+    navigate(`/tasks?subject=${encodeURIComponent(block.subject)}`);
   };
 
   return (

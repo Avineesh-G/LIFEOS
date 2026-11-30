@@ -29,16 +29,16 @@ export const LiquidFrame = React.forwardRef<HTMLDivElement, LiquidFrameProps>(({
       style={{
         border: 'none',
         outline: 'none',
-        backdropFilter: isLite ? 'none' : 'blur(28px) saturate(150%)',
-        WebkitBackdropFilter: isLite ? 'none' : 'blur(28px) saturate(150%)',
+        backdropFilter: 'none',
+        WebkitBackdropFilter: 'none',
         ...style,
       }}
       {...props}
     >
-      {/* Outer ambient glow (Full performance mode only) */}
+      {/* Outer ambient glow (Pure gradient without CSS filter blur) */}
       {!isLite && (
         <div
-          className="pointer-events-none absolute -inset-10 rounded-[40px] opacity-25 blur-2xl transition-opacity duration-700"
+          className="pointer-events-none absolute -inset-10 rounded-[40px] opacity-25 transition-opacity duration-700"
           style={{
             background: 'radial-gradient(circle at 50% 0%, var(--bg-glow-1, rgba(15,118,110,0.3)) 0%, var(--bg-glow-2, rgba(14,116,144,0.2)) 50%, transparent 80%)',
           }}

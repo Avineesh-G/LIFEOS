@@ -25,13 +25,33 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-4-0-domain-store-instant-navigation-zero-lag',
+    category: 'Zero-Lag Architecture & Instant Navigation',
+    icon: React.createElement(Lightning, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.4.0: Domain-Isolated Architecture, Instant Tab & Pop-Up Switching, and 120Hz Scroll Smoothness',
+    dateTime: '30 Nov 2026, 10:58 PM',
+    fullDateTime: 'Monday, November 30, 2026 at 10:58:00 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Re-engineered the state, tap-input, and route-loading pipelines so every interface, sub-interface, and pop-up sheet responds immediately without main-thread stalls or layout drops.',
+    points: [
+      'Domain-Partitioned State Store: Isolated domain subscriptions so editing Nutrition, Gym, Spending, or Tasks no longer re-renders Layout, Header, TabBar, or unrelated dashboard sections.',
+      'Zero-Blocking Tap & Haptic Pipeline: Eliminated synchronous tap ripple layout reflows and blocking AudioContext spin-up inside click handlers, restoring instant button and modal response.',
+      'Instant Tab & Pop-Up Transitions: Kept primary tabs and in-page sheets immediately mountable on demand, pre-warmed secondary routes in background idle slices, and removed artificial pop-in delays across Spending, Nutrition, Calendar, and Settings.',
+      '120Hz Mobile Render & Scroll Polish: Cached nutrition protein lookups, deferred cold WebGL probing, added CSS paint containment on hero/tile/meal cards, and removed residual backdrop blur filters and idle pulse animations.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-3-0-spending-lent-returned-workflow-normalized-typography',
     category: 'Lent & Borrowed Overhaul & Normal Mobile Typography',
     icon: React.createElement(Wallet, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.3.0: Lent & Borrowed Settlement Flow & Normalized Typography Across All Views',
     dateTime: '30 Nov 2026, 01:28 PM',
     fullDateTime: 'Monday, November 30, 2026 at 01:28:00 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.3.0',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Redesigned the Spending (Lent & Borrowed) interface with symmetrical summary cards and an intuitive Returned selection workflow for every entity, and normalized mobile font sizing across all 26 interfaces, sub-interfaces, and pop-up modals.',
