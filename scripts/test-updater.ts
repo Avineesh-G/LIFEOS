@@ -71,6 +71,45 @@ console.log('\n  [Group 3: No-Network & Offline Handling]');
   } finally {
     globalThis.fetch = originalFetch;
   }
+
+  // Stale primary mirror + newer fallback mirror must select newest versionCode & GitHub Raw APK URL
+  (globalThis as any).fetch = async (url: string) => {
+    if (url.includes('vercel.app')) {
+      return {
+        ok: true,
+        json: async () => ({
+          versionCode: 96,
+          versionName: '4.3.0',
+          releaseDate: '2026-11-30',
+          releaseNotes: 'Old',
+          apkUrl: 'https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk',
+        }),
+      };
+    }
+    return {
+      ok: true,
+      json: async () => ({
+        versionCode: 97,
+        versionName: '4.4.0',
+        releaseDate: '2026-11-30',
+        releaseNotes: 'New',
+        apkUrl: 'https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk',
+      }),
+    };
+  };
+
+  try {
+    const picked = await fetchRemoteVersion();
+    assert.strictEqual(picked?.versionCode, 97, 'Must select highest versionCode across mirrors');
+    assert.strictEqual(
+      picked?.apkUrl.includes('raw.githubusercontent.com'),
+      true,
+      'Must switch apkUrl to GitHub Raw when GitHub Raw has a newer version than Vercel'
+    );
+    console.log('    ✅ Test 3.2 Passed: Stale primary mirror bypassed in favor of newer GitHub Raw release');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 }
 
 // ── Test Group 4: Missing Install Permission & Error Propagation ─────────────

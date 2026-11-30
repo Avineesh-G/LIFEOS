@@ -5,7 +5,7 @@ import { CURRENT_VERSION_CODE, CURRENT_VERSION_NAME, APP_VERSION } from '../vers
 export { CURRENT_VERSION_CODE, CURRENT_VERSION_NAME, APP_VERSION };
 
 export const VERCEL_APK_URL = 'https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk';
-export const GITHUB_RAW_APK_URL = VERCEL_APK_URL;
+export const GITHUB_RAW_APK_URL = 'https://raw.githubusercontent.com/Avineesh-G/LIFEOS/main/public/LifeOS.apk';
 
 export const REMOTE_VERSION_URLS = [
   'https://lifeos-gujjeti-avineeshs-projects.vercel.app/version.json',
@@ -115,33 +115,50 @@ export function evaluateUpdateAvailable(installedCode: number, remoteCode: numbe
 }
 
 /**
- * Fetches version metadata from remote endpoints with fast fallback & timeout.
+ * Fetches version metadata from all remote endpoints in parallel and returns the newest valid release.
+ * Prevents a stale CDN/deployment mirror from masking a newer release published on another mirror.
  */
 export async function fetchRemoteVersion(): Promise<AppVersionInfo | null> {
   const timestamp = Date.now();
-  for (const baseUrl of REMOTE_VERSION_URLS) {
-    try {
-      const url = `${baseUrl}?t=${timestamp}`;
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3500);
+  const candidates = await Promise.all(
+    REMOTE_VERSION_URLS.map(async (baseUrl): Promise<{ baseUrl: string; data: AppVersionInfo } | null> => {
+      try {
+        const url = `${baseUrl}?t=${timestamp}`;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3500);
 
-      const res = await fetch(url, {
-        signal: controller.signal,
-        cache: 'no-store'
-      });
-      clearTimeout(timeoutId);
+        const res = await fetch(url, {
+          signal: controller.signal,
+          cache: 'no-store'
+        });
+        clearTimeout(timeoutId);
 
-      if (res.ok) {
-        const data = await res.json();
-        if (data && typeof data.versionCode === 'number') {
-          return data as AppVersionInfo;
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data.versionCode === 'number') {
+            return { baseUrl, data: data as AppVersionInfo };
+          }
         }
+      } catch (err) {
+        console.warn(`[LifeOS Updater] Failed to check ${baseUrl}:`, err);
       }
-    } catch (err) {
-      console.warn(`[LifeOS Updater] Failed to check ${baseUrl}:`, err);
-    }
+      return null;
+    })
+  );
+
+  const valid = candidates.filter((c): c is { baseUrl: string; data: AppVersionInfo } => c !== null);
+  if (valid.length === 0) return null;
+
+  // Prefer the highest versionCode; tie-break in REMOTE_VERSION_URLS order (Vercel primary when equal)
+  valid.sort((a, b) => b.data.versionCode - a.data.versionCode);
+  const best = valid[0];
+  if (best.baseUrl.includes('raw.githubusercontent.com')) {
+    return {
+      ...best.data,
+      apkUrl: GITHUB_RAW_APK_URL,
+    };
   }
-  return null;
+  return best.data;
 }
 
 /**
@@ -227,14 +244,9 @@ export async function startApkUpdate(
   onError: (err: string, isChecksumError?: boolean) => void,
   onPermissionNeeded?: () => void
 ): Promise<void> {
-  // Determine target primary URL: prioritize Vercel static hosting or versionInfo.apkUrl
+  // Determine target APK URL: honor mirror-resolved apkUrl, fallback to Vercel primary
   let targetUrl = versionInfo.apkUrl;
   if (!targetUrl || !targetUrl.startsWith('http')) {
-    targetUrl = VERCEL_APK_URL;
-  }
-
-  // If raw GitHub URL was accidentally passed in versionInfo, replace with Vercel direct static file
-  if (targetUrl.includes('raw.githubusercontent.com') || targetUrl.includes('/raw/main/')) {
     targetUrl = VERCEL_APK_URL;
   }
 
