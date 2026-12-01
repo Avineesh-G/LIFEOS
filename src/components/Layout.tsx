@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useMemo, useCallback, startTransition, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, startTransition } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   House,
   Barbell,
@@ -17,7 +17,6 @@ import {
   ClockCounterClockwise,
   ShieldCheck,
   Gear,
-  LockKey,
   HardDrive,
   HourglassMedium,
   BookBookmark,
@@ -39,14 +38,11 @@ import { triggerHaptic } from '../utils/haptics';
 import { handleAppBack } from '../utils/backNavigation';
 import { prefetchRoute } from '../utils/routePrefetch';
 import { checkNotificationPermission } from '../utils/notifications';
-import { getModuleTint } from '../ui/tokens/colors';
 import { useEdgeSwipeBack } from '../hooks/useEdgeSwipeBack';
-import { useM3Theme } from '../theme/ThemeContext';
 import type { AppData, AppSettings } from '../types';
-import { useLifeDomain, useLifeDataActions } from '../hooks/useLifeDataStore';
+import { useLifeDataActions } from '../hooks/useLifeDataStore';
 import LayoutPopupBridge from './common/LayoutPopupBridge';
 
-import { SlotCustomizerSheet } from '../ui/navigation/SlotCustomizerSheet';
 import { ActionSheet } from '../ui/feedback/ActionSheet';
 
 interface LayoutProps {
@@ -126,23 +122,18 @@ function getInterfaceHeaderMeta(pathname: string): { title: string; icon: React.
 }
 
 export default function Layout({
-  children, refresh: refreshProp, data: dataProp, updateData: updateDataProp }: LayoutProps) {
+  children, refresh: refreshProp }: LayoutProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const userProfile = useUserProfile();
-  const { activePalette } = useM3Theme();
-  const storeSettings = useLifeDomain('settings');
   const storeActions = useLifeDataActions();
-  const effectiveSettings = dataProp?.settings || storeSettings;
   const refresh = refreshProp || storeActions.refresh;
-  const updateData = updateDataProp || storeActions.updateData;
 
   const [moreOpen, setMoreOpen] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [aiSheetOpen, setAiSheetOpen] = useState(false);
   const [calendarPopupOpen, setCalendarPopupOpen] = useState(false);
   const [isReloading, setIsReloading] = useState(false);
-  const [homeLockedToast, setHomeLockedToast] = useState(false);
   const [isSubInterfaceOpen, setIsSubInterfaceOpen] = useState(false);
 
   // Path Memory Edge-Swipe back gesture
@@ -220,73 +211,49 @@ export default function Layout({
     }
   }, [navigate]);
 
-  // Customizable Quick Navigation: 4 slots (Home, Slot 2, Slot 3, Directory)
-  const pinnedIds = useMemo(() => {
-    const defaultPinned = ['gym', 'nutrition'];
-    const custom = effectiveSettings?.navPinned;
-    if (Array.isArray(custom) && custom.length === 2 && custom[0] && custom[1]) {
-      return custom;
-    }
-    return defaultPinned;
-  }, [effectiveSettings?.navPinned]);
-
-  const slot2Item = useMemo(() => {
-    return ALL_HUB_ITEMS.find((i) => i.id === pinnedIds[0]) || ALL_HUB_ITEMS.find((i) => i.id === 'gym')!;
-  }, [pinnedIds]);
-
-  const slot3Item = useMemo(() => {
-    return ALL_HUB_ITEMS.find((i) => i.id === pinnedIds[1]) || ALL_HUB_ITEMS.find((i) => i.id === 'nutrition')!;
-  }, [pinnedIds]);
-
-  // Identify active tab key
+  // Fixed 4-slot Icon-Only Dock: Home, Gym, Nutrition, To-Do Tasks
   const activeTabKey = useMemo(() => {
     if (pathname === '/' || pathname === '') return 'home';
-    if (pathname.startsWith(slot2Item.route)) return slot2Item.id;
-    if (pathname.startsWith(slot3Item.route)) return slot3Item.id;
+    if (pathname.startsWith('/gym')) return 'gym';
+    if (pathname.startsWith('/nutrition')) return 'nutrition';
+    if (pathname.startsWith('/tasks')) return 'tasks';
     return '';
-  }, [pathname, slot2Item, slot3Item]);
-
-  const [customizingSlotIndex, setCustomizingSlotIndex] = useState<number | null>(null);
+  }, [pathname]);
 
   const navTabs: TabItem[] = useMemo(() => [
     {
       key: 'home',
       label: 'Home',
       route: '/',
-      icon: <House size={20} weight="regular" />,
-      activeIcon: <House size={20} weight="fill" />,
-      tint: activePalette.secondarySeed || activePalette.seed,
-      isCustomizable: false,
-      quickActions: [
-        { label: 'Add Task', action: () => startTransition(() => { navigate('/tasks'); }) },
-        { label: 'Timetable', action: () => startTransition(() => { navigate('/timetable'); }) }
-      ],
+      icon: <House size={23} weight="regular" />,
+      activeIcon: <House size={23} weight="fill" />,
+      tint: '#64D2FF',
     },
     {
-      key: slot2Item.id,
-      label: slot2Item.label.split(' ')[0],
-      route: slot2Item.route,
-      icon: slot2Item.icon,
-      activeIcon: slot2Item.icon,
-      tint: getModuleTint(slot2Item.tintKey, activePalette.seed),
-      isCustomizable: true,
-      quickActions: [
-        { label: 'Customize Quick Slot', action: () => setCustomizingSlotIndex(0) },
-      ],
+      key: 'gym',
+      label: 'Gym',
+      route: '/gym',
+      icon: <Barbell size={23} weight="duotone" />,
+      activeIcon: <Barbell size={23} weight="fill" />,
+      tint: '#FF453A',
     },
     {
-      key: slot3Item.id,
-      label: slot3Item.label.split(' ')[0],
-      route: slot3Item.route,
-      icon: slot3Item.icon,
-      activeIcon: slot3Item.icon,
-      tint: getModuleTint(slot3Item.tintKey, activePalette.seed),
-      isCustomizable: true,
-      quickActions: [
-        { label: 'Customize Quick Slot', action: () => setCustomizingSlotIndex(1) },
-      ],
+      key: 'nutrition',
+      label: 'Nutrition',
+      route: '/nutrition',
+      icon: <ForkKnife size={23} weight="duotone" />,
+      activeIcon: <ForkKnife size={23} weight="fill" />,
+      tint: '#FF9F0A',
     },
-  ], [slot2Item, slot3Item, navigate, activePalette]);
+    {
+      key: 'tasks',
+      label: 'Tasks',
+      route: '/tasks',
+      icon: <CheckSquare size={23} weight="duotone" />,
+      activeIcon: <CheckSquare size={23} weight="fill" />,
+      tint: '#30D158',
+    },
+  ], []);
 
   const handleTabChange = useCallback((key: string) => {
     if (key === 'home') {
@@ -295,74 +262,17 @@ export default function Layout({
       } else {
         navigate('/');
       }
-    } else if (key === slot2Item.id) {
-      prefetchRoute(slot2Item.route);
-      navigate(slot2Item.route);
-    } else if (key === slot3Item.id) {
-      prefetchRoute(slot3Item.route);
-      navigate(slot3Item.route);
+    } else if (key === 'gym') {
+      prefetchRoute('/gym');
+      navigate('/gym');
+    } else if (key === 'nutrition') {
+      prefetchRoute('/nutrition');
+      navigate('/nutrition');
+    } else if (key === 'tasks') {
+      prefetchRoute('/tasks');
+      navigate('/tasks');
     }
-  }, [pathname, slot2Item.id, slot2Item.route, slot3Item.id, slot3Item.route, navigate]);
-
-  const handleCustomizeSlot = (slotKey: string) => {
-    triggerHaptic('medium');
-    if (slotKey === 'home') {
-      setHomeLockedToast(true);
-      setTimeout(() => setHomeLockedToast(false), 2600);
-      return;
-    }
-    if (slotKey === slot2Item.id) {
-      setCustomizingSlotIndex(0);
-    } else if (slotKey === slot3Item.id) {
-      setCustomizingSlotIndex(1);
-    }
-  };
-
-  const handleSelectCustomSlotItem = (selectedId: string) => {
-    if (!updateData || customizingSlotIndex === null) return;
-    triggerHaptic('success');
-    const current = [...pinnedIds];
-    const otherIdx = customizingSlotIndex === 0 ? 1 : 0;
-    if (current[otherIdx] === selectedId) {
-      const temp = current[customizingSlotIndex];
-      current[customizingSlotIndex] = selectedId;
-      current[otherIdx] = temp;
-    } else {
-      current[customizingSlotIndex] = selectedId;
-    }
-    updateData({
-      settings: {
-        ...(effectiveSettings || ({} as any)),
-        navPinned: [current[0], current[1]] as [string, string],
-      },
-    });
-    setCustomizingSlotIndex(null);
-  };
-
-  const handleResetDefaults = () => {
-    if (!updateData) return;
-    triggerHaptic('success');
-    updateData({
-      settings: {
-        ...(effectiveSettings || ({} as any)),
-        navPinned: ['gym', 'nutrition'] as [string, string],
-      },
-    });
-    setCustomizingSlotIndex(null);
-  };
-
-  const handlePinSlot = (item: HubItem) => {
-    if (!updateData) return;
-    const current = [...pinnedIds];
-    current[1] = current[0];
-    current[0] = item.id;
-    updateData({
-      settings: {
-        ...(effectiveSettings || ({} as any)),
-        navPinned: [current[0], current[1]] as [string, string],
-      },
-    });
-  };
+  }, [pathname, navigate]);
 
   const quickAddOptions: ActionSheetOption[] = useMemo(() => [
     {
@@ -399,13 +309,11 @@ export default function Layout({
 
   // Mount-on-first-open trackers so closed heavy sheets cost zero startup & navigation work
   const [hasOpenedMore, setHasOpenedMore] = useState(false);
-  const [hasOpenedSlotCustom, setHasOpenedSlotCustom] = useState(false);
   const [hasOpenedQuickAdd, setHasOpenedQuickAdd] = useState(false);
   const [hasOpenedCalendar, setHasOpenedCalendar] = useState(false);
   const [hasOpenedAi, setHasOpenedAi] = useState(false);
 
   useEffect(() => { if (moreOpen) setHasOpenedMore(true); }, [moreOpen]);
-  useEffect(() => { if (customizingSlotIndex !== null) setHasOpenedSlotCustom(true); }, [customizingSlotIndex]);
   useEffect(() => { if (quickAddOpen) setHasOpenedQuickAdd(true); }, [quickAddOpen]);
   useEffect(() => { if (calendarPopupOpen) setHasOpenedCalendar(true); }, [calendarPopupOpen]);
   useEffect(() => { if (aiSheetOpen) setHasOpenedAi(true); }, [aiSheetOpen]);
@@ -461,7 +369,7 @@ export default function Layout({
                   <div
                     className="w-full h-full flex items-center justify-center text-white font-bold text-sm"
                     style={{
-                      background: 'var(--preset-gradient, linear-gradient(135deg, #7B4B36, #A46D52))',
+                      background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF, #38A3FF))',
                     }}
                   >
                     {userProfile.displayName ? userProfile.displayName[0].toUpperCase() : 'U'}
@@ -490,7 +398,7 @@ export default function Layout({
                     setCalendarPopupOpen(true);
                   }}
                   className="w-9 h-9 rounded-full glass-tile flex items-center justify-center active:scale-90 transition-transform cursor-pointer touch-manipulation shrink-0"
-                  style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+                  style={{ color: 'var(--app-accent-text, #64D2FF)' }}
                   title="Calendar & Timeline"
                   aria-label="Calendar & Timeline"
                 >
@@ -504,7 +412,7 @@ export default function Layout({
                   className="w-9 h-9 rounded-full glass-tile flex items-center justify-center active:scale-90 transition-transform cursor-pointer touch-manipulation disabled:opacity-50 shrink-0"
                   style={{
                     color: isReloading
-                      ? 'var(--app-accent-text, #D29B7E)'
+                      ? 'var(--app-accent-text, #64D2FF)'
                       : 'rgba(255, 255, 255, 0.85)',
                   }}
                   title="Sync & Reload"
@@ -529,7 +437,7 @@ export default function Layout({
                 onClick={handleReload}
                 disabled={isReloading}
                 className="w-9 h-9 rounded-full glass-tile flex items-center justify-center active:scale-90 transition-transform cursor-pointer touch-manipulation disabled:opacity-50 shrink-0"
-                style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+                style={{ color: 'var(--app-accent-text, #64D2FF)' }}
                 title="Sync & Reload"
                 aria-label="Sync & Reload"
               >
@@ -569,7 +477,7 @@ export default function Layout({
         </div>
       </main>
 
-      {/* ── Floating Liquid Glass Navigation Bar (Home + 2 Quick Slots + AI) ── */}
+      {/* ── Floating Liquid Glass Navigation Bar (4 Fixed Icon Slots + Luna AI) ── */}
       {!isSubRoute && !isSubInterfaceOpen && (
         <>
           {/* Natural edge fade gradient behind navigation bar */}
@@ -583,7 +491,6 @@ export default function Layout({
                 items={navTabs}
                 activeKey={activeTabKey}
                 onChange={handleTabChange}
-                onCustomizeSlot={handleCustomizeSlot}
                 onAiClick={() => {
                   triggerHaptic('medium');
                   if (pathname === '/ai' || pathname === '/chat') {
@@ -596,36 +503,6 @@ export default function Layout({
             </div>
           </div>
         </>
-      )}
-
-      {/* ── Home Tab Locked Notice Toast ── */}
-      <AnimatePresence>
-        {homeLockedToast && (
-          <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.95 }}
-            transition={{ duration: 0.18 }}
-            className="fixed bottom-20 inset-x-0 z-50 flex justify-center px-4 pointer-events-none"
-          >
-            <div className="px-4 py-2.5 rounded-2xl glass-nav nav-rim-light shadow-2xl flex items-center gap-2.5 bg-[#1C1C20]/95 text-white text-xs font-semibold">
-              <LockKey size={16} weight="fill" style={{ color: 'var(--app-accent-text, #D29B7E)' }} />
-              <span>Home interface is locked as your primary dashboard</span>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ── Quick Slot Customizer Sheet (Mount-on-first-open, 0ms open) ── */}
-      {hasOpenedSlotCustom && (
-        <SlotCustomizerSheet
-          isOpen={customizingSlotIndex !== null}
-          onClose={() => setCustomizingSlotIndex(null)}
-          slotIndex={customizingSlotIndex}
-          currentPinned={[slot2Item.id, slot3Item.id]}
-          onSelectSlotModule={handleSelectCustomSlotItem}
-          onResetDefaults={handleResetDefaults}
-        />
       )}
 
       {/* ── Quick Add Action Sheet ── */}
@@ -654,7 +531,6 @@ export default function Layout({
               });
             }
           }}
-          onPinSlot={handlePinSlot}
           calendarOpen={calendarPopupOpen}
           hasOpenedCalendar={hasOpenedCalendar}
           onCloseCalendar={() => setCalendarPopupOpen(false)}

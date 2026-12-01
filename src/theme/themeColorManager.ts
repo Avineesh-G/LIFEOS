@@ -12,31 +12,27 @@ export interface ThemeAccent {
 }
 
 /**
- * Preserve rich, authentic preset hues (so Burgundy stays deep burgundy rather than shifting into pink!)
- * while ensuring --app-accent-text stays cleanly legible against #141416 dark glass surfaces.
+ * Derive high-contrast dark-card accents without drifting hue into dull brown.
  */
 function buildLegibleM3Tones(seedHex: string, secondaryHex?: string, tertiaryHex?: string) {
   try {
     const base = Hct.fromInt(argbFromHex(seedHex));
     const sec = secondaryHex ? Hct.fromInt(argbFromHex(secondaryHex)) : base;
 
-    // Preserve authentic hue depth for fills/gradients; only gently lift near-black seeds
-    const primaryTone = base.tone < 22
-      ? hexFromArgb(Hct.from(base.hue, base.chroma, 28).toInt())
+    const primaryTone = base.tone < 26
+      ? hexFromArgb(Hct.from(base.hue, base.chroma, 34).toInt())
       : seedHex;
-    const endTone = sec.tone < 30
-      ? hexFromArgb(Hct.from(sec.hue, sec.chroma, 38).toInt())
+    const endTone = sec.tone < 32
+      ? hexFromArgb(Hct.from(sec.hue, sec.chroma, 44).toInt())
       : (secondaryHex || primaryTone);
 
-    // If curated high-contrast dark-card text accent exists, keep it exact (prevents red/burgundy -> pink)
     if (tertiaryHex) {
       return { primaryTone, endTone, textTone: tertiaryHex };
     }
 
-    const isCrimsonHue = sec.hue < 32 || sec.hue > 330;
-    const minTextTone = isCrimsonHue ? 52 : 66;
+    const minTextTone = 64;
     const textTone = hexFromArgb(
-      Hct.from(sec.hue, Math.max(36, Math.min(76, sec.chroma)), Math.max(minTextTone, sec.tone)).toInt()
+      Hct.from(sec.hue, Math.max(40, Math.min(82, sec.chroma)), Math.max(minTextTone, sec.tone)).toInt()
     );
 
     return { primaryTone, endTone, textTone };
@@ -61,16 +57,16 @@ export const PRESET_ACCENTS: ThemeAccent[] = PALETTES.map((p) => {
   };
 });
 
-export const DEFAULT_ACCENT = PRESET_ACCENTS[0];
+export const DEFAULT_ACCENT = PRESET_ACCENTS[0]; // Liquid Crystal Blue (#0A84FF)
 
 export const THEME_ACCENT_STORAGE_KEY = 'lifeos_unified_accent';
-export const MIGRATION_VERSION_KEY = 'lifeos_color_migration_v1_done';
+export const MIGRATION_VERSION_KEY = 'lifeos_color_migration_v2_crystal_done';
 
 export function hexToRgbTuple(hex: string): [number, number, number] {
   const clean = hex.replace('#', '');
-  const r = parseInt(clean.substring(0, 2), 16) || 123;
-  const g = parseInt(clean.substring(2, 4), 16) || 75;
-  const b = parseInt(clean.substring(4, 6), 16) || 54;
+  const r = parseInt(clean.substring(0, 2), 16) || 10;
+  const g = parseInt(clean.substring(2, 4), 16) || 132;
+  const b = parseInt(clean.substring(4, 6), 16) || 255;
   return [r, g, b];
 }
 
@@ -83,6 +79,7 @@ export function migrateLegacyThemeStorage(): void {
       localStorage.removeItem('interfaceColors');
       localStorage.removeItem('accentColor');
       localStorage.removeItem('settings.interfaceColors');
+      localStorage.setItem(THEME_ACCENT_STORAGE_KEY, JSON.stringify(DEFAULT_ACCENT));
       localStorage.setItem(MIGRATION_VERSION_KEY, 'true');
     }
   } catch {}
@@ -93,30 +90,41 @@ let activeAccent: ThemeAccent = DEFAULT_ACCENT;
 if (typeof window !== 'undefined') {
   migrateLegacyThemeStorage();
   try {
-    // Enforce fixed Warm Brown palette across all sessions
-    localStorage.setItem(THEME_ACCENT_STORAGE_KEY, JSON.stringify(DEFAULT_ACCENT));
+    const cached = localStorage.getItem(THEME_ACCENT_STORAGE_KEY);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      const isBrownLegacy =
+        parsed?.id === 'warm-brown' ||
+        String(parsed?.primary || '').toUpperCase() === '#0A84FF';
+      if (parsed && parsed.primary && !isBrownLegacy) {
+        activeAccent = parsed;
+      } else {
+        activeAccent = DEFAULT_ACCENT;
+        localStorage.setItem(THEME_ACCENT_STORAGE_KEY, JSON.stringify(DEFAULT_ACCENT));
+      }
+    }
   } catch {}
 }
 
 export function getActiveAccent(): ThemeAccent {
-  return DEFAULT_ACCENT;
+  return activeAccent;
 }
 
-export function setActiveAccent(_accent: ThemeAccent): void {
-  activeAccent = DEFAULT_ACCENT;
+export function setActiveAccent(accent: ThemeAccent): void {
+  const nextAccent = accent.id === 'warm-brown' ? DEFAULT_ACCENT : accent;
+  activeAccent = nextAccent;
   try {
-    localStorage.setItem(THEME_ACCENT_STORAGE_KEY, JSON.stringify(DEFAULT_ACCENT));
+    localStorage.setItem(THEME_ACCENT_STORAGE_KEY, JSON.stringify(nextAccent));
   } catch {}
-  Preferences.set({ key: THEME_ACCENT_STORAGE_KEY, value: JSON.stringify(DEFAULT_ACCENT) }).catch(() => {});
-  applyUnifiedThemeToDocument(DEFAULT_ACCENT, true);
+  Preferences.set({ key: THEME_ACCENT_STORAGE_KEY, value: JSON.stringify(nextAccent) }).catch(() => {});
+  applyUnifiedThemeToDocument(nextAccent, true);
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('lifeos:theme-accent-changed', { detail: DEFAULT_ACCENT }));
+    window.dispatchEvent(new CustomEvent('lifeos:theme-accent-changed', { detail: nextAccent }));
   }
 }
 
 /**
- * Apply unified single-color iOS + M3 tokens to documentElement.
- * Guarantees crisp white legibility + subtle light ambient gradients.
+ * Apply crisp vibrant Liquid Glass accent CSS tokens to documentElement.
  */
 export function applyUnifiedThemeToDocument(accent: ThemeAccent = activeAccent, _isDark = true): void {
   if (typeof document === 'undefined') return;
@@ -130,7 +138,6 @@ export function applyUnifiedThemeToDocument(accent: ThemeAccent = activeAccent, 
   const [r, g, b] = hexToRgbTuple(appAccent);
   const [er, eg, eb] = hexToRgbTuple(appAccentEnd);
 
-  // Single unified theme tokens (used everywhere in the app)
   root.style.setProperty('--app-accent', appAccent);
   root.style.setProperty('--app-accent-end', appAccentEnd);
   root.style.setProperty('--app-accent-text', appAccentText);
@@ -162,7 +169,6 @@ export function applyUnifiedThemeToDocument(accent: ThemeAccent = activeAccent, 
   root.style.setProperty('--pill-active-bg', `rgba(${er}, ${eg}, ${eb}, 0.18)`);
   root.style.setProperty('--pill-active-text', appAccentText);
 
-  // Elegant subtle gradients
   root.style.setProperty('--preset-gradient', `linear-gradient(135deg, ${appAccent} 0%, ${appAccentEnd} 100%)`);
   root.style.setProperty('--glow-rim', `linear-gradient(180deg, transparent 0%, rgba(${er}, ${eg}, ${eb}, 0.36) 70%, rgba(${er}, ${eg}, ${eb}, 0.56) 100%)`);
   root.style.setProperty('--headline-gradient', `linear-gradient(135deg, #FFFFFF 55%, ${appAccentText} 100%)`);

@@ -133,7 +133,7 @@ export function SlotCustomizerSheet({
                   ? 'glass-tile shadow-sm'
                   : 'glass-flat text-white/60'
               }`}
-              style={targetSlotIdx === 0 ? { color: 'var(--app-accent-text, #D29B7E)' } : undefined}
+              style={targetSlotIdx === 0 ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
             >
               <span className="text-base shrink-0">
                 {targetSlotIdx === 0 ? currentItem?.icon : otherItem?.icon}
@@ -142,7 +142,7 @@ export function SlotCustomizerSheet({
                 {targetSlotIdx === 0 ? currentItem?.label.split(' ')[0] : otherItem?.label.split(' ')[0]}
               </span>
               {targetSlotIdx === 0 && (
-                <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: 'var(--app-accent-text, #D29B7E)' }} />
+                <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }} />
               )}
             </div>
 
@@ -153,7 +153,7 @@ export function SlotCustomizerSheet({
                   ? 'glass-tile shadow-sm'
                   : 'glass-flat text-white/60'
               }`}
-              style={targetSlotIdx === 1 ? { color: 'var(--app-accent-text, #D29B7E)' } : undefined}
+              style={targetSlotIdx === 1 ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
             >
               <span className="text-base shrink-0">
                 {targetSlotIdx === 1 ? currentItem?.icon : otherItem?.icon}
@@ -162,13 +162,13 @@ export function SlotCustomizerSheet({
                 {targetSlotIdx === 1 ? currentItem?.label.split(' ')[0] : otherItem?.label.split(' ')[0]}
               </span>
               {targetSlotIdx === 1 && (
-                <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: 'var(--app-accent-text, #D29B7E)' }} />
+                <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }} />
               )}
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 text-[11.5px] text-white/50 px-1">
-            <LockKey size={13} weight="duotone" className="shrink-0" style={{ color: 'var(--app-accent-text, #D29B7E)' }} />
+            <LockKey size={13} weight="duotone" className="shrink-0" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
             <span>Home is locked as your primary interface. Slot 1 and Slot 2 can be swapped with any interface.</span>
           </div>
         </div>
@@ -215,7 +215,7 @@ export function SlotCustomizerSheet({
                   </div>
 
                   {isCurrent ? (
-                    <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--app-accent-text, #D29B7E)' }}>
+                    <div className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
                       <Check size={16} weight="bold" />
                       <span>Current</span>
                     </div>
@@ -267,7 +267,7 @@ export function SlotCustomizerSheet({
                         </div>
 
                         {isCurrent ? (
-                          <div className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full glass-flat" style={{ color: 'var(--app-accent-text, #D29B7E)' }}>
+                          <div className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full glass-flat" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
                             <Check size={14} weight="bold" />
                             <span>Active in Slot {targetSlotIdx + 1}</span>
                           </div>

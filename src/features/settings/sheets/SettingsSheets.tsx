@@ -48,7 +48,7 @@ export function SettingsAiKeySheet({
         <div className="p-3.5 rounded-2xl glass-card flex items-center gap-3.5 shadow-lg">
           <div
             className="w-12 h-12 rounded-2xl glass-tile shrink-0 shadow-md flex items-center justify-center"
-            style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+            style={{ color: 'var(--app-accent-text, #64D2FF)' }}
           >
             <LunaComicBubbleIcon size={26} />
           </div>
@@ -58,8 +58,8 @@ export function SettingsAiKeySheet({
               <span
                 className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                  color: 'var(--app-accent-text, #D29B7E)',
+                  backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                  color: 'var(--app-accent-text, #64D2FF)',
                 }}
               >
                 {groqKey ? 'Direct Key' : 'Proxy Mode'}

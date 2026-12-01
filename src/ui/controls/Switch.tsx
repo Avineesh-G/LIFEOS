@@ -14,7 +14,7 @@ export function Switch({
   checked,
   onChange,
   disabled = false,
-  activeColor: _activeColor,
+  activeColor,
   className = '',
 }: SwitchProps) {
   const [isPressed, setIsPressed] = useState(false);
@@ -45,7 +45,9 @@ export function Switch({
       } ${className}`}
       style={{
         background: checked
-          ? 'linear-gradient(135deg, var(--app-accent, #7B4B36) 0%, var(--app-accent-end, #A46D52) 100%)'
+          ? (activeColor
+              ? `linear-gradient(135deg, ${activeColor} 0%, color-mix(in srgb, ${activeColor} 78%, #FFFFFF) 100%)`
+              : 'linear-gradient(135deg, var(--app-accent, #0A84FF) 0%, var(--app-accent-end, #64D2FF) 100%)')
           : '#323238',
       }}
     >

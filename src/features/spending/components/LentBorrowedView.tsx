@@ -160,7 +160,7 @@ export const LentBorrowedView = React.memo(function LentBorrowedView({
                     ? 'droplet-active font-bold'
                     : 'text-[rgba(235,235,245,0.64)] hover:text-white'
                 }`}
-                style={active ? { color: 'var(--app-accent-text, #D29B7E)' } : undefined}
+                style={active ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
               >
                 {dir === 'all' ? 'All Flows' : dir === 'given' ? 'Lent Out' : 'Borrowed'}
               </button>
@@ -184,7 +184,7 @@ export const LentBorrowedView = React.memo(function LentBorrowedView({
                     ? 'droplet-active font-bold'
                     : 'text-[rgba(235,235,245,0.64)] hover:text-white'
                 }`}
-                style={active ? { color: 'var(--app-accent-text, #D29B7E)' } : undefined}
+                style={active ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
               >
                 {st === 'all' ? 'All Status' : st === 'pending' ? 'Pending' : 'Returned'}
               </button>
@@ -278,8 +278,8 @@ export const LentBorrowedView = React.memo(function LentBorrowedView({
                           isReturned
                             ? undefined
                             : {
-                                backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.16))',
-                                color: 'var(--app-accent-text, #D29B7E)',
+                                backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.16))',
+                                color: 'var(--app-accent-text, #64D2FF)',
                               }
                         }
                         title={isReturned ? 'Mark as Pending' : 'Mark as Returned'}

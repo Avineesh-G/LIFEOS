@@ -170,7 +170,7 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
           type="button"
           onClick={() => setIsListSheetOpen(true)}
           className="px-3 py-1.5 rounded-full glass-tile text-xs font-bold text-white active:scale-95 transition-transform cursor-pointer"
-          style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+          style={{ color: 'var(--app-accent-text, #64D2FF)' }}
         >
           Exercises ({currentExIndex + 1}/{activePlan.exercises.length || 1})
         </button>
@@ -231,7 +231,7 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
             animate={{ scale: 1, opacity: 1 }}
             className="flex flex-col items-center gap-2 p-4 rounded-[28px] glass-card w-full"
           >
-            <div className="text-xs font-bold tracking-wider uppercase" style={{ color: 'var(--app-accent-text, #D29B7E)' }}>
+            <div className="text-xs font-bold tracking-wider uppercase" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
               Rest Timer
             </div>
             <Ring
@@ -297,7 +297,7 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
                 subtitle={`${ex.sets} sets • ${ex.weight} kg`}
                 trailing={
                   completedCount >= ex.sets ? (
-                    <span className="font-bold text-xs" style={{ color: 'var(--app-accent-text, #D29B7E)' }}>DONE</span>
+                    <span className="font-bold text-xs" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>DONE</span>
                   ) : (
                     `${completedCount}/${ex.sets}`
                   )

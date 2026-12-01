@@ -2,24 +2,17 @@ import { auth } from '../firebase';
 import React, { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
-import { motion } from 'framer-motion';
 import type { AppData } from '../types';
 import { triggerHaptic } from '../utils/haptics';
 import {
   GroupedList,
   ListRow,
-  Button,
   Ring,
-  ProgressBar,
-  Badge,
-  MOTION_SPRINGS,
-  House,
   Barbell,
   ForkKnife,
   Drop,
   Wallet,
   CheckCircle,
-  CalendarDots,
   CalendarCheck,
   Plus,
 } from '../ui';
@@ -36,7 +29,7 @@ interface HomeProps {
   updateData?: (partial: Partial<AppData>) => Promise<AppData>;
 }
 
-export default function Home({ data, refresh, updateData }: HomeProps) {
+export default function Home({ data, updateData }: HomeProps) {
   const navigate = useNavigate();
 
   // Circadian Greeting
@@ -104,10 +97,12 @@ export default function Home({ data, refresh, updateData }: HomeProps) {
     setWaterVersion((v) => v + 1);
   }, [nutritionToday.waterLiters, todayStr]);
 
-  // Tasks top 3
-  const topTasks = useMemo(() => {
-    const tasks = (data.tasks || []).filter((t) => t.date === todayStr || !t.completed);
-    return tasks.slice(0, 3);
+  // Tasks summary & top 3 active items
+  const { topTasks, pendingTaskCount } = useMemo(() => {
+    const allTasks = data.tasks || [];
+    const pending = allTasks.filter((t) => !t.completed).length;
+    const priority = allTasks.filter((t) => t.date === todayStr || !t.completed).slice(0, 3);
+    return { topTasks: priority, pendingTaskCount: pending };
   }, [data.tasks, todayStr]);
 
   const handleToggleTask = (taskId: string) => {
@@ -132,41 +127,66 @@ export default function Home({ data, refresh, updateData }: HomeProps) {
 
   return (
     <div className="w-full text-white">
-      {/* ── Two-tone Page Greeting Header (Pure White Name + Crisp Accent Date) ── */}
-      <div className="pt-1 pb-3 px-0.5 select-none">
-        <p
-          className="text-[13px] font-semibold tracking-tight flex items-center gap-1.5"
-          style={{ color: 'color-mix(in srgb, var(--app-accent-text, #64D2FF) 50%, rgba(242, 242, 247, 0.85))' }}
+      {/* ── Two-Tone Greeting Header with Quick Task Status Pill ── */}
+      <div className="pt-1 pb-3.5 px-0.5 flex items-end justify-between gap-3 select-none">
+        <div className="min-w-0">
+          <p
+            className="text-[12.5px] font-semibold tracking-tight flex items-center gap-1.5"
+            style={{ color: 'color-mix(in srgb, var(--app-accent-text, #64D2FF) 55%, rgba(242, 242, 247, 0.85))' }}
+          >
+            <span
+              className="w-1.5 h-1.5 rounded-full shrink-0"
+              style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }}
+            />
+            <span>{greeting} &middot; {todayDisplay}</span>
+          </p>
+          <h1 className="text-[24px] leading-[30px] font-bold text-white tracking-tight mt-0.5 truncate">
+            {userName}
+          </h1>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            triggerHaptic('light');
+            navigate('/tasks');
+          }}
+          className="px-3 py-1.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 transition-transform active:scale-95 cursor-pointer outline-none focus:outline-none"
+          style={{
+            backgroundColor:
+              pendingTaskCount > 0
+                ? 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))'
+                : 'rgba(48, 209, 88, 0.14)',
+            color:
+              pendingTaskCount > 0
+                ? 'var(--app-accent-text, #64D2FF)'
+                : '#30D158',
+          }}
         >
-          <span
-            className="w-1.5 h-1.5 rounded-full shrink-0"
-            style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }}
-          />
-          <span>{greeting} · {todayDisplay}</span>
-        </p>
-        <h1 className="text-[24px] leading-[30px] font-bold text-white tracking-tight mt-0.5 truncate">
-          {userName}
-        </h1>
+          {pendingTaskCount > 0 ? `${pendingTaskCount} Pending` : 'All Caught Up'}
+        </button>
       </div>
 
-      {/* ── Daily Motivation Quotes Marquee ── */}
+      {/* ── 0. Daily Motivation Quotes Marquee ── */}
       <div className="mb-3.5">
         <HomeStreakQuotesCard />
       </div>
 
       <div className="flex flex-col gap-3.5 pb-2">
-        {/* ── 1. Synced Calendar & Schedule ── */}
+        {/* ── 1. Synced Monthly Calendar & Daily Agenda ── */}
         <HomeCalendarSync data={data} updateData={updateData} />
 
-        {/* ── 2. 2x2 Bento Tiles (Unified Single Theme Color + Pure iOS Liquid Glass) ── */}
+        {/* ── 2. Today's Vitals 2x2 Bento Grid ── */}
         <div className="grid grid-cols-2 gap-3 select-none">
-          {/* Tile A: Calories */}
+          {/* Tile A: Daily Fuel */}
           <div
+            onMouseEnter={() => prefetchRoute('/nutrition')}
+            onPointerDown={() => prefetchRoute('/nutrition')}
             onClick={() => {
               triggerHaptic('medium');
               navigate('/nutrition');
             }}
-            className="glass-tile p-4 flex flex-col justify-between h-[124px] cursor-pointer select-none"
+            className="glass-tile p-4 flex flex-col justify-between h-[122px] cursor-pointer select-none active:scale-[0.985] transition-transform duration-150"
           >
             <div className="flex items-center justify-between">
               <span className="text-[20px] font-bold text-white tabular-nums tracking-tight leading-none">
@@ -183,14 +203,15 @@ export default function Home({ data, refresh, updateData }: HomeProps) {
             </div>
           </div>
 
-          {/* Tile B: Spending */}
+          {/* Tile B: Daily Ledger */}
           <div
+            onMouseEnter={() => prefetchRoute('/spending')}
             onPointerDown={() => prefetchRoute('/spending')}
             onClick={() => {
               triggerHaptic('medium');
               navigate('/spending');
             }}
-            className="glass-tile p-4 flex flex-col justify-between h-[124px] cursor-pointer select-none"
+            className="glass-tile p-4 flex flex-col justify-between h-[122px] cursor-pointer select-none active:scale-[0.985] transition-transform duration-150"
           >
             <div className="flex items-center justify-between">
               <span
@@ -215,13 +236,15 @@ export default function Home({ data, refresh, updateData }: HomeProps) {
             </div>
           </div>
 
-          {/* Tile C: Workout */}
+          {/* Tile C: Workout Split */}
           <div
+            onMouseEnter={() => prefetchRoute('/gym')}
+            onPointerDown={() => prefetchRoute('/gym')}
             onClick={() => {
               triggerHaptic('medium');
               navigate('/gym');
             }}
-            className="glass-tile p-4 flex flex-col justify-between h-[124px] cursor-pointer select-none"
+            className="glass-tile p-4 flex flex-col justify-between h-[122px] cursor-pointer select-none active:scale-[0.985] transition-transform duration-150"
           >
             <div className="flex items-center justify-between">
               <span
@@ -248,13 +271,15 @@ export default function Home({ data, refresh, updateData }: HomeProps) {
             </div>
           </div>
 
-          {/* Tile D: Water */}
+          {/* Tile D: Hydration */}
           <div
+            onMouseEnter={() => prefetchRoute('/nutrition')}
+            onPointerDown={() => prefetchRoute('/nutrition')}
             onClick={() => {
               triggerHaptic('medium');
               navigate('/nutrition');
             }}
-            className="glass-tile p-4 flex flex-col justify-between h-[124px] cursor-pointer group select-none"
+            className="glass-tile p-4 flex flex-col justify-between h-[122px] cursor-pointer group select-none active:scale-[0.985] transition-transform duration-150"
           >
             <div className="flex items-center justify-between">
               <span className="text-[20px] font-bold text-white tabular-nums tracking-tight leading-none">
@@ -279,9 +304,9 @@ export default function Home({ data, refresh, updateData }: HomeProps) {
               <button
                 type="button"
                 onClick={handleQuickAddWater}
-                className="px-2.5 py-1 rounded-full text-[10.5px] font-bold active:scale-95 transition-transform"
+                className="px-2.5 py-1 rounded-full text-[10.5px] font-bold active:scale-95 transition-transform outline-none focus:outline-none"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
+                  backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
                   color: 'var(--app-accent-text, #64D2FF)',
                 }}
                 title="Add 250ml"
@@ -292,7 +317,7 @@ export default function Home({ data, refresh, updateData }: HomeProps) {
           </div>
         </div>
 
-        {/* ── 2. Tasks Grouped List ── */}
+        {/* ── 3. Priority Tasks Checklist ── */}
         <GroupedList
           header="Priority Tasks"
           footer={topTasks.length === 0 ? 'No pending tasks for today.' : undefined}
@@ -326,7 +351,7 @@ export default function Home({ data, refresh, updateData }: HomeProps) {
           />
         </GroupedList>
 
-        {/* ── 5. Quick Hub Power Tools (Single Unified Theme Color) ── */}
+        {/* ── 4. Quick Hub Power Tools ── */}
         <div className="flex flex-col gap-2 select-none pt-1">
           <div className="text-section-header px-1">
             Quick Hub
@@ -340,12 +365,14 @@ export default function Home({ data, refresh, updateData }: HomeProps) {
             ].map((hub) => (
               <button
                 key={hub.route}
+                type="button"
+                onMouseEnter={() => prefetchRoute(hub.route)}
                 onPointerDown={() => prefetchRoute(hub.route)}
                 onClick={() => {
                   triggerHaptic('nav');
                   navigate(hub.route);
                 }}
-                className="glass-tile p-3 flex flex-col items-center justify-center gap-1.5 cursor-pointer"
+                className="glass-tile p-3 flex flex-col items-center justify-center gap-1.5 cursor-pointer outline-none focus:outline-none active:scale-[0.97] transition-transform duration-150"
               >
                 <div
                   className="w-[34px] h-[34px] rounded-full flex items-center justify-center"
@@ -365,4 +392,3 @@ export default function Home({ data, refresh, updateData }: HomeProps) {
     </div>
   );
 }
-

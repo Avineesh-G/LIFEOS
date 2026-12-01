@@ -229,6 +229,7 @@ export interface Task {
   startTime?: string; // 'HH:mm'
   endTime?: string; // 'HH:mm'
   reminderTime?: string; // 'HH:mm'
+  completedAt?: string; // ISO timestamp
 }
 
 export interface DayReview {

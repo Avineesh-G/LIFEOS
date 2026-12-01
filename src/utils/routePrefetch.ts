@@ -43,7 +43,8 @@ export function prefetchRoute(routePath: string): void {
 
   switch (bucket) {
     case '/gym':
-      // Statically bundled primary tab
+    case '/tasks':
+      // Statically bundled primary dock tabs
       break;
     case '/nutrition':
       import('../data/messMenu').catch(() => {});
@@ -56,9 +57,6 @@ export function prefetchRoute(routePath: string): void {
       break;
     case '/ai':
       import('../pages/LunaChatPage').catch(() => {});
-      break;
-    case '/tasks':
-      import('../pages/Tasks').catch(() => {});
       break;
     case '/timetable':
       import('../pages/Timetable').catch(() => {});
@@ -134,7 +132,6 @@ export function scheduleIdleRoutePrefetch(): () => void {
   const routes = [
     '/nutrition',
     '/spending',
-    '/tasks',
     '/calendar',
     '/settings',
     '/ai',
@@ -162,23 +159,23 @@ export function scheduleIdleRoutePrefetch(): () => void {
     if (cancelled || idx >= routes.length) return;
     const runStep = () => {
       if (cancelled) return;
-      const end = Math.min(idx + 3, routes.length);
+      const end = Math.min(idx + 5, routes.length);
       for (; idx < end; idx++) {
         prefetchRoute(routes[idx]);
       }
       if (idx < routes.length) {
-        timerId = setTimeout(scheduleNext, 260);
+        timerId = setTimeout(scheduleNext, 55);
       }
     };
 
     if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-      (window as any).requestIdleCallback(runStep, { timeout: 1200 });
+      (window as any).requestIdleCallback(runStep, { timeout: 300 });
     } else {
-      timerId = setTimeout(runStep, 180);
+      timerId = setTimeout(runStep, 45);
     }
   };
 
-  timerId = setTimeout(scheduleNext, 650);
+  timerId = setTimeout(scheduleNext, 120);
   return () => {
     cancelled = true;
     if (timerId !== null) clearTimeout(timerId);

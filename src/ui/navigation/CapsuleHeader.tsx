@@ -11,7 +11,7 @@ export interface CapsuleHeaderProps {
 
 /**
  * Unified Floating OLED Liquid Glass Capsule Header
- * Matches the pill aesthetic (left circular action, mathematically centered title badge with Warm Brown accent dot, right circular actions).
+ * Matches the pill aesthetic (left circular action, mathematically centered title badge with Liquid Glass accent dot, right circular actions).
  */
 export function CapsuleHeader({
   title,
@@ -55,8 +55,8 @@ export function CapsuleHeader({
               <span
                 className="w-5 h-5 rounded-[6px] flex items-center justify-center shrink-0"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                  color: 'var(--app-accent-text, #D29B7E)',
+                  backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                  color: 'var(--app-accent-text, #64D2FF)',
                 }}
               >
                 {icon}
@@ -66,7 +66,7 @@ export function CapsuleHeader({
               </span>
               <span
                 className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{ backgroundColor: 'var(--app-accent-text, #D29B7E)' }}
+                style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }}
               />
             </button>
           ) : (
@@ -74,8 +74,8 @@ export function CapsuleHeader({
               <span
                 className="w-5 h-5 rounded-[6px] flex items-center justify-center shrink-0"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                  color: 'var(--app-accent-text, #D29B7E)',
+                  backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                  color: 'var(--app-accent-text, #64D2FF)',
                 }}
               >
                 {icon}
@@ -85,7 +85,7 @@ export function CapsuleHeader({
               </span>
               <span
                 className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{ backgroundColor: 'var(--app-accent-text, #D29B7E)' }}
+                style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }}
               />
             </div>
           )}

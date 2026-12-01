@@ -25,7 +25,7 @@ export interface ChartProps {
 
 export function Chart({
   data,
-  color = '#7B4B36',
+  color = '#0A84FF',
   height = 180,
   unit = '',
   className = '',

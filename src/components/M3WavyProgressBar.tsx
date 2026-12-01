@@ -26,8 +26,8 @@ export default function M3WavyProgressBar({
   className = '',
   width = 240,
   height = 28,
-  activeColor = 'var(--app-accent, #7B4B36)',
-  secondaryColor = 'var(--app-accent-end, #A46D52)',
+  activeColor = 'var(--app-accent, #0A84FF)',
+  secondaryColor = 'var(--app-accent-end, #64D2FF)',
 }: M3WavyProgressBarProps) {
   const clampedProgress = Math.max(0, Math.min(100, progress));
   const rawId = useId();

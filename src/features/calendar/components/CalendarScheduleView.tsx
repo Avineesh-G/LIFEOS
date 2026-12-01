@@ -33,8 +33,8 @@ export default function CalendarScheduleView({
               <span
                 className="text-[10px] font-bold px-2 py-0.5 rounded-full"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                  color: 'var(--app-accent-text, #D29B7E)',
+                  backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                  color: 'var(--app-accent-text, #64D2FF)',
                 }}
               >
                 Today
@@ -83,7 +83,7 @@ export default function CalendarScheduleView({
                   {ev.isAllDay ? 'All-Day' : `${ev.startTime || '10:00'} – ${ev.endTime || '11:00'}`}
                 </span>
                 {ev.notificationLeadMinutes !== -1 && (
-                  <span className="flex items-center gap-1" style={{ color: 'var(--app-accent-text, #D29B7E)' }}>
+                  <span className="flex items-center gap-1" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
                     <Bell size={11} weight="fill" />
                     {ev.notificationLeadMinutes}m
                   </span>
@@ -103,7 +103,7 @@ export default function CalendarScheduleView({
               <button
                 type="button"
                 className={`shrink-0 ${t.completed ? '' : 'text-white/30'}`}
-                style={t.completed ? { color: 'var(--app-accent-text, #D29B7E)' } : undefined}
+                style={t.completed ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
               >
                 {t.completed ? <CheckCircle size={18} weight="fill" /> : <Circle size={18} weight="bold" />}
               </button>
@@ -114,8 +114,8 @@ export default function CalendarScheduleView({
             <span
               className="text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 uppercase"
               style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                color: 'var(--app-accent-text, #D29B7E)',
+                backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                color: 'var(--app-accent-text, #64D2FF)',
               }}
             >
               To-Do

@@ -16,7 +16,7 @@ export interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'size'> {
 export function Button({
   variant = 'prominent',
   size = 'lg',
-  tint: _tint,
+  tint,
   icon,
   children,
   className = '',
@@ -24,9 +24,9 @@ export function Button({
   onClick,
   ...props
 }: ButtonProps) {
-  const accentPrimary = 'var(--app-accent, #7B4B36)';
-  const accentEnd = 'var(--app-accent-end, #A46D52)';
-  const accentText = 'var(--app-accent-text, #D29B7E)';
+  const accentPrimary = tint || 'var(--app-accent, #0A84FF)';
+  const accentEnd = tint ? `color-mix(in srgb, ${tint} 76%, #FFFFFF)` : 'var(--app-accent-end, #38A3FF)';
+  const accentText = tint || 'var(--app-accent-text, #64D2FF)';
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (disabled) return;

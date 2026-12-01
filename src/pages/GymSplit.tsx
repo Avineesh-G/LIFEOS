@@ -12,6 +12,7 @@ import { ListRow } from '../ui/grouped/ListRow';
 import { TextField } from '../ui/controls/TextField';
 import { Sheet } from '../ui/feedback/Sheet';
 import { triggerHaptic } from '../utils/haptics';
+import { useM3Feedback } from '../components/m3/M3FeedbackContext';
 import type { AppData, WorkoutPlan, Exercise } from '../types';
 
 interface GymSplitProps {
@@ -23,14 +24,13 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const SPLIT_PRESETS = ['PUSH', 'PULL', 'LEGS', 'UPPER', 'LOWER', 'CARDIO', 'REST'];
 
 export default function GymSplit({ data, updateData }: GymSplitProps) {
-
+  const { confirmDelete, showSavedFeedback, showEditedFeedback } = useM3Feedback();
   const [selectedDay, setSelectedDay] = useState('Mon');
   const [exerciseModalOpen, setExerciseModalOpen] = useState(false);
   const [newExName, setNewExName] = useState('');
   const [newExSets, setNewExSets] = useState('3');
   const [newExReps, setNewExReps] = useState('10');
   const [newExWeight, setNewExWeight] = useState('');
-  const [feedback, setFeedback] = useState<string | null>(null);
 
   const workoutPlans: WorkoutPlan[] = data.workoutPlans && data.workoutPlans.length > 0
     ? data.workoutPlans
@@ -59,6 +59,12 @@ export default function GymSplit({ data, updateData }: GymSplitProps) {
 
     await updateData({
       workoutPlans: updatedPlans,
+    });
+    showEditedFeedback({
+      title: 'Split Focus Updated',
+      itemName: `${selectedDay} · ${type}`,
+      message: 'Weekly workout split saved',
+      section: 'gym',
     });
   };
 
@@ -91,24 +97,36 @@ export default function GymSplit({ data, updateData }: GymSplitProps) {
     setNewExName('');
     setNewExWeight('');
     setExerciseModalOpen(false);
-    setFeedback(`Added ${newEx.name}`);
-    setTimeout(() => setFeedback(null), 2500);
+    showSavedFeedback({
+      title: 'Exercise Added',
+      itemName: newEx.name,
+      message: `${selectedDay} (${currentDaySplit}) · ${newEx.sets} × ${newEx.reps}`,
+      section: 'gym',
+    });
   };
 
   const handleDeleteExercise = async (exId: string) => {
-    triggerHaptic('error');
-    const updatedPlans = workoutPlans.map((p) => {
-      if (p.day === selectedDay) {
-        return {
-          ...p,
-          exercises: (p.exercises || []).filter((e) => e.id !== exId),
-        };
-      }
-      return p;
-    });
+    const target = currentExercises.find((e) => e.id === exId);
+    await confirmDelete({
+      title: 'Remove Exercise?',
+      itemName: target?.name,
+      message: `Remove this exercise from your ${selectedDay} (${currentDaySplit}) routine?`,
+      section: 'gym',
+      onConfirm: async () => {
+        const updatedPlans = workoutPlans.map((p) => {
+          if (p.day === selectedDay) {
+            return {
+              ...p,
+              exercises: (p.exercises || []).filter((e) => e.id !== exId),
+            };
+          }
+          return p;
+        });
 
-    await updateData({
-      workoutPlans: updatedPlans,
+        await updateData({
+          workoutPlans: updatedPlans,
+        });
+      },
     });
   };
 
@@ -134,14 +152,14 @@ export default function GymSplit({ data, updateData }: GymSplitProps) {
                   ? 'glass-tile font-bold shadow-sm'
                   : 'text-white/60 hover:text-white'
               }`}
-              style={isSelected ? { color: 'var(--app-accent-text, #D29B7E)' } : undefined}
+              style={isSelected ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
             >
               <span className="text-[11px] font-bold uppercase">{day}</span>
               <span
                 className={`text-[9px] font-semibold truncate w-full text-center ${
                   isSelected ? '' : 'text-white/40'
                 }`}
-                style={isSelected ? { color: 'var(--app-accent-text, #D29B7E)' } : undefined}
+                style={isSelected ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
               >
                 {type}
               </span>
@@ -165,7 +183,7 @@ export default function GymSplit({ data, updateData }: GymSplitProps) {
                     ? 'glass-tile shadow-sm'
                     : 'glass-flat text-white/70 hover:text-white'
                 }`}
-                style={isActive ? { color: 'var(--app-accent-text, #D29B7E)' } : undefined}
+                style={isActive ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
               >
                 {preset}
               </button>
@@ -203,7 +221,7 @@ export default function GymSplit({ data, updateData }: GymSplitProps) {
         </div>
       ) : currentExercises.length === 0 ? (
         <div className="my-6 p-8 rounded-[28px] glass-card text-center space-y-3">
-          <Barbell size={32} weight="duotone" className="mx-auto" style={{ color: 'var(--app-accent-text, #D29B7E)' }} />
+          <Barbell size={32} weight="duotone" className="mx-auto" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
           <h3 className="text-base font-bold text-white">No exercises planned for {currentDaySplit}</h3>
           <p className="text-xs text-white/50 max-w-xs mx-auto leading-relaxed">
             Tap the button below to add target exercises, sets, and weights.
@@ -241,14 +259,6 @@ export default function GymSplit({ data, updateData }: GymSplitProps) {
             />
           ))}
       </GroupedList>
-      )}
-
-      {/* Toast Feedback */}
-      {feedback && (
-        <div className="fixed bottom-20 inset-x-4 max-w-xs mx-auto p-3 rounded-2xl bg-white text-black font-semibold text-xs shadow-2xl flex items-center justify-center gap-2 z-50">
-          <Check size={16} weight="bold" />
-          <span>{feedback}</span>
-        </div>
       )}
 
       {/* Add Exercise Modal Sheet */}

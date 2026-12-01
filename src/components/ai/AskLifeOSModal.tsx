@@ -68,15 +68,15 @@ interface AskLifeOSModalProps {
 }
 
 export const SPEC_STARTER_CHIPS = [
-  { id: 'tasks_today', label: 'What are my top tasks today?', icon: <CheckSquare size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #D29B7E)' }} />, tint: 'var(--app-accent-text)' },
-  { id: 'notes_summary', label: 'What notes did I capture recently?', icon: <NotePencil size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #D29B7E)' }} />, tint: 'var(--app-accent-text)' },
-  { id: 'gym_split', label: 'What workout is scheduled today?', icon: <Barbell size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #D29B7E)' }} />, tint: 'var(--app-accent-text)' },
-  { id: 'budget_status', label: 'Am I within my daily spending limit?', icon: <Wallet size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #D29B7E)' }} />, tint: 'var(--app-accent-text)' },
+  { id: 'tasks_today', label: 'What are my top tasks today?', icon: <CheckSquare size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />, tint: 'var(--app-accent-text)' },
+  { id: 'notes_summary', label: 'What notes did I capture recently?', icon: <NotePencil size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />, tint: 'var(--app-accent-text)' },
+  { id: 'gym_split', label: 'What workout is scheduled today?', icon: <Barbell size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />, tint: 'var(--app-accent-text)' },
+  { id: 'budget_status', label: 'Am I within my daily spending limit?', icon: <Wallet size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />, tint: 'var(--app-accent-text)' },
 ];
 
 function getContextualStarterChips(pathname: string) {
   const path = (pathname || '/').toLowerCase();
-  const iconStyle = { color: 'var(--app-accent-text, #D29B7E)' };
+  const iconStyle = { color: 'var(--app-accent-text, #64D2FF)' };
   if (path.startsWith('/projects')) {
     return [
       { id: 'proj_next', label: 'Which project milestone should I tackle next?', icon: <RocketLaunch size={16} weight="duotone" style={iconStyle} />, tint: 'var(--app-accent-text)' },
@@ -774,7 +774,7 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
 
         {/* Offline Banner */}
         {!isOnline && (
-          <div className="mx-4 mb-2 px-3.5 py-2 rounded-2xl glass-tile flex items-center gap-2 text-xs font-semibold font-sans-flex shrink-0" style={{ color: 'var(--app-accent-text, #D29B7E)' }}>
+          <div className="mx-4 mb-2 px-3.5 py-2 rounded-2xl glass-tile flex items-center gap-2 text-xs font-semibold font-sans-flex shrink-0" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
             <WifiSlash size={16} weight="bold" className="shrink-0" />
             <span className="text-white/80">You are offline. Luna AI requires internet access.</span>
           </div>
@@ -815,8 +815,8 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                       <span
                         className="text-[10px] font-semibold font-sans-flex px-2 py-0.5 rounded-full"
                         style={{
-                          backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                          color: 'var(--app-accent-text, #D29B7E)',
+                          backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                          color: 'var(--app-accent-text, #64D2FF)',
                         }}
                       >
                         Groq Vision (Max 3)
@@ -833,8 +833,8 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                         <div
                           className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 shadow-sm"
                           style={{
-                            backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                            color: 'var(--app-accent-text, #D29B7E)',
+                            backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                            color: 'var(--app-accent-text, #64D2FF)',
                           }}
                         >
                           <Camera size={16} weight="duotone" />
@@ -858,8 +858,8 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                         <div
                           className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 shadow-sm"
                           style={{
-                            backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                            color: 'var(--app-accent-text, #D29B7E)',
+                            backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                            color: 'var(--app-accent-text, #64D2FF)',
                           }}
                         >
                           <ImageIcon size={16} weight="duotone" />

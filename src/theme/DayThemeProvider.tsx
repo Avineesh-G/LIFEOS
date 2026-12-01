@@ -50,7 +50,17 @@ export function DayThemeProvider({ children }: { children: React.ReactNode }) {
 
     applyM3ThemeToDocument(scheme);
     applyPerfToDocument();
-    applyUnifiedThemeToDocument(getActiveAccent(), isDark);
+    applyUnifiedThemeToDocument(
+      {
+        id: section,
+        name: section,
+        primary: scheme.moduleAccent,
+        secondary: scheme.moduleSecondary,
+        tertiary: scheme.moduleTertiary,
+        darkText: scheme.moduleAccent,
+      },
+      isDark
+    );
 
     // Single unified theme accent RGB (light & ambient only)
     const [r, g, b] = hexToRgb(scheme.moduleAccent);

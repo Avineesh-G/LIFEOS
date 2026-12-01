@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { format, startOfMonth, endOfMonth, parseISO, isWithinInterval } from 'date-fns';
 import type { AppData, Expense, MoneyLentItem } from '../types';
 import { triggerHaptic } from '../utils/haptics';
+import { useM3Feedback } from '../components/m3/M3FeedbackContext';
 import { LargeTitleHeader, Segmented, Button, Plus } from '../ui';
 import DailySpendView from '../features/spending/components/DailySpendView';
 import LentBorrowedView from '../features/spending/components/LentBorrowedView';
@@ -16,6 +17,7 @@ interface SpendingProps {
 }
 
 export default function Spending({ data, updateData }: SpendingProps) {
+  const { confirmDelete, showSavedFeedback, showEditedFeedback } = useM3Feedback();
   const [searchParams, setSearchParams] = useSearchParams();
   const currentTab = (searchParams.get('tab') as 'expenses' | 'lent') || 'expenses';
 
@@ -124,16 +126,31 @@ export default function Spending({ data, updateData }: SpendingProps) {
         date: format(new Date(), 'yyyy-MM-dd'),
       };
       await updateData({ expenses: [newExpense, ...(data.expenses || [])] });
+      showSavedFeedback({
+        title: 'Expense Saved',
+        itemName: note || category,
+        message: `₹${amount.toLocaleString('en-IN')} logged to Daily Spend`,
+        detail: `Category: ${category}`,
+        section: 'spending',
+      });
     },
-    [data.expenses, updateData]
+    [data.expenses, updateData, showSavedFeedback]
   );
 
   const handleDeleteExpense = useCallback(
     async (id: string) => {
-      triggerHaptic('error');
-      await updateData({ expenses: (data.expenses || []).filter((e) => e.id !== id) });
+      const target = (data.expenses || []).find((e) => e.id === id);
+      await confirmDelete({
+        title: 'Delete Expense?',
+        itemName: target ? `${target.note || target.category} (₹${target.amount.toLocaleString('en-IN')})` : undefined,
+        message: 'Remove this transaction from your Daily Spend ledger?',
+        section: 'spending',
+        onConfirm: async () => {
+          await updateData({ expenses: (data.expenses || []).filter((e) => e.id !== id) });
+        },
+      });
     },
-    [data.expenses, updateData]
+    [data.expenses, updateData, confirmDelete]
   );
 
   const handleAddLentItem = useCallback(
@@ -149,8 +166,14 @@ export default function Spending({ data, updateData }: SpendingProps) {
         createdAt: new Date().toISOString(),
       };
       await updateData({ moneyLent: [newItem, ...(data.moneyLent || [])] });
+      showSavedFeedback({
+        title: 'Record Saved',
+        itemName: payload.personName,
+        message: `${payload.type === 'given' ? 'Lent' : 'Borrowed'} ₹${payload.amount.toLocaleString('en-IN')}`,
+        section: 'spending',
+      });
     },
-    [data.moneyLent, updateData]
+    [data.moneyLent, updateData, showSavedFeedback]
   );
 
   const selectedLentItem = useMemo(
@@ -200,17 +223,31 @@ export default function Spending({ data, updateData }: SpendingProps) {
           : i
       );
       await updateData({ moneyLent: updated });
+      showEditedFeedback({
+        title: 'Record Updated',
+        itemName: edits.personName,
+        message: `₹${edits.amount.toLocaleString('en-IN')} (${edits.type === 'given' ? 'Lent' : 'Borrowed'})`,
+        section: 'spending',
+      });
     },
-    [data.moneyLent, updateData]
+    [data.moneyLent, updateData, showEditedFeedback]
   );
 
   const handleDeleteLentItem = useCallback(
     async (id: string) => {
-      triggerHaptic('error');
-      await updateData({ moneyLent: (data.moneyLent || []).filter((i) => i.id !== id) });
-      setSelectedLentId((prev) => (prev === id ? null : prev));
+      const target = (data.moneyLent || []).find((i) => i.id === id);
+      await confirmDelete({
+        title: 'Delete Lending Record?',
+        itemName: target ? `${target.personName} · ₹${target.amount.toLocaleString('en-IN')}` : undefined,
+        message: 'Permanently delete this lent/borrowed entry?',
+        section: 'spending',
+        onConfirm: async () => {
+          await updateData({ moneyLent: (data.moneyLent || []).filter((i) => i.id !== id) });
+          setSelectedLentId((prev) => (prev === id ? null : prev));
+        },
+      });
     },
-    [data.moneyLent, updateData]
+    [data.moneyLent, updateData, confirmDelete]
   );
 
   const openAddExpense = useCallback(() => {

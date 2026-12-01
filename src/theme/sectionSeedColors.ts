@@ -157,11 +157,42 @@ export function blendHex(baseHex: string, tintHex: string, ratio: number = 0.03)
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 
+export interface SectionAccentDef {
+  primary: string;
+  secondary: string;
+  tertiary: string;
+}
+
+export const SECTION_ACCENTS: Record<AppSection, SectionAccentDef> = {
+  home: { primary: '#0A84FF', secondary: '#38A3FF', tertiary: '#64D2FF' },
+  calendar: { primary: '#5E5CE6', secondary: '#7D7AFF', tertiary: '#9E9BFF' },
+  gym: { primary: '#FF453A', secondary: '#FF6961', tertiary: '#FF8A80' },
+  nutrition: { primary: '#FF9F0A', secondary: '#FFB340', tertiary: '#FFD60A' },
+  finance: { primary: '#30D158', secondary: '#52E07A', tertiary: '#6EE7B7' },
+  study: { primary: '#64D2FF', secondary: '#40C8E0', tertiary: '#8CE2FF' },
+  timetable: { primary: '#5E5CE6', secondary: '#7D7AFF', tertiary: '#A5A3FF' },
+  tasks: { primary: '#0A84FF', secondary: '#40C8E0', tertiary: '#64D2FF' },
+  laundry: { primary: '#63E6E2', secondary: '#40C8E0', tertiary: '#8FF0ED' },
+  settings: { primary: '#64D2FF', secondary: '#0A84FF', tertiary: '#8CDFFF' },
+  history: { primary: '#64D2FF', secondary: '#5E5CE6', tertiary: '#8CDFFF' },
+  outing: { primary: '#40C8E0', secondary: '#63E6E2', tertiary: '#7CE3F2' },
+  shopping: { primary: '#FF375F', secondary: '#FF6482', tertiary: '#FF8DA1' },
+  vault: { primary: '#8E7CFF', secondary: '#BF5AF2', tertiary: '#B5A8FF' },
+  notes: { primary: '#FFD60A', secondary: '#FFB340', tertiary: '#FFE566' },
+  focus: { primary: '#64D2FF', secondary: '#0A84FF', tertiary: '#8CE2FF' },
+  journal: { primary: '#FFD60A', secondary: '#FF9F0A', tertiary: '#FFE26A' },
+  circle: { primary: '#40C8E0', secondary: '#30D158', tertiary: '#7CE3F2' },
+  projects: { primary: '#0A84FF', secondary: '#5E5CE6', tertiary: '#64D2FF' },
+  trips: { primary: '#30D158', secondary: '#40C8E0', tertiary: '#63E6E2' },
+  decisions: { primary: '#BF5AF2', secondary: '#8E7CFF', tertiary: '#D896FF' },
+  ai: { primary: '#BF5AF2', secondary: '#0A84FF', tertiary: '#D896FF' },
+};
+
 /**
- * Single Unified Theme Accent across ALL sections (follows one color across the entire page/app).
+ * Resolves the vibrant iOS module seed for the active interface.
  */
-export function getHarmonizedModuleSeed(_section: AppSection, presetSeedHex: string): string {
-  return presetSeedHex;
+export function getHarmonizedModuleSeed(section: AppSection, presetSeedHex: string): string {
+  return SECTION_ACCENTS[section]?.primary || presetSeedHex;
 }
 
 export function getM3ThemeForSection(
@@ -170,22 +201,28 @@ export function getM3ThemeForSection(
   accentOverride?: ThemeAccent
 ): SectionM3Theme {
   const active = accentOverride || getActiveAccent();
-  const presetSeedHex = active.primary;
-  const presetScheme = new SchemeTonalSpot(Hct.fromInt(argbFromHex(presetSeedHex)), true, 0.0);
+  const usePerInterface = !accentOverride || active.id === 'crystal-blue' || active.id === 'warm-brown';
+  const sectionDef = SECTION_ACCENTS[section] || SECTION_ACCENTS.home;
 
-  const moduleAccent = active.primary;
-  const moduleSecondary = active.secondary || hexFromArgb(MaterialDynamicColors.secondary.getArgb(presetScheme));
-  const moduleTertiary = active.tertiary || active.secondary || hexFromArgb(MaterialDynamicColors.tertiary.getArgb(presetScheme));
+  const moduleAccent = usePerInterface ? sectionDef.primary : active.primary;
+  const presetScheme = new SchemeTonalSpot(Hct.fromInt(argbFromHex(moduleAccent)), true, 0.0);
 
-  // Crisp pure iOS obsidian surfaces with only a feather-light 2%-4% ambient tonal whisper
+  const moduleSecondary = usePerInterface
+    ? sectionDef.secondary
+    : (active.secondary || hexFromArgb(MaterialDynamicColors.secondary.getArgb(presetScheme)));
+  const moduleTertiary = usePerInterface
+    ? sectionDef.tertiary
+    : (active.tertiary || active.secondary || hexFromArgb(MaterialDynamicColors.tertiary.getArgb(presetScheme)));
+
+  // Pure black #000000 OLED canvas with crisp neutral charcoal-obsidian card surfaces
   const sceneBg = '#000000';
   const onSceneBg = '#FFFFFF';
-  const surface = blendHex('#141416', moduleAccent, 0.025);
+  const surface = '#141416';
   const surfaceContainerLowest = '#000000';
-  const surfaceContainerLow = blendHex('#141417', moduleAccent, 0.025);
-  const surfaceContainer = blendHex('#18181C', moduleAccent, 0.035);
-  const surfaceContainerHigh = blendHex('#1E1E24', moduleAccent, 0.045);
-  const surfaceContainerHighest = blendHex('#282830', moduleAccent, 0.055);
+  const surfaceContainerLow = '#141417';
+  const surfaceContainer = '#18181C';
+  const surfaceContainerHigh = '#1E1E24';
+  const surfaceContainerHighest = '#282830';
   const onSurface = '#FFFFFF';
 
   const surfaceDim = '#101013';

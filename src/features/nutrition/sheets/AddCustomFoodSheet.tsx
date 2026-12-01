@@ -217,7 +217,7 @@ export default function AddCustomFoodSheet({
                   }`}
                   style={
                     selected
-                      ? { background: 'var(--preset-gradient, linear-gradient(135deg, #7B4B36 0%, #A46D52 100%))' }
+                      ? { background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }
                       : undefined
                   }
                 >
@@ -236,8 +236,8 @@ export default function AddCustomFoodSheet({
             <span
               className="flex items-center gap-1 text-[10.5px] font-bold px-2 py-0.5 rounded-full"
               style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                color: 'var(--app-accent-text, #D29B7E)',
+                backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                color: 'var(--app-accent-text, #64D2FF)',
               }}
             >
               <LunaComicBubbleIcon size={12} color="currentColor" variant="filled" />
@@ -256,8 +256,8 @@ export default function AddCustomFoodSheet({
           <div
             className="flex items-center gap-2 p-2.5 rounded-xl text-xs font-semibold animate-pulse"
             style={{
-              backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-              color: 'var(--app-accent-text, #D29B7E)',
+              backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+              color: 'var(--app-accent-text, #64D2FF)',
             }}
           >
             <LunaComicBubbleIcon size={14} color="currentColor" className="animate-spin" />
@@ -268,10 +268,10 @@ export default function AddCustomFoodSheet({
         {multiItemEstimate && multiItemEstimate.items.length > 1 && !isAiAnalyzing && (
           <div
             className="flex flex-col gap-1.5 p-3 rounded-2xl glass-flat"
-            style={{ backgroundColor: 'var(--app-accent-whisper, rgba(164, 109, 82, 0.08))' }}
+            style={{ backgroundColor: 'var(--app-accent-whisper, rgba(10, 132, 255, 0.08))' }}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--app-accent-text, #D29B7E)' }}>
+              <span className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
                 <LunaComicBubbleIcon size={13} color="currentColor" />
                 AI Detected {multiItemEstimate.items.length} Items:
               </span>
@@ -290,7 +290,7 @@ export default function AddCustomFoodSheet({
                     className="px-2.5 py-1 rounded-full bg-white/10 text-[11px] text-white/90 font-medium"
                   >
                     {it.detectedPortion}× {it.name}{' '}
-                    <span className="font-bold" style={{ color: 'var(--app-accent-text, #D29B7E)' }}>
+                    <span className="font-bold" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
                       ({it.totalCalories} kcal · {Math.round(itProtein * it.detectedPortion * 10) / 10}g P)
                     </span>
                   </span>
@@ -303,7 +303,7 @@ export default function AddCustomFoodSheet({
         {aiEstimate && !multiItemEstimate && !isAiAnalyzing && (
           <div className="flex flex-col gap-1.5 p-3 rounded-2xl bg-white/[0.04]">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--app-accent-text, #D29B7E)' }}>
+              <span className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
                 <LunaComicBubbleIcon size={13} color="currentColor" />
                 {aiEstimate.name}
               </span>
@@ -321,13 +321,13 @@ export default function AddCustomFoodSheet({
               {aiEstimate.macros && (
                 <div className="flex items-center gap-2 text-[11px] text-white/80 font-mono">
                   <span>
-                    <span style={{ color: 'var(--app-accent-text, #D29B7E)' }}>P:</span> {aiEstimate.macros.protein}g
+                    <span style={{ color: 'var(--app-accent-text, #64D2FF)' }}>P:</span> {aiEstimate.macros.protein}g
                   </span>
                   <span>
-                    <span style={{ color: 'var(--app-accent-text, #D29B7E)' }}>C:</span> {aiEstimate.macros.carbs}g
+                    <span style={{ color: 'var(--app-accent-text, #64D2FF)' }}>C:</span> {aiEstimate.macros.carbs}g
                   </span>
                   <span>
-                    <span style={{ color: 'var(--app-accent-text, #D29B7E)' }}>F:</span> {aiEstimate.macros.fats}g
+                    <span style={{ color: 'var(--app-accent-text, #64D2FF)' }}>F:</span> {aiEstimate.macros.fats}g
                   </span>
                 </div>
               )}
@@ -359,7 +359,7 @@ export default function AddCustomFoodSheet({
                   }`}
                   style={
                     customPortion === q
-                      ? { background: 'var(--preset-gradient, linear-gradient(135deg, #7B4B36 0%, #A46D52 100%))' }
+                      ? { background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }
                       : undefined
                   }
                 >
@@ -404,8 +404,8 @@ export default function AddCustomFoodSheet({
             <div
               className="inline-flex items-center gap-1 text-[10.5px] font-bold px-2.5 py-0.5 rounded-full shrink-0 select-none border-none"
               style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                color: 'var(--app-accent-text, #D29B7E)',
+                backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                color: 'var(--app-accent-text, #64D2FF)',
               }}
             >
               <Sparkle size={10} weight="fill" />
@@ -431,7 +431,7 @@ export default function AddCustomFoodSheet({
 
         <div
           className="p-3.5 rounded-2xl flex items-center justify-between gap-2"
-          style={{ backgroundColor: 'var(--app-accent-whisper, rgba(164, 109, 82, 0.08))' }}
+          style={{ backgroundColor: 'var(--app-accent-whisper, rgba(10, 132, 255, 0.08))' }}
         >
           <div className="flex flex-col">
             <span className="text-xs font-semibold text-white/90">Total Auto-Applied:</span>
@@ -445,7 +445,7 @@ export default function AddCustomFoodSheet({
             <span className="text-base font-extrabold tabular-nums text-white leading-tight">
               {multiItemEstimate ? multiItemEstimate.totalCalories : singleTotalCalories} kcal
             </span>
-            <span className="text-xs font-bold tabular-nums leading-tight" style={{ color: 'var(--app-accent-text, #D29B7E)' }}>
+            <span className="text-xs font-bold tabular-nums leading-tight" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
               {multiItemEstimate ? multiItemEstimate.totalProtein : singleTotalProtein}g protein
             </span>
           </div>

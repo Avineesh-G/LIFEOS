@@ -1,15 +1,17 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { triggerHaptic } from '../../utils/haptics';
 import { registerDismissible } from '../../utils/backNavigation';
-import { PALETTE } from '../../theme/palette';
-import { Trash, Check, PencilSimple } from '../../ui/tokens/icons';
+import { getModuleTint } from '../../ui/tokens/colors';
+import { Trash, Check, PencilSimple, X } from '../../ui/tokens/icons';
 
 export interface ConfirmDeleteOptions {
   title?: string;
   itemName?: string;
   message?: string;
   section?: string;
+  moduleLabel?: string;
   confirmLabel?: string;
   cancelLabel?: string;
   onConfirm: () => Promise<void> | void;
@@ -19,6 +21,9 @@ export interface FeedbackOptions {
   message: string;
   title?: string;
   section?: string;
+  moduleLabel?: string;
+  itemName?: string;
+  detail?: string;
   durationMs?: number;
 }
 
@@ -27,6 +32,44 @@ interface M3FeedbackContextValue {
   showSavedFeedback: (options: FeedbackOptions) => void;
   showEditedFeedback: (options: FeedbackOptions) => void;
   showDeleteFeedback: (options: FeedbackOptions) => void;
+}
+
+const SECTION_LABELS: Record<string, string> = {
+  home: 'Home',
+  gym: 'Gym & Split',
+  nutrition: 'Nutrition',
+  spending: 'Spending',
+  finance: 'Spending',
+  tasks: 'To-Do Tasks',
+  notes: 'Notes & Ideas',
+  journal: 'Daily Journal',
+  calendar: 'Calendar',
+  timetable: 'Timetable',
+  laundry: 'Laundry',
+  shopping: 'Shopping Lists',
+  outing: 'Outings',
+  outings: 'Outings',
+  projects: 'Projects',
+  trips: 'Trips & Packing',
+  decisions: 'Decisions',
+  circle: 'Inner Circle',
+  vault: 'Encrypted Vault',
+  drive: 'Drive & Docs',
+  study: 'Study',
+  focus: 'Focus Studio',
+  luna: 'Luna AI',
+};
+
+function formatSectionLabel(section?: string, explicitLabel?: string): string {
+  if (explicitLabel) return explicitLabel;
+  if (!section) return 'LifeOS';
+  const k = section.toLowerCase();
+  return SECTION_LABELS[k] || `${section.charAt(0).toUpperCase()}${section.slice(1)}`;
+}
+
+function formatCurrentTime(): string {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 }
 
 const M3FeedbackContext = createContext<M3FeedbackContextValue | null>(null);
@@ -43,7 +86,7 @@ export function M3FeedbackProvider({ children }: { children: React.ReactNode }) 
   // Confirm Delete Dialog State
   const [deleteDialog, setDeleteDialog] = useState<{
     isOpen: boolean;
-    stage: 'confirm' | 'deleting' | 'done';
+    stage: 'confirm' | 'deleting' | 'deleted';
     options: ConfirmDeleteOptions | null;
   }>({
     isOpen: false,
@@ -53,32 +96,81 @@ export function M3FeedbackProvider({ children }: { children: React.ReactNode }) 
 
   const resolverRef = useRef<((value: boolean) => void) | null>(null);
 
-  // Centered Expressive Action Feedback Modal State (Saved / Edited / Deleted)
+  // Executive Floating Action Feedback HUD (Saved / Edited / Deleted)
   const [feedback, setFeedback] = useState<{
+    id: number;
     type: 'saved' | 'edited' | 'deleted';
-    title?: string;
+    title: string;
     message: string;
     section?: string;
+    moduleLabel?: string;
+    itemName?: string;
+    detail?: string;
+    timestamp: string;
+    durationMs: number;
   } | null>(null);
 
-  const feedbackTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Dismiss on Android Hardware Back Gesture
-  useEffect(() => {
-    if (deleteDialog.isOpen && deleteDialog.stage === 'confirm') {
-      return registerDismissible('m3-confirm-dialog', () => {
-        handleCancelDelete();
-        return true;
-      });
-    }
-  }, [deleteDialog.isOpen, deleteDialog.stage]);
-
-  // Resolves color to unified active theme accent
-  const resolveSectionColor = useCallback((_section?: string) => {
-    return 'var(--app-accent, #7B4B36)';
+  const resolveSectionColor = useCallback((section?: string) => {
+    return getModuleTint(section);
   }, []);
 
-  // 1. Confirm Delete Flow
+  const handleCancelDelete = useCallback(() => {
+    triggerHaptic('light');
+    setDeleteDialog({ isOpen: false, stage: 'confirm', options: null });
+    if (resolverRef.current) {
+      resolverRef.current(false);
+      resolverRef.current = null;
+    }
+  }, []);
+
+  const dismissFeedback = useCallback(() => {
+    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    setFeedback(null);
+  }, []);
+
+  // Dismiss Delete Confirmation on Android Hardware Back / Escape
+  useEffect(() => {
+    if (!deleteDialog.isOpen || deleteDialog.stage !== 'confirm') return;
+    const unregister = registerDismissible('m3-confirm-dialog', () => {
+      handleCancelDelete();
+      return true;
+    });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleCancelDelete();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      unregister();
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [deleteDialog.isOpen, deleteDialog.stage, handleCancelDelete]);
+
+  // Dismiss Action Feedback Pop-up on Android Back / Escape
+  useEffect(() => {
+    if (!feedback) return;
+    const unregister = registerDismissible('m3-feedback-popup', () => {
+      dismissFeedback();
+      return true;
+    });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') dismissFeedback();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      unregister();
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [feedback, dismissFeedback]);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    };
+  }, []);
+
+  // 1. Confirm Delete Flow (Confirm -> Fast Execute -> Concise Confirmation -> Close)
   const confirmDelete = useCallback((options: ConfirmDeleteOptions): Promise<boolean> => {
     return new Promise((resolve) => {
       resolverRef.current = resolve;
@@ -91,88 +183,83 @@ export function M3FeedbackProvider({ children }: { children: React.ReactNode }) 
     });
   }, []);
 
-  const handleCancelDelete = useCallback(() => {
-    triggerHaptic('light');
-    setDeleteDialog({ isOpen: false, stage: 'confirm', options: null });
-    if (resolverRef.current) {
-      resolverRef.current(false);
-      resolverRef.current = null;
-    }
-  }, []);
-
   const handleExecuteDelete = useCallback(async () => {
     if (!deleteDialog.options) return;
     triggerHaptic('heavy');
-    // Transition immediately to Deleted stage
     setDeleteDialog((prev) => ({ ...prev, stage: 'deleting' }));
 
+    let succeeded = true;
     try {
       await Promise.all([
         Promise.resolve(deleteDialog.options.onConfirm()),
-        new Promise((r) => setTimeout(r, 650)),
+        new Promise((r) => setTimeout(r, 90)),
       ]);
+      setDeleteDialog((prev) => ({ ...prev, stage: 'deleted' }));
+      await new Promise((r) => setTimeout(r, 460));
     } catch (err) {
+      succeeded = false;
       console.error('[M3Feedback] Delete execution error:', err);
     } finally {
       setDeleteDialog({ isOpen: false, stage: 'confirm', options: null });
       if (resolverRef.current) {
-        resolverRef.current(true);
+        resolverRef.current(succeeded);
         resolverRef.current = null;
       }
     }
   }, [deleteDialog.options]);
 
-  // 2. Action Feedback (Saved / Edited / Deleted) — Centered Dialog Presentation
-  const showSavedFeedback = useCallback(
-    (opts: FeedbackOptions) => {
-      triggerHaptic('save');
+  // 2. Action Feedback (Saved / Edited / Deleted)
+  const openFeedbackPopup = useCallback(
+    (type: 'saved' | 'edited' | 'deleted', defaultTitle: string, opts: FeedbackOptions) => {
+      triggerHaptic(type === 'deleted' ? 'heavy' : 'save');
       if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+      const durationMs = opts.durationMs || 1500;
       setFeedback({
-        type: 'saved',
-        title: opts.title || 'Saved Successfully',
+        id: Date.now(),
+        type,
+        title: opts.title || defaultTitle,
         message: opts.message,
         section: opts.section,
+        moduleLabel: opts.moduleLabel,
+        itemName: opts.itemName,
+        detail: opts.detail,
+        timestamp: formatCurrentTime(),
+        durationMs,
       });
       feedbackTimerRef.current = setTimeout(() => {
         setFeedback(null);
-      }, opts.durationMs || 1400);
+      }, durationMs);
     },
     []
+  );
+
+  const showSavedFeedback = useCallback(
+    (opts: FeedbackOptions) => openFeedbackPopup('saved', 'Entry Saved', opts),
+    [openFeedbackPopup]
   );
 
   const showEditedFeedback = useCallback(
-    (opts: FeedbackOptions) => {
-      triggerHaptic('save');
-      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
-      setFeedback({
-        type: 'edited',
-        title: opts.title || 'Updated Successfully',
-        message: opts.message,
-        section: opts.section,
-      });
-      feedbackTimerRef.current = setTimeout(() => {
-        setFeedback(null);
-      }, opts.durationMs || 1400);
-    },
-    []
+    (opts: FeedbackOptions) => openFeedbackPopup('edited', 'Changes Applied', opts),
+    [openFeedbackPopup]
   );
 
   const showDeleteFeedback = useCallback(
-    (opts: FeedbackOptions) => {
-      triggerHaptic('heavy');
-      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
-      setFeedback({
-        type: 'deleted',
-        title: opts.title || 'Deleted',
-        message: opts.message,
-        section: opts.section,
-      });
-      feedbackTimerRef.current = setTimeout(() => {
-        setFeedback(null);
-      }, opts.durationMs || 1400);
-    },
-    []
+    (opts: FeedbackOptions) => openFeedbackPopup('deleted', 'Entry Removed', opts),
+    [openFeedbackPopup]
   );
+
+  const deleteSectionAccent = deleteDialog.options?.section
+    ? resolveSectionColor(deleteDialog.options.section)
+    : '#FF453A';
+  const feedbackAccent = feedback
+    ? feedback.type === 'deleted'
+      ? '#FF453A'
+      : feedback.type === 'saved'
+      ? '#30D158'
+      : resolveSectionColor(feedback.section)
+    : '#64D2FF';
+  const feedbackStatusVerb =
+    feedback?.type === 'deleted' ? 'Removed' : feedback?.type === 'edited' ? 'Updated' : 'Saved';
 
   return (
     <M3FeedbackContext.Provider
@@ -185,165 +272,313 @@ export function M3FeedbackProvider({ children }: { children: React.ReactNode }) 
     >
       {children}
 
-      {/* ── 1. LifeOS Native Delete Confirmation Modal with Dim Backdrop ── */}
-      <AnimatePresence>
-        {deleteDialog.isOpen && deleteDialog.options && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            className="fixed inset-0 z-[10000] bg-black/80 flex items-center justify-center p-4 sm:p-6 select-none"
-            onClick={deleteDialog.stage === 'confirm' ? handleCancelDelete : undefined}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 10 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-              className="w-full max-w-sm rounded-[28px] glass-sheet shadow-2xl p-6 sm:p-7 overflow-hidden relative select-none"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {deleteDialog.stage === 'confirm' ? (
-                /* Confirmation Stage: "Are you sure?" with clean Phosphor Trash Icon */
-                <div className="flex flex-col items-center text-center space-y-4">
-                  <div className="w-14 h-14 rounded-2xl bg-rose-500/15 flex items-center justify-center text-rose-400">
-                    <Trash size={28} weight="duotone" />
-                  </div>
-
-                  {/* Title & Body Text */}
-                  <div className="space-y-1.5 px-2">
-                    <h3 className="text-[17px] font-bold text-white tracking-tight">
-                      {deleteDialog.options.title || 'Delete Item?'}
-                    </h3>
-                    {deleteDialog.options.itemName && (
-                      <p className="text-[12px] font-semibold text-white/90 truncate max-w-[240px] mx-auto bg-white/10 px-3 py-1 rounded-full">
-                        "{deleteDialog.options.itemName}"
-                      </p>
-                    )}
-                    <p className="text-[13px] text-white/70 leading-relaxed pt-1">
-                      {deleteDialog.options.message ||
-                        'Are you sure? This item will be permanently removed and cannot be recovered.'}
-                    </p>
-                  </div>
-
-                  {/* Action Buttons: Cancel & Delete */}
-                  <div className="grid grid-cols-2 gap-3 w-full pt-2">
-                    <button
-                      type="button"
-                      onClick={handleCancelDelete}
-                      className="py-3 px-4 rounded-2xl glass-flat text-white/90 font-semibold text-[13px] transition-transform active:scale-95 touch-manipulation cursor-pointer"
-                    >
-                      {deleteDialog.options.cancelLabel || 'Cancel'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleExecuteDelete}
-                      className="py-3 px-4 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-[13px] shadow-lg shadow-rose-500/30 transition-transform active:scale-95 touch-manipulation cursor-pointer"
-                    >
-                      {deleteDialog.options.confirmLabel || 'Delete'}
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                /* Deleting Stage: Clean Deleted confirmation with Phosphor Trash */
+      {/* ── Portaled directly to document.body above all Sheets & Modals ── */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <>
+            {/* ── 1. Refined Confirm Delete Modal ── */}
+            <AnimatePresence>
+              {deleteDialog.isOpen && deleteDialog.options && (
                 <motion.div
-                  key="deleting-animation"
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="flex flex-col items-center justify-center py-4 space-y-3"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.14, ease: 'easeOut' }}
+                  className="fixed inset-0 z-[100000] bg-black/82 flex items-center justify-center p-4 sm:p-6 select-none"
+                  onClick={deleteDialog.stage === 'confirm' ? handleCancelDelete : undefined}
                 >
-                  <div className="w-14 h-14 rounded-2xl bg-rose-500/15 flex items-center justify-center text-rose-400">
-                    <Trash size={28} weight="fill" />
-                  </div>
-                  <div className="text-center space-y-1">
-                    <h4 className="text-[17px] font-bold text-white tracking-tight">
-                      Deleted
-                    </h4>
-                    <p className="text-[13px] text-white/60 font-normal">
-                      Item permanently removed
-                    </p>
-                  </div>
+                  <motion.div
+                    role="dialog"
+                    aria-modal="true"
+                    initial={{ opacity: 0, scale: 0.94, y: 10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96, y: 6 }}
+                    transition={{ type: 'spring', stiffness: 500, damping: 34 }}
+                    className="w-full max-w-[356px] rounded-[24px] glass-sheet shadow-2xl overflow-hidden relative select-none"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {/* Top Semantic Red Accent Rail */}
+                    <div className="h-[2.5px] w-full bg-[#FF453A]" />
+
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      {deleteDialog.stage === 'confirm' ? (
+                        <motion.div
+                          key="delete-confirm-stage"
+                          initial={{ opacity: 0, scale: 0.98 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.97 }}
+                          transition={{ duration: 0.12 }}
+                          className="p-5 flex flex-col gap-4 text-left"
+                        >
+                          {/* Structured Executive Header */}
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-9 h-9 rounded-[12px] bg-[#FF453A]/14 flex items-center justify-center text-[#FF6961] shrink-0">
+                                <Trash size={19} weight="bold" />
+                              </div>
+                              <div className="flex flex-col min-w-0">
+                                <span
+                                  className="text-[9.5px] font-bold uppercase tracking-[0.12em] truncate"
+                                  style={{ color: '#FF6961' }}
+                                >
+                                  {formatSectionLabel(
+                                    deleteDialog.options.section,
+                                    deleteDialog.options.moduleLabel
+                                  )}{' '}
+                                  &middot; Permanent Action
+                                </span>
+                                <h3 className="text-[16px] font-bold text-white tracking-[-0.015em] leading-snug truncate">
+                                  {deleteDialog.options.title || 'Delete Entry'}
+                                </h3>
+                              </div>
+                            </div>
+
+                            <button
+                              type="button"
+                              aria-label="Cancel delete"
+                              onClick={handleCancelDelete}
+                              className="w-7 h-7 rounded-full bg-[#1D1E26] flex items-center justify-center text-white/55 hover:text-white transition-colors shrink-0 cursor-pointer outline-none focus:outline-none"
+                            >
+                              <X size={14} weight="bold" />
+                            </button>
+                          </div>
+
+                          {/* Target Record Detail Box (Borderless OLED Surface) */}
+                          <div className="rounded-[16px] bg-[#191A22] px-3.5 py-3 flex flex-col gap-1.5">
+                            {deleteDialog.options.itemName && (
+                              <div className="flex flex-col gap-0.5">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[9px] font-bold uppercase tracking-[0.1em] text-[rgba(235,235,245,0.44)]">
+                                    Target Record
+                                  </span>
+                                  {deleteDialog.options.section && (
+                                    <span
+                                      className="text-[9px] font-bold uppercase tracking-[0.08em]"
+                                      style={{ color: deleteSectionAccent }}
+                                    >
+                                      {formatSectionLabel(
+                                        deleteDialog.options.section,
+                                        deleteDialog.options.moduleLabel
+                                      )}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[13.5px] font-semibold text-white leading-snug line-clamp-2">
+                                  {deleteDialog.options.itemName}
+                                </p>
+                              </div>
+                            )}
+
+                            <p className="text-[12px] text-[rgba(235,235,245,0.68)] leading-relaxed">
+                              {deleteDialog.options.message ||
+                                'This record and its associated metadata will be permanently erased from local storage and cloud sync.'}
+                            </p>
+                          </div>
+
+                          {/* Action Bar */}
+                          <div className="grid grid-cols-2 gap-2.5 w-full">
+                            <button
+                              type="button"
+                              onClick={handleCancelDelete}
+                              className="h-11 px-4 rounded-[14px] glass-flat text-white/90 font-semibold text-[13px] transition-transform active:scale-[0.97] touch-manipulation cursor-pointer outline-none focus:outline-none"
+                            >
+                              {deleteDialog.options.cancelLabel || 'Keep Record'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleExecuteDelete}
+                              className="h-11 px-4 rounded-[14px] bg-[#E53935] text-white font-bold text-[13px] transition-transform active:scale-[0.97] touch-manipulation cursor-pointer outline-none focus:outline-none"
+                              style={{
+                                boxShadow: '0 6px 18px -6px rgba(229, 57, 53, 0.55)',
+                              }}
+                            >
+                              {deleteDialog.options.confirmLabel || 'Delete'}
+                            </button>
+                          </div>
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key="delete-done-stage"
+                          initial={{ opacity: 0, scale: 0.97 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ type: 'spring', stiffness: 480, damping: 32 }}
+                          className="p-5 flex flex-col gap-3 text-left"
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-9 h-9 rounded-[12px] bg-[#FF453A]/14 flex items-center justify-center text-[#FF6961] shrink-0">
+                                {deleteDialog.stage === 'deleting' ? (
+                                  <Trash size={18} weight="bold" />
+                                ) : (
+                                  <Check size={18} weight="bold" />
+                                )}
+                              </div>
+                              <div className="flex flex-col min-w-0">
+                                <span className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#FF6961]">
+                                  {formatSectionLabel(
+                                    deleteDialog.options.section,
+                                    deleteDialog.options.moduleLabel
+                                  )}{' '}
+                                  &middot;{' '}
+                                  {deleteDialog.stage === 'deleting' ? 'Processing' : 'Complete'}
+                                </span>
+                                <h4 className="text-[15.5px] font-bold text-white tracking-[-0.015em] leading-snug">
+                                  {deleteDialog.stage === 'deleting' ? 'Deleting Record...' : 'Record Deleted'}
+                                </h4>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="rounded-[14px] bg-[#191A22] px-3.5 py-2.5 flex flex-col gap-0.5">
+                            {deleteDialog.options.itemName && (
+                              <p className="text-[13px] font-semibold text-white truncate">
+                                {deleteDialog.options.itemName}
+                              </p>
+                            )}
+                            <p className="text-[12px] text-[rgba(235,235,245,0.65)]">
+                              {deleteDialog.stage === 'deleting'
+                                ? 'Purging entry from local ledger and cloud storage...'
+                                : `Permanently removed from ${formatSectionLabel(
+                                    deleteDialog.options.section,
+                                    deleteDialog.options.moduleLabel
+                                  )}`}
+                            </p>
+                          </div>
+
+                          {/* Edge-to-Edge GPU Progress Indicator */}
+                          <div className="-mx-5 -mb-5 mt-1 h-[2.5px] bg-white/[0.06] overflow-hidden">
+                            <motion.div
+                              className="h-full w-full bg-[#FF453A]"
+                              style={{ transformOrigin: 'left' }}
+                              initial={{ scaleX: 0 }}
+                              animate={{ scaleX: 1 }}
+                              transition={{ duration: 0.46, ease: 'linear' }}
+                            />
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
                 </motion.div>
               )}
-            </motion.div>
-          </motion.div>
+            </AnimatePresence>
+
+            {/* ── 2. Executive Action Feedback HUD (Saved / Edited / Deleted, Zero-Blocking) ── */}
+            <AnimatePresence>
+              {feedback && (
+                <div className="fixed inset-0 z-[100000] pointer-events-none flex items-center justify-center p-4 sm:p-6 select-none">
+                  <motion.div
+                    key={feedback.id}
+                    data-feedback-popup="true"
+                    role="status"
+                    aria-label="Dismiss notification"
+                    initial={{ opacity: 0, scale: 0.94, y: 10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96, y: 6 }}
+                    transition={{ type: 'spring', stiffness: 520, damping: 34 }}
+                    className="pointer-events-auto w-full max-w-[348px] rounded-[22px] glass-sheet shadow-[0_24px_64px_rgba(0,0,0,0.95)] overflow-hidden relative flex flex-col text-left cursor-pointer"
+                    onClick={dismissFeedback}
+                  >
+                    {/* Top Accent Hairline */}
+                    <div
+                      className="h-[2.5px] w-full"
+                      style={{ backgroundColor: feedbackAccent }}
+                    />
+
+                    <div className="px-4 pt-3.5 pb-3.5 flex flex-col gap-2.5">
+                      {/* Header Row */}
+                      <div className="flex items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div
+                            className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
+                            style={{
+                              backgroundColor: `color-mix(in srgb, ${feedbackAccent} 15%, transparent)`,
+                              color: feedbackAccent,
+                            }}
+                          >
+                            {feedback.type === 'deleted' ? (
+                              <Trash size={17} weight="bold" />
+                            ) : feedback.type === 'saved' ? (
+                              <Check size={17} weight="bold" />
+                            ) : (
+                              <PencilSimple size={17} weight="bold" />
+                            )}
+                          </div>
+
+                          <div className="flex flex-col min-w-0">
+                            <span
+                              className="text-[9.5px] font-bold uppercase tracking-[0.12em] truncate"
+                              style={{ color: feedbackAccent }}
+                            >
+                              {formatSectionLabel(feedback.section, feedback.moduleLabel)} &middot;{' '}
+                              {feedbackStatusVerb}
+                            </span>
+                            <h4 className="text-[15px] font-bold text-white tracking-[-0.015em] leading-tight truncate">
+                              {feedback.title}
+                            </h4>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="px-2 py-0.5 rounded-full bg-[#1C1D24] text-[9.5px] font-semibold text-[rgba(235,235,245,0.52)] tabular-nums">
+                            {feedback.timestamp}
+                          </span>
+                          <span className="w-6 h-6 rounded-full bg-[#1C1D24] flex items-center justify-center text-[rgba(235,235,245,0.5)]">
+                            <X size={12} weight="bold" />
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Structured Record Detail Card */}
+                      {(feedback.itemName || feedback.message || feedback.detail) && (
+                        <div className="rounded-[14px] bg-[#191A22] px-3 py-2.5 flex flex-col gap-1">
+                          {feedback.itemName && (
+                            <div className="flex items-baseline gap-2 min-w-0">
+                              <span className="text-[9px] font-bold uppercase tracking-[0.08em] text-[rgba(235,235,245,0.44)] shrink-0">
+                                Record
+                              </span>
+                              <span className="text-[13px] font-semibold text-white truncate">
+                                {feedback.itemName}
+                              </span>
+                            </div>
+                          )}
+                          {feedback.message && (
+                            <p className="text-[12px] text-[rgba(235,235,245,0.78)] leading-snug">
+                              {feedback.message}
+                            </p>
+                          )}
+                          {feedback.detail && (
+                            <p className="text-[11px] font-medium text-[rgba(235,235,245,0.48)] leading-tight">
+                              {feedback.detail}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Full-Width GPU Edge Progress Timer Bar (scaleX only) */}
+                    <div className="h-[2.5px] w-full bg-white/[0.06] overflow-hidden">
+                      <motion.div
+                        className="h-full w-full"
+                        style={{
+                          transformOrigin: 'left',
+                          backgroundColor: feedbackAccent,
+                        }}
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{
+                          duration: Math.max(0.35, (feedback.durationMs - 100) / 1000),
+                          ease: 'linear',
+                        }}
+                      />
+                    </div>
+                  </motion.div>
+                </div>
+              )}
+            </AnimatePresence>
+          </>,
+          document.body
         )}
-      </AnimatePresence>
-
-      {/* ── 2. Centered Action Feedback Modal with Dim Backdrop (Saved / Edited / Deleted) ── */}
-      <AnimatePresence>
-        {feedback && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-            className="fixed inset-0 z-[10000] bg-black/80 flex items-center justify-center p-4 sm:p-6 select-none"
-            onClick={() => setFeedback(null)}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 8 }}
-              transition={{ type: 'spring', stiffness: 440, damping: 28 }}
-              className="w-full max-w-xs sm:max-w-sm rounded-[28px] glass-sheet shadow-2xl p-6 sm:p-7 overflow-hidden relative flex flex-col items-center justify-center text-center space-y-3.5"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Centered Phosphor Icon */}
-              <div
-                className="w-14 h-14 rounded-2xl flex items-center justify-center"
-                style={{
-                  backgroundColor:
-                    feedback.type === 'deleted'
-                      ? 'rgba(255, 69, 58, 0.16)'
-                      : 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                  color:
-                    feedback.type === 'deleted'
-                      ? '#FF453A'
-                      : 'var(--app-accent-text, #64D2FF)',
-                }}
-              >
-                {feedback.type === 'deleted' ? (
-                  <Trash size={28} weight="duotone" />
-                ) : feedback.type === 'saved' ? (
-                  <Check size={28} weight="bold" />
-                ) : (
-                  <PencilSimple size={28} weight="duotone" />
-                )}
-              </div>
-
-              {/* Title & Body Message in Crisp White LifeOS Typography */}
-              <div className="space-y-1 px-2">
-                <h4 className="text-[17px] font-bold text-white tracking-tight">
-                  {feedback.title}
-                </h4>
-                {feedback.message && (
-                  <p className="text-[13px] text-white/70 font-normal leading-relaxed max-w-[240px] mx-auto">
-                    {feedback.message}
-                  </p>
-                )}
-              </div>
-
-              {/* Progress timer bar */}
-              <div className="w-20 h-1 rounded-full bg-white/10 overflow-hidden mt-1">
-                <motion.div
-                  className="h-full rounded-full"
-                  style={{
-                    background:
-                      feedback.type === 'deleted'
-                        ? '#FF453A'
-                        : 'linear-gradient(90deg, var(--app-accent, #0A84FF) 0%, var(--app-accent-end, #5AC8FA) 100%)',
-                  }}
-                  initial={{ width: '0%' }}
-                  animate={{ width: '100%' }}
-                  transition={{ duration: 1.35, ease: 'linear' }}
-                />
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </M3FeedbackContext.Provider>
   );
 }

@@ -17,7 +17,7 @@ export interface ListRowProps {
 
 export function ListRow({
   icon,
-  iconTint: _iconTint,
+  iconTint,
   title,
   subtitle,
   trailing,
@@ -28,7 +28,7 @@ export function ListRow({
   className = '',
 }: ListRowProps) {
   const isClickable = Boolean(onClick);
-  const effectiveTint = destructive ? '#FF453A' : 'var(--app-accent-text, #D29B7E)';
+  const effectiveTint = destructive ? '#FF453A' : (iconTint || 'var(--app-accent-text, #64D2FF)');
 
   const handleClick = () => {
     if (!isClickable) return;

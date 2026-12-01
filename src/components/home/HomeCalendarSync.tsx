@@ -251,7 +251,7 @@ export function HomeCalendarSync({ data, updateData }: HomeCalendarSyncProps) {
               onClick={handleGoToday}
               className="px-2.5 py-1 rounded-full text-[11px] font-bold active:scale-95 transition-transform cursor-pointer"
               style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
+                backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
                 color: 'var(--app-accent-text, #64D2FF)',
               }}
             >
@@ -431,7 +431,7 @@ export function HomeCalendarSync({ data, updateData }: HomeCalendarSyncProps) {
               setIsAddingTask((prev) => !prev);
             }}
             className="px-3 py-1.5 rounded-full glass-nav nav-rim-light flex items-center gap-1.5 text-[12px] font-semibold active:scale-95 transition-[transform,opacity,background-color,color]"
-            style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+            style={{ color: 'var(--app-accent-text, #64D2FF)' }}
           >
             <Plus size={14} weight="bold" />
             <span>Add Task</span>
@@ -461,7 +461,7 @@ export function HomeCalendarSync({ data, updateData }: HomeCalendarSyncProps) {
                 type="submit"
                 className="h-9 px-4 rounded-xl text-white text-[12.5px] font-bold active:scale-95 transition-[transform,opacity,background-color,color] shadow-sm"
                 style={{
-                  background: 'var(--preset-gradient, linear-gradient(135deg, #7B4B36 0%, #A46D52 100%))',
+                  background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))',
                 }}
               >
                 Save
@@ -522,7 +522,7 @@ export function HomeCalendarSync({ data, updateData }: HomeCalendarSyncProps) {
                   <div className="text-lg mt-0.5">
                     <CheckCircle
                       weight={t.completed ? 'fill' : 'regular'}
-                      style={t.completed ? { color: 'var(--app-accent-text, #D29B7E)' } : undefined}
+                      style={t.completed ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
                       className={t.completed ? '' : 'text-[rgba(235,235,245,0.40)]'}
                     />
                   </div>
@@ -544,7 +544,7 @@ export function HomeCalendarSync({ data, updateData }: HomeCalendarSyncProps) {
                   </div>
                   <span
                     className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full glass-flat shrink-0"
-                    style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+                    style={{ color: 'var(--app-accent-text, #64D2FF)' }}
                   >
                     Task
                   </span>
@@ -560,7 +560,7 @@ export function HomeCalendarSync({ data, updateData }: HomeCalendarSyncProps) {
                   <div className="flex items-center gap-2.5">
                     <div
                       className="w-8 h-8 rounded-xl glass-tile flex items-center justify-center shrink-0"
-                      style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+                      style={{ color: 'var(--app-accent-text, #64D2FF)' }}
                     >
                       <GraduationCap size={18} weight="duotone" />
                     </div>
@@ -579,7 +579,7 @@ export function HomeCalendarSync({ data, updateData }: HomeCalendarSyncProps) {
                   </div>
                   <span
                     className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full glass-flat shrink-0"
-                    style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+                    style={{ color: 'var(--app-accent-text, #64D2FF)' }}
                   >
                     Class
                   </span>
@@ -592,7 +592,7 @@ export function HomeCalendarSync({ data, updateData }: HomeCalendarSyncProps) {
                   <div className="flex items-center gap-2.5">
                     <div
                       className="w-8 h-8 rounded-xl glass-tile flex items-center justify-center shrink-0"
-                      style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+                      style={{ color: 'var(--app-accent-text, #64D2FF)' }}
                     >
                       <Barbell size={18} weight="duotone" />
                     </div>
@@ -607,7 +607,7 @@ export function HomeCalendarSync({ data, updateData }: HomeCalendarSyncProps) {
                   </div>
                   <span
                     className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full glass-flat shrink-0"
-                    style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+                    style={{ color: 'var(--app-accent-text, #64D2FF)' }}
                   >
                     Gym
                   </span>
@@ -623,7 +623,7 @@ export function HomeCalendarSync({ data, updateData }: HomeCalendarSyncProps) {
                   <div className="flex items-center gap-2.5">
                     <div
                       className="w-8 h-8 rounded-xl glass-tile flex items-center justify-center shrink-0"
-                      style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+                      style={{ color: 'var(--app-accent-text, #64D2FF)' }}
                     >
                       <MapPin size={18} weight="duotone" />
                     </div>
@@ -638,7 +638,7 @@ export function HomeCalendarSync({ data, updateData }: HomeCalendarSyncProps) {
                   </div>
                   <span
                     className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full glass-flat shrink-0"
-                    style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+                    style={{ color: 'var(--app-accent-text, #64D2FF)' }}
                   >
                     Outing
                   </span>

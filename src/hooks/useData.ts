@@ -74,11 +74,11 @@ export function useData(user: User | null) {
         }
       };
       if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-        (window as any).requestIdleCallback(write, { timeout: 1200 });
+        (window as any).requestIdleCallback(write, { timeout: 600 });
       } else {
         write();
       }
-    }, 220);
+    }, 140);
   }, []);
 
   // Flush pending cache write cleanly when backgrounding/unloading

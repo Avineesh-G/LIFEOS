@@ -25,6 +25,7 @@ import {
   MagnifyingGlass,
 } from '@phosphor-icons/react';
 import { triggerHaptic } from '../utils/haptics';
+import { useM3Feedback } from '../components/m3/M3FeedbackContext';
 import type { AppData, CalendarEvent, CalendarCategory, Task, TimetableBlock } from '../types';
 import { CALENDAR_CATEGORIES } from '../features/calendar/constants';
 import CalendarMonthView, { type DateMapEntry } from '../features/calendar/components/CalendarMonthView';
@@ -38,6 +39,7 @@ interface CalendarPageProps {
 }
 
 export default function CalendarPage({ data, updateData }: CalendarPageProps) {
+  const { confirmDelete, showSavedFeedback, showEditedFeedback } = useM3Feedback();
   const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [viewMode, setViewMode] = useState<'month' | 'timeline' | 'schedule'>('month');
@@ -234,20 +236,44 @@ export default function CalendarPage({ data, updateData }: CalendarPageProps) {
       }
 
       await updateData(partialUpdate);
+      const timeDetail = payload.isAllDay ? `${payload.date} · All Day` : `${payload.date} · ${payload.startTime}–${payload.endTime}`;
+      if (payload.editingEventId) {
+        showEditedFeedback({
+          title: 'Event Updated',
+          itemName: payload.title,
+          message: timeDetail,
+          section: 'calendar',
+        });
+      } else {
+        showSavedFeedback({
+          title: 'Event Scheduled',
+          itemName: payload.title,
+          message: timeDetail,
+          section: 'calendar',
+        });
+      }
     },
-    [data.calendarEvents, data.timetable, data.tasks, updateData]
+    [data.calendarEvents, data.timetable, data.tasks, updateData, showSavedFeedback, showEditedFeedback]
   );
 
   const handleDeleteEvent = useCallback(
     async (eventId: string) => {
-      triggerHaptic('medium');
-      await updateData({
-        calendarEvents: (data.calendarEvents || []).filter((e) => e.id !== eventId),
-        timetable: (data.timetable || []).filter((b) => b.id !== `tb_cal_${eventId}`),
-        tasks: (data.tasks || []).filter((t) => t.id !== `task_cal_${eventId}`),
+      const target = (data.calendarEvents || []).find((e) => e.id === eventId);
+      await confirmDelete({
+        title: 'Delete Calendar Event?',
+        itemName: target?.title,
+        message: 'Linked timetable blocks and tasks for this event will also be removed.',
+        section: 'calendar',
+        onConfirm: async () => {
+          await updateData({
+            calendarEvents: (data.calendarEvents || []).filter((e) => e.id !== eventId),
+            timetable: (data.timetable || []).filter((b) => b.id !== `tb_cal_${eventId}`),
+            tasks: (data.tasks || []).filter((t) => t.id !== `task_cal_${eventId}`),
+          });
+        },
       });
     },
-    [data.calendarEvents, data.timetable, data.tasks, updateData]
+    [data.calendarEvents, data.timetable, data.tasks, updateData, confirmDelete]
   );
 
   const handleToggleTask = useCallback(
@@ -262,12 +288,12 @@ export default function CalendarPage({ data, updateData }: CalendarPageProps) {
 
   // ── Section 4: Header, Filter Controls & Active View Switch ───────────────
   return (
-    <div className="w-full text-white selection:bg-[#7B4B36]/30 pb-28 sm:pb-32 pt-1 select-none font-sans">
+    <div className="w-full text-white selection:bg-[#5E5CE6]/30 pb-28 sm:pb-32 pt-1 select-none font-sans">
       <div className="glass-card px-4 py-3 rounded-[24px] mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5 min-w-0">
           <div
             className="w-8 h-8 rounded-xl glass-tile flex items-center justify-center shadow-sm shrink-0"
-            style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+            style={{ color: 'var(--app-accent-text, #64D2FF)' }}
           >
             <CalendarBlank size={18} weight="duotone" />
           </div>
@@ -355,7 +381,7 @@ export default function CalendarPage({ data, updateData }: CalendarPageProps) {
             type="button"
             onClick={() => setIsSearchOpen((prev) => !prev)}
             className="w-8 h-8 rounded-full glass-tile flex items-center justify-center transition-[transform,opacity,background-color,color] cursor-pointer active:scale-90 text-white/60 hover:text-white"
-            style={isSearchOpen ? { color: 'var(--app-accent-text, #D29B7E)' } : undefined}
+            style={isSearchOpen ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
             title="Search calendar"
           >
             <MagnifyingGlass size={16} weight="bold" />
@@ -365,7 +391,7 @@ export default function CalendarPage({ data, updateData }: CalendarPageProps) {
             type="button"
             onClick={() => handleOpenCreateModal()}
             className="flex items-center gap-1 px-3 py-1.5 rounded-full glass-nav nav-rim-light active:scale-95 hover:text-white text-xs font-bold transition-[transform,opacity,background-color,color] cursor-pointer shadow-sm"
-            style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+            style={{ color: 'var(--app-accent-text, #64D2FF)' }}
           >
             <Plus size={14} weight="bold" />
             <span>New</span>

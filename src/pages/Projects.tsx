@@ -18,6 +18,7 @@ import {
   Clock,
 } from '../ui';
 import { triggerHaptic } from '../utils/haptics';
+import { useM3Feedback } from '../components/m3/M3FeedbackContext';
 import { getProjectMetrics, formatFocusHoursMinutes } from '../utils/projectHelpers';
 import { ProjectDetailSheet } from '../components/projects/ProjectDetailSheet';
 
@@ -38,6 +39,7 @@ const CATEGORY_OPTIONS: { value: ProjectItem['category']; label: string }[] = [
 
 export default function Projects({ data, updateData }: ProjectsProps) {
   const navigate = useNavigate();
+  const { confirmDelete, showSavedFeedback, showEditedFeedback } = useM3Feedback();
   const [filter, setFilter] = useState<ProjectFilter>('active');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -52,7 +54,7 @@ export default function Projects({ data, updateData }: ProjectsProps) {
   const [firstMilestoneInput, setFirstMilestoneInput] = useState('');
 
   const projects = data.projects || [];
-  const accentText = 'var(--app-accent-text, #D29B7E)';
+  const accentText = 'var(--app-accent-text, #64D2FF)';
 
   const activeCount = useMemo(
     () => projects.filter((p) => p.status === 'active').length,
@@ -124,6 +126,13 @@ export default function Projects({ data, updateData }: ProjectsProps) {
           : p
       );
       await updateData({ projects: next });
+      setEditorOpen(false);
+      showEditedFeedback({
+        title: 'Project Updated',
+        itemName: trimmed,
+        message: 'Project changes saved',
+        section: 'projects',
+      });
     } else {
       const initialMilestones: ProjectMilestone[] = firstMilestoneInput.trim()
         ? [{ id: `ms_${Date.now()}`, title: firstMilestoneInput.trim(), completed: false }]
@@ -142,8 +151,14 @@ export default function Projects({ data, updateData }: ProjectsProps) {
         updatedAt: nowIso,
       };
       await updateData({ projects: [newProject, ...projects] });
+      setEditorOpen(false);
+      showSavedFeedback({
+        title: 'Project Created',
+        itemName: trimmed,
+        message: 'Added to active Projects',
+        section: 'projects',
+      });
     }
-    setEditorOpen(false);
   };
 
   const handleUpdateProject = async (updated: ProjectItem) => {
@@ -153,9 +168,17 @@ export default function Projects({ data, updateData }: ProjectsProps) {
   };
 
   const handleDeleteProject = async (id: string) => {
-    triggerHaptic('error');
-    await updateData({ projects: projects.filter((p) => p.id !== id) });
-    if (selectedId === id) setSelectedId(null);
+    const target = projects.find((p) => p.id === id);
+    await confirmDelete({
+      title: 'Delete Project?',
+      itemName: target?.title,
+      message: 'Remove this project and all its milestones?',
+      section: 'projects',
+      onConfirm: async () => {
+        await updateData({ projects: projects.filter((p) => p.id !== id) });
+        if (selectedId === id) setSelectedId(null);
+      },
+    });
   };
 
   const handleToggleMilestone = async (project: ProjectItem, msId: string) => {
@@ -314,7 +337,7 @@ export default function Projects({ data, updateData }: ProjectsProps) {
                       <div
                         className="h-full rounded-full"
                         style={{
-                          background: 'var(--preset-gradient, linear-gradient(90deg, #7B4B36, #A46D52))',
+                          background: 'var(--preset-gradient, linear-gradient(90deg, #0A84FF, #38A3FF))',
                           transform: `scaleX(${Math.max(0.03, metrics.progressRatio)})`,
                           transformOrigin: 'left',
                         }}

@@ -2,6 +2,8 @@ import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import FloatingPopup from './glass/FloatingPopup';
+import { registerDismissible } from '../utils/backNavigation';
+import { triggerHaptic } from '../utils/haptics';
 
 interface BottomSheetProps {
   isOpen: boolean;
@@ -60,18 +62,32 @@ export function Modal({
   className = '',
 }: ModalProps) {
   useEffect(() => {
-    if (isOpen) {
-      window.dispatchEvent(new CustomEvent('lifeos-subinterface-open'));
-      document.body.setAttribute('data-subinterface-open', 'true');
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.removeAttribute('data-subinterface-open');
-        document.body.style.overflow = prevOverflow;
-        window.dispatchEvent(new CustomEvent('lifeos-subinterface-close'));
-      };
-    }
-  }, [isOpen]);
+    if (!isOpen) return;
+    window.dispatchEvent(new CustomEvent('lifeos-subinterface-open'));
+    document.body.setAttribute('data-subinterface-open', 'true');
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const unregister = registerDismissible('center-modal', () => {
+      onClose();
+      return true;
+    });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        triggerHaptic('light');
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+
+    return () => {
+      document.body.removeAttribute('data-subinterface-open');
+      document.body.style.overflow = prevOverflow;
+      unregister();
+      window.removeEventListener('keydown', onKey);
+      window.dispatchEvent(new CustomEvent('lifeos-subinterface-close'));
+    };
+  }, [isOpen, onClose]);
 
   if (typeof document === 'undefined') return null;
 

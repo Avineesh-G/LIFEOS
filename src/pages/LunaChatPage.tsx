@@ -613,8 +613,8 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
               <div
                 className="w-5 h-5 rounded-[6px] flex items-center justify-center shrink-0"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                  color: 'var(--app-accent-text, #D29B7E)',
+                  backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                  color: 'var(--app-accent-text, #64D2FF)',
                 }}
               >
                 <LunaComicBubbleIcon size={13} />
@@ -625,7 +625,7 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
                 </span>
                 <span
                   className="w-1.5 h-1.5 rounded-full shrink-0"
-                  style={{ backgroundColor: 'var(--app-accent-text, #D29B7E)' }}
+                  style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }}
                   title="Online & Ready"
                 />
               </div>
@@ -638,7 +638,7 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
               type="button"
               onClick={handleStartNewChat}
               className="w-9 h-9 rounded-full glass-tile flex items-center justify-center hover:text-white active:scale-90 transition-[transform,opacity,background-color,color] cursor-pointer touch-manipulation shrink-0"
-              style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+              style={{ color: 'var(--app-accent-text, #64D2FF)' }}
               aria-label="Start New Chat"
               title="Start New Chat"
             >

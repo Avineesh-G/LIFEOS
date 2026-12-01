@@ -61,8 +61,8 @@ export default function InteractiveBiometricScan({
           transition={{ duration: 0.45, ease: 'easeInOut' }}
           className="absolute inset-x-0 h-0.5 pointer-events-none z-20"
           style={{
-            backgroundColor: 'var(--app-accent-text, #D29B7E)',
-            boxShadow: '0 0 8px var(--app-accent-end, #A46D52)',
+            backgroundColor: 'var(--app-accent-text, #64D2FF)',
+            boxShadow: '0 0 8px var(--app-accent-end, #38A3FF)',
           }}
         />
       )}

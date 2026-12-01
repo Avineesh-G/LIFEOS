@@ -4,6 +4,10 @@ import { triggerHaptic } from '../../utils/haptics';
 import { resolveItemProteinLocal } from '../../utils/aiNutrition';
 import { LunaComicBubbleIcon } from '../../ui/tokens/LunaComicBubbleIcon';
 import { Plus, Minus, Trash, Prohibit } from '../../ui';
+import {
+  lookupMenuItemVerdict,
+  type NutritionAiRecommendationResult,
+} from '../../services/nutritionAiRecommendation';
 
 export interface MealSlotConfig {
   slot: MealSlot;
@@ -22,6 +26,7 @@ export interface MealSlotCardProps {
   slotItems: MealItemLog[];
   messItems: { name: string; estCalories: number; estProtein?: number }[];
   proteinMap?: Record<string, number>;
+  recommendation?: NutritionAiRecommendationResult | null;
   isSelected: boolean;
   onToggleSkip: (slot: MealSlot) => void;
   onOpenCustomLog: (slot: MealSlot) => void;
@@ -36,6 +41,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
   slotItems,
   messItems,
   proteinMap,
+  recommendation,
   isSelected,
   onToggleSkip,
   onOpenCustomLog,
@@ -82,7 +88,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
         isSelected
           ? {
               background:
-                'linear-gradient(135deg, rgba(164, 109, 82, 0.16) 0%, rgba(28, 28, 30, 0.92) 72%)',
+                `linear-gradient(135deg, color-mix(in srgb, ${slotConfig.color} 18%, rgba(28, 28, 30, 0.92)) 0%, rgba(28, 28, 30, 0.96) 72%)`,
             }
           : undefined
       }
@@ -96,10 +102,10 @@ export const MealSlotCard = React.memo(function MealSlotCard({
               style={{
                 backgroundColor: isSkipped
                   ? 'rgba(255, 255, 255, 0.08)'
-                  : 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
+                  : `color-mix(in srgb, ${slotConfig.color} 18%, transparent)`,
                 color: isSkipped
                   ? 'rgba(255, 255, 255, 0.45)'
-                  : 'var(--app-accent-text, #D29B7E)',
+                  : (slotConfig.textColor || slotConfig.color),
               }}
             >
               {slotConfig.icon}
@@ -174,7 +180,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
                   <span className="text-white/35">·</span>
                   <span
                     className="font-bold"
-                    style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+                    style={{ color: 'var(--app-accent-text, #64D2FF)' }}
                   >
                     {slotProtein}g P
                   </span>
@@ -194,8 +200,8 @@ export const MealSlotCard = React.memo(function MealSlotCard({
               }}
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-bold shrink-0 active:scale-[0.97] transition-transform cursor-pointer touch-manipulation select-none"
               style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.16))',
-                color: 'var(--app-accent-text, #D29B7E)',
+                backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.16))',
+                color: 'var(--app-accent-text, #64D2FF)',
               }}
               title="Log Outside / Custom Food with AI"
             >
@@ -223,27 +229,53 @@ export const MealSlotCard = React.memo(function MealSlotCard({
                   : resolveItemProteinLocal(item.name, item.estCalories, proteinMap);
               const displayProtein =
                 Math.round((isItemSelected ? unitProtein * portion : unitProtein) * 10) / 10;
+              const rec = lookupMenuItemVerdict(recommendation, item.name);
 
               return (
                 <button
                   key={idx}
                   type="button"
+                  title={rec?.reason || undefined}
                   onClick={() =>
                     onToggleMessItem(slotConfig.slot, item.name, item.estCalories, unitProtein)
                   }
                   className={`px-3 py-1.5 rounded-full text-[12px] font-medium flex items-center gap-1.5 text-left transition-transform select-none cursor-pointer active:scale-95 ${
                     isItemSelected
                       ? 'text-white font-semibold shadow-md'
+                      : rec?.verdict === 'eat'
+                      ? 'bg-[#30D158]/[0.10] text-white/90 hover:bg-[#30D158]/[0.16]'
+                      : rec?.verdict === 'avoid'
+                      ? 'bg-[#FF453A]/[0.08] text-white/75 hover:bg-[#FF453A]/[0.14]'
                       : 'bg-white/[0.055] text-white/80 hover:text-white hover:bg-white/[0.09]'
                   }`}
                   style={
                     isItemSelected
                       ? {
-                          background: 'var(--preset-gradient, linear-gradient(135deg, #7B4B36 0%, #A46D52 100%))',
+                          background: `linear-gradient(135deg, ${slotConfig.color} 0%, color-mix(in srgb, ${slotConfig.color} 78%, #FFFFFF) 100%)`,
                         }
                       : undefined
                   }
                 >
+                  {rec?.verdict === 'eat' && (
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{
+                        backgroundColor: isItemSelected ? '#FFFFFF' : '#30D158',
+                        boxShadow: isItemSelected ? undefined : '0 0 6px rgba(48, 209, 88, 0.75)',
+                      }}
+                      aria-label="Eat with protein"
+                    />
+                  )}
+                  {rec?.verdict === 'avoid' && (
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{
+                        backgroundColor: isItemSelected ? '#FFFFFF' : '#FF453A',
+                        boxShadow: isItemSelected ? undefined : '0 0 6px rgba(255, 69, 58, 0.75)',
+                      }}
+                      aria-label="Avoid"
+                    />
+                  )}
                   <span className="leading-snug">{item.name}</span>
                   {isItemSelected && portion > 1 && (
                     <span className="px-1.5 py-0.2 rounded-md bg-white/20 text-white text-[10px] font-bold shrink-0">
@@ -252,7 +284,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
                   )}
                   <span
                     className={`text-[10.5px] tabular-nums whitespace-nowrap shrink-0 ${
-                      isItemSelected ? 'text-white/90 font-semibold' : 'text-white/45'
+                      isItemSelected ? 'text-white/90 font-semibold' : 'text-white/50'
                     }`}
                   >
                     {isItemSelected ? Math.round(item.estCalories * portion) : item.estCalories} kcal · {displayProtein}g P
@@ -293,8 +325,8 @@ export const MealSlotCard = React.memo(function MealSlotCard({
                         <span
                           className="ml-1.5 inline-flex align-middle px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider"
                           style={{
-                            backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.16))',
-                            color: 'var(--app-accent-text, #D29B7E)',
+                            backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.16))',
+                            color: 'var(--app-accent-text, #64D2FF)',
                           }}
                         >
                           Outside
@@ -309,7 +341,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
                         </span>
                         <span
                           className="text-[10.5px] font-bold tabular-nums leading-tight whitespace-nowrap"
-                          style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+                          style={{ color: 'var(--app-accent-text, #64D2FF)' }}
                         >
                           {totalProtein}g P
                         </span>
@@ -373,6 +405,66 @@ export const MealSlotCard = React.memo(function MealSlotCard({
           </span>
         </div>
       )}
+
+      {/* In-Card Color Legend & Gym-Aware Eat with Protein vs Avoid Guide */}
+      {!isSkipped && messItems.length > 0 && (() => {
+        const eatItems: { name: string; protein: number }[] = [];
+        const avoidItems: string[] = [];
+
+        for (const item of messItems) {
+          const rec = lookupMenuItemVerdict(recommendation, item.name);
+          const p = Math.round(
+            (item.estProtein !== undefined
+              ? item.estProtein
+              : resolveItemProteinLocal(item.name, item.estCalories, proteinMap)) * 10
+          ) / 10;
+          if (rec?.verdict === 'eat') {
+            eatItems.push({ name: item.name, protein: p });
+          } else if (rec?.verdict === 'avoid') {
+            avoidItems.push(item.name);
+          }
+        }
+
+        eatItems.sort((a, b) => b.protein - a.protein);
+        const topEatList = eatItems.slice(0, 3);
+        const topAvoidList = avoidItems.slice(0, 3);
+
+        return (
+          <div className="pt-2.5 mt-0.5 flex flex-col gap-1.5 rounded-[14px] bg-white/[0.03] px-3 py-2.5 select-none">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-3 text-[10.5px] font-bold">
+                <span className="inline-flex items-center gap-1.5 text-[#30D158]">
+                  <span className="w-2 h-2 rounded-full bg-[#30D158] shrink-0" />
+                  Eat with Protein
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[#FF453A]">
+                  <span className="w-2 h-2 rounded-full bg-[#FF453A] shrink-0" />
+                  Avoid
+                </span>
+              </div>
+              {recommendation?.gymContext && (
+                <span className="text-[10px] font-semibold text-white/50 truncate max-w-[160px]">
+                  {recommendation.gymContext.splitType}
+                </span>
+              )}
+            </div>
+
+            {topEatList.length > 0 && (
+              <div className="text-[11px] leading-snug text-white/75">
+                <span className="font-semibold text-[#30D158]">Eat (Protein): </span>
+                <span>{topEatList.map((e) => `${e.name} (${e.protein}g P)`).join(', ')}</span>
+              </div>
+            )}
+
+            {topAvoidList.length > 0 && (
+              <div className="text-[11px] leading-snug text-white/65">
+                <span className="font-semibold text-[#FF453A]">Avoid: </span>
+                <span>{topAvoidList.join(', ')}</span>
+              </div>
+            )}
+          </div>
+        );
+      })()}
     </div>
   );
 });

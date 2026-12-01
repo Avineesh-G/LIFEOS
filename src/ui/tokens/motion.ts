@@ -9,31 +9,31 @@ import type { Transition } from 'framer-motion';
 export const MOTION_SPRINGS = {
   default: {
     type: 'spring',
-    stiffness: 400,
-    damping: 35,
-    mass: 1,
+    stiffness: 460,
+    damping: 36,
+    mass: 0.9,
   } as Transition,
   snappy: {
     type: 'spring',
-    stiffness: 520,
+    stiffness: 560,
     damping: 40,
-    mass: 1,
+    mass: 0.85,
   } as Transition,
   bouncy: {
     type: 'spring',
-    stiffness: 300,
-    damping: 22,
-    mass: 1,
+    stiffness: 340,
+    damping: 24,
+    mass: 0.9,
   } as Transition,
   sheet: {
     type: 'spring',
-    stiffness: 300,
-    damping: 32,
-    mass: 1,
+    stiffness: 420,
+    damping: 36,
+    mass: 0.9,
   } as Transition,
   reduced: {
     type: 'tween',
-    duration: 0.15,
+    duration: 0.12,
     ease: 'easeOut',
   } as Transition,
 } as const;

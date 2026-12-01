@@ -17,102 +17,106 @@ export const STUDY_TIMER_NOTIF_ID = 88888;
 export const FOCUS_COMPLETE_NOTIF_ID = 88889;
 
 let channelCreated = false;
+let channelsPromise: Promise<void> | null = null;
 
-async function ensureNotificationChannels() {
+async function ensureNotificationChannels(): Promise<void> {
   if (channelCreated || !Capacitor.isNativePlatform()) return;
-  try {
-    await LocalNotifications.createChannel({
-      id: TIMETABLE_CHANNEL_ID,
-      name: 'Timetable Reminders',
-      description: 'Alerts before upcoming classes and lectures',
-      importance: 5, // High/Max importance -> heads-up banner & stays in notification center
-      visibility: 1, // Public visibility on lockscreen and shade
-      vibration: true,
-      lights: true,
-      lightColor: '#0891B2',
-    });
+  if (channelsPromise) return channelsPromise;
 
-    await LocalNotifications.createChannel({
-      id: TASKS_CHANNEL_ID,
-      name: 'To-Do & Tasks Reminders',
-      description: 'Reminders for scheduled tasks and deadlines',
-      importance: 5,
-      visibility: 1,
-      vibration: true,
-      lights: true,
-      lightColor: '#10B981',
-    });
+  channelsPromise = (async () => {
+    try {
+      await Promise.all([
+        LocalNotifications.createChannel({
+          id: TIMETABLE_CHANNEL_ID,
+          name: 'Timetable & Classes',
+          description: 'Upcoming class and lecture alerts',
+          importance: 5,
+          visibility: 1,
+          vibration: true,
+          lights: true,
+          lightColor: '#5E5CE6',
+        }),
+        LocalNotifications.createChannel({
+          id: TASKS_CHANNEL_ID,
+          name: 'To-Do & Tasks',
+          description: 'Fast-track task reminders, deadlines, and completion confirmations',
+          importance: 5,
+          visibility: 1,
+          vibration: true,
+          lights: true,
+          lightColor: '#0A84FF',
+        }),
+        LocalNotifications.createChannel({
+          id: NUTRITION_CHANNEL_ID,
+          name: 'Nutrition & Mess Meals',
+          description: 'Mess meal openings and daily nutrition logging reminders',
+          importance: 5,
+          visibility: 1,
+          vibration: true,
+          lights: true,
+          lightColor: '#FF9F0A',
+        }),
+        LocalNotifications.createChannel({
+          id: STUDY_CHANNEL_ID,
+          name: 'Active Study Timer',
+          description: 'Ongoing status bar notification showing live focus session timer',
+          importance: 3,
+          visibility: 1,
+          vibration: false,
+          lights: false,
+          lightColor: '#64D2FF',
+        }),
+        LocalNotifications.createChannel({
+          id: GYM_CHANNEL_ID,
+          name: 'Gym & Workouts',
+          description: 'Daily training split and workout check-in reminders',
+          importance: 5,
+          visibility: 1,
+          vibration: true,
+          lights: true,
+          lightColor: '#FF453A',
+        }),
+        LocalNotifications.createChannel({
+          id: HYDRATION_CHANNEL_ID,
+          name: 'Hydration Reminders',
+          description: 'Water intake reminders during daytime hours',
+          importance: 5,
+          visibility: 1,
+          vibration: true,
+          lights: true,
+          lightColor: '#64D2FF',
+        }),
+        LocalNotifications.createChannel({
+          id: CALENDAR_CHANNEL_ID,
+          name: 'Calendar & Events',
+          description: 'Timely alerts for scheduled events and meetings',
+          importance: 5,
+          visibility: 1,
+          vibration: true,
+          lights: true,
+          lightColor: '#5E5CE6',
+        }),
+        LocalNotifications.createChannel({
+          id: LAUNDRY_CHANNEL_ID,
+          name: 'Laundry & Pickup',
+          description: 'Dispatch confirmations, pickup checks, and return updates',
+          importance: 5,
+          visibility: 1,
+          vibration: true,
+          lights: true,
+          lightColor: '#63E6E2',
+        }),
+      ]);
 
-    await LocalNotifications.createChannel({
-      id: NUTRITION_CHANNEL_ID,
-      name: 'Nutrition & Meal Alerts',
-      description: 'Daily breakfast, lunch, snacks, and dinner mess reminders',
-      importance: 5, // High/Max importance for heads-up alert
-      visibility: 1,
-      vibration: true,
-      lights: true,
-      lightColor: '#F59E0B',
-    });
+      channelCreated = true;
+    } catch (err) {
+      console.warn('[Notifications] Failed to create channels:', err);
+    } finally {
+      channelsPromise = null;
+    }
+  })();
 
-    await LocalNotifications.createChannel({
-      id: STUDY_CHANNEL_ID,
-      name: 'Active Study Timer',
-      description: 'Ongoing status bar notification showing live study session timer',
-      importance: 3, // Low sound to avoid chiming on status updates
-      visibility: 1,
-      vibration: false,
-      lights: false,
-      lightColor: '#6366F1',
-    });
-
-        await LocalNotifications.createChannel({
-      id: GYM_CHANNEL_ID,
-      name: 'Gym & Workout Reminders',
-      description: 'Morning and evening reminders to log your daily workout sessions',
-      importance: 5,
-      visibility: 1,
-      vibration: true,
-      lights: true,
-      lightColor: '#30D158',
-    });
-
-    await LocalNotifications.createChannel({
-      id: HYDRATION_CHANNEL_ID,
-      name: 'Hydration Reminders',
-      description: 'Exact 30-minute high-precision reminders to drink water and stay hydrated throughout the day',
-      importance: 5,
-      visibility: 1,
-      vibration: true,
-      lights: true,
-      lightColor: '#64D2FF',
-    });
-
-    await LocalNotifications.createChannel({
-      id: CALENDAR_CHANNEL_ID,
-      name: 'Calendar & Event Alerts',
-      description: 'Precise reminders for scheduled events and meetings',
-      importance: 5,
-      visibility: 1,
-      vibration: true,
-      lights: true,
-      lightColor: '#5E5CE6',
-    });
-
-    await LocalNotifications.createChannel({
-      id: LAUNDRY_CHANNEL_ID,
-      name: 'Laundry & Dhobi Alerts',
-      description: 'Alerts when laundry is given, daily dhobi pickup checks, and return confirmations',
-      importance: 5,
-      visibility: 1,
-      vibration: true,
-      lights: true,
-      lightColor: '#38BDF8',
-    });
-
-    channelCreated = true;
-  } catch (err) {
-    console.warn('[Notifications] Failed to create channels:', err);
-  }
+  return channelsPromise;
 }
 
 let permissionRequestInFlight: Promise<boolean> | null = null;
@@ -306,17 +310,17 @@ export async function syncTimetableNotifications(
         const preTriggerTime = new Date(scheduledTime.getTime() - 20 * 60 * 1000);
         if (preTriggerTime.getTime() > now.getTime() + 15 * 1000) {
           const preNotifId = hashStringToInt(`tt_pre20_${block.id}_${dateKey}`);
-          let bodyText = `Class starts in 20m at ${block.startTime}. Lock in and grab your seat`;
-          if (block.room) bodyText += ` in Room ${block.room}`;
-          if (block.teacher) bodyText += ` • ${block.teacher}`;
+          let bodyText = `Starts at ${block.startTime} — head over in 20m`;
+          if (block.room) bodyText += ` · Room ${block.room}`;
+          if (block.teacher) bodyText += ` · ${block.teacher}`;
 
           notificationsToSchedule.push({
             id: preNotifId,
-            title: `Class in 20m — Lock In: ${block.subject || 'Lecture'}`,
+            title: `Class in 20m: ${block.subject || 'Lecture'}`,
             body: bodyText,
             channelId: TIMETABLE_CHANNEL_ID,
             smallIcon: NOTIFICATION_ICON,
-            iconColor: NOTIFICATION_COLOR,
+            iconColor: '#5E5CE6',
             isExactNotification: true,
             schedule: { at: preTriggerTime, allowWhileIdle: true },
             extra: {
@@ -333,17 +337,17 @@ export async function syncTimetableNotifications(
         const postTriggerTime = new Date(scheduledTime.getTime() + 1 * 60 * 1000);
         if (postTriggerTime.getTime() > now.getTime() + 15 * 1000) {
           const postNotifId = hashStringToInt(`tt_post1_${block.id}_${dateKey}`);
-          let bodyText = `Lecture is live right now at ${block.startTime}`;
-          if (block.room) bodyText += ` • Room ${block.room}`;
-          if (block.teacher) bodyText += ` • ${block.teacher}`;
+          let bodyText = `In session now (${block.startTime})`;
+          if (block.room) bodyText += ` · Room ${block.room}`;
+          if (block.teacher) bodyText += ` · ${block.teacher}`;
 
           notificationsToSchedule.push({
             id: postNotifId,
-            title: `Lecture in Session: ${block.subject || 'Class'}`,
+            title: `Class Starting: ${block.subject || 'Lecture'}`,
             body: bodyText,
             channelId: TIMETABLE_CHANNEL_ID,
             smallIcon: NOTIFICATION_ICON,
-            iconColor: NOTIFICATION_COLOR,
+            iconColor: '#5E5CE6',
             isExactNotification: true,
             schedule: { at: postTriggerTime, allowWhileIdle: true },
             extra: {
@@ -369,16 +373,221 @@ export async function syncTimetableNotifications(
   return 0;
 }
 
+export type TaskNotificationStateKind = 'empty' | 'pending' | 'all_done';
+
+export interface TaskNotificationStatus {
+  kind: TaskNotificationStateKind;
+  title: string;
+  body: string;
+  pendingCount: number;
+  completedTodayCount: number;
+}
+
+function toLocalDateKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function formatTaskListSummary(tasks: Task[]): string {
+  const names = tasks.map((t) => t.text.trim()).filter(Boolean);
+  if (names.length === 0) return 'your planned items';
+  if (names.length <= 3) return names.join(', ');
+  return `${names.slice(0, 3).join(', ')} +${names.length - 3} more`;
+}
+
+export function evaluateTodayTaskNotificationState(
+  tasks: Task[],
+  now: Date = new Date()
+): TaskNotificationStatus {
+  const todayStr = toLocalDateKey(now);
+  const pendingToday = tasks.filter(
+    (t) => !t.completed && (t.dueDate || t.date) <= todayStr
+  );
+  const completedToday = tasks.filter(
+    (t) =>
+      t.completed &&
+      ((t.completedAt && t.completedAt.startsWith(todayStr)) ||
+        (t.dueDate || t.date) === todayStr)
+  );
+
+  if (pendingToday.length === 0 && completedToday.length === 0) {
+    return {
+      kind: 'empty',
+      title: 'No Tasks Planned Today',
+      body: 'You have not added any To-Do tasks yet. Add today’s priorities so nothing slips.',
+      pendingCount: 0,
+      completedTodayCount: 0,
+    };
+  }
+
+  if (pendingToday.length > 0) {
+    const summary = formatTaskListSummary(pendingToday);
+    return {
+      kind: 'pending',
+      title:
+        pendingToday.length === 1
+          ? 'Pending Task Reminder'
+          : `${pendingToday.length} Tasks Pending Today`,
+      body: `You have your following tasks pending: ${summary}`,
+      pendingCount: pendingToday.length,
+      completedTodayCount: completedToday.length,
+    };
+  }
+
+  return {
+    kind: 'all_done',
+    title: 'All Done for the Day',
+    body: `You completed all ${completedToday.length} task${completedToday.length === 1 ? '' : 's'} today — all done for the day, take rest!`,
+    pendingCount: 0,
+    completedTodayCount: completedToday.length,
+  };
+}
+
+function dispatchTaskNotificationState(status: TaskNotificationStatus) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent('lifeos:task-notification-state', { detail: status })
+  );
+}
+
+function triggerWebNotificationFallback(title: string, body: string, tag: string) {
+  try {
+    if (
+      !Capacitor.isNativePlatform() &&
+      typeof window !== 'undefined' &&
+      'Notification' in window &&
+      Notification.permission === 'granted'
+    ) {
+      new Notification(title, { body, tag });
+    }
+  } catch {}
+}
+
 /**
- * Schedules reminders for pending tasks:
- * 1) Exactly 20 minutes before scheduled start time
- * 2) Exactly 1 minute after scheduled start time
- * Uses exact RTC_WAKEUP alarms (setExactAndAllowWhileIdle) with wakeful lock to prevent delays.
+ * Fast-track immediate notification when user creates/updates pending tasks.
+ */
+export async function sendInstantTaskPendingNotification(
+  tasks: Task[]
+): Promise<boolean> {
+  const status = evaluateTodayTaskNotificationState(tasks);
+  dispatchTaskNotificationState(status);
+  if (status.kind !== 'pending') return false;
+
+  try {
+    localStorage.removeItem(`lifeos_task_all_done_sent_${toLocalDateKey(new Date())}`);
+  } catch {}
+
+  if (!Capacitor.isNativePlatform()) {
+    triggerWebNotificationFallback(status.title, status.body, 'lifeos_task_pending');
+    return true;
+  }
+
+  const hasPermission = await checkNotificationPermission();
+  if (!hasPermission) return false;
+  await ensureNotificationChannels();
+
+  try {
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: hashStringToInt(`task_fast_pending_${Date.now()}`),
+          title: status.title,
+          body: status.body,
+          channelId: TASKS_CHANNEL_ID,
+          smallIcon: NOTIFICATION_ICON,
+          iconColor: '#0A84FF',
+          isExactNotification: true,
+          schedule: { at: new Date(Date.now() + 25), allowWhileIdle: true },
+          extra: {
+            type: 'task',
+            route: '/tasks',
+            phase: 'fast_pending',
+          },
+        },
+      ],
+    });
+    return true;
+  } catch (err) {
+    console.warn('[Notifications] Fast-track pending notification failed:', err);
+    return false;
+  }
+}
+
+/**
+ * Fast-track celebratory notification when all of today's tasks are completed.
+ */
+export async function sendInstantTaskAllDoneNotification(
+  completedCount: number
+): Promise<boolean> {
+  const todayStr = toLocalDateKey(new Date());
+  const status: TaskNotificationStatus = {
+    kind: 'all_done',
+    title: 'All Done for the Day',
+    body: `You completed all ${completedCount} task${completedCount === 1 ? '' : 's'} today — all done for the day, take rest!`,
+    pendingCount: 0,
+    completedTodayCount: completedCount,
+  };
+  dispatchTaskNotificationState(status);
+
+  const dedupeKey = `lifeos_task_all_done_sent_${todayStr}`;
+  const dedupeVal = String(completedCount);
+  try {
+    if (localStorage.getItem(dedupeKey) === dedupeVal) {
+      return true;
+    }
+    localStorage.setItem(dedupeKey, dedupeVal);
+  } catch {}
+
+  if (!Capacitor.isNativePlatform()) {
+    triggerWebNotificationFallback(status.title, status.body, 'lifeos_task_all_done');
+    return true;
+  }
+
+  const hasPermission = await checkNotificationPermission();
+  if (!hasPermission) return false;
+  await ensureNotificationChannels();
+
+  try {
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: hashStringToInt(`task_all_done_${todayStr}_${completedCount}`),
+          title: status.title,
+          body: status.body,
+          channelId: TASKS_CHANNEL_ID,
+          smallIcon: NOTIFICATION_ICON,
+          iconColor: '#30D158',
+          isExactNotification: true,
+          schedule: { at: new Date(Date.now() + 25), allowWhileIdle: true },
+          extra: {
+            type: 'task',
+            route: '/tasks',
+            phase: 'all_done',
+          },
+        },
+      ],
+    });
+    return true;
+  } catch (err) {
+    console.warn('[Notifications] All-done task notification failed:', err);
+    return false;
+  }
+}
+
+/**
+ * Fast-track To-Do Task Notifications across 3 states:
+ * 1) Empty today -> daily planning reminders + quick fast-track nudge
+ * 2) Pending today -> fast-track checkpoints listing pending task names + -20m/+1m timed alarms
+ * 3) All done today -> cancels pending nudges & celebrates rest
  */
 export async function syncTaskNotifications(
   tasks: Task[],
   _leadMinutes?: number
 ): Promise<number> {
+  const now = new Date();
+  const todayStr = toLocalDateKey(now);
+  const status = evaluateTodayTaskNotificationState(tasks, now);
+  dispatchTaskNotificationState(status);
+
   if (!Capacitor.isNativePlatform()) return 0;
   const hasPermission = await checkNotificationPermission();
   if (!hasPermission) return 0;
@@ -387,78 +596,178 @@ export async function syncTaskNotifications(
 
   try {
     const pending = await LocalNotifications.getPending();
-    const taskNotifications = pending.notifications.filter(n =>
-      n.extra?.type === 'task'
+    const taskNotifications = pending.notifications.filter(
+      (n) => n.extra?.type === 'task'
     );
     if (taskNotifications.length > 0) {
       await LocalNotifications.cancel({ notifications: taskNotifications });
     }
 
-    const now = new Date();
     const notificationsToSchedule: any[] = [];
 
-    for (const task of tasks) {
-      if (task.completed) continue;
-      const targetDateStr = task.dueDate || task.date;
-      const targetTimeStr = task.startTime || task.reminderTime;
-      if (!targetDateStr || !targetTimeStr) continue;
+    if (status.kind === 'empty') {
+      // State A: No tasks added today -> schedule fast-track nudges today & tomorrow
+      const emptyFastKey = `lifeos_task_empty_nudge_${todayStr}`;
+      let alreadyFastNudged = false;
+      try {
+        alreadyFastNudged = localStorage.getItem(emptyFastKey) === '1';
+      } catch {}
 
-      const [year, month, day] = targetDateStr.split('-').map(Number);
-      const [hours, minutes] = targetTimeStr.split(':').map(Number);
-      if (isNaN(year) || isNaN(month) || isNaN(day) || isNaN(hours) || isNaN(minutes)) continue;
-
-      const taskDateTime = new Date(year, month - 1, day, hours, minutes, 0);
-
-      // ── 1. Alert exactly 20 minutes BEFORE task starts ──
-      const preTriggerTime = new Date(taskDateTime.getTime() - 20 * 60 * 1000);
-      if (preTriggerTime.getTime() > now.getTime() + 15 * 1000) {
-        const preNotifId = hashStringToInt(`task_pre20_${task.id}_${taskDateTime.getTime()}`);
-        let bodyText = `Starts in 20m at ${targetTimeStr}. Clear the queue and get it done`;
-        if (task.subtask) bodyText += ` • ${task.subtask}`;
-        if (task.endTime) bodyText += ` (until ${task.endTime})`;
-
+      if (!alreadyFastNudged && now.getHours() >= 8 && now.getHours() < 22) {
+        try {
+          localStorage.setItem(emptyFastKey, '1');
+        } catch {}
         notificationsToSchedule.push({
-          id: preNotifId,
-          title: `Side Quest in 20m: ${task.text}`,
-          body: bodyText,
+          id: hashStringToInt(`task_empty_fast_${todayStr}`),
+          title: status.title,
+          body: status.body,
           channelId: TASKS_CHANNEL_ID,
           smallIcon: NOTIFICATION_ICON,
-          iconColor: '#10B981',
+          iconColor: '#0A84FF',
           isExactNotification: true,
-          schedule: { at: preTriggerTime, allowWhileIdle: true },
-          extra: {
-            type: 'task',
-            route: '/tasks',
-            phase: 'pre20',
-            taskId: task.id,
-          },
+          schedule: { at: new Date(now.getTime() + 150), allowWhileIdle: true },
+          extra: { type: 'task', route: '/tasks', phase: 'empty_fast' },
         });
       }
 
-      // ── 2. Alert exactly 1 minute AFTER task starts ──
-      const postTriggerTime = new Date(taskDateTime.getTime() + 1 * 60 * 1000);
-      if (postTriggerTime.getTime() > now.getTime() + 15 * 1000) {
-        const postNotifId = hashStringToInt(`task_post1_${task.id}_${taskDateTime.getTime()}`);
-        let bodyText = `Time to cook! Scheduled start was ${targetTimeStr} (1m ago)`;
-        if (task.subtask) bodyText += ` • ${task.subtask}`;
-
-        notificationsToSchedule.push({
-          id: postNotifId,
-          title: `Task Due — Time to Cook: ${task.text}`,
-          body: bodyText,
-          channelId: TASKS_CHANNEL_ID,
-          smallIcon: NOTIFICATION_ICON,
-          iconColor: '#10B981',
-          isExactNotification: true,
-          schedule: { at: postTriggerTime, allowWhileIdle: true },
-          extra: {
-            type: 'task',
-            route: '/tasks',
-            phase: 'post1',
-            taskId: task.id,
-          },
-        });
+      const emptySlots = [
+        { dayOffset: 0, h: 10, m: 0 },
+        { dayOffset: 0, h: 14, m: 0 },
+        { dayOffset: 0, h: 18, m: 30 },
+        { dayOffset: 0, h: 21, m: 0 },
+        { dayOffset: 1, h: 9, m: 30 },
+        { dayOffset: 1, h: 14, m: 0 },
+        { dayOffset: 1, h: 19, m: 0 },
+      ];
+      for (const s of emptySlots) {
+        const trigger = new Date(now);
+        trigger.setDate(now.getDate() + s.dayOffset);
+        trigger.setHours(s.h, s.m, 0, 0);
+        if (trigger.getTime() > now.getTime() + 15 * 1000) {
+          notificationsToSchedule.push({
+            id: hashStringToInt(`task_empty_${s.dayOffset}_${s.h}_${s.m}`),
+            title: status.title,
+            body: status.body,
+            channelId: TASKS_CHANNEL_ID,
+            smallIcon: NOTIFICATION_ICON,
+            iconColor: '#0A84FF',
+            isExactNotification: true,
+            schedule: { at: trigger, allowWhileIdle: true },
+            extra: { type: 'task', route: '/tasks', phase: 'empty_checkin' },
+          });
+        }
       }
+    } else if (status.kind === 'pending') {
+      try {
+        localStorage.removeItem(`lifeos_task_all_done_sent_${todayStr}`);
+      } catch {}
+
+      // State B1: Fast-track pending digest checkpoints listing active pending tasks
+      const pendingSlots = [
+        { dayOffset: 0, h: 11, m: 0 },
+        { dayOffset: 0, h: 15, m: 0 },
+        { dayOffset: 0, h: 18, m: 30 },
+        { dayOffset: 0, h: 21, m: 15 },
+        { dayOffset: 1, h: 10, m: 0 },
+        { dayOffset: 1, h: 18, m: 0 },
+      ];
+      for (const s of pendingSlots) {
+        const trigger = new Date(now);
+        trigger.setDate(now.getDate() + s.dayOffset);
+        trigger.setHours(s.h, s.m, 0, 0);
+        if (trigger.getTime() > now.getTime() + 15 * 1000) {
+          notificationsToSchedule.push({
+            id: hashStringToInt(`task_pending_digest_${todayStr}_${s.dayOffset}_${s.h}`),
+            title: status.title,
+            body: status.body,
+            channelId: TASKS_CHANNEL_ID,
+            smallIcon: NOTIFICATION_ICON,
+            iconColor: '#30D158',
+            isExactNotification: true,
+            schedule: { at: trigger, allowWhileIdle: true },
+            extra: { type: 'task', route: '/tasks', phase: 'pending_digest' },
+          });
+        }
+      }
+
+      // State B2: Exact -20m / +1m alerts for any timed tasks
+      for (const task of tasks) {
+        if (task.completed) continue;
+        const targetDateStr = task.dueDate || task.date;
+        const targetTimeStr = task.startTime || task.reminderTime;
+        if (!targetDateStr || !targetTimeStr) continue;
+
+        const [year, month, day] = targetDateStr.split('-').map(Number);
+        const [hours, minutes] = targetTimeStr.split(':').map(Number);
+        if (isNaN(year) || isNaN(month) || isNaN(day) || isNaN(hours) || isNaN(minutes)) continue;
+
+        const taskDateTime = new Date(year, month - 1, day, hours, minutes, 0);
+
+        const preTriggerTime = new Date(taskDateTime.getTime() - 20 * 60 * 1000);
+        if (preTriggerTime.getTime() > now.getTime() + 15 * 1000) {
+          const preNotifId = hashStringToInt(`task_pre20_${task.id}_${taskDateTime.getTime()}`);
+          let bodyText = `Starts in 20m at ${targetTimeStr}. Clear the queue and get it done`;
+          if (task.subtask) bodyText += ` • ${task.subtask}`;
+          if (task.endTime) bodyText += ` (until ${task.endTime})`;
+
+          notificationsToSchedule.push({
+            id: preNotifId,
+            title: `Upcoming Task in 20m: ${task.text}`,
+            body: bodyText,
+            channelId: TASKS_CHANNEL_ID,
+            smallIcon: NOTIFICATION_ICON,
+            iconColor: '#10B981',
+            isExactNotification: true,
+            schedule: { at: preTriggerTime, allowWhileIdle: true },
+            extra: {
+              type: 'task',
+              route: '/tasks',
+              phase: 'pre20',
+              taskId: task.id,
+            },
+          });
+        }
+
+        const postTriggerTime = new Date(taskDateTime.getTime() + 1 * 60 * 1000);
+        if (postTriggerTime.getTime() > now.getTime() + 15 * 1000) {
+          const postNotifId = hashStringToInt(`task_post1_${task.id}_${taskDateTime.getTime()}`);
+          let bodyText = `Task due now (scheduled ${targetTimeStr})`;
+          if (task.subtask) bodyText += ` • ${task.subtask}`;
+
+          notificationsToSchedule.push({
+            id: postNotifId,
+            title: `Task Due: ${task.text}`,
+            body: bodyText,
+            channelId: TASKS_CHANNEL_ID,
+            smallIcon: NOTIFICATION_ICON,
+            iconColor: '#10B981',
+            isExactNotification: true,
+            schedule: { at: postTriggerTime, allowWhileIdle: true },
+            extra: {
+              type: 'task',
+              route: '/tasks',
+              phase: 'post1',
+              taskId: task.id,
+            },
+          });
+        }
+      }
+    } else if (status.kind === 'all_done') {
+      // State C: Schedule tomorrow morning fresh check-in only; all of today's pending reminders stay cancelled
+      const tomorrowCheck = new Date(now);
+      tomorrowCheck.setDate(now.getDate() + 1);
+      tomorrowCheck.setHours(9, 30, 0, 0);
+      notificationsToSchedule.push({
+        id: hashStringToInt(`task_tomorrow_fresh_${toLocalDateKey(tomorrowCheck)}`),
+        title: 'Plan Your Tasks for Today',
+        body: 'Fresh day ahead! Open To-Do Tasks to queue today’s goals.',
+        channelId: TASKS_CHANNEL_ID,
+        smallIcon: NOTIFICATION_ICON,
+        iconColor: '#0A84FF',
+        isExactNotification: true,
+        schedule: { at: tomorrowCheck, allowWhileIdle: true },
+        extra: { type: 'task', route: '/tasks', phase: 'tomorrow_fresh' },
+      });
     }
 
     if (notificationsToSchedule.length > 0) {
@@ -520,11 +829,11 @@ export async function syncNutritionNotifications(): Promise<number> {
           const preNotifId = hashStringToInt(`nutri_pre20_${meal.slot}_${dateKey}`);
           notificationsToSchedule.push({
             id: preNotifId,
-            title: `${meal.title} in 20m — Fuel Up`,
-            body: `Mess ${meal.slot} starts at ${meal.startTimeStr} (${meal.windowStr}). Fuel up before you crash dude!`,
+            title: `${meal.title} in 20m`,
+            body: `Mess opens at ${meal.startTimeStr} (${meal.windowStr}). Check high-protein picks.`,
             channelId: NUTRITION_CHANNEL_ID,
             smallIcon: NOTIFICATION_ICON,
-            iconColor: '#F59E0B',
+            iconColor: '#FF9F0A',
             isExactNotification: true,
             schedule: { at: preTriggerTime, allowWhileIdle: true },
             extra: {
@@ -542,11 +851,11 @@ export async function syncNutritionNotifications(): Promise<number> {
           const postNotifId = hashStringToInt(`nutri_post1_${meal.slot}_${dateKey}`);
           notificationsToSchedule.push({
             id: postNotifId,
-            title: `${meal.title} is Live`,
-            body: `Mess ${meal.slot} is serving now (${meal.windowStr}). Don't skip meals dude!`,
+            title: `${meal.title} Is Now Open`,
+            body: `Mess serving now (${meal.windowStr}). Tap to log your meal.`,
             channelId: NUTRITION_CHANNEL_ID,
             smallIcon: NOTIFICATION_ICON,
-            iconColor: '#F59E0B',
+            iconColor: '#FF9F0A',
             isExactNotification: true,
             schedule: { at: postTriggerTime, allowWhileIdle: true },
             extra: {
@@ -636,11 +945,11 @@ export async function syncNutritionNudgeNotifications(nutritionLogs?: NutritionL
 
         notificationsToSchedule.push({
           id: nudgeId,
-          title: 'Nutrition Check — Have You Eaten?',
-          body: `You haven't logged any meals for today yet dude. Tap to track your mess or snack items (${timeLabel}).`,
+          title: 'Meal Log Check-In',
+          body: `No meals logged yet today (${timeLabel}). Tap to record what you ate.`,
           channelId: NUTRITION_CHANNEL_ID,
           smallIcon: NOTIFICATION_ICON,
-          iconColor: '#F59E0B',
+          iconColor: '#FF9F0A',
           isExactNotification: true,
           schedule: { at: new Date(nextSlot), allowWhileIdle: true },
           extra: {
@@ -722,11 +1031,11 @@ export async function syncGymNotifications(
         const morningId = hashStringToInt(`gym_morn_${dateKey}`);
         notificationsToSchedule.push({
           id: morningId,
-          title: `Gym Time — ${splitName}`,
-          body: 'Ready to train today? Time to hit the iron and lock in your sets in LifeOS.',
+          title: `Today’s Split: ${splitName}`,
+          body: 'Training day ahead — stay hydrated and review your target sets.',
           channelId: GYM_CHANNEL_ID,
           smallIcon: NOTIFICATION_ICON,
-          iconColor: '#30D158',
+          iconColor: '#FF453A',
           isExactNotification: true,
           schedule: { at: morningTime, allowWhileIdle: true },
           extra: {
@@ -745,11 +1054,11 @@ export async function syncGymNotifications(
         const eveningId = hashStringToInt(`gym_eve_${dateKey}`);
         notificationsToSchedule.push({
           id: eveningId,
-          title: 'Did You Lift Today?',
-          body: `Don't let today be a zero day. Log your ${splitName} workout before the day closes.`,
+          title: `Workout Check-In: ${splitName}`,
+          body: 'No session logged today yet — tap to start or record your workout.',
           channelId: GYM_CHANNEL_ID,
           smallIcon: NOTIFICATION_ICON,
-          iconColor: '#30D158',
+          iconColor: '#FF453A',
           isExactNotification: true,
           schedule: { at: eveningTime, allowWhileIdle: true },
           extra: {
@@ -827,7 +1136,7 @@ export async function syncCalendarNotifications(events: CalendarEvent[]): Promis
 
         notificationsToSchedule.push({
           id: notifId,
-          title: `Event Alert: ${event.title}`,
+          title: `Upcoming Event: ${event.title}`,
           body: bodyText,
           channelId: CALENDAR_CHANNEL_ID,
           smallIcon: NOTIFICATION_ICON,
@@ -963,28 +1272,18 @@ export async function syncAllNotifications(data?: any): Promise<{
     return { timetableCount: 0, taskCount: 0, nutritionCount: 0 };
   }
 
-  const timetableCount = data.timetable ? await syncTimetableNotifications(data.timetable) : 0;
-  const taskCount = data.tasks ? await syncTaskNotifications(data.tasks) : 0;
-  const nutritionCount = await syncNutritionNotifications();
-  await syncNutritionNudgeNotifications(data.nutritionLogs);
-  await syncGymNotifications(data.workoutLogs, data.workoutPlans);
-  if (Array.isArray(data.calendarEvents)) {
-    await syncCalendarNotifications(data.calendarEvents);
-  }
-  if (Array.isArray(data.laundryBatches)) {
-    await syncLaundryNotifications(data.laundryBatches);
-  }
+  await ensureNotificationChannels();
 
-  // Defer heavy rolling hydration scheduler so it does not block the main thread at startup
-  if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-    (window as any).requestIdleCallback(() => {
-      syncHydrationNotifications().catch(() => {});
-    }, { timeout: 3000 });
-  } else {
-    setTimeout(() => {
-      syncHydrationNotifications().catch(() => {});
-    }, 1500);
-  }
+  const [timetableCount, taskCount, nutritionCount] = await Promise.all([
+    data.timetable ? syncTimetableNotifications(data.timetable) : Promise.resolve(0),
+    data.tasks ? syncTaskNotifications(data.tasks) : Promise.resolve(0),
+    syncNutritionNotifications(),
+    syncNutritionNudgeNotifications(data.nutritionLogs),
+    syncGymNotifications(data.workoutLogs, data.workoutPlans),
+    Array.isArray(data.calendarEvents) ? syncCalendarNotifications(data.calendarEvents) : Promise.resolve(0),
+    Array.isArray(data.laundryBatches) ? syncLaundryNotifications(data.laundryBatches) : Promise.resolve(0),
+    syncHydrationNotifications(),
+  ]);
 
   return { timetableCount, taskCount, nutritionCount };
 }
@@ -1141,44 +1440,44 @@ export async function sendAllAppInterfaceTestAlerts(): Promise<number> {
   const alerts = [
     {
       id: 91001,
-      title: 'Fits Handed Over to Dhobi',
-      body: 'Bag is ready from your side dude. 14 clothes handed over. Drip in progress.',
+      title: 'Laundry Handed Over',
+      body: '14 clothes logged and sent for wash. Pickup checks are scheduled.',
       channelId: LAUNDRY_CHANNEL_ID,
-      iconColor: '#38BDF8',
+      iconColor: '#63E6E2',
       route: '/laundry',
       type: 'laundry',
     },
     {
       id: 91002,
-      title: 'Class in 20m — Lock In',
-      body: 'Mathematics in Room 302 starts at 9:00 AM. Grab your notebook and pull up dude!',
+      title: 'Class in 20m: Mathematics',
+      body: 'Starts at 9:00 AM · Room 302. Head over with time to spare.',
       channelId: TIMETABLE_CHANNEL_ID,
-      iconColor: '#0891B2',
+      iconColor: '#5E5CE6',
       route: '/timetable',
       type: 'timetable',
     },
     {
       id: 91003,
-      title: 'Side Quest in 20m',
-      body: 'Physics problem set due at 4:00 PM. Lock in and clear it dude!',
+      title: 'Pending Task Reminder',
+      body: 'You have your following tasks pending: Physics problem set (Due 4:00 PM)',
       channelId: TASKS_CHANNEL_ID,
-      iconColor: '#10B981',
+      iconColor: '#0A84FF',
       route: '/tasks',
       type: 'task',
     },
     {
       id: 91004,
-      title: 'Lunch in 20m — Fuel Up',
-      body: "Mess lunch starts at 12:15 PM (12:15–2:45 PM). Don't skip meals dude!",
+      title: 'Lunch in 20m',
+      body: 'Mess opens at 12:15 PM (12:15–2:45 PM). Check high-protein picks.',
       channelId: NUTRITION_CHANNEL_ID,
-      iconColor: '#F59E0B',
+      iconColor: '#FF9F0A',
       route: '/nutrition',
       type: 'nutrition',
     },
     {
       id: 91005,
-      title: 'Time to Cook: Push Day',
-      body: "Today is Push Day. 6 exercises waiting. Let's get these gains dude!",
+      title: 'Today’s Split: Push Day',
+      body: '6 exercises queued — tap to start or track your sets.',
       channelId: GYM_CHANNEL_ID,
       iconColor: '#FF453A',
       route: '/gym',
@@ -1186,8 +1485,8 @@ export async function sendAllAppInterfaceTestAlerts(): Promise<number> {
     },
     {
       id: 91006,
-      title: 'Event in 20m: Campus Hackathon',
-      body: "Scheduled event starts at 2:00 PM. Don't be late dude!",
+      title: 'Upcoming Event: Campus Hackathon',
+      body: 'Starts in 20m at 2:00 PM — tap to view event details.',
       channelId: CALENDAR_CHANNEL_ID,
       iconColor: '#5E5CE6',
       route: '/calendar',
@@ -1207,7 +1506,7 @@ export async function sendAllAppInterfaceTestAlerts(): Promise<number> {
         smallIcon: NOTIFICATION_ICON,
         iconColor: alert.iconColor,
         isExactNotification: true,
-        schedule: { at: new Date(now + 60 + idx * 80), allowWhileIdle: true },
+        schedule: { at: new Date(now + 25 + idx * 25), allowWhileIdle: true },
         extra: {
           type: alert.type,
           route: alert.route,
@@ -1229,7 +1528,7 @@ export async function sendAllAppInterfaceTestAlerts(): Promise<number> {
             icon: '/pwa-192x192.png',
           });
         } catch {}
-      }, idx * 150);
+      }, idx * 40);
     });
     return alerts.length;
   }
@@ -1334,11 +1633,11 @@ export async function syncLaundryNotifications(batches?: LaundryBatch[]): Promis
           const morningId = hashStringToInt(`laundry_check_am_${batch.id}_${dateKey}`);
           notificationsToSchedule.push({
             id: morningId,
-            title: 'Laundry Check',
-            body: "Is your laundry bag still at dhobi? Go pick it up if ready dude, don't leave your fits waiting.",
+            title: 'Laundry Pickup Check',
+            body: 'Your laundry batch is still out for wash — tap to mark collected once ready.',
             channelId: LAUNDRY_CHANNEL_ID,
             smallIcon: NOTIFICATION_ICON,
-            iconColor: '#38BDF8',
+            iconColor: '#63E6E2',
             isExactNotification: true,
             schedule: { at: morningCheck, allowWhileIdle: true },
             extra: {
@@ -1360,11 +1659,11 @@ export async function syncLaundryNotifications(batches?: LaundryBatch[]): Promis
           const eveningId = hashStringToInt(`laundry_check_pm_${batch.id}_${dateKey}`);
           notificationsToSchedule.push({
             id: eveningId,
-            title: 'Laundry Ready Check',
-            body: 'Check in with dhobi dude! Your clean fits might be dried, pressed and ready.',
+            title: 'Laundry Evening Check',
+            body: 'Checked if your laundry batch is ready? Tap to update pickup status.',
             channelId: LAUNDRY_CHANNEL_ID,
             smallIcon: NOTIFICATION_ICON,
-            iconColor: '#38BDF8',
+            iconColor: '#63E6E2',
             isExactNotification: true,
             schedule: { at: eveningCheck, allowWhileIdle: true },
             extra: {
@@ -1390,8 +1689,7 @@ export async function syncLaundryNotifications(batches?: LaundryBatch[]): Promis
 }
 
 /**
- * Fires an instant notification when a laundry bag is handed over / dispatched to the dhobi.
- * Copy: "Fits Handed Over to Dhobi: Bag is ready from your side dude. ${totalClothes} clothes handed over. Drip in progress."
+ * Fires an instant notification when a laundry batch is handed over / dispatched.
  */
 export async function sendInstantLaundryDispatchedNotification(
   totalClothes: number,
@@ -1405,12 +1703,12 @@ export async function sendInstantLaundryDispatchedNotification(
       notifications: [
         {
           id: notifId,
-          title: 'Fits Handed Over to Dhobi',
-          body: `Bag is ready from your side dude. ${totalClothes} clothes handed over. Drip in progress.`,
+          title: 'Laundry Handed Over',
+          body: `${totalClothes} clothes logged and sent for wash. Pickup reminders are active.`,
           channelId: LAUNDRY_CHANNEL_ID,
           smallIcon: NOTIFICATION_ICON,
-          iconColor: '#38BDF8',
-          schedule: { at: new Date(Date.now() + 50), allowWhileIdle: true },
+          iconColor: '#63E6E2',
+          schedule: { at: new Date(Date.now() + 25), allowWhileIdle: true },
           extra: {
             type: 'laundry',
             route: '/laundry',
@@ -1428,8 +1726,7 @@ export async function sendInstantLaundryDispatchedNotification(
 }
 
 /**
- * Fires an instant notification when the laundry bag is collected / received back by the user.
- * Copy: "Fresh Fits Secured: Bag is at your bag dude! Clean drip back in the wardrobe."
+ * Fires an instant notification when the laundry batch is collected / received back.
  */
 export async function sendInstantLaundryReceivedNotification(batchId: string): Promise<boolean> {
   if (!Capacitor.isNativePlatform()) return false;
@@ -1440,12 +1737,12 @@ export async function sendInstantLaundryReceivedNotification(batchId: string): P
       notifications: [
         {
           id: notifId,
-          title: 'Fresh Fits Secured',
-          body: 'Bag is at your bag dude! Clean drip back in the wardrobe.',
+          title: 'Clean Laundry Returned',
+          body: 'Your laundry batch is back and marked collected in LifeOS.',
           channelId: LAUNDRY_CHANNEL_ID,
           smallIcon: NOTIFICATION_ICON,
           iconColor: '#30D158',
-          schedule: { at: new Date(Date.now() + 50), allowWhileIdle: true },
+          schedule: { at: new Date(Date.now() + 25), allowWhileIdle: true },
           extra: {
             type: 'laundry',
             route: '/laundry',

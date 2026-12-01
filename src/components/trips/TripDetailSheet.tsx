@@ -54,7 +54,7 @@ export function TripDetailSheet({
 
   if (!trip) return null;
 
-  const accentText = 'var(--app-accent-text, #D29B7E)';
+  const accentText = 'var(--app-accent-text, #64D2FF)';
   const totalCount = trip.packingItems.length;
   const packedCount = trip.packingItems.filter((i) => i.packed).length;
   const ratio = totalCount > 0 ? packedCount / totalCount : 0;
@@ -168,7 +168,7 @@ export function TripDetailSheet({
             <div
               className="h-full rounded-full"
               style={{
-                background: 'var(--preset-gradient, linear-gradient(90deg, #7B4B36, #A46D52))',
+                background: 'var(--preset-gradient, linear-gradient(90deg, #0A84FF, #38A3FF))',
                 transform: `scaleX(${Math.max(0.03, ratio)})`,
                 transformOrigin: 'left',
               }}

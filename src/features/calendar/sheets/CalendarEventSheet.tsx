@@ -116,7 +116,7 @@ export default function CalendarEventSheet({
           <div className="flex items-center gap-2">
             <div
               className="w-8 h-8 rounded-xl glass-tile flex items-center justify-center"
-              style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+              style={{ color: 'var(--app-accent-text, #64D2FF)' }}
             >
               <CalendarBlank size={17} weight="duotone" />
             </div>
@@ -142,7 +142,7 @@ export default function CalendarEventSheet({
 
         <div>
           <label className="block text-[11px] font-semibold text-white/70 mb-1">
-            Event Title <span style={{ color: 'var(--app-accent-text, #D29B7E)' }}>*</span>
+            Event Title <span style={{ color: 'var(--app-accent-text, #64D2FF)' }}>*</span>
           </label>
           <input
             type="text"
@@ -278,7 +278,7 @@ export default function CalendarEventSheet({
             type="button"
             onClick={handleSubmit}
             className="flex-[2] py-3 rounded-xl text-xs font-bold text-white active:scale-95 transition-[transform,opacity,background-color,color] shadow-lg cursor-pointer text-center"
-            style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #7B4B36 0%, #A46D52 100%))' }}
+            style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }}
           >
             {editingEvent ? 'Update Event' : 'Save Event'}
           </button>

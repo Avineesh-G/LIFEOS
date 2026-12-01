@@ -25,13 +25,33 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-6-0-liquid-glass-energy-ledger-fast-notifications',
+    category: 'Liquid Glass Refresh & Speed Upgrade',
+    icon: React.createElement(RocketLaunch, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.6.0: Pure Black Liquid Glass, Daily Energy Ledger & Fast-Track Updates',
+    dateTime: '01 Dec 2026, 06:36 PM',
+    fullDateTime: 'Tuesday, December 1, 2026 at 06:36:00 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Refined the entire UI around pure black OLED Liquid Glass optics, upgraded the Nutrition Energy Ledger and dock droplet, restored the Home quotes-first hierarchy, and accelerated notifications, pop-ups, and multi-interface responsiveness.',
+    points: [
+      'Pure Black OLED Liquid Glass & Circular Dock: Removed Warm Brown UI tints, refined the 4-slot icon-only floating dock (Home, Gym, Nutrition, Tasks) with a 1:1 circular water-droplet lens, restored Home section order with Daily Motivation Quotes at the top, and unified Laundry Log Batch styling.',
+      'Daily Energy Ledger & In-Card Meal Guidance: Redesigned the Nutrition hero card with a calibrated 5-segment dial, horizontal meal allocation ledger, and detailed macro cards, plus direct green Eat with Protein and red Avoid indicators inside each meal card.',
+      'Fast-Track Notifications & Executive HUD Modals: Parallelized notification channel registration and scheduling with clearer notification shade copy, added Empty/Pending/All-Done Tasks alerts, and redesigned Saved/Edited/Delete modals.',
+      '0ms Dock Switching & Interface Pre-Warming: Bundled Tasks eagerly alongside Home, Gym, and Nutrition, accelerated background route prefetching across all 21 interfaces, and tuned spring physics and GPU-composited indicators.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-5-0-december-2026-mess-menu-multi-mirror-updater',
     category: 'December 2026 Mess Menu & Resilient Updater',
     icon: React.createElement(ForkKnife, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.5.0: VIT-AP December 2026 Mess Menu & Multi-Mirror In-App Update Engine',
     dateTime: '01 Dec 2026, 10:55 AM',
     fullDateTime: 'Tuesday, December 1, 2026 at 10:55:00 AM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.5.0',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Updated the Nutrition planner with the December 2026 VIT-AP mess menu (Veg & Non-Veg + Special Mess) and upgraded the in-app updater to compare update mirrors in parallel so new builds always deliver cleanly.',

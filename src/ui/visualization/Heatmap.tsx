@@ -13,7 +13,7 @@ export interface HeatmapProps {
 
 export function Heatmap({
   days,
-  color = '#D29B7E',
+  color = '#64D2FF',
   className = '',
 }: HeatmapProps) {
   // 5 levels of intensity

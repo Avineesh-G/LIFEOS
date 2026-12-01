@@ -18,10 +18,10 @@ export interface SheetProps {
 }
 
 /**
- * Liquid Glass v2 Sheet (Section 3.3 & 11):
- * - Large surface (50-92% height) uses rgba(28,28,32,0.92) fill plus top rim light
+ * Liquid Glass v2 Sheet (Transform + Opacity GPU-Only Transitions)
+ * - Hides dock cleanly via lifeos-subinterface-open / close lifecycle
  * - Zero hard outline/borders
- * - Grabber handle and swipe-down dismiss
+ * - Swipe-down, backdrop tap, Escape key, and Android hardware Back support
  */
 export function Sheet({
   isOpen,
@@ -35,15 +35,31 @@ export function Sheet({
   heightClass,
 }: SheetProps) {
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      return registerDismissible('active-sheet', () => {
+    if (!isOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.dispatchEvent(new CustomEvent('lifeos-subinterface-open'));
+
+    const unregister = registerDismissible('active-sheet', () => {
+      onClose();
+      return true;
+    });
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        triggerHaptic('light');
         onClose();
-        return true;
-      });
-    } else {
-      document.body.style.overflow = '';
-    }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      unregister();
+      window.removeEventListener('keydown', handleKeyDown);
+      window.dispatchEvent(new CustomEvent('lifeos-subinterface-close'));
+    };
   }, [isOpen, onClose]);
 
   const handleDragEnd = (_: any, info: PanInfo) => {
@@ -53,7 +69,7 @@ export function Sheet({
     }
   };
 
-  const heightStyle = heightClass || (detent === 'full' ? 'h-[90vh] max-h-[92vh]' : 'max-h-[60vh] h-auto');
+  const heightStyle = heightClass || (detent === 'full' ? 'h-[90vh] max-h-[92vh]' : 'max-h-[64vh] h-auto');
 
   if (typeof document === 'undefined') return null;
 
@@ -69,19 +85,19 @@ export function Sheet({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.16, ease: 'easeOut' }}
             onClick={() => {
               triggerHaptic('light');
               onClose();
             }}
-            className="absolute inset-0 bg-black/85 sheet-backdrop cursor-pointer"
+            className="absolute inset-0 bg-black/82 sheet-backdrop cursor-pointer"
           />
 
           {/* Inset Sheet Surface (Liquid Water Glass) */}
           <motion.div
-            initial={{ y: '100%' }}
-            animate={{ y: 0 }}
-            exit={{ y: '100%' }}
+            initial={{ y: '100%', scale: 0.98, opacity: 0.9 }}
+            animate={{ y: 0, scale: 1, opacity: 1 }}
+            exit={{ y: '100%', scale: 0.98, opacity: 0.9 }}
             transition={MOTION_SPRINGS.sheet}
             className={`relative mx-2 mb-2 rounded-[32px] ${heightStyle} liquid-sheet flex flex-col overflow-hidden z-10 ${className}`}
           >
@@ -89,9 +105,9 @@ export function Sheet({
             <motion.div
               drag="y"
               dragConstraints={{ top: 0, bottom: 0 }}
-              dragElastic={0.25}
+              dragElastic={0.22}
               onDragEnd={handleDragEnd}
-              className="w-full pt-3 pb-2 flex flex-col items-center justify-center shrink-0 cursor-grab active:cursor-grabbing select-none"
+              className="w-full pt-3 pb-2 flex flex-col items-center justify-center shrink-0 cursor-grab active:cursor-grabbing select-none touch-none"
             >
               <div className="w-10 h-1.5 rounded-full bg-white/35 shadow-[0_1px_2px_rgba(0,0,0,0.5)] hover:bg-white/55 transition-colors" />
             </motion.div>

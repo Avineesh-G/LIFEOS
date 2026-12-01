@@ -267,12 +267,12 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
                       if (e.key === 'Escape') setIsRenaming(false);
                     }}
                     className="w-full text-xl font-bold text-white bg-transparent border-b focus:outline-none pb-0.5"
-                    style={{ borderColor: 'var(--app-accent-text, #D29B7E)' }}
+                    style={{ borderColor: 'var(--app-accent-text, #64D2FF)' }}
                   />
                   <button
                     onClick={handleSaveRename}
                     className="p-1.5 rounded-lg text-white"
-                    style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #7B4B36 0%, #A46D52 100%))' }}
+                    style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }}
                   >
                     <Check size={16} />
                   </button>
@@ -451,7 +451,7 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
                         className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer"
                         onClick={() => handleToggleItem(item.id)}
                       >
-                        <CheckCircle size={22} weight="fill" className="shrink-0" style={{ color: 'var(--app-accent-text, #D29B7E)' }} />
+                        <CheckCircle size={22} weight="fill" className="shrink-0" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
 
                         <div className="flex-1 min-w-0">
                           <span className="text-sm font-medium line-through text-[#8E8E93] block truncate">

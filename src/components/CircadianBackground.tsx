@@ -63,17 +63,17 @@ export default function CircadianBackground() {
       {/* ── Pre-softened Radial Ambient Glows (Zero filter: blur GPU passes) ── */}
       <div
         className="absolute -top-32 -left-28 w-[460px] h-[460px] rounded-full opacity-25 animate-ambient-drift-1"
-        style={{ background: 'radial-gradient(circle, var(--app-accent, #7B4B36) 0%, transparent 72%)' }}
+        style={{ background: 'radial-gradient(circle, var(--app-accent, #0A84FF) 0%, transparent 72%)' }}
       />
 
       <div
         className="absolute top-1/4 -right-32 w-[440px] h-[440px] rounded-full opacity-20 animate-ambient-drift-2"
-        style={{ background: 'radial-gradient(circle, var(--app-accent-end, #A46D52) 0%, transparent 72%)' }}
+        style={{ background: 'radial-gradient(circle, var(--app-accent-end, #38A3FF) 0%, transparent 72%)' }}
       />
 
       <div
         className="absolute -bottom-36 left-1/4 w-[420px] h-[420px] rounded-full opacity-15 animate-ambient-drift-3"
-        style={{ background: 'radial-gradient(circle, var(--app-accent, #7B4B36) 0%, transparent 72%)' }}
+        style={{ background: 'radial-gradient(circle, var(--app-accent, #0A84FF) 0%, transparent 72%)' }}
       />
     </div>
   );

@@ -40,29 +40,22 @@ export function M3LoadingIndicator({
           style={{ background: 'radial-gradient(circle, var(--md-primary) 0%, transparent 70%)', opacity: 0.25 }}
         />
 
-        {/* Primary Morphing Shape */}
+        {/* Primary GPU-Composited Emblem (Transform-only, zero borderRadius reflow) */}
         <motion.div
           animate={{
-            borderRadius: [
-              '50%',
-              '25% 75% 70% 30% / 30% 30% 70% 70%',
-              '16px',
-              '70% 30% 30% 70% / 60% 40% 60% 40%',
-              '50%',
-            ],
-            rotate: [0, 90, 180, 270, 360],
-            scale: [1, 1.08, 0.94, 1.05, 1],
+            rotate: [0, 180, 360],
+            scale: [0.94, 1.06, 0.94],
           }}
           transition={{
-            duration: 3.2,
+            duration: 1.8,
             repeat: Infinity,
-            ease: [0.2, 0, 0, 1],
+            ease: 'easeInOut',
           }}
           style={{
             width: dimension * 0.85,
             height: dimension * 0.85,
           }}
-          className="bg-gradient-to-tr from-[var(--md-primary)] to-[var(--md-secondary)] shadow-sm"
+          className="rounded-[14px] bg-gradient-to-tr from-[var(--md-primary)] to-[var(--md-secondary)] shadow-sm"
         />
       </div>
 

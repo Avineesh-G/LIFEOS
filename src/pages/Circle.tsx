@@ -18,6 +18,7 @@ import {
   CheckCircle,
 } from '../ui';
 import { triggerHaptic } from '../utils/haptics';
+import { useM3Feedback } from '../components/m3/M3FeedbackContext';
 import {
   loadOutingBalanceIndex,
   getPersonFinanceSummary,
@@ -51,6 +52,7 @@ const CADENCE_OPTIONS = [
 ];
 
 export default function Circle({ data, updateData }: CircleProps) {
+  const { confirmDelete, showSavedFeedback, showEditedFeedback } = useM3Feedback();
   const [filter, setFilter] = useState<CircleFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [outingIndex, setOutingIndex] = useState<OutingBalanceIndex | null>(null);
@@ -78,7 +80,7 @@ export default function Circle({ data, updateData }: CircleProps) {
   }, []);
 
   const contacts = data.circleContacts || [];
-  const accentText = 'var(--app-accent-text, #D29B7E)';
+  const accentText = 'var(--app-accent-text, #64D2FF)';
 
   const financeById = useMemo(() => {
     const map = new Map<string, ReturnType<typeof getPersonFinanceSummary>>();
@@ -173,6 +175,13 @@ export default function Circle({ data, updateData }: CircleProps) {
           : p
       );
       await updateData({ circleContacts: nextList });
+      setEditorOpen(false);
+      showEditedFeedback({
+        title: 'Contact Updated',
+        itemName: trimmedName,
+        message: 'Saved changes in Inner Circle',
+        section: 'circle',
+      });
     } else {
       const newPerson: CirclePerson = {
         id: `circle_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -189,8 +198,14 @@ export default function Circle({ data, updateData }: CircleProps) {
         updatedAt: nowIso,
       };
       await updateData({ circleContacts: [newPerson, ...contacts] });
+      setEditorOpen(false);
+      showSavedFeedback({
+        title: 'Person Added',
+        itemName: trimmedName,
+        message: `Catch-up cadence set to every ${cadenceDays} days`,
+        section: 'circle',
+      });
     }
-    setEditorOpen(false);
   };
 
   const handleUpdatePerson = async (updated: CirclePerson) => {
@@ -199,9 +214,17 @@ export default function Circle({ data, updateData }: CircleProps) {
   };
 
   const handleDeletePerson = async (id: string) => {
-    triggerHaptic('error');
-    await updateData({ circleContacts: contacts.filter((p) => p.id !== id) });
-    if (selectedPersonId === id) setSelectedPersonId(null);
+    const target = contacts.find((p) => p.id === id);
+    await confirmDelete({
+      title: 'Remove Contact?',
+      itemName: target?.name,
+      message: 'Remove this person from your Inner Circle?',
+      section: 'circle',
+      onConfirm: async () => {
+        await updateData({ circleContacts: contacts.filter((p) => p.id !== id) });
+        if (selectedPersonId === id) setSelectedPersonId(null);
+      },
+    });
   };
 
   const handleQuickCatchUp = async (person: CirclePerson) => {

@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { triggerHaptic } from '../utils/haptics';
+import { useM3Feedback } from '../components/m3/M3FeedbackContext';
 import type { AppData, NoteItem } from '../types';
 import {
   LargeTitleHeader,
@@ -23,6 +24,7 @@ interface NotesProps {
 
 export default function Notes({ data, updateData }: NotesProps) {
   const navigate = useNavigate();
+  const { confirmDelete, showSavedFeedback, showEditedFeedback } = useM3Feedback();
 
   const [search, setSearch] = useState('');
   const [editingNote, setEditingNote] = useState<NoteItem | null>(null);
@@ -65,18 +67,20 @@ export default function Notes({ data, updateData }: NotesProps) {
     triggerHaptic('success');
 
     const nowIso = new Date().toISOString();
+    const noteTitle = title.trim() || 'Untitled Note';
+    const isEditing = Boolean(editingNote);
     let updatedList: NoteItem[];
 
     if (editingNote) {
       updatedList = (data.notes || []).map((n) =>
         n.id === editingNote.id
-          ? { ...n, title: title.trim() || 'Untitled Note', content, updatedAt: nowIso }
+          ? { ...n, title: noteTitle, content, updatedAt: nowIso }
           : n
       );
     } else {
       const newNote: NoteItem = {
         id: `note_${Date.now()}`,
-        title: title.trim() || 'Untitled Note',
+        title: noteTitle,
         content,
         pageView: 'white',
         monthKey: format(new Date(), 'yyyy-MM'),
@@ -89,13 +93,37 @@ export default function Notes({ data, updateData }: NotesProps) {
 
     await updateData({ notes: updatedList });
     setIsEditorOpen(false);
+    if (isEditing) {
+      showEditedFeedback({
+        title: 'Note Updated',
+        itemName: noteTitle,
+        message: 'Changes saved to Notes & Ideas',
+        section: 'notes',
+      });
+    } else {
+      showSavedFeedback({
+        title: 'Note Saved',
+        itemName: noteTitle,
+        message: 'Stored in Notes & Ideas',
+        section: 'notes',
+      });
+    }
   };
 
   const handleDeleteNote = async (noteId: string) => {
-    triggerHaptic('error');
-    const updatedList = (data.notes || []).filter((n) => n.id !== noteId);
-    await updateData({ notes: updatedList });
-    setIsEditorOpen(false);
+    const target = (data.notes || []).find((n) => n.id === noteId);
+    const confirmed = await confirmDelete({
+      title: 'Delete Note?',
+      itemName: target?.title || 'Untitled Note',
+      message: 'This note will be permanently removed from Notes & Ideas.',
+      section: 'notes',
+      onConfirm: async () => {
+        const updatedList = (data.notes || []).filter((n) => n.id !== noteId);
+        await updateData({ notes: updatedList });
+        setIsEditorOpen(false);
+      },
+    });
+    if (confirmed) triggerHaptic('error');
   };
 
   return (

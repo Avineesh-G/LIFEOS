@@ -1,10 +1,10 @@
 {
-  "versionCode": 98,
-  "versionName": "4.5.0",
+  "versionCode": 99,
+  "versionName": "4.6.0",
   "releaseDate": "2026-12-01",
-  "apkSize": "15.16 MB",
-  "apkSizeBytes": 15898717,
-  "releaseNotes": "LifeOS v4.5.0 (4.5.0 · Build 98):\n• VIT-AP December 2026 Mess Menu: Updated the full Nutrition mess schedule with December 1–19 menus (Veg & Non-Veg + Special Mess merged cleanly with diet tags & calorie estimates).\n• Resilient Multi-Mirror In-App Updater: Upgraded remote version checks to query both Vercel and GitHub Raw in parallel, always picking the newest Build with automatic fallback APK routing.",
+  "apkSize": "15.17 MB",
+  "apkSizeBytes": 15905198,
+  "releaseNotes": "LifeOS v4.6.0 (4.6.0 · Build 99):\n• Pure Black OLED Liquid Glass & Circular Dock: Purged Warm Brown UI remnants, refined the 4-slot icon-only floating dock with a 1:1 circular water-droplet lens, restored Home section ordering with Daily Motivation Quotes at the top, and unified the Laundry Log Batch header control.\n• Formal Daily Energy Ledger & In-Card Meal Guidance: Redesigned Nutrition with a calibrated 5-segment dial, interactive meal ledger, and green Eat with Protein / red Avoid dot indicators inside every mess meal card.\n• Fast-Track Notifications, Executive Pop-Ups & App Speed: Parallelized notification sync with cleaner messaging, upgraded Saved/Edited/Delete modals into structured HUD cards, and enabled 0ms primary dock switching with faster route pre-warming.",
   "apkUrl": "https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk",
-  "sha256": "f7deb6c28363a2e857ec5a6cb297fde0d8a4c55a77504dfe94a1c5d7f2e7884e"
+  "sha256": "2f2bbc92a2be6428b33531bcf6ecb24d7224c2e9a202c8bee48b00928432dc5f"
 }

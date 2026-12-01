@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import type { AppData, TimetableBlock } from '../types';
 import { triggerHaptic } from '../utils/haptics';
 import { syncTimetableNotifications } from '../utils/notifications';
+import { useM3Feedback } from '../components/m3/M3FeedbackContext';
 import {
   LargeTitleHeader,
   Button,
@@ -27,6 +28,7 @@ const SHORT_DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export default function Timetable({ data, updateData }: TimetableProps) {
   const navigate = useNavigate();
+  const { confirmDelete, showSavedFeedback } = useM3Feedback();
   const todayName = format(new Date(), 'EEEE');
   const todayIndex = DAYS.indexOf(todayName) >= 0 ? DAYS.indexOf(todayName) : 0;
   const [activeDayIndex, setActiveDayIndex] = useState(todayIndex);
@@ -76,10 +78,11 @@ export default function Timetable({ data, updateData }: TimetableProps) {
   const handleCreateBlock = async () => {
     if (!subject.trim()) return;
     triggerHaptic('success');
+    const cleanSubject = subject.trim();
     const newBlock: TimetableBlock = {
       id: `block_${Date.now()}`,
       day: activeDayName,
-      subject: subject.trim(),
+      subject: cleanSubject,
       startTime,
       endTime,
       room: room.trim() || undefined,
@@ -89,12 +92,27 @@ export default function Timetable({ data, updateData }: TimetableProps) {
     setSubject('');
     setRoom('');
     setIsAddOpen(false);
+    showSavedFeedback({
+      title: 'Class Block Saved',
+      itemName: cleanSubject,
+      message: `${activeDayName} · ${startTime}–${endTime}`,
+      detail: newBlock.room ? `Room: ${newBlock.room}` : undefined,
+      section: 'timetable',
+    });
   };
 
   const handleDeleteBlock = async (id: string) => {
-    triggerHaptic('error');
-    const updated = (data.timetable || []).filter((b) => b.id !== id);
-    await updateData({ timetable: updated });
+    const target = (data.timetable || []).find((b) => b.id === id);
+    await confirmDelete({
+      title: 'Remove Class Block?',
+      itemName: target?.subject,
+      message: target ? `Remove ${target.day} (${target.startTime}–${target.endTime}) from timetable?` : undefined,
+      section: 'timetable',
+      onConfirm: async () => {
+        const updated = (data.timetable || []).filter((b) => b.id !== id);
+        await updateData({ timetable: updated });
+      },
+    });
   };
 
   const handleStartTimer = (block: TimetableBlock) => {
@@ -180,7 +198,7 @@ export default function Timetable({ data, updateData }: TimetableProps) {
                   style={
                     active
                       ? {
-                          backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
+                          backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
                           boxShadow: '0 8px 24px -4px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.12)',
                         }
                       : undefined

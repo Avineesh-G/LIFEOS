@@ -19,7 +19,7 @@ export function PullToRefresh({
   onRefresh,
   children,
   threshold = 64,
-  tint = '#7B4B36',
+  tint = '#0A84FF',
   className = '',
 }: PullToRefreshProps) {
   const [refreshing, setRefreshing] = useState(false);

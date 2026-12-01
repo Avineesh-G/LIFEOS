@@ -63,7 +63,6 @@ export interface MoreHubSheetProps {
   items: HubItem[];
   data?: AppData;
   onSelect: (item: HubItem) => void;
-  onPinSlot?: (item: HubItem) => void;
 }
 
 interface NavSection {
@@ -77,7 +76,6 @@ export function MoreHubSheet({
   items,
   data: _data,
   onSelect,
-  onPinSlot,
 }: MoreHubSheetProps) {
   const [search, setSearch] = useState('');
   const [selectedUpdate, setSelectedUpdate] = useState<AppUpdate | null>(null);
@@ -143,7 +141,7 @@ export function MoreHubSheet({
             <div className="relative shrink-0">
               <div
                 className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white text-sm overflow-hidden select-none shadow-md"
-                style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #3B82F6, #7B4B36))' }}
+                style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #3B82F6, #0A84FF))' }}
               >
                 {userProfile.photoURL ? (
                   <img
@@ -158,7 +156,7 @@ export function MoreHubSheet({
               {/* Online Indicator Dot */}
               <span
                 className="w-2.5 h-2.5 rounded-full absolute -bottom-0.5 -right-0.5 shadow-sm"
-                style={{ backgroundColor: 'var(--app-accent-text, #D29B7E)' }}
+                style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }}
               />
             </div>
 
@@ -200,6 +198,7 @@ export function MoreHubSheet({
               <button
                 key={item.id}
                 type="button"
+                onMouseEnter={() => item.route && prefetchRoute(item.route)}
                 onPointerDown={() => item.route && prefetchRoute(item.route)}
                 onClick={() => {
                   triggerHaptic('selection');
@@ -212,8 +211,8 @@ export function MoreHubSheet({
                   <div
                     className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[18px] shrink-0"
                     style={{
-                      background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #D29B7E) 15%, #1D1D23) 0%, color-mix(in srgb, var(--app-accent, #7B4B36) 6%, #17171B) 100%)',
-                      color: 'var(--app-accent-text, #D29B7E)',
+                      background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #64D2FF) 15%, #1D1D23) 0%, color-mix(in srgb, var(--app-accent, #0A84FF) 6%, #17171B) 100%)',
+                      color: 'var(--app-accent-text, #64D2FF)',
                     }}
                   >
                     {item.icon}
@@ -227,7 +226,7 @@ export function MoreHubSheet({
                     className="text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0"
                     style={{
                       backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.12))',
-                      color: 'var(--app-accent-text, #D29B7E)',
+                      color: 'var(--app-accent-text, #64D2FF)',
                     }}
                   >
                     {item.status}
@@ -248,8 +247,8 @@ export function MoreHubSheet({
                   <span
                     className="text-[10px] px-1.5 py-0.5 rounded-full font-semibold"
                     style={{
-                      backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                      color: 'var(--app-accent-text, #D29B7E)',
+                      backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                      color: 'var(--app-accent-text, #64D2FF)',
                     }}
                   >
                     v{CURRENT_VERSION_NAME}
@@ -273,7 +272,7 @@ export function MoreHubSheet({
                   >
                     <div>
                       <div className="flex items-center justify-between text-white/75 mb-1">
-                        <div className="flex items-center gap-1.5 text-[11px] font-semibold truncate" style={{ color: 'var(--app-accent-text, #D29B7E)' }}>
+                        <div className="flex items-center gap-1.5 text-[11px] font-semibold truncate" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
                           <span>{card.icon}</span>
                           <span className="truncate">{card.category}</span>
                         </div>
@@ -291,7 +290,7 @@ export function MoreHubSheet({
                       className="flex items-center gap-1 text-[9.5px] text-white/55 truncate pt-1"
                       style={{ borderTop: '1px solid rgba(255, 255, 255, 0.05)' }}
                     >
-                      <EnvelopeSimple size={10} className="shrink-0" style={{ color: 'var(--app-accent-text, #D29B7E)' }} />
+                      <EnvelopeSimple size={10} className="shrink-0" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
                       <span className="truncate">{card.contactEmails[0]}</span>
                     </div>
                   </div>
@@ -306,7 +305,7 @@ export function MoreHubSheet({
                   {sIdx > 0 && <div className="h-[1px] bg-white/[0.05] my-1" />}
                   <span
                     className="text-[11.5px] uppercase tracking-wider font-semibold px-2.5 pt-1"
-                    style={{ color: 'color-mix(in srgb, var(--app-accent-text, #D29B7E) 42%, rgba(255,255,255,0.72))' }}
+                    style={{ color: 'color-mix(in srgb, var(--app-accent-text, #64D2FF) 42%, rgba(255,255,255,0.72))' }}
                   >
                     {section.title}
                   </span>
@@ -316,6 +315,7 @@ export function MoreHubSheet({
                       <button
                         key={item.id}
                         type="button"
+                        onMouseEnter={() => item.route && prefetchRoute(item.route)}
                         onPointerDown={() => item.route && prefetchRoute(item.route)}
                         onClick={() => {
                           triggerHaptic('selection');
@@ -328,8 +328,8 @@ export function MoreHubSheet({
                           <div
                             className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[18px] shrink-0"
                             style={{
-                              background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #D29B7E) 15%, #1D1D23) 0%, color-mix(in srgb, var(--app-accent, #7B4B36) 6%, #17171B) 100%)',
-                              color: 'var(--app-accent-text, #D29B7E)',
+                              background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #64D2FF) 15%, #1D1D23) 0%, color-mix(in srgb, var(--app-accent, #0A84FF) 6%, #17171B) 100%)',
+                              color: 'var(--app-accent-text, #64D2FF)',
                             }}
                           >
                             {item.icon}
@@ -367,7 +367,7 @@ export function MoreHubSheet({
               <div className="flex items-center gap-2.5 min-w-0">
                 <div
                   className="w-9 h-9 rounded-xl glass-tile flex items-center justify-center shrink-0"
-                  style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+                  style={{ color: 'var(--app-accent-text, #64D2FF)' }}
                 >
                   {selectedUpdate.icon}
                 </div>
@@ -424,7 +424,7 @@ export function MoreHubSheet({
                         key={idx}
                         className="flex items-start gap-2.5 p-2.5 rounded-xl glass-flat"
                       >
-                        <div className="mt-0.5 shrink-0" style={{ color: 'var(--app-accent-text, #D29B7E)' }}>
+                        <div className="mt-0.5 shrink-0" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
                           <CheckCircle size={14} weight="fill" />
                         </div>
                         <div className="text-[12px] text-white/85 leading-snug">
@@ -443,7 +443,7 @@ export function MoreHubSheet({
 
               {/* Recommendations & Feedback Box with Contact Emails */}
               <div className="p-3 rounded-2xl glass-tile space-y-2.5">
-                <div className="flex items-center gap-1.5" style={{ color: 'var(--app-accent-text, #D29B7E)' }}>
+                <div className="flex items-center gap-1.5" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
                   <EnvelopeSimple size={15} weight="bold" />
                   <span className="text-[11.5px] font-semibold tracking-wide uppercase">
                     Recommendations & Feedback
@@ -467,7 +467,7 @@ export function MoreHubSheet({
                             Developer
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 pt-1 border-t border-white/[0.06]">
+                        <div className="flex items-center gap-2 pt-1.5 mt-0.5 bg-black/20 rounded-xl p-1">
                           <button
                             type="button"
                             onClick={() => {
@@ -478,13 +478,13 @@ export function MoreHubSheet({
                             }}
                             className="flex-1 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-[11px] font-medium text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                           >
-                            {isCopied ? <Check size={12} style={{ color: 'var(--app-accent-text, #D29B7E)' }} /> : <Copy size={12} />}
+                            {isCopied ? <Check size={12} style={{ color: 'var(--app-accent-text, #64D2FF)' }} /> : <Copy size={12} />}
                             <span>{isCopied ? 'Copied' : 'Copy Email'}</span>
                           </button>
                           <a
                             href={`mailto:${email}?subject=LifeOS%20Feature%20Recommendation%20-%20${encodeURIComponent(selectedUpdate.title)}`}
                             className="flex-1 py-1 rounded-lg text-[11px] font-medium text-white flex items-center justify-center gap-1.5 transition-opacity hover:opacity-90 cursor-pointer"
-                            style={{ background: 'linear-gradient(135deg, var(--app-accent, #7B4B36) 0%, var(--app-accent-end, #5AC8FA) 100%)' }}
+                            style={{ background: 'linear-gradient(135deg, var(--app-accent, #0A84FF) 0%, var(--app-accent-end, #5AC8FA) 100%)' }}
                           >
                             <ArrowSquareOut size={12} weight="bold" />
                             <span>Send Mail</span>

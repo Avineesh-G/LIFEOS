@@ -18,7 +18,7 @@ const DEFAULT_DATA: AppData = {
   timetable: [],
   tasks: [],
   reviews: [],
-  settings: { theme: 'system', accentColor: '#7B4B36', navPinned: ['gym', 'nutrition'], interfaceColors: {}, performanceMode: 'auto', reduceBlurEffects: false },
+  settings: { theme: 'system', accentColor: '#0A84FF', navPinned: ['gym', 'nutrition'], interfaceColors: {}, performanceMode: 'auto', reduceBlurEffects: false },
   profile: null,
   menuMonths: [],
   nutritionLogs: [],

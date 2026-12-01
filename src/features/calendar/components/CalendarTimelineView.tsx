@@ -51,7 +51,7 @@ export default function CalendarTimelineView({
                 className={`text-xs mt-0.5 tabular-nums ${
                   isTodayDay ? 'font-black' : isSelected ? 'text-white font-bold' : 'text-white/80 font-medium'
                 }`}
-                style={isTodayDay ? { color: 'var(--app-accent-text, #D29B7E)' } : undefined}
+                style={isTodayDay ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
               >
                 {format(day, 'd')}
               </span>
@@ -69,8 +69,8 @@ export default function CalendarTimelineView({
               <span
                 className="text-[10px] font-bold px-2 py-0.5 rounded-full"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                  color: 'var(--app-accent-text, #D29B7E)',
+                  backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                  color: 'var(--app-accent-text, #64D2FF)',
                 }}
               >
                 Today
@@ -147,7 +147,7 @@ export default function CalendarTimelineView({
                       className="p-2 rounded-xl glass-tile flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <h4 className="text-xs font-bold truncate" style={{ color: 'var(--app-accent-text, #D29B7E)' }}>
+                        <h4 className="text-xs font-bold truncate" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
                           {cls.subject}
                         </h4>
                         <p className="text-[10px] text-white/50 font-mono">
@@ -157,8 +157,8 @@ export default function CalendarTimelineView({
                       <span
                         className="text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase"
                         style={{
-                          backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                          color: 'var(--app-accent-text, #D29B7E)',
+                          backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                          color: 'var(--app-accent-text, #64D2FF)',
                         }}
                       >
                         Class

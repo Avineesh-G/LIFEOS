@@ -17,6 +17,7 @@ import {
   CheckCircle,
 } from '../ui';
 import { triggerHaptic } from '../utils/haptics';
+import { useM3Feedback } from '../components/m3/M3FeedbackContext';
 import { useOutings } from '../features/outings/context/OutingsContext';
 import { TRIP_STARTER_TEMPLATES, buildPackingItemsFromTemplate } from '../utils/tripTemplates';
 import { TripDetailSheet } from '../components/trips/TripDetailSheet';
@@ -55,8 +56,9 @@ export default function Trips({ data, updateData }: TripsProps) {
   const [notesInput, setNotesInput] = useState('');
   const [starterTplId, setStarterTplId] = useState<string>('hostel_return');
 
+  const { confirmDelete, showSavedFeedback, showEditedFeedback } = useM3Feedback();
   const trips = data.trips || [];
-  const accentText = 'var(--app-accent-text, #D29B7E)';
+  const accentText = 'var(--app-accent-text, #64D2FF)';
 
   const upcomingCount = useMemo(
     () => trips.filter((t) => !t.isCompleted).length,
@@ -123,6 +125,13 @@ export default function Trips({ data, updateData }: TripsProps) {
             : t
         ),
       });
+      setEditorOpen(false);
+      showEditedFeedback({
+        title: 'Trip Updated',
+        itemName: trimmed,
+        message: destinationInput.trim() || 'Trip itinerary saved',
+        section: 'trips',
+      });
     } else {
       const initialItems = starterTplId ? buildPackingItemsFromTemplate(starterTplId) : [];
       const newTrip: TripPlan = {
@@ -140,8 +149,14 @@ export default function Trips({ data, updateData }: TripsProps) {
         updatedAt: nowIso,
       };
       await updateData({ trips: [newTrip, ...trips] });
+      setEditorOpen(false);
+      showSavedFeedback({
+        title: 'Trip Planned',
+        itemName: trimmed,
+        message: `${initialItems.length} packing checklist items ready`,
+        section: 'trips',
+      });
     }
-    setEditorOpen(false);
   };
 
   const handleUpdateTrip = async (updated: TripPlan) => {
@@ -151,9 +166,17 @@ export default function Trips({ data, updateData }: TripsProps) {
   };
 
   const handleDeleteTrip = async (id: string) => {
-    triggerHaptic('error');
-    await updateData({ trips: trips.filter((t) => t.id !== id) });
-    if (selectedId === id) setSelectedId(null);
+    const target = trips.find((t) => t.id === id);
+    await confirmDelete({
+      title: 'Delete Trip Plan?',
+      itemName: target?.title,
+      message: 'Remove this trip plan and its packing checklist?',
+      section: 'trips',
+      onConfirm: async () => {
+        await updateData({ trips: trips.filter((t) => t.id !== id) });
+        if (selectedId === id) setSelectedId(null);
+      },
+    });
   };
 
   const handleCreateOrOpenOuting = async (trip: TripPlan) => {
@@ -290,7 +313,7 @@ export default function Trips({ data, updateData }: TripsProps) {
                       <div
                         className="h-full rounded-full"
                         style={{
-                          background: 'var(--preset-gradient, linear-gradient(90deg, #7B4B36, #A46D52))',
+                          background: 'var(--preset-gradient, linear-gradient(90deg, #0A84FF, #38A3FF))',
                           transform: `scaleX(${Math.max(0.03, ratio)})`,
                           transformOrigin: 'left',
                         }}

@@ -13,14 +13,14 @@ export interface LargeTitleHeaderProps {
 
 /**
  * Page Title & Action Row rendered directly beneath the global Floating Capsule Header.
- * Keeps large heading, Warm Brown accent subtitle indicator, and page-specific action buttons aligned cleanly.
+ * Keeps large heading, Liquid Glass accent subtitle indicator, and page-specific action buttons aligned cleanly.
  */
 export function LargeTitleHeader({
   title,
   subtitle,
   onBack,
   actions,
-  tint: _tint,
+  tint,
   className = '',
   showBack: _showBack = true,
 }: LargeTitleHeaderProps) {
@@ -41,8 +41,8 @@ export function LargeTitleHeader({
     return () => window.removeEventListener('lifeos-header-back', handleGlobalBack);
   }, [Boolean(onBack)]);
 
-  const accentText = 'var(--app-accent-text, #D29B7E)';
-  const accentPrimary = 'var(--app-accent, #7B4B36)';
+  const accentText = tint || 'var(--app-accent-text, #64D2FF)';
+  const accentPrimary = tint || 'var(--app-accent, #0A84FF)';
 
   return (
     <div className={`w-full select-none ${className}`}>

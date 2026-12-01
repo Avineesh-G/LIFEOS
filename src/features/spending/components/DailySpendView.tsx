@@ -46,7 +46,7 @@ export const DailySpendView = React.memo(function DailySpendView({
             </span>
             <div
               className="text-[26px] leading-tight font-bold tabular-nums tracking-tight mt-1"
-              style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+              style={{ color: 'var(--app-accent-text, #64D2FF)' }}
             >
               Rs {monthTotal}{' '}
               <span className="text-[12.5px] font-normal text-[rgba(235,235,245,0.50)]">
@@ -83,7 +83,7 @@ export const DailySpendView = React.memo(function DailySpendView({
               <div key={cat}>
                 <div className="flex justify-between text-[12px] font-medium mb-1">
                   <span className="text-white font-semibold">{cat}</span>
-                  <span className="tabular-nums font-semibold" style={{ color: 'var(--app-accent-text, #D29B7E)' }}>
+                  <span className="tabular-nums font-semibold" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
                     Rs {amt}{' '}
                     <span className="text-white/55 font-normal">
                       ({Math.round((amt / (monthTotal || 1)) * 100)}%)

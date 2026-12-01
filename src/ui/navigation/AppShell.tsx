@@ -19,7 +19,7 @@ export function AppShell({
   tabs,
   activeTabKey,
   onTabChange,
-  activeModuleTint = '#7B4B36',
+  activeModuleTint = '#0A84FF',
   onQuickAddClick,
   onAiClick,
   hideNav = false,

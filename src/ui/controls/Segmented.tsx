@@ -20,11 +20,11 @@ export function Segmented<T extends string = string>({
   options,
   value,
   onChange,
-  tint: _tint,
+  tint,
   className = '',
 }: SegmentedProps<T>) {
-  const accentText = 'var(--app-accent-text, #64D2FF)';
-  const accentPrimary = 'var(--app-accent, #0A84FF)';
+  const accentText = tint || 'var(--app-accent-text, #64D2FF)';
+  const accentPrimary = tint || 'var(--app-accent, #0A84FF)';
 
   return (
     <div className={`relative p-1 rounded-full flex items-center gap-1 select-none glass-flat ${className}`}>

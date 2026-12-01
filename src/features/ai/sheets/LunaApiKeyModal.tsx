@@ -68,8 +68,8 @@ export default function LunaApiKeyModal({
                   <div
                     className="w-8 h-8 rounded-xl flex items-center justify-center shadow-sm shrink-0"
                     style={{
-                      backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                      color: 'var(--app-accent-text, #D29B7E)',
+                      backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                      color: 'var(--app-accent-text, #64D2FF)',
                     }}
                   >
                     <Key size={17} weight="bold" />
@@ -94,7 +94,7 @@ export default function LunaApiKeyModal({
 
               <div className="p-3 rounded-2xl bg-white/[0.04] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--app-accent-text, #D29B7E)' }} />
+                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }} />
                   <span className="text-xs font-semibold text-white/90">
                     {apiKeyInput.trim() ? 'Custom API Key Active' : 'Proxy Fallback Mode'}
                   </span>
@@ -150,7 +150,7 @@ export default function LunaApiKeyModal({
                   type="button"
                   onClick={() => handleSave(apiKeyInput)}
                   className="flex-1 py-2.5 rounded-2xl text-white text-xs font-bold active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer text-center flex items-center justify-center gap-1.5 touch-manipulation shadow-lg"
-                  style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #7B4B36 0%, #A46D52 100%))' }}
+                  style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }}
                 >
                   {apiKeySaveSuccess ? (
                     <>

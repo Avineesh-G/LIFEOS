@@ -60,7 +60,7 @@ export function PersonDetailSheet({
 
   if (!person) return null;
 
-  const accentText = 'var(--app-accent-text, #D29B7E)';
+  const accentText = 'var(--app-accent-text, #64D2FF)';
   const bdayDays = getDaysUntilBirthday(person.birthday);
   const catchUp = getCatchUpStatus(person);
 
@@ -130,7 +130,7 @@ export function PersonDetailSheet({
           <div className="flex items-center gap-3 min-w-0">
             <div
               className="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-bold text-lg shrink-0"
-              style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #7B4B36, #A46D52))' }}
+              style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF, #38A3FF))' }}
             >
               {person.name.charAt(0).toUpperCase()}
             </div>

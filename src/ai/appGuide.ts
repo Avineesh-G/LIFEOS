@@ -288,7 +288,7 @@ export const APP_GUIDE_DATA: Record<string, InterfaceGuide> = {
     purpose: 'Central control panel for notifications, performance, security, body targets, AI configuration, backups, and reset.',
     mainFeatures: [
       'Notifications & Reminders: System alerts & lead time selection (5m, 10m, 15m, 20m)',
-      'Fixed Warm Brown Theme across all interfaces',
+      'Pure Black OLED Liquid Glass Theme with per-interface colors',
       'Performance Mode: Auto / Full / Lite toggle',
       'Reduce Blur Effects: Replaces glass blurs with crisp translucent surfaces',
       'Navigation Bar Haptics: Tactile feedback slider (0% - 100%)',
@@ -409,15 +409,15 @@ export const APP_GUIDE_DATA: Record<string, InterfaceGuide> = {
 
   interfaceColors: {
     id: 'interface-colors',
-    name: 'Warm Brown Theme Status',
+    name: 'Liquid Glass Theme Status',
     routes: ['/settings/interface-colors'],
-    purpose: 'Fixed Warm Brown single-hue Liquid Glass design system applied consistently across every interface.',
+    purpose: 'Pure Black OLED Liquid Glass design system with vibrant per-interface colors across cards, icons, headers, and navigation pills.',
     mainFeatures: [
-      'Fixed Warm Brown Palette (#7B4B36 -> #A46D52, sand highlight #D29B7E)',
-      'Zero color adaptation overhead across glass surfaces, cards, icons, and navigation pills',
+      'Per-interface Liquid Glass color accents & presets (Crystal Blue, Emerald Mint, Indigo Violet, Coral Energy, Solar Amber, Rose Magenta)',
+      'Seamless dark OLED card surfaces with water meniscus optics and zero hard white borders',
     ],
     commonActions: [
-      { action: 'Adjust ambient glow', steps: 'Navigate to Settings or Appearance > Choose Off, Subtle, or Ambient glow intensity.' },
+      { action: 'Adjust accent preset or ambient glow', steps: 'Navigate to Settings or Appearance > Select a Liquid Glass preset or Ambient glow intensity.' },
     ],
   },
 };

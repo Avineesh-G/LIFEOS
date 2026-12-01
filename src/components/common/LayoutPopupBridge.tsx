@@ -16,7 +16,6 @@ export function LayoutPopupBridge({
   hasOpenedMore,
   onCloseMore,
   onSelectHubItem,
-  onPinSlot,
   calendarOpen,
   hasOpenedCalendar,
   onCloseCalendar,
@@ -29,7 +28,6 @@ export function LayoutPopupBridge({
   hasOpenedMore: boolean;
   onCloseMore: () => void;
   onSelectHubItem: (item: HubItem) => void;
-  onPinSlot: (item: HubItem) => void;
   calendarOpen: boolean;
   hasOpenedCalendar: boolean;
   onCloseCalendar: () => void;
@@ -49,7 +47,6 @@ export function LayoutPopupBridge({
           items={hubItems}
           data={data}
           onSelect={onSelectHubItem}
-          onPinSlot={onPinSlot}
         />
       )}
 

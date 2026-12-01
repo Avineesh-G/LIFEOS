@@ -265,7 +265,7 @@ export default function Journal({ data, updateData }: JournalProps) {
   }, [rolloverCandidates, selectedDate, data.tasks, data.journalEntries, updateData, showToast]);
 
   const winsList = useMemo(() => [0, 1, 2].map((i) => (draft.wins && draft.wins[i]) || ''), [draft.wins]);
-  const accentText = 'var(--app-accent-text, #D29B7E)';
+  const accentText = 'var(--app-accent-text, #64D2FF)';
 
   // ── Section 3: Interface Layout & Lazy Tabs/Sheets ────────────────────────
   return (

@@ -70,8 +70,8 @@ export default function LunaHistoryDrawer({
                 <div
                   className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
                   style={{
-                    backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                    color: 'var(--app-accent-text, #D29B7E)',
+                    backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                    color: 'var(--app-accent-text, #64D2FF)',
                   }}
                 >
                   <LunaComicBubbleIcon size={16} />
@@ -103,8 +103,8 @@ export default function LunaHistoryDrawer({
                 <div
                   className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 shadow-sm"
                   style={{
-                    backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                    color: 'var(--app-accent-text, #D29B7E)',
+                    backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                    color: 'var(--app-accent-text, #64D2FF)',
                   }}
                 >
                   <Plus size={15} weight="bold" />
@@ -208,7 +208,7 @@ export default function LunaHistoryDrawer({
               >
                 <div
                   className="relative w-8 h-8 rounded-full overflow-hidden flex items-center justify-center text-white text-xs font-bold shadow-md shrink-0"
-                  style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #7B4B36 0%, #A46D52 100%))' }}
+                  style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }}
                 >
                   {userPhotoUrl ? (
                     <img
@@ -233,7 +233,7 @@ export default function LunaHistoryDrawer({
                     <Key size={11} weight="bold" className="text-white/40 transition-colors shrink-0" />
                   </div>
                   <div className="flex items-center gap-1.5 mt-1">
-                    <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--app-accent-text, #D29B7E)' }} />
+                    <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }} />
                     <span className="text-[10px] text-white/40 font-medium truncate">{activeModelDisplay}</span>
                   </div>
                 </div>

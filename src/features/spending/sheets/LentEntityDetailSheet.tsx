@@ -99,7 +99,7 @@ export default function LentEntityDetailSheet({
                     ? 'droplet-active'
                     : 'bg-white/[0.06] text-white/60 hover:text-white'
                 }`}
-                style={item.status === 'pending' ? { color: 'var(--app-accent-text, #D29B7E)' } : undefined}
+                style={item.status === 'pending' ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
               >
                 <Clock size={14} weight="bold" />
                 <span>Pending</span>

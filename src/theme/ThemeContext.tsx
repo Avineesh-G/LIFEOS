@@ -37,9 +37,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const scheme = useMemo(() => getSchemeForPalette(theme.paletteId, isDark), [theme.paletteId, isDark]);
 
   useEffect(() => {
-    // Initial DOM write
-    applyThemeToDom(theme);
-
     const unsubscribe = subscribeTheme((newTheme) => {
       setThemeState(newTheme);
     });

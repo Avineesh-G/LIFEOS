@@ -27,8 +27,8 @@ export const GlassSurface = React.forwardRef<HTMLDivElement, GlassSurfaceProps>(
   const surfaceClass = level === 3 ? 'glass-hero' : level === 2 ? 'glass-card' : 'glass-tile';
   const tintVars = (tinted || accent)
     ? ({
-        '--card-accent': accent || 'var(--app-accent, #7B4B36)',
-        '--tile-accent': accent || 'var(--app-accent, #7B4B36)',
+        '--card-accent': accent || 'var(--app-accent, #0A84FF)',
+        '--tile-accent': accent || 'var(--app-accent, #0A84FF)',
       } as React.CSSProperties)
     : {};
 

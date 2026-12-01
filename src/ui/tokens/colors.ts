@@ -1,7 +1,7 @@
 /**
- * LifeOS "iOS Liquid Glass" + Unified M3 Single-Color Tokens
- * All module keys resolve cleanly to the active unified M3 theme accent so
- * every page follows one cohesive color with light ambient gradient finishes.
+ * LifeOS "Pure Black OLED + Liquid Glass" Color Tokens
+ * Canvas is pure #000000; glass containers use neutral charcoal water optics,
+ * while icons, words, rings, badges, and progress bars shine in vivid per-interface colors.
  */
 import { getActiveAccent } from '../../theme/themeColorManager';
 
@@ -73,42 +73,44 @@ export type ModuleKey =
   | 'trips'
   | 'decisions';
 
-const UNIFIED_VAR = 'var(--app-accent-text, var(--app-accent, #7B4B36))';
-
 export const MODULE_TINTS: Record<ModuleKey, string> = {
-  home: UNIFIED_VAR,
-  calendar: UNIFIED_VAR,
-  gym: UNIFIED_VAR,
-  nutrition: UNIFIED_VAR,
-  study: UNIFIED_VAR,
-  flow: UNIFIED_VAR,
-  timetable: UNIFIED_VAR,
-  spending: UNIFIED_VAR,
-  outing: UNIFIED_VAR,
-  shopping: UNIFIED_VAR,
-  tasks: UNIFIED_VAR,
-  laundry: UNIFIED_VAR,
-  notes: UNIFIED_VAR,
-  flashcards: UNIFIED_VAR,
-  braindump: UNIFIED_VAR,
-  transcriber: UNIFIED_VAR,
-  vault: UNIFIED_VAR,
-  history: UNIFIED_VAR,
-  streak: UNIFIED_VAR,
-  luna: UNIFIED_VAR,
-  drive: UNIFIED_VAR,
-  focus: UNIFIED_VAR,
-  journal: UNIFIED_VAR,
-  circle: UNIFIED_VAR,
-  projects: UNIFIED_VAR,
-  trips: UNIFIED_VAR,
-  decisions: UNIFIED_VAR,
+  home: '#0A84FF',        // Crystal Blue
+  calendar: '#5E5CE6',    // Indigo
+  gym: '#FF453A',         // Coral Red
+  nutrition: '#FF9F0A',   // Vibrant Orange
+  study: '#64D2FF',       // Sky Cyan
+  flow: '#64D2FF',        // Sky Cyan
+  timetable: '#5E5CE6',   // Indigo
+  spending: '#30D158',    // Emerald Green
+  outing: '#40C8E0',      // Ocean Teal
+  shopping: '#FF375F',    // Rose Pink
+  tasks: '#0A84FF',       // Liquid Blue
+  laundry: '#63E6E2',     // Aqua Mint
+  notes: '#FFD60A',       // Sun Yellow
+  flashcards: '#BF5AF2',  // Orchid Purple
+  braindump: '#BF5AF2',   // Orchid Purple
+  transcriber: '#FF6B35', // Tangerine
+  vault: '#8E7CFF',       // Violet
+  history: '#64D2FF',     // Ice Cyan
+  streak: '#FF7A45',      // Flame Orange
+  luna: '#BF5AF2',        // Electric Purple
+  drive: '#0A84FF',       // Crystal Blue
+  focus: '#64D2FF',       // Cyan
+  journal: '#FFD60A',     // Warm Gold
+  circle: '#40C8E0',      // Aqua Teal
+  projects: '#0A84FF',    // Cobalt Blue
+  trips: '#30D158',       // Pine Emerald
+  decisions: '#BF5AF2',   // Violet Purple
 };
 
-export const LUNA_GRADIENT = ['var(--app-accent, #7B4B36)', 'var(--app-accent-end, #A46D52)'];
+export const LUNA_GRADIENT = ['#0A84FF', '#BF5AF2', '#FF375F'];
 
-export function getModuleTint(_key?: string | null, customAccent?: string): string {
-  if (customAccent) return customAccent;
-  const active = getActiveAccent();
-  return active.tertiary || active.secondary || active.primary || '#7B4B36';
+export function getModuleTint(key?: string | null, customAccent?: string): string {
+  if (!key) {
+    const active = getActiveAccent();
+    return customAccent || active.tertiary || active.primary || MODULE_TINTS.home;
+  }
+  const k = key.toLowerCase() as ModuleKey;
+  if (k === 'home' && customAccent) return customAccent;
+  return MODULE_TINTS[k] || customAccent || MODULE_TINTS.home;
 }

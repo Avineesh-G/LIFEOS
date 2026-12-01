@@ -8,13 +8,14 @@ import Layout from './components/Layout';
 import Home from './pages/Home';
 import Gym from './pages/Gym';
 import Nutrition from './pages/Nutrition';
+import Tasks from './pages/Tasks';
 import PageLoadingFallback from './components/common/PageLoadingFallback';
 import DomainRouteAdapter from './components/common/DomainRouteAdapter';
 import LifeDataSyncWorker from './components/common/LifeDataSyncWorker';
 import { LifeDataStore, LifeDataStoreContext } from './context/lifeDataStore';
 import { scheduleIdleRoutePrefetch } from './utils/routePrefetch';
 
-// Primary TabBar routes (Home, Gym, Nutrition) render eagerly for 0ms tab switches;
+// Primary TabBar routes (Home, Gym, Nutrition, Tasks) render eagerly for 0ms tab switches;
 // Secondary interfaces code-split & warm-up immediately in background idle windows.
 const OutingsRouteScope = lazy(() => import('./features/outings/components/OutingsRouteScope'));
 const GymWorkout = lazy(() => import('./pages/GymWorkout'));
@@ -25,7 +26,6 @@ const Spending = lazy(() => import('./pages/Spending'));
 const ShoppingLists = lazy(() => import('./pages/ShoppingLists'));
 const ShoppingListDetail = lazy(() => import('./pages/ShoppingListDetail'));
 const Timetable = lazy(() => import('./pages/Timetable'));
-const Tasks = lazy(() => import('./pages/Tasks'));
 const Laundry = lazy(() => import('./pages/Laundry'));
 const WorkHistory = lazy(() => import('./pages/WorkHistory'));
 const SettingsPage = lazy(() => import('./pages/Settings'));

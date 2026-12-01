@@ -27,7 +27,7 @@ export const GlassOrb = React.forwardRef<HTMLButtonElement, GlassOrbProps>(({
         group relative flex h-12 w-12 items-center justify-center rounded-2xl
         bg-[#19191E]/95 text-primary
         shadow-md transition-[transform,opacity,background-color,color] duration-300 touch-manipulation outline-none
-        ${active ? 'bg-[rgba(var(--app-accent-rgb),0.22)] text-[var(--app-accent-text,#D29B7E)]' : ''}
+        ${active ? 'bg-[rgba(var(--app-accent-rgb),0.22)] text-[var(--app-accent-text,#64D2FF)]' : ''}
         ${className}
       `}
       style={{
@@ -42,7 +42,7 @@ export const GlassOrb = React.forwardRef<HTMLButtonElement, GlassOrbProps>(({
         <div
           className="pointer-events-none absolute -inset-1 rounded-2xl opacity-35 transition-opacity duration-500 group-hover:opacity-75"
           style={{
-            background: 'radial-gradient(circle, var(--app-accent, #7B4B36) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, var(--app-accent, #0A84FF) 0%, transparent 70%)',
           }}
         />
       )}

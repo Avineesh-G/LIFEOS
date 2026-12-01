@@ -1,10 +1,16 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import type { AppData, Task } from '../types';
 import { triggerHaptic } from '../utils/haptics';
 import { triggerConfettiBurst } from '../utils/confetti';
-import { syncTaskNotifications } from '../utils/notifications';
+import {
+  syncTaskNotifications,
+  evaluateTodayTaskNotificationState,
+  sendInstantTaskPendingNotification,
+  sendInstantTaskAllDoneNotification,
+} from '../utils/notifications';
+import { useM3Feedback } from '../components/m3/M3FeedbackContext';
+import { Bell, Sparkle } from '@phosphor-icons/react';
 import {
   LargeTitleHeader,
   GroupedList,
@@ -29,28 +35,23 @@ interface TasksProps {
 type TaskFilter = 'today' | 'upcoming' | 'done';
 
 export default function Tasks({ data, updateData }: TasksProps) {
-  const navigate = useNavigate();
+  const { confirmDelete, showSavedFeedback } = useM3Feedback();
   const [filter, setFilter] = useState<TaskFilter>('today');
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('General');
   const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('medium');
+  const [reminderTime, setReminderTime] = useState('');
 
   const todayStr = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
 
-  // Defer background task notification sync so page entry animation completes at 120Hz
+  // Fast-track task notification sync cleanly without delaying UI interaction
   useEffect(() => {
     if (!data?.tasks) return;
     const lead = data.settings?.notificationLeadMinutes || 10;
     const timer = setTimeout(() => {
-      if ('requestIdleCallback' in window) {
-        (window as any).requestIdleCallback(() => {
-          syncTaskNotifications(data.tasks, lead).catch(() => {});
-        }, { timeout: 2500 });
-      } else {
-        syncTaskNotifications(data.tasks, lead).catch(() => {});
-      }
-    }, 1200);
+      syncTaskNotifications(data.tasks, lead).catch(() => {});
+    }, 120);
     return () => clearTimeout(timer);
   }, [data?.tasks, data?.settings?.notificationLeadMinutes]);
 
@@ -87,24 +88,52 @@ export default function Tasks({ data, updateData }: TasksProps) {
     }
     triggerHaptic('success');
     triggerConfettiBurst();
+    const completedAt = new Date().toISOString();
     const updated = (data.tasks || []).map((t) =>
-      t.id === task.id ? { ...t, completed: true } : t
+      t.id === task.id ? { ...t, completed: true, completedAt } : t
     );
     await updateData({ tasks: updated });
+
+    const nextStatus = evaluateTodayTaskNotificationState(updated);
+    if (nextStatus.kind === 'all_done') {
+      await sendInstantTaskAllDoneNotification(nextStatus.completedTodayCount);
+      showSavedFeedback({
+        title: 'All Done for the Day',
+        message: 'All tasks completed today — take rest!',
+        section: 'tasks',
+      });
+    } else {
+      showSavedFeedback({
+        title: 'Task Completed',
+        message: `${nextStatus.pendingCount} task${nextStatus.pendingCount === 1 ? '' : 's'} remaining today`,
+        section: 'tasks',
+      });
+    }
+    syncTaskNotifications(updated, data.settings?.notificationLeadMinutes || 10).catch(() => {});
   };
 
   const handleRestoreTaskToToday = async (task: Task) => {
     triggerHaptic('medium');
     const updated = (data.tasks || []).map((t) =>
-      t.id === task.id ? { ...t, completed: false, date: todayStr } : t
+      t.id === task.id ? { ...t, completed: false, completedAt: undefined, date: todayStr } : t
     );
     await updateData({ tasks: updated });
+    syncTaskNotifications(updated, data.settings?.notificationLeadMinutes || 10).catch(() => {});
   };
 
   const handleDeleteTask = async (taskId: string) => {
-    triggerHaptic('error');
-    const updated = (data.tasks || []).filter((t) => t.id !== taskId);
-    await updateData({ tasks: updated });
+    const target = (data.tasks || []).find((t) => t.id === taskId);
+    await confirmDelete({
+      title: 'Delete Task?',
+      itemName: target?.text,
+      message: 'Remove this task from your schedule permanently?',
+      section: 'tasks',
+      onConfirm: async () => {
+        const updated = (data.tasks || []).filter((t) => t.id !== taskId);
+        await updateData({ tasks: updated });
+        syncTaskNotifications(updated, data.settings?.notificationLeadMinutes || 10).catch(() => {});
+      },
+    });
   };
 
   const handleCreateTask = async () => {
@@ -116,17 +145,35 @@ export default function Tasks({ data, updateData }: TasksProps) {
       subtask: category.trim() || undefined,
       completed: false,
       date: todayStr,
+      reminderTime: reminderTime.trim() || undefined,
     };
     const updated = [newTask, ...(data.tasks || [])];
     await updateData({ tasks: updated });
     setTitle('');
+    setReminderTime('');
     setIsAddOpen(false);
+    showSavedFeedback({
+      title: 'Task Saved',
+      itemName: newTask.text,
+      message: newTask.reminderTime
+        ? `Reminder scheduled for ${newTask.reminderTime}`
+        : 'Added to Today’s Schedule',
+      detail: newTask.subtask,
+      section: 'tasks',
+    });
+    await sendInstantTaskPendingNotification(updated);
+    syncTaskNotifications(updated, data.settings?.notificationLeadMinutes || 10).catch(() => {});
   };
 
+  const notifStatus = useMemo(
+    () => evaluateTodayTaskNotificationState(data.tasks || []),
+    [data.tasks]
+  );
+
   const priorityColor = (p?: string) => {
-    if (p === 'high') return 'var(--app-accent-text, #D29B7E)';
-    if (p === 'medium') return 'var(--app-accent-end, #A46D52)';
-    return 'var(--app-accent, #7B4B36)';
+    if (p === 'high') return 'var(--app-accent-text, #64D2FF)';
+    if (p === 'medium') return 'var(--app-accent-end, #38A3FF)';
+    return 'var(--app-accent, #0A84FF)';
   };
 
   return (
@@ -149,6 +196,41 @@ export default function Tasks({ data, updateData }: TasksProps) {
       />
 
       <div className="flex flex-col gap-3.5 pb-2">
+        {/* Fast-Track Notification Status Card */}
+        <div className="glass-card p-3.5 flex items-center gap-3">
+          <div
+            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+            style={{
+              backgroundColor:
+                notifStatus.kind === 'all_done'
+                  ? 'rgba(48, 209, 88, 0.16)'
+                  : notifStatus.kind === 'pending'
+                  ? 'rgba(10, 132, 255, 0.16)'
+                  : 'rgba(255, 159, 10, 0.16)',
+              color:
+                notifStatus.kind === 'all_done'
+                  ? '#30D158'
+                  : notifStatus.kind === 'pending'
+                  ? '#64D2FF'
+                  : '#FF9F0A',
+            }}
+          >
+            {notifStatus.kind === 'all_done' ? (
+              <Sparkle size={18} weight="fill" />
+            ) : (
+              <Bell size={18} weight="duotone" />
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[12.5px] font-bold text-white leading-tight truncate">
+              {notifStatus.title}
+            </div>
+            <div className="text-[11px] text-white/65 leading-snug mt-0.5 line-clamp-2">
+              {notifStatus.body}
+            </div>
+          </div>
+        </div>
+
         {/* Filter Segmented Control */}
         <Segmented<TaskFilter>
           options={[
@@ -195,7 +277,7 @@ export default function Tasks({ data, updateData }: TasksProps) {
                           key: 'restore',
                           label: 'Restore',
                           icon: <Check size={18} weight="bold" />,
-                          color: 'var(--app-accent, #7B4B36)',
+                          color: 'var(--app-accent, #0A84FF)',
                           onClick: () => handleRestoreTaskToToday(task),
                         },
                         {
@@ -211,7 +293,7 @@ export default function Tasks({ data, updateData }: TasksProps) {
                           key: 'toggle',
                           label: 'Done',
                           icon: <Check size={18} weight="bold" />,
-                          color: 'var(--app-accent, #7B4B36)',
+                          color: 'var(--app-accent, #0A84FF)',
                           onClick: () => handleToggleTask(task),
                         },
                         {
@@ -228,7 +310,7 @@ export default function Tasks({ data, updateData }: TasksProps) {
                   icon={
                     <CheckCircle
                       weight={task.completed ? 'fill' : 'regular'}
-                      style={task.completed ? { color: 'var(--app-accent-text, #D29B7E)' } : undefined}
+                      style={task.completed ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
                       className={task.completed ? '' : 'text-[rgba(235,235,245,0.40)]'}
                     />
                   }
@@ -245,7 +327,7 @@ export default function Tasks({ data, updateData }: TasksProps) {
                     </span>
                   }
                   subtitle={task.subtask || (task.completed ? 'Completed · Seen mode' : undefined)}
-                  trailing={task.startTime || undefined}
+                  trailing={task.startTime || task.reminderTime || undefined}
                   onClick={task.completed ? undefined : () => handleToggleTask(task)}
                 />
               </SwipeActions>
@@ -290,6 +372,18 @@ export default function Tasks({ data, updateData }: TasksProps) {
               value={priority}
               onChange={setPriority}
               tint={priorityColor(priority)}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[13px] font-medium text-[rgba(235,235,245,0.60)] pl-1">
+              Reminder Time (Optional)
+            </label>
+            <input
+              type="time"
+              value={reminderTime}
+              onChange={(e) => setReminderTime(e.target.value)}
+              className="w-full h-11 px-3.5 rounded-2xl glass-flat text-sm text-white outline-none"
             />
           </div>
 

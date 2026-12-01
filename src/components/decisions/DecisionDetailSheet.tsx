@@ -48,7 +48,7 @@ export function DecisionDetailSheet({
 
   if (!decision) return null;
 
-  const accentText = 'var(--app-accent-text, #D29B7E)';
+  const accentText = 'var(--app-accent-text, #64D2FF)';
   const ranked = computeOptionScores(decision);
 
   const handleAddCriterion = async () => {
@@ -193,7 +193,7 @@ export function DecisionDetailSheet({
                     <div
                       className="h-full rounded-full"
                       style={{
-                        background: 'var(--preset-gradient, linear-gradient(90deg, #7B4B36, #A46D52))',
+                        background: 'var(--preset-gradient, linear-gradient(90deg, #0A84FF, #38A3FF))',
                         transform: `scaleX(${Math.max(0.03, row.percentage / 100)})`,
                         transformOrigin: 'left',
                       }}

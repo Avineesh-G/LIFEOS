@@ -39,18 +39,36 @@ function purgeLegacyKeys() {
 }
 
 /**
- * Always returns the fixed Warm Brown dark theme config (color adaptation removed).
+ * Restores pure OLED Dark theme config while automatically migrating away from any legacy warm-brown lock.
  */
 export function loadSavedTheme(): ThemeConfig {
   purgeLegacyKeys();
-  const fixed: ThemeConfig = {
+  try {
+    const raw = localStorage.getItem(THEME_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<ThemeConfig>;
+      const validPalette =
+        parsed.paletteId && parsed.paletteId !== 'warm-brown'
+          ? parsed.paletteId
+          : DEFAULT_PALETTE_ID;
+      const normalized: ThemeConfig = {
+        paletteId: validPalette,
+        mode: DEFAULT_THEME_MODE,
+      };
+      if (parsed.paletteId === 'warm-brown') {
+        localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(normalized));
+      }
+      return normalized;
+    }
+  } catch {}
+  const initial: ThemeConfig = {
     paletteId: DEFAULT_PALETTE_ID,
     mode: DEFAULT_THEME_MODE,
   };
   try {
-    localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(fixed));
+    localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(initial));
   } catch {}
-  return fixed;
+  return initial;
 }
 
 /**
@@ -126,9 +144,13 @@ export function getActiveTheme(): ThemeConfig {
 /**
  * Saves and applies a new theme configuration across the app
  */
-export function saveAndApplyTheme(_config: ThemeConfig): void {
+export function saveAndApplyTheme(config: ThemeConfig): void {
+  const validPalette =
+    config.paletteId && config.paletteId !== 'warm-brown'
+      ? config.paletteId
+      : DEFAULT_PALETTE_ID;
   currentConfig = {
-    paletteId: DEFAULT_PALETTE_ID,
+    paletteId: validPalette,
     mode: DEFAULT_THEME_MODE,
   };
   try {

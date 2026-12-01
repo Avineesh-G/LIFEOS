@@ -526,7 +526,7 @@ export function NavigationHubSheet({
                     </h2>
                     <span className="text-[11px] text-[var(--text-secondary)] leading-none truncate mt-0.5">
                       {fixedNotice ? (
-                        <span className="font-semibold" style={{ color: 'var(--app-accent-text, #D29B7E)' }}>Home is fixed</span>
+                        <span className="font-semibold" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>Home is fixed</span>
                       ) : (
                         `Tap a slot above, then a destination below`
                       )}

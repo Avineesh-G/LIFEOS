@@ -209,7 +209,7 @@ export default function FloatingPopup({
                 setIsExpanded(true);
               }
             } : undefined}
-            className={`fixed z-[150] left-2 right-2 sm:left-3.5 sm:right-3.5 mx-auto w-[calc(100vw-16px)] sm:w-[calc(100vw-28px)] max-w-full ${maxWidth} pointer-events-auto liquid-sheet text-white border-none shadow-2xl rounded-[28px] overflow-hidden flex flex-col transition-[max-height,height,background-color] duration-150 gpu-composited will-change-transform`}
+            className={`fixed z-[150] left-2 right-2 sm:left-3.5 sm:right-3.5 mx-auto w-[calc(100vw-16px)] sm:w-[calc(100vw-28px)] max-w-full ${maxWidth} pointer-events-auto liquid-sheet text-white border-none shadow-2xl rounded-[28px] overflow-hidden flex flex-col transition-colors duration-150 gpu-composited`}
             style={{
               bottom: keyboardOffset > 0
                 ? `calc(${keyboardOffset}px + 8px)`
@@ -320,7 +320,7 @@ export default function FloatingPopup({
           {/* Unsaved Changes Confirmation Modal (Inside Popup system) */}
           <AnimatePresence>
             {showDiscardConfirm && (
-              <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/75 select-none">
+              <div className="fixed inset-0 z-[170] flex items-center justify-center p-4 bg-black/75 select-none">
                 <motion.div
                   initial={{ scale: 0.92, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}

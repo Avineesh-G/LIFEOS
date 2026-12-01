@@ -93,17 +93,8 @@ export function LifeDataSyncWorker({
         cleanupTimer = () => clearTimeout(t);
       } else {
         const t = setTimeout(() => {
-          if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-            (window as any).requestIdleCallback(
-              () => {
-                syncAllNotifications(latestDataRef.current).catch(() => {});
-              },
-              { timeout: 4000 }
-            );
-          } else {
-            syncAllNotifications(latestDataRef.current).catch(() => {});
-          }
-        }, 2500);
+          syncAllNotifications(latestDataRef.current).catch(() => {});
+        }, 400);
         cleanupTimer = () => clearTimeout(t);
       }
     });

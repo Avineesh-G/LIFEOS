@@ -14,6 +14,7 @@ import {
   CheckCircle,
 } from '../ui';
 import { triggerHaptic } from '../utils/haptics';
+import { useM3Feedback } from '../components/m3/M3FeedbackContext';
 import { computeOptionScores, isDecisionReviewDue, getRevisitDaysDelta } from '../utils/decisionMath';
 import { DecisionDetailSheet } from '../components/decisions/DecisionDetailSheet';
 
@@ -33,6 +34,7 @@ const CATEGORY_OPTIONS: { value: DecisionRecord['category']; label: string }[] =
 ];
 
 export default function Decisions({ data, updateData }: DecisionsProps) {
+  const { confirmDelete, showSavedFeedback } = useM3Feedback();
   const [filter, setFilter] = useState<DecisionFilter>('open');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -45,7 +47,7 @@ export default function Decisions({ data, updateData }: DecisionsProps) {
 
   const decisions = data.decisions || [];
   const todayStr = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
-  const accentText = 'var(--app-accent-text, #D29B7E)';
+  const accentText = 'var(--app-accent-text, #64D2FF)';
 
   const counts = useMemo(() => {
     const open = decisions.filter((d) => d.status === 'open').length;
@@ -111,6 +113,12 @@ export default function Decisions({ data, updateData }: DecisionsProps) {
     setCreateOpen(false);
     await updateData({ decisions: [newDecision, ...decisions] });
     setSelectedId(newDecision.id);
+    showSavedFeedback({
+      title: 'Decision Created',
+      itemName: q,
+      message: 'Matrix ready for criteria scoring',
+      section: 'decisions',
+    });
   };
 
   const handleUpdateDecision = async (
@@ -151,9 +159,17 @@ export default function Decisions({ data, updateData }: DecisionsProps) {
   };
 
   const handleDeleteDecision = async (id: string) => {
-    triggerHaptic('error');
-    await updateData({ decisions: decisions.filter((d) => d.id !== id) });
-    if (selectedId === id) setSelectedId(null);
+    const target = decisions.find((d) => d.id === id);
+    await confirmDelete({
+      title: 'Delete Decision?',
+      itemName: target?.question,
+      message: 'Permanently remove this decision record and matrix?',
+      section: 'decisions',
+      onConfirm: async () => {
+        await updateData({ decisions: decisions.filter((d) => d.id !== id) });
+        if (selectedId === id) setSelectedId(null);
+      },
+    });
   };
 
   return (
@@ -254,7 +270,7 @@ export default function Decisions({ data, updateData }: DecisionsProps) {
                         <div
                           className="h-full rounded-full"
                           style={{
-                            background: 'var(--preset-gradient, linear-gradient(90deg, #7B4B36, #A46D52))',
+                            background: 'var(--preset-gradient, linear-gradient(90deg, #0A84FF, #38A3FF))',
                             transform: `scaleX(${Math.max(0.03, leader.percentage / 100)})`,
                             transformOrigin: 'left',
                           }}

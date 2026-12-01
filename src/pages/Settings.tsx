@@ -184,15 +184,15 @@ export default function Settings({
   const currentUser = { ...auth.currentUser, photoURL: userProfile.photoURL || auth.currentUser?.photoURL, displayName: userProfile.displayName || auth.currentUser?.displayName, email: userProfile.email || auth.currentUser?.email };
 
   return (
-    <div className="w-full flex flex-col pb-2 selection:bg-[#7B4B36]/30">
+    <div className="w-full flex flex-col pb-2 selection:bg-[#0A84FF]/30">
       {/* toast/toast + header icons */}
       <LargeTitleHeader
         title="Settings"
         subtitle={`LifeOS v${CURRENT_VERSION_NAME} · Build ${CURRENT_VERSION_CODE}`}
-        tint="#A46D52"
+        tint="#64D2FF"
       />
 
-      {/* User Profile Card (Pure iOS Glass + Unified Warm Brown Accent) */}
+      {/* User Profile Card (Pure iOS Glass + Vibrant Liquid Crystal Accent) */}
       <div className="px-1 mb-3">
         <div className="w-full p-4 rounded-[26px] glass-hero flex items-center gap-3.5 shadow-sm">
           {currentUser?.photoURL ? (
@@ -204,7 +204,7 @@ export default function Settings({
           ) : (
             <div
               className="w-12 h-12 rounded-full flex items-center justify-center text-white text-lg font-bold shadow-md"
-              style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #7B4B36, #A46D52))' }}
+              style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF, #38A3FF))' }}
             >
               {currentUser?.displayName ? currentUser.displayName[0].toUpperCase() : <User size={22} weight="bold" />}
             </div>
@@ -258,11 +258,11 @@ export default function Settings({
             <div className="flex items-center gap-1.5 shrink-0">
               <span
                 className="w-2 h-2 rounded-full"
-                style={{ backgroundColor: 'var(--app-accent-text, #D29B7E)' }}
+                style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }}
               />
               <span
                 className="text-[11px] font-semibold glass-flat px-2.5 py-1 rounded-full whitespace-nowrap"
-                style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+                style={{ color: 'var(--app-accent-text, #64D2FF)' }}
               >
                 Auto-Selected
               </span>
@@ -299,8 +299,8 @@ export default function Settings({
                 className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
                 style={{
                   background:
-                    'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #D29B7E) 16%, #1D1D22) 0%, color-mix(in srgb, var(--app-accent, #7B4B36) 7%, #17171B) 100%)',
-                  color: 'var(--app-accent-text, #D29B7E)',
+                    'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #64D2FF) 16%, #1D1D22) 0%, color-mix(in srgb, var(--app-accent, #0A84FF) 7%, #17171B) 100%)',
+                  color: 'var(--app-accent-text, #64D2FF)',
                 }}
               >
                 <SlidersHorizontal size={18} weight="duotone" />
@@ -317,7 +317,7 @@ export default function Settings({
 
             <span
               className="px-2.5 py-1 rounded-full text-[10.5px] font-bold uppercase tracking-wide droplet-active shrink-0"
-              style={{ color: 'var(--app-accent-text, #D29B7E)' }}
+              style={{ color: 'var(--app-accent-text, #64D2FF)' }}
             >
               System Auto
             </span>
@@ -330,7 +330,7 @@ export default function Settings({
                 badge: 'T1',
                 name: 'High Fidelity',
                 target: '8GB+ RAM · 8+ Cores',
-                detail: 'Dual-pass specular OLED surfaces, full Warm Brown depth & 120Hz spring physics.',
+                detail: 'Dual-pass specular OLED surfaces, vibrant Liquid Glass depth & 120Hz spring physics.',
               },
               {
                 tier: 2 as const,
@@ -361,9 +361,9 @@ export default function Settings({
                         className="text-[11px] font-extrabold px-1.5 py-0.5 rounded-md tabular-nums"
                         style={{
                           backgroundColor: isActive
-                            ? 'var(--app-accent-soft, rgba(164, 109, 82, 0.22))'
+                            ? 'var(--app-accent-soft, rgba(10, 132, 255, 0.22))'
                             : 'rgba(255, 255, 255, 0.08)',
-                          color: isActive ? 'var(--app-accent-text, #D29B7E)' : 'rgba(255, 255, 255, 0.65)',
+                          color: isActive ? 'var(--app-accent-text, #64D2FF)' : 'rgba(255, 255, 255, 0.65)',
                         }}
                       >
                         {item.badge}
@@ -380,8 +380,8 @@ export default function Settings({
                     <span
                       className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 mt-0.5"
                       style={{
-                        backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.16))',
-                        color: 'var(--app-accent-text, #D29B7E)',
+                        backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.16))',
+                        color: 'var(--app-accent-text, #64D2FF)',
                       }}
                     >
                       Active
@@ -411,7 +411,7 @@ export default function Settings({
                       ? 'droplet-active'
                       : 'glass-flat text-white/55 hover:text-white'
                   }`}
-                  style={hapticLevel === lvl ? { color: 'var(--app-accent-text, #D29B7E)' } : undefined}
+                  style={hapticLevel === lvl ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
                 >
                   {lvl}
                 </button>
@@ -457,8 +457,8 @@ export default function Settings({
             <span
               className="font-semibold text-xs px-2.5 py-0.5 rounded-full"
               style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-                color: 'var(--app-accent-text, #D29B7E)',
+                backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+                color: 'var(--app-accent-text, #64D2FF)',
               }}
             >
               -20m / +1m
@@ -467,7 +467,7 @@ export default function Settings({
         />
         <ListRow
           icon={<Sparkle size={18} weight="duotone" />}
-          iconTint="#D29B7E"
+          iconTint="#64D2FF"
           title={testAlertCooldown > 0 ? `Send Test Alert (${testAlertCooldown}s)` : 'Send Test Alert'}
           subtitle={
             testAlertCooldown > 0
@@ -569,7 +569,7 @@ export default function Settings({
         />
         <ListRow
           icon={<HardDrive size={18} weight="duotone" />}
-          iconTint="#D29B7E"
+          iconTint="#64D2FF"
           title="Restore Backup"
           subtitle="Import from backup file"
           trailing={
@@ -631,7 +631,7 @@ export default function Settings({
       {/* Toast Feedback */}
       {backupFeedback && (
         <div className="fixed bottom-24 inset-x-4 max-w-sm mx-auto p-3 rounded-2xl glass-card text-white font-semibold text-xs shadow-2xl flex items-center justify-center gap-2 z-50">
-          <Check size={16} weight="bold" style={{ color: 'var(--app-accent-text, #D29B7E)' }} />
+          <Check size={16} weight="bold" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
           <span>{backupFeedback}</span>
         </div>
       )}

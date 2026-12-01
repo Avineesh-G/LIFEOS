@@ -38,7 +38,7 @@ export default function ActionConfirmationCard({
   );
 
   const getActionIcon = () => {
-    const iconProps = { size: 16, weight: 'duotone' as const, style: { color: 'var(--app-accent-text, #D29B7E)' } };
+    const iconProps = { size: 16, weight: 'duotone' as const, style: { color: 'var(--app-accent-text, #64D2FF)' } };
     switch (proposal.type) {
       case 'ADD_TASK':
         return <CheckSquare {...iconProps} />;
@@ -66,7 +66,7 @@ export default function ActionConfirmationCard({
       case 'LOG_CIRCLE_CATCHUP':
         return <UsersThree {...iconProps} />;
       default:
-        return <Sparkle size={16} weight="fill" style={{ color: 'var(--app-accent-text, #D29B7E)' }} />;
+        return <Sparkle size={16} weight="fill" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />;
     }
   };
 
@@ -109,8 +109,8 @@ export default function ActionConfirmationCard({
       <div
         className="w-full max-w-full p-3 rounded-2xl border-none text-xs font-semibold flex items-center gap-2 shadow-sm"
         style={{
-          backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-          color: 'var(--app-accent-text, #D29B7E)',
+          backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+          color: 'var(--app-accent-text, #64D2FF)',
         }}
       >
         <Check size={16} weight="bold" className="shrink-0" />
@@ -136,8 +136,8 @@ export default function ActionConfirmationCard({
         <span
           className="text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 shadow-sm self-start mt-0.5"
           style={{
-            backgroundColor: 'var(--app-accent-soft, rgba(164, 109, 82, 0.14))',
-            color: 'var(--app-accent-text, #D29B7E)',
+            backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
+            color: 'var(--app-accent-text, #64D2FF)',
           }}
         >
           Proposal

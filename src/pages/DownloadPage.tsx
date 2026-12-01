@@ -85,7 +85,7 @@ interface ModuleConfig {
 }
 
 const THEME_PALETTES = [
-  { id: 'burgundy', name: 'Burgundy', primary: '#7B4B36', secondary: '#B82E58', darkText: '#5A0B22' },
+  { id: 'crystal-blue', name: 'Crystal Blue', primary: '#0A84FF', secondary: '#64D2FF', darkText: '#0A84FF' },
   { id: 'deep-navy', name: 'Deep Navy', primary: '#183B5B', secondary: '#2C5784', darkText: '#0E2338' },
   { id: 'emerald', name: 'Emerald', primary: '#087F5B', secondary: '#12B886', darkText: '#05523A' },
   { id: 'plum', name: 'Plum', primary: '#6A1B6D', secondary: '#9C27B0', darkText: '#451047' },
@@ -104,8 +104,8 @@ const MODULES: ModuleConfig[] = [
     shortName: 'Home',
     tagline: 'Ambient Circadian Lighting & Unified Daily Feed',
     category: 'Core System',
-    accent: '#7B4B36',
-    accentTint: '#B82E58',
+    accent: '#0A84FF',
+    accentTint: '#64D2FF',
     icon: Compass,
     bulletPoints: [
       'Circadian day phases smoothly adapting surface tones across Dawn, Morning, Dusk, and Night',
@@ -344,8 +344,8 @@ const MODULES: ModuleConfig[] = [
     shortName: 'Theming',
     tagline: '10 Curated Palettes & True OLED Pure Black',
     category: 'Personalization',
-    accent: '#7B4B36',
-    accentTint: '#B82E58',
+    accent: '#0A84FF',
+    accentTint: '#64D2FF',
     icon: Palette,
     bulletPoints: [
       '10 mathematically balanced color families (Burgundy, Deep Navy, Emerald, Plum, etc.)',

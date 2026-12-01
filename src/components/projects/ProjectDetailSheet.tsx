@@ -66,7 +66,7 @@ export function ProjectDetailSheet({
 
   if (!project) return null;
 
-  const accentText = 'var(--app-accent-text, #D29B7E)';
+  const accentText = 'var(--app-accent-text, #64D2FF)';
   const metrics = getProjectMetrics(project, studySessions);
   const linkedFiles = driveFiles.filter((f) => (project.linkedDriveFileIds || []).includes(f.id));
 
@@ -168,7 +168,7 @@ export function ProjectDetailSheet({
             <div
               className="h-full rounded-full"
               style={{
-                background: 'var(--preset-gradient, linear-gradient(90deg, #7B4B36, #A46D52))',
+                background: 'var(--preset-gradient, linear-gradient(90deg, #0A84FF, #38A3FF))',
                 transform: `scaleX(${Math.max(0.03, metrics.progressRatio)})`,
                 transformOrigin: 'left',
               }}

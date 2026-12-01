@@ -32,15 +32,31 @@ export function ActionSheet({
   cancelLabel = 'Cancel',
 }: ActionSheetProps) {
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      return registerDismissible('active-actionsheet', () => {
+    if (!isOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.dispatchEvent(new CustomEvent('lifeos-subinterface-open'));
+
+    const unregister = registerDismissible('active-actionsheet', () => {
+      onClose();
+      return true;
+    });
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        triggerHaptic('light');
         onClose();
-        return true;
-      });
-    } else {
-      document.body.style.overflow = '';
-    }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      unregister();
+      window.removeEventListener('keydown', handleKeyDown);
+      window.dispatchEvent(new CustomEvent('lifeos-subinterface-close'));
+    };
   }, [isOpen, onClose]);
 
   if (typeof document === 'undefined') return null;
@@ -48,32 +64,39 @@ export function ActionSheet({
   return createPortal(
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[99999] flex flex-col justify-end p-3 pointer-events-auto">
+        <div
+          className="fixed inset-0 z-[99999] flex flex-col justify-end p-3"
+          style={{ pointerEvents: isOpen ? 'auto' : 'none' }}
+        >
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="absolute inset-0 bg-black/85"
+            transition={{ duration: 0.16, ease: 'easeOut' }}
+            onClick={() => {
+              triggerHaptic('light');
+              onClose();
+            }}
+            className="absolute inset-0 bg-black/82"
           />
 
           <motion.div
-            initial={{ y: 50, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 50, opacity: 0 }}
+            initial={{ y: 36, scale: 0.97, opacity: 0 }}
+            animate={{ y: 0, scale: 1, opacity: 1 }}
+            exit={{ y: 28, scale: 0.97, opacity: 0 }}
             transition={MOTION_SPRINGS.sheet}
             className="relative z-10 flex flex-col gap-2 w-full max-w-md mx-auto"
           >
-            {/* Options Group */}
-            <GlassSurface className="rounded-[24px] overflow-hidden flex flex-col shadow-2xl">
+            {/* Options Group (borderless dark Liquid Glass items with hairline ambient spacing) */}
+            <GlassSurface className="rounded-[24px] overflow-hidden flex flex-col gap-[1px] shadow-2xl">
               {(title || message) && (
-                <div className="px-4 py-3 text-center">
+                <div className="px-4 py-3 text-center bg-black/15">
                   {title && <div className="text-[13px] font-semibold text-white">{title}</div>}
                   {message && <div className="text-[11.5px] text-[rgba(235,235,245,0.60)] mt-0.5">{message}</div>}
                 </div>
               )}
 
-              {options.map((opt, i) => (
+              {options.map((opt) => (
                 <button
                   key={opt.key || opt.label}
                   type="button"
@@ -82,9 +105,7 @@ export function ActionSheet({
                     onClose();
                     opt.onClick();
                   }}
-                  className={`w-full py-3 px-4 flex items-center justify-center gap-2.5 font-semibold text-[14.5px] active:bg-white/10 select-none cursor-pointer ${
-                    i > 0 || title || message ? 'border-t border-white/[0.06]' : ''
-                  }`}
+                  className="w-full py-3.5 px-4 flex items-center justify-center gap-2.5 font-semibold text-[14.5px] bg-white/[0.02] hover:bg-white/[0.06] active:scale-[0.99] transition-colors select-none cursor-pointer"
                   style={{ color: opt.destructive ? '#FF453A' : 'var(--app-accent-text, #64D2FF)' }}
                 >
                   {opt.icon && <span className="flex items-center justify-center shrink-0">{opt.icon}</span>}
@@ -101,7 +122,7 @@ export function ActionSheet({
                 triggerHaptic('light');
                 onClose();
               }}
-              className="w-full py-3 px-4 rounded-[24px] text-center font-bold text-[14.5px] select-none cursor-pointer shadow-xl"
+              className="w-full py-3.5 px-4 rounded-[24px] text-center font-bold text-[14.5px] select-none cursor-pointer shadow-xl"
               style={{ color: 'var(--app-accent-text, #64D2FF)' }}
             >
               {cancelLabel}

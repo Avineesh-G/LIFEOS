@@ -38,7 +38,7 @@ export interface LunaComposerBarProps {
 }
 
 function renderStarterIcon(kind: 'tasks' | 'gym' | 'wallet' | 'study') {
-  const style = { color: 'var(--app-accent-text, #D29B7E)' };
+  const style = { color: 'var(--app-accent-text, #64D2FF)' };
   if (kind === 'tasks') return <CheckSquare size={17} weight="duotone" style={style} />;
   if (kind === 'gym') return <Barbell size={17} weight="duotone" style={style} />;
   if (kind === 'wallet') return <Wallet size={17} weight="duotone" style={style} />;
@@ -162,7 +162,7 @@ export const LunaComposerBar = React.memo(function LunaComposerBar({
                 onClick={onCameraCapture}
                 className="px-3 py-2 rounded-xl text-xs font-bold text-white/90 hover:text-white hover:bg-white/10 flex items-center gap-2.5 cursor-pointer"
               >
-                <Camera size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #D29B7E)' }} />
+                <Camera size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
                 <span>Take Photo</span>
               </button>
               <button
@@ -170,7 +170,7 @@ export const LunaComposerBar = React.memo(function LunaComposerBar({
                 onClick={onGalleryPick}
                 className="px-3 py-2 rounded-xl text-xs font-bold text-white/90 hover:text-white hover:bg-white/10 flex items-center gap-2.5 cursor-pointer"
               >
-                <Images size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #D29B7E)' }} />
+                <Images size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
                 <span>Photo Gallery</span>
               </button>
             </motion.div>
@@ -268,7 +268,7 @@ export const LunaComposerBar = React.memo(function LunaComposerBar({
             }`}
             style={
               !isGenerating && (inputQuery.trim().length > 0 || attachedImages.length > 0)
-                ? { background: 'var(--preset-gradient, linear-gradient(135deg, #7B4B36 0%, #A46D52 100%))' }
+                ? { background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }
                 : undefined
             }
             title={isGenerating ? 'Stop generating' : 'Send message'}
