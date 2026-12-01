@@ -25,13 +25,31 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-5-0-december-2026-mess-menu-multi-mirror-updater',
+    category: 'December 2026 Mess Menu & Resilient Updater',
+    icon: React.createElement(ForkKnife, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.5.0: VIT-AP December 2026 Mess Menu & Multi-Mirror In-App Update Engine',
+    dateTime: '01 Dec 2026, 10:55 AM',
+    fullDateTime: 'Tuesday, December 1, 2026 at 10:55:00 AM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Updated the Nutrition planner with the December 2026 VIT-AP mess menu (Veg & Non-Veg + Special Mess) and upgraded the in-app updater to compare update mirrors in parallel so new builds always deliver cleanly.',
+    points: [
+      'December 2026 Mess Menu Integration: Added date-wise December 1–19 breakfast, lunch, snacks, and dinner schedules combining Veg & Non-Veg and Special Mess offerings with veg/non-veg tags and calorie estimates.',
+      'Parallel Multi-Mirror Updater: Enhanced checkForAppUpdate/fetchRemoteVersion to query both Vercel and GitHub Raw concurrently, always choosing the newest versionCode with automatic GitHub Raw APK fallback.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-4-0-domain-store-instant-navigation-zero-lag',
     category: 'Zero-Lag Architecture & Instant Navigation',
     icon: React.createElement(Lightning, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.4.0: Domain-Isolated Architecture, Instant Tab & Pop-Up Switching, and 120Hz Scroll Smoothness',
     dateTime: '30 Nov 2026, 10:58 PM',
     fullDateTime: 'Monday, November 30, 2026 at 10:58:00 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.4.0',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Re-engineered the state, tap-input, and route-loading pipelines so every interface, sub-interface, and pop-up sheet responds immediately without main-thread stalls or layout drops.',
