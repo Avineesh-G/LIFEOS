@@ -67,6 +67,18 @@ export function HomeCalendarSync({ data, updateData }: HomeCalendarSyncProps) {
   const selectedDateStr = useMemo(() => format(selectedDate, 'yyyy-MM-dd'), [selectedDate]);
   const selectedDayName = useMemo(() => format(selectedDate, 'EEEE'), [selectedDate]);
 
+  const timetableByDay = useMemo(() => {
+    const map = new Map<string, TimetableBlock[]>();
+    for (const block of data.timetable || []) {
+      const key = block.day?.toLowerCase();
+      if (!key) continue;
+      const existing = map.get(key);
+      if (existing) existing.push(block);
+      else map.set(key, [block]);
+    }
+    return map;
+  }, [data.timetable]);
+
   // Calendar Grid Days
   const calendarDays = useMemo(() => {
     const monthStart = startOfMonth(currentMonth);
@@ -321,9 +333,7 @@ export function HomeCalendarSync({ data, updateData }: HomeCalendarSyncProps) {
 
             // Sync indicators
             const syncEntry = dateMap.get(dateStr);
-            const dayClasses = (data.timetable || []).filter(
-              (b) => b.day?.toLowerCase() === dayOfWeekName.toLowerCase()
-            );
+            const dayClasses = timetableByDay.get(dayOfWeekName.toLowerCase()) || [];
 
             const hasTasks = syncEntry && syncEntry.tasks.length > 0;
             const hasClasses = dayClasses.length > 0;
@@ -662,4 +672,4 @@ export function HomeCalendarSync({ data, updateData }: HomeCalendarSyncProps) {
   );
 }
 
-export default HomeCalendarSync;
+export default React.memo(HomeCalendarSync);

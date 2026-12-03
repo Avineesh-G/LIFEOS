@@ -22,7 +22,6 @@ const INTERFACES_TO_PIN = [
   { id: 'outings', route: '/outings', label: 'Outings' },
   { id: 'history', route: '/history', label: 'History' },
   { id: 'settings', route: '/settings', label: 'Settings' },
-  { id: 'vault', route: '/vault', label: 'Vault' },
   { id: 'tasks', route: '/tasks', label: 'Tasks' },
   { id: 'laundry', route: '/laundry', label: 'Laundry' },
 ];
@@ -46,7 +45,6 @@ async function main() {
         localStorage.setItem('lifeos_cached_auth_user', JSON.stringify(user));
         localStorage.setItem('lifeos_cache_' + user.uid, JSON.stringify(data));
         localStorage.setItem('lifeos_cached_app_data', JSON.stringify(data));
-        localStorage.setItem('lifeos_vault_unlocked', 'true');
       } catch {}
     }, { user: MOCK_USER, data: MOCK_APP_DATA });
 

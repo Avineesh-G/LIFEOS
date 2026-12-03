@@ -1,8 +1,14 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import type { MonthlyMenu } from '../../../data/messMenu';
 import type { NutritionLog } from '../../../types';
 import {
+  getCachedMonthlyMessMenu,
+  loadMonthlyMessMenu,
+} from '../../../utils/messMenuCache';
+import {
   getInitialAiProteinMap,
+  hasNutritionAiCredentials,
+  hasPendingBatchProteinItems,
   estimateFoodBatchWithAi,
 } from '../../../utils/aiNutrition';
 
@@ -14,26 +20,28 @@ export const NIGHT_CANTEEN_PRESETS = [
   { name: 'Grilled Sandwich', estCalories: 250 },
 ];
 
-let cachedMonthlyMessMenu: MonthlyMenu[] | null = null;
-
 // ── Section 1: Mess Menu Lazy Loader & AI Protein Batch Resolver ────────────
 export function useMessAndProteinData(dayOfMonth: number, todayLog: NutritionLog) {
   const [monthlyMessMenu, setMonthlyMessMenu] = useState<MonthlyMenu[]>(
-    () => cachedMonthlyMessMenu || []
+    () => getCachedMonthlyMessMenu() || []
   );
   const [aiProteinMap, setAiProteinMap] = useState<Record<string, number>>(() =>
     getInitialAiProteinMap()
   );
+  const lastBatchSignatureRef = useRef('');
 
-  // Lazy-load the 5,800-line mess menu dataset after first route paint
+  // Lazy-load the mess menu dataset if not already pre-warmed by routePrefetch
   useEffect(() => {
-    if (cachedMonthlyMessMenu) return;
+    const cached = getCachedMonthlyMessMenu();
+    if (cached) {
+      setMonthlyMessMenu((prev) => (prev.length === 0 ? cached : prev));
+      return;
+    }
     let cancelled = false;
-    import('../../../data/messMenu')
-      .then((mod) => {
-        cachedMonthlyMessMenu = mod.MONTHLY_MESS_MENU;
+    loadMonthlyMessMenu()
+      .then((menu) => {
         if (!cancelled) {
-          setMonthlyMessMenu(mod.MONTHLY_MESS_MENU);
+          setMonthlyMessMenu(menu);
         }
       })
       .catch((err) => {
@@ -64,8 +72,10 @@ export function useMessAndProteinData(dayOfMonth: number, todayLog: NutritionLog
     return map;
   }, [todayMess]);
 
-  // Batch resolve protein estimates in background idle delay
+  // Batch resolve protein estimates in genuine idle windows (skipped cleanly when offline or cached)
   useEffect(() => {
+    if (!hasNutritionAiCredentials()) return;
+
     const allItemsToResolve: { name: string; estCalories?: number }[] = [
       ...NIGHT_CANTEEN_PRESETS,
       ...(todayMess?.meals || []).flatMap((m) => m.items),
@@ -78,21 +88,49 @@ export function useMessAndProteinData(dayOfMonth: number, todayLog: NutritionLog
       ),
     ];
 
-    if (allItemsToResolve.length === 0) return;
+    if (!hasPendingBatchProteinItems(allItemsToResolve)) return;
+
+    const signature = allItemsToResolve.map((i) => i.name.toLowerCase().trim()).join('|');
+    if (signature === lastBatchSignatureRef.current) return;
 
     let cancelled = false;
-    const timer = setTimeout(() => {
+    let idleHandle: number | null = null;
+    const runEstimate = () => {
+      idleHandle = null;
+      if (cancelled) return;
+      lastBatchSignatureRef.current = signature;
       estimateFoodBatchWithAi(allItemsToResolve)
         .then((resolved) => {
           if (cancelled || Object.keys(resolved).length === 0) return;
-          setAiProteinMap((prev) => ({ ...prev, ...resolved }));
+          setAiProteinMap((prev) => {
+            let hasDiff = false;
+            for (const [k, v] of Object.entries(resolved)) {
+              if (prev[k] !== v) {
+                hasDiff = true;
+                break;
+              }
+            }
+            return hasDiff ? { ...prev, ...resolved } : prev;
+          });
         })
         .catch(() => {});
-    }, 320);
+    };
+
+    const timer = setTimeout(() => {
+      if (cancelled) return;
+      if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+        idleHandle = (window as any).requestIdleCallback(runEstimate, { timeout: 1500 });
+      } else {
+        runEstimate();
+      }
+    }, 350);
 
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      if (idleHandle !== null && typeof window !== 'undefined' && 'cancelIdleCallback' in window) {
+        try { (window as any).cancelIdleCallback(idleHandle); } catch {}
+      }
     };
   }, [todayMess, todayLog.mealsEaten]);
 

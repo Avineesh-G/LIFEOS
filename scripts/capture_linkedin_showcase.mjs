@@ -23,7 +23,6 @@ const SHOWCASE_PAGES = [
   { id: '06_tasks_and_todo', route: '/tasks', dark: true, desc: 'Priority Tasks & To-Do List' },
   { id: '07_weekly_timetable', route: '/timetable', dark: true, desc: 'Weekly Timetable & Schedule' },
   { id: '08_notes_and_ideas', route: '/notes', dark: true, desc: 'Notes & Creative Ideas Board' },
-  { id: '09_biometric_secure_vault', route: '/vault', dark: true, desc: 'Secure Biometric Vault' },
   { id: '10_shopping_lists', route: '/shopping', dark: true, desc: 'Categorized Shopping Lists' },
   { id: '11_outings_and_trips', route: '/outings', dark: true, desc: 'Outings & Trip Itinerary Planner' },
   { id: '12_laundry_cycle_timer', route: '/laundry', dark: true, desc: 'Laundry Cycle Countdown Tracker' },
@@ -54,8 +53,6 @@ async function capture() {
       localStorage.setItem('lifeos_cached_auth_user', JSON.stringify(user));
       localStorage.setItem('lifeos_cache_' + user.uid, JSON.stringify(data));
       localStorage.setItem('lifeos_cached_app_data', JSON.stringify(data));
-      localStorage.setItem('lifeos_vault_unlocked', 'true');
-      localStorage.setItem('lifeos_vault_passcode', '1234');
       localStorage.setItem('lifeos_last_startup_greeting_timestamp', String(Date.now()));
       localStorage.setItem('lifeos_cloud_sync_prompt_handled_mock_user_123', 'true');
       localStorage.setItem('lifeos_cloud_sync_prompt_handled_' + user.uid, 'true');

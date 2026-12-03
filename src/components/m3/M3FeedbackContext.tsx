@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { triggerHaptic } from '../../utils/haptics';
@@ -53,7 +53,6 @@ const SECTION_LABELS: Record<string, string> = {
   trips: 'Trips & Packing',
   decisions: 'Decisions',
   circle: 'Inner Circle',
-  vault: 'Encrypted Vault',
   drive: 'Drive & Docs',
   study: 'Study',
   focus: 'Focus Studio',
@@ -261,15 +260,18 @@ export function M3FeedbackProvider({ children }: { children: React.ReactNode }) 
   const feedbackStatusVerb =
     feedback?.type === 'deleted' ? 'Removed' : feedback?.type === 'edited' ? 'Updated' : 'Saved';
 
+  const contextValue = useMemo<M3FeedbackContextValue>(
+    () => ({
+      confirmDelete,
+      showSavedFeedback,
+      showEditedFeedback,
+      showDeleteFeedback,
+    }),
+    [confirmDelete, showSavedFeedback, showEditedFeedback, showDeleteFeedback]
+  );
+
   return (
-    <M3FeedbackContext.Provider
-      value={{
-        confirmDelete,
-        showSavedFeedback,
-        showEditedFeedback,
-        showDeleteFeedback,
-      }}
-    >
+    <M3FeedbackContext.Provider value={contextValue}>
       {children}
 
       {/* ── Portaled directly to document.body above all Sheets & Modals ── */}

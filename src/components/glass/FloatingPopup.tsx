@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence, useDragControls } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { X, Warning, Check } from '@phosphor-icons/react';
 import { triggerHaptic } from '../../utils/haptics';
 import { registerDismissible } from '../../utils/backNavigation';
@@ -46,8 +46,8 @@ export default function FloatingPopup({
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [keyboardOffset, setKeyboardOffset] = useState(0);
-  const dragControls = useDragControls();
   const popupRef = useRef<HTMLDivElement>(null);
+  const swipeRef = useRef<{ pointerId: number; startY: number; startTime: number; lastY: number } | null>(null);
   const triggerElementRef = useRef<HTMLElement | null>(null);
 
   const wasOpenRef = useRef(false);
@@ -197,18 +197,6 @@ export default function FloatingPopup({
               damping: 32,
               mass: 0.7,
             }}
-            drag={variant === 'form' ? 'y' : false}
-            dragListener={false}
-            dragControls={variant === 'form' ? dragControls : undefined}
-            dragConstraints={variant === 'form' ? { top: -200, bottom: 0 } : undefined}
-            dragElastic={variant === 'form' ? { top: 0.05, bottom: 0.4 } : undefined}
-            onDragEnd={variant === 'form' ? (_, info) => {
-              if (info.offset.y > 90 || info.velocity.y > 400) {
-                handleAttemptClose();
-              } else if (info.offset.y < -80 && fullHeightExpandable) {
-                setIsExpanded(true);
-              }
-            } : undefined}
             className={`fixed z-[150] left-2 right-2 sm:left-3.5 sm:right-3.5 mx-auto w-[calc(100vw-16px)] sm:w-[calc(100vw-28px)] max-w-full ${maxWidth} pointer-events-auto liquid-sheet text-white border-none shadow-2xl rounded-[28px] overflow-hidden flex flex-col transition-colors duration-150 gpu-composited`}
             style={{
               bottom: keyboardOffset > 0
@@ -227,8 +215,45 @@ export default function FloatingPopup({
             {/* Top Grab Handle Bar */}
             <div
               onPointerDown={(e) => {
-                if (variant === 'form') {
-                  dragControls.start(e);
+                if (variant !== 'form') return;
+                swipeRef.current = { pointerId: e.pointerId, startY: e.clientY, startTime: performance.now(), lastY: e.clientY };
+                try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+                if (popupRef.current) popupRef.current.style.transition = 'none';
+              }}
+              onPointerMove={(e) => {
+                const s = swipeRef.current;
+                if (!s || s.pointerId !== e.pointerId) return;
+                s.lastY = e.clientY;
+                const dy = e.clientY - s.startY;
+                if (popupRef.current) {
+                  const clamped = dy < 0 ? Math.max(-96, dy * 0.35) : dy;
+                  popupRef.current.style.transform = `translate3d(0, ${clamped}px, 0)`;
+                }
+              }}
+              onPointerUp={(e) => {
+                const s = swipeRef.current;
+                if (!s || s.pointerId !== e.pointerId) return;
+                swipeRef.current = null;
+                try { e.currentTarget.releasePointerCapture(e.pointerId); } catch {}
+                const dy = s.lastY - s.startY;
+                const dt = Math.max(1, performance.now() - s.startTime);
+                const vel = (dy / dt) * 1000;
+                if (popupRef.current) {
+                  popupRef.current.style.transition = 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1)';
+                  popupRef.current.style.transform = '';
+                }
+                if (dy > 90 || vel > 400) {
+                  handleAttemptClose();
+                } else if (dy < -80 && fullHeightExpandable) {
+                  setIsExpanded(true);
+                }
+              }}
+              onPointerCancel={(e) => {
+                swipeRef.current = null;
+                try { e.currentTarget.releasePointerCapture(e.pointerId); } catch {}
+                if (popupRef.current) {
+                  popupRef.current.style.transition = 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1)';
+                  popupRef.current.style.transform = '';
                 }
               }}
               className="w-full py-2.5 flex items-center justify-center cursor-grab active:cursor-grabbing select-none shrink-0 touch-none"

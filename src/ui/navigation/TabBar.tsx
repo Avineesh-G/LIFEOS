@@ -1,9 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { motion } from 'framer-motion';
 import { triggerHaptic } from '../../utils/haptics';
 import { prefetchRoute } from '../../utils/routePrefetch';
 import { LunaComicBubbleIcon } from '../tokens/icons';
-import { MOTION_SPRINGS } from '../tokens/motion';
 
 export interface TabItem {
   key: string;
@@ -28,7 +26,7 @@ export interface TabBarProps {
  * Features fluid horizontal swipe-drag droplet kinematics with instant route switching
  * and zero long-press slot editing friction.
  */
-export function TabBar({
+export const TabBar = React.memo(function TabBar({
   items,
   activeKey,
   onChange,
@@ -36,7 +34,7 @@ export function TabBar({
   lunaState = 'idle',
   className = '',
 }: TabBarProps) {
-  const [optimisticKey, setOptimisticKey] = useState<string | null>(null);
+  const [optimisticState, setOptimisticState] = useState<{ target: string; from: string } | null>(null);
 
   // Horizontal Swipe-Drag Gesture State
   const [isDragging, setIsDragging] = useState(false);
@@ -48,23 +46,31 @@ export function TabBar({
   const isDraggingRef = useRef(false);
   const lastHapticIndexRef = useRef<number>(-1);
   const suppressClickRef = useRef(false);
+  const suppressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Sync optimistic key back when parent activeKey updates
   useEffect(() => {
-    setOptimisticKey(null);
-  }, [activeKey]);
+    return () => {
+      if (suppressTimerRef.current) clearTimeout(suppressTimerRef.current);
+    };
+  }, []);
 
-  const rawActiveIndex = items.findIndex((t) => t.key === (optimisticKey || activeKey));
+  // Derive active optimistic tab cleanly without scheduling an extra post-navigation effect commit
+  const effectiveOptimisticKey =
+    optimisticState && optimisticState.from === activeKey ? optimisticState.target : null;
+
+  const rawActiveIndex = items.findIndex((t) => t.key === (effectiveOptimisticKey || activeKey));
   const hasValidActiveTab = rawActiveIndex !== -1;
   const activeIndex = Math.max(0, rawActiveIndex);
-  const currentKey = optimisticKey || activeKey;
+  const currentKey = effectiveOptimisticKey || activeKey;
 
   const dispatchNavigation = useCallback(
     (targetKey: string) => {
-      setOptimisticKey(targetKey);
+      if (targetKey !== activeKey) {
+        setOptimisticState({ target: targetKey, from: activeKey });
+      }
       onChange(targetKey);
     },
-    [onChange]
+    [activeKey, onChange]
   );
 
   const calculateSlotFromCoord = useCallback(
@@ -111,7 +117,7 @@ export function TabBar({
         if (index !== lastHapticIndexRef.current) {
           lastHapticIndexRef.current = index;
           triggerHaptic('selection');
-          setOptimisticKey(items[index].key);
+          setOptimisticState({ target: items[index].key, from: activeKey });
         }
       }
     }
@@ -126,8 +132,10 @@ export function TabBar({
 
     if (wasDragging) {
       suppressClickRef.current = true;
-      setTimeout(() => {
+      if (suppressTimerRef.current) clearTimeout(suppressTimerRef.current);
+      suppressTimerRef.current = setTimeout(() => {
         suppressClickRef.current = false;
+        suppressTimerRef.current = null;
       }, 80);
 
       if (clientX !== undefined) {
@@ -155,10 +163,13 @@ export function TabBar({
   const activeTint = activeTabItem?.tint || 'var(--app-accent-text, #64D2FF)';
 
   return (
-    <div className={`relative flex items-center justify-center pointer-events-auto select-none gap-2.5 sm:gap-3 ${className}`}>
+    <nav
+      aria-label="Primary navigation"
+      className={`relative flex items-center justify-center pointer-events-auto select-none gap-2 min-[340px]:gap-2.5 sm:gap-3 w-full max-w-full ${className}`}
+    >
       {/* ── Icon-Only Water Liquid Glass Navigation Capsule (4 Fixed Slots) ── */}
       <div
-        className="h-[54px] sm:h-[56px] px-2 sm:px-2.5 rounded-full glass-nav shadow-2xl flex items-center min-w-[238px] max-w-[280px] sm:min-w-[264px] sm:max-w-[300px] touch-none cursor-pointer"
+        className="h-[52px] min-[340px]:h-[54px] sm:h-[56px] px-1.5 min-[340px]:px-2 sm:px-2.5 rounded-full glass-nav shadow-2xl flex items-center flex-1 min-w-0 max-w-[244px] min-[340px]:flex-initial min-[340px]:min-w-[238px] min-[340px]:max-w-[280px] sm:min-w-[264px] sm:max-w-[300px] touch-none cursor-pointer"
         onMouseMove={(e) => isDraggingRef.current && handlePointerMove(e.clientX, e.clientY)}
         onMouseUp={(e) => handlePointerEnd(e.clientX)}
         onMouseLeave={() => isDraggingRef.current && handlePointerEnd()}
@@ -190,7 +201,7 @@ export function TabBar({
             }}
           >
             <div
-              className="relative w-[42px] h-[42px] sm:w-[44px] sm:h-[44px] rounded-full overflow-hidden"
+              className="relative w-[38px] h-[38px] min-[340px]:w-[42px] min-[340px]:h-[42px] sm:w-[44px] sm:h-[44px] rounded-full overflow-hidden"
               style={{
                 background: `radial-gradient(ellipse 84% 52% at 50% 18%, rgba(255, 255, 255, 0.19) 0%, rgba(255, 255, 255, 0.04) 56%, transparent 86%), radial-gradient(circle at 50% 62%, color-mix(in srgb, ${activeTint} 13%, rgba(255, 255, 255, 0.05)) 0%, rgba(255, 255, 255, 0.06) 72%, rgba(255, 255, 255, 0.03) 100%)`,
                 boxShadow: '0 6px 16px rgba(0, 0, 0, 0.68), 0 2px 6px rgba(0, 0, 0, 0.45)',
@@ -260,26 +271,21 @@ export function TabBar({
 
       {/* ── Separate Standalone Luna AI Floating Orb ── */}
       {onAiClick && (
-        <motion.button
+        <button
           type="button"
           aria-label="Ask Luna AI"
           title="Ask Luna AI"
-          whileTap={{ scale: 0.92 }}
-          whileHover={{ scale: 1.04 }}
-          transition={MOTION_SPRINGS.bouncy}
           onMouseEnter={() => prefetchRoute('/ai')}
           onPointerDown={() => prefetchRoute('/ai')}
           onClick={() => {
             triggerHaptic('ai');
             onAiClick();
           }}
-          className="relative h-[54px] w-[54px] sm:h-[56px] sm:w-[56px] rounded-full glass-nav shadow-2xl flex items-center justify-center cursor-pointer select-none shrink-0 outline-none focus:outline-none focus-visible:outline-none"
+          className="relative h-[52px] w-[52px] min-[340px]:h-[54px] min-[340px]:w-[54px] sm:h-[56px] sm:w-[56px] rounded-full glass-nav shadow-2xl flex items-center justify-center cursor-pointer select-none shrink-0 outline-none focus:outline-none focus-visible:outline-none hover:scale-[1.04] active:scale-[0.92] transition-transform duration-150"
         >
           {lunaState === 'thinking' && (
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
-              className="absolute inset-2 rounded-full border-2 border-transparent"
+            <div
+              className="absolute inset-2 rounded-full border-2 border-transparent animate-spin"
               style={{
                 borderTopColor: 'var(--app-accent-text, #64D2FF)',
                 borderRightColor: 'rgba(255, 255, 255, 0.35)',
@@ -290,12 +296,14 @@ export function TabBar({
           {lunaState === 'listening' ? (
             <div className="flex items-center gap-0.5 h-4">
               {[0.4, 0.9, 0.6, 1.0, 0.5].map((scale, i) => (
-                <motion.div
+                <div
                   key={i}
-                  animate={{ scaleY: [0.3, scale, 0.3] }}
-                  transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.1 }}
-                  className="w-0.5 rounded-full h-full"
-                  style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }}
+                  className="w-0.5 rounded-full h-full animate-pulse"
+                  style={{
+                    backgroundColor: 'var(--app-accent-text, #64D2FF)',
+                    transform: `scaleY(${scale})`,
+                    animationDelay: `${i * 80}ms`,
+                  }}
                 />
               ))}
             </div>
@@ -311,10 +319,10 @@ export function TabBar({
               style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }}
             />
           )}
-        </motion.button>
+        </button>
       )}
-    </div>
+    </nav>
   );
-}
+});
 
 export default TabBar;

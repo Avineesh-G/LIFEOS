@@ -569,8 +569,8 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
         style={{ paddingTop: 'calc(max(var(--sat, 0px), env(safe-area-inset-top, 0px), 48px) + 8px)' }}
       >
         <div className="capsule-header-scrim pointer-events-none" aria-hidden="true" />
-        <div className="relative mx-3.5 h-[52px] px-2 rounded-full glass-nav nav-rim-light shadow-2xl flex items-center justify-between pointer-events-auto">
-          <div className="flex items-center gap-1.5 z-10">
+        <div className="relative mx-3.5 h-[52px] px-2 rounded-full glass-nav nav-rim-light shadow-2xl grid grid-cols-[auto_minmax(0,1fr)_auto] min-[360px]:grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] items-center gap-1.5 pointer-events-auto">
+          <div className="flex items-center justify-start gap-1.5 z-10 min-w-0">
             <button
               type="button"
               onClick={() => {
@@ -599,7 +599,7 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
             </button>
           </div>
 
-          <div className="absolute left-1/2 -translate-x-1/2 z-10">
+          <div className="flex items-center justify-center z-10 min-w-0 max-w-full">
             <button
               type="button"
               onClick={() => {
@@ -607,7 +607,7 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
                 setHasOpenedModelSheet(true);
                 setIsModelSheetOpen(true);
               }}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full glass-tile hover:bg-white/[0.08] active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer select-none touch-manipulation shadow-sm group"
+              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full glass-tile hover:bg-white/[0.08] active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer select-none touch-manipulation shadow-sm group max-w-full min-w-0"
               aria-label="Select Intelligence Model"
             >
               <div
@@ -620,7 +620,7 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
                 <LunaComicBubbleIcon size={13} />
               </div>
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-[13px] font-bold tracking-tight text-white leading-none whitespace-nowrap">
+                <span className="text-[12.5px] sm:text-[13px] font-bold tracking-tight text-white leading-none whitespace-nowrap truncate min-w-0">
                   {activeModelDisplay}
                 </span>
                 <span
@@ -633,7 +633,7 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 z-10">
+          <div className="flex items-center justify-end gap-1.5 z-10 min-w-0">
             <button
               type="button"
               onClick={handleStartNewChat}

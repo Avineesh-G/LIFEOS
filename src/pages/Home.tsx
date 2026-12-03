@@ -105,14 +105,17 @@ export default function Home({ data, updateData }: HomeProps) {
     return { topTasks: priority, pendingTaskCount: pending };
   }, [data.tasks, todayStr]);
 
-  const handleToggleTask = (taskId: string) => {
-    if (!updateData) return;
-    triggerHaptic('success');
-    const updated = (data.tasks || []).map((t) =>
-      t.id === taskId ? { ...t, completed: !t.completed } : t
-    );
-    updateData({ tasks: updated });
-  };
+  const handleToggleTask = useCallback(
+    (taskId: string) => {
+      if (!updateData) return;
+      triggerHaptic('success');
+      const updated = (data.tasks || []).map((t) =>
+        t.id === taskId ? { ...t, completed: !t.completed } : t
+      );
+      updateData({ tasks: updated });
+    },
+    [updateData, data.tasks]
+  );
 
   const userProfile = useUserProfile();
   const userName = useMemo(() => {
@@ -356,7 +359,7 @@ export default function Home({ data, updateData }: HomeProps) {
           <div className="text-section-header px-1">
             Quick Hub
           </div>
-          <div className="grid grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-4 gap-1.5 min-[340px]:gap-2.5">
             {[
               { label: 'Classes', route: '/timetable', icon: <CalendarCheck size={18} weight="duotone" /> },
               { label: 'Tasks', route: '/tasks', icon: <CheckSquare size={18} weight="duotone" /> },
@@ -372,10 +375,10 @@ export default function Home({ data, updateData }: HomeProps) {
                   triggerHaptic('nav');
                   navigate(hub.route);
                 }}
-                className="glass-tile p-3 flex flex-col items-center justify-center gap-1.5 cursor-pointer outline-none focus:outline-none active:scale-[0.97] transition-transform duration-150"
+                className="glass-tile px-1.5 py-2.5 min-[340px]:p-3 flex flex-col items-center justify-center gap-1.5 cursor-pointer outline-none focus:outline-none active:scale-[0.97] transition-transform duration-150 min-w-0"
               >
                 <div
-                  className="w-[34px] h-[34px] rounded-full flex items-center justify-center"
+                  className="w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0"
                   style={{
                     background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #64D2FF) 16%, #1D1D23) 0%, color-mix(in srgb, var(--app-accent, #0A84FF) 7%, #17171B) 100%)',
                     color: 'var(--app-accent-text, #64D2FF)',
@@ -383,7 +386,9 @@ export default function Home({ data, updateData }: HomeProps) {
                 >
                   {hub.icon}
                 </div>
-                <span className="text-[11.5px] font-semibold text-white/95">{hub.label}</span>
+                <span className="text-[10px] min-[340px]:text-[11.5px] font-semibold text-white/95 leading-tight max-w-full truncate">
+                  {hub.label}
+                </span>
               </button>
             ))}
           </div>

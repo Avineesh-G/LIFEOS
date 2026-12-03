@@ -2,6 +2,7 @@
  * LifeOS Secure Crypto Vault Engine
  * Zero-Knowledge Client-Side AES-256-GCM Encryption via Native Web Crypto API
  */
+import { hashPinNative } from './nativeCompute';
 
 // ── ArrayBuffer / Base64 Helpers ─────────────────────────────────────────────
 
@@ -66,6 +67,11 @@ export async function deriveVaultKey(masterPin: string, saltBase64: string): Pro
  * Generates a SHA-256 verification hash to quickly check if Master PIN is valid
  */
 export async function hashPinForVerification(pin: string, saltBase64: string): Promise<string> {
+  const nativeHash = await hashPinNative(pin, saltBase64);
+  if (nativeHash) {
+    return nativeHash;
+  }
+
   const enc = new TextEncoder();
   const saltBytes = base64ToBuffer(saltBase64);
   const pinBytes = enc.encode(pin);

@@ -8,6 +8,7 @@ import android.view.Display;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebView;
+import java.util.concurrent.Executors;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -19,6 +20,8 @@ import ee.forgr.biometric.NativeBiometric;
 import com.capacitorjs.plugins.localnotifications.LocalNotificationsPlugin;
 
 public class MainActivity extends BridgeActivity {
+    private String lastAppliedInsetsJsKey = "";
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         // 1. Permanently wipe any legacy CapWebViewSettings so no remote base path or server URL persists
@@ -41,7 +44,16 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ThemeBridgePlugin.class);
         registerPlugin(SyncManagerPlugin.class);
         registerPlugin(DeviceHardwarePlugin.class);
+        registerPlugin(LocalDatabasePlugin.class);
+        registerPlugin(NativeComputePlugin.class);
         super.onCreate(savedInstanceState);
+
+        // Warm up SQLite WAL database off the UI thread during splash/bootstrap
+        Executors.newSingleThreadExecutor().execute(() -> {
+            try {
+                LifeOsSqliteHelper.getInstance(getApplicationContext()).getReadableDatabase();
+            } catch (Exception ignored) {}
+        });
 
         // Schedule background update checks so users get update alerts without opening the app
         UpdateCheckWorker.schedulePeriodicCheck(this);
@@ -81,6 +93,11 @@ public class MainActivity extends BridgeActivity {
             // If webView was already initialized with a stale remote URL, redirect immediately
             WebView webView = getBridge().getWebView();
             if (webView != null) {
+                webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+                webView.setBackgroundColor(Color.parseColor("#000000"));
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+                }
                 String currentUrl = webView.getUrl();
                 if (currentUrl != null && currentUrl.contains("vercel.app")) {
                     webView.stopLoading();
@@ -137,7 +154,9 @@ public class MainActivity extends BridgeActivity {
             int leftDp = Math.round(statusInsets.left / density);
             int rightDp = Math.round(statusInsets.right / density);
 
-            if (getBridge() != null && getBridge().getWebView() != null) {
+            String insetsKey = topDp + "|" + bottomDp + "|" + leftDp + "|" + rightDp;
+            if (!insetsKey.equals(lastAppliedInsetsJsKey) && getBridge() != null && getBridge().getWebView() != null) {
+                lastAppliedInsetsJsKey = insetsKey;
                 WebView webView = getBridge().getWebView();
                 String js = String.format(
                     "document.documentElement.style.setProperty('--sat', '%dpx');" +
@@ -157,14 +176,9 @@ public class MainActivity extends BridgeActivity {
         super.onResume();
         if (getBridge() != null && getBridge().getWebView() != null) {
             WebView webView = getBridge().getWebView();
-            webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
-            webView.setBackgroundColor(Color.parseColor("#000000"));
 
-            // Immediately wake and invalidate WebView compositor so UI repaints on wake without requiring touch taps
-            webView.post(() -> {
-                webView.invalidate();
-                webView.requestLayout();
-            });
+            // Lightweight compositor invalidation without forcing an expensive WebView layout pass
+            webView.post(webView::invalidate);
 
             String url = webView.getUrl();
             if (url != null && url.contains("vercel.app")) {

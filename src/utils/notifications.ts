@@ -388,7 +388,9 @@ function toLocalDateKey(date: Date): string {
 }
 
 function formatTaskListSummary(tasks: Task[]): string {
-  const names = tasks.map((t) => t.text.trim()).filter(Boolean);
+  const names = tasks
+    .map((t) => String(t?.text || (t as { title?: string })?.title || '').trim())
+    .filter(Boolean);
   if (names.length === 0) return 'your planned items';
   if (names.length <= 3) return names.join(', ');
   return `${names.slice(0, 3).join(', ')} +${names.length - 3} more`;

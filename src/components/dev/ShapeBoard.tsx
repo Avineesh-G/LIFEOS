@@ -11,7 +11,6 @@ import {
   History,
   MapPin,
   ShoppingBag,
-  ShieldCheck,
   Sun,
   Moon,
   X,
@@ -23,11 +22,10 @@ const INTERFACES = [
   { id: 'nutrition', name: 'Nutrition', icon: Utensils, seed: PALETTE.nutrition.seed, darkStrong: PALETTE.nutrition.darkStrong, onAccent: PALETTE.nutrition.onAccent },
   { id: 'finance', name: 'Spending', icon: Wallet, seed: PALETTE.finance.seed, darkStrong: PALETTE.finance.darkStrong, onAccent: PALETTE.finance.onAccent },
   { id: 'study', name: 'Study & Timetable', icon: BookOpen, seed: PALETTE.study.seed, darkStrong: PALETTE.study.darkStrong, onAccent: PALETTE.study.onAccent },
-  { id: 'settings', name: 'Settings & Vault', icon: Sliders, seed: PALETTE.settings.seed, darkStrong: PALETTE.settings.darkStrong, onAccent: PALETTE.settings.onAccent },
+  { id: 'settings', name: 'Settings', icon: Sliders, seed: PALETTE.settings.seed, darkStrong: PALETTE.settings.darkStrong, onAccent: PALETTE.settings.onAccent },
   { id: 'history', name: 'History', icon: History, seed: PALETTE.history.seed, darkStrong: PALETTE.history.darkStrong, onAccent: PALETTE.history.onAccent },
   { id: 'outing', name: 'Outing Expenses', icon: MapPin, seed: PALETTE.outing.seed, darkStrong: PALETTE.outing.darkStrong, onAccent: PALETTE.outing.onAccent },
   { id: 'shopping', name: 'Shopping Lists', icon: ShoppingBag, seed: '#172554', darkStrong: '#254BB5', onAccent: '#FFFFFF' },
-  { id: 'vault', name: 'Vault', icon: ShieldCheck, seed: '#2034A0', darkStrong: '#3B82F6', onAccent: '#FFFFFF' },
 ];
 
 const SIZES = [38, 48, 60, 100, 160];

@@ -33,7 +33,6 @@ const ROUTES = [
   { name: 'shopping', path: '/shopping', expectedLandmark: 'Shopping' },
   { name: 'outings', path: '/outings', expectedLandmark: 'Outing' },
   { name: 'laundry', path: '/laundry', expectedLandmark: 'Laundry' },
-  { name: 'vault', path: '/vault', expectedLandmark: 'Vault' },
   { name: 'history', path: '/history', expectedLandmark: 'History' },
   { name: 'settings', path: '/settings', expectedLandmark: 'Settings' },
 ];
@@ -68,7 +67,6 @@ async function runExpandedMatrix() {
         localStorage.setItem('lifeos_cached_auth_user', JSON.stringify(user));
         localStorage.setItem('lifeos_cache_' + user.uid, JSON.stringify(data));
         localStorage.setItem('lifeos_cached_app_data', JSON.stringify(data));
-        localStorage.setItem('lifeos_vault_unlocked', 'true');
       } catch {}
     }, { user: MOCK_USER, data: MOCK_APP_DATA });
 
@@ -164,7 +162,9 @@ async function runExpandedMatrix() {
               (() => {
                 const interactives = Array.from(document.querySelectorAll('button:not([disabled]):not([aria-hidden="true"]), a[href]'))
                   .filter(el => {
-                    if (el.closest('header, nav, [data-no-ripple="true"]')) return false;
+                    if (el.closest('header, nav, [data-no-ripple="true"], [aria-hidden="true"]')) return false;
+                    const st = window.getComputedStyle(el);
+                    if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) < 0.05) return false;
                     const rect = el.getBoundingClientRect();
                     return rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= window.innerHeight;
                   });

@@ -364,6 +364,11 @@
   contain: layout style paint;
 }
 
+/* Layout & style containment per meal card (exact scrollHeight preserved without content-visibility jumps) */
+.lifeos-slot-contain {
+  contain: layout style;
+}
+
 .tier-1 .sheet-backdrop {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;

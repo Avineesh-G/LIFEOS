@@ -8,6 +8,7 @@ import { scheduleWidgetSync } from '../utils/widgetBridge';
 import { Preferences } from '@capacitor/preferences';
 import { clearAllReceiptBlobs, clearAllOutingsData } from '../features/outings/storage/outingsIdb';
 import { getIdbItem, setIdbItem } from '../utils/idbStorage';
+import { getNativeDbItem, setNativeDbItem, removeNativeDbItem } from '../utils/nativeDatabase';
 import { registerPlugin, Capacitor } from '@capacitor/core';
 
 const SyncManager = registerPlugin<any>('SyncManager');
@@ -65,20 +66,30 @@ export function useData(user: User | null) {
         const ownerUid = (payload as any)._ownerUid;
         if (ownerUid && ownerUid !== uid) return;
         const dataWithOwner = { ...payload, _ownerUid: uid };
-        // Persist async in IndexedDB first (large-capacity store)
-        setIdbItem(CACHE_KEY_PREFIX + uid, dataWithOwner).catch(() => {});
-        try {
-          localStorage.setItem(CACHE_KEY_PREFIX + uid, JSON.stringify(dataWithOwner));
-        } catch {
-          // quota exceeded or private mode — IDB holds full copy
+        // Persist async in Kotlin SQLite WAL (native Android) or IndexedDB (web/fallback) off main UI thread
+        setNativeDbItem(CACHE_KEY_PREFIX + uid, dataWithOwner)
+          .then((savedNative) => {
+            if (!savedNative) {
+              setIdbItem(CACHE_KEY_PREFIX + uid, dataWithOwner).catch(() => {});
+            }
+          })
+          .catch(() => {
+            setIdbItem(CACHE_KEY_PREFIX + uid, dataWithOwner).catch(() => {});
+          });
+        if (!Capacitor.isNativePlatform()) {
+          try {
+            localStorage.setItem(CACHE_KEY_PREFIX + uid, JSON.stringify(dataWithOwner));
+          } catch {
+            // quota exceeded or private mode — IDB holds full copy
+          }
         }
       };
       if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-        (window as any).requestIdleCallback(write, { timeout: 600 });
+        (window as any).requestIdleCallback(write, { timeout: 1500 });
       } else {
         write();
       }
-    }, 140);
+    }, 650);
   }, []);
 
   // Flush pending cache write cleanly when backgrounding/unloading
@@ -87,10 +98,16 @@ export function useData(user: User | null) {
       if (cacheWriteTimerRef.current && user?.uid && activeUidRef.current === user.uid && dataRef.current) {
         clearTimeout(cacheWriteTimerRef.current);
         cacheWriteTimerRef.current = null;
+        const payload = { ...dataRef.current, _ownerUid: user.uid };
+        if (Capacitor.isNativePlatform()) {
+          // Dispatch to Kotlin SQLite WAL (Dispatchers.IO) without synchronous localStorage blocking
+          setNativeDbItem(CACHE_KEY_PREFIX + user.uid, payload).catch(() => {});
+          return;
+        }
         try {
           localStorage.setItem(
             CACHE_KEY_PREFIX + user.uid,
-            JSON.stringify({ ...dataRef.current, _ownerUid: user.uid })
+            JSON.stringify(payload)
           );
         } catch {}
       }
@@ -165,15 +182,25 @@ export function useData(user: User | null) {
         setLoading(true);
       }
       if (!hydratedFromLs) {
-        getIdbItem<AppData>(CACHE_KEY_PREFIX + currentUid).then((idbCached) => {
-          if (activeUidRef.current !== currentUid || hasInitialSnapshotRef.current === currentUid) return;
-          if (idbCached && (!((idbCached as any)._ownerUid) || (idbCached as any)._ownerUid === currentUid)) {
-            const hydrated = { ...migrateAppData(idbCached), _ownerUid: currentUid };
+        const applyAsyncCached = (cachedObj: AppData | null) => {
+          if (activeUidRef.current !== currentUid || hasInitialSnapshotRef.current === currentUid) return false;
+          if (cachedObj && (!((cachedObj as any)._ownerUid) || (cachedObj as any)._ownerUid === currentUid)) {
+            const hydrated = { ...migrateAppData(cachedObj), _ownerUid: currentUid };
             setData(hydrated);
             dataRef.current = hydrated;
             setLoading(false);
+            return true;
           }
-        }).catch(() => {});
+          return false;
+        };
+        getNativeDbItem<AppData>(CACHE_KEY_PREFIX + currentUid)
+          .then((sqliteCached) => {
+            if (applyAsyncCached(sqliteCached)) return;
+            return getIdbItem<AppData>(CACHE_KEY_PREFIX + currentUid).then((idbCached) => {
+              applyAsyncCached(idbCached);
+            });
+          })
+          .catch(() => {});
       }
       setError(null);
     }
@@ -217,24 +244,35 @@ export function useData(user: User | null) {
           // Auto-healing protection: run on first snapshot hydrate for this session only
           if (isFirstSnapshotForUser) {
             try {
-              const cachedRaw = localStorage.getItem(CACHE_KEY_PREFIX + currentUid);
-              if (cachedRaw) {
-                const localData = JSON.parse(cachedRaw);
-              // Strict verification: ensure local cache belongs to currentUid
+              // Reuse in-memory tenant cache first to avoid duplicate synchronous JSON.parse on snapshot
+              let localData: any =
+                dataRef.current && (dataRef.current as any)._ownerUid === currentUid
+                  ? dataRef.current
+                  : null;
+              if (!localData) {
+                const cachedRaw = localStorage.getItem(CACHE_KEY_PREFIX + currentUid);
+                if (cachedRaw) {
+                  localData = JSON.parse(cachedRaw);
+                }
+              }
               if (localData && typeof localData === 'object' && (!localData._ownerUid || localData._ownerUid === currentUid)) {
                 let needsCloudRestore = false;
                 const recoveryPatch: Partial<AppData> = {};
 
-                // 1. Tasks: preserve any newly added tasks AND any locally completed / opted signs!
+                // 1. Tasks: preserve any newly added tasks AND any locally completed / opted signs (O(N) via Map)
                 if (Array.isArray(localData.tasks)) {
                   const serverTasks = Array.isArray(fresh.tasks) ? fresh.tasks : [];
                   let tasksChanged = false;
 
                   const serverIds = new Set(serverTasks.map((t: any) => t.id));
+                  const localTaskMap = new Map<string, any>();
+                  for (const lt of localData.tasks) {
+                    if (lt?.id) localTaskMap.set(lt.id, lt);
+                  }
                   const localOnlyTasks = localData.tasks.filter((t: any) => !serverIds.has(t.id));
 
                   const mergedTasks = serverTasks.map((st: any) => {
-                    const lt = localData.tasks.find((t: any) => t.id === st.id);
+                    const lt = localTaskMap.get(st.id);
                     if (lt && lt.completed && !st.completed) {
                       tasksChanged = true;
                       return { ...st, completed: true, date: lt.date, dueDate: lt.dueDate };
@@ -249,22 +287,30 @@ export function useData(user: User | null) {
                   }
                 }
 
-                // 2. Shopping Lists: preserve new lists AND opted signs (checked items)
+                // 2. Shopping Lists: preserve new lists AND opted signs (checked items, O(N) via Map)
                 if (Array.isArray(localData.shoppingLists)) {
                   const serverLists = Array.isArray(fresh.shoppingLists) ? fresh.shoppingLists : [];
                   let shoppingChanged = false;
                   const serverListIds = new Set(serverLists.map((l: any) => l.id));
+                  const localListMap = new Map<string, any>();
+                  for (const ll of localData.shoppingLists) {
+                    if (ll?.id) localListMap.set(ll.id, ll);
+                  }
                   const localOnlyLists = localData.shoppingLists.filter((l: any) => !serverListIds.has(l.id));
 
                   const mergedLists = serverLists.map((sList: any) => {
-                    const lList = localData.shoppingLists.find((l: any) => l.id === sList.id);
+                    const lList = localListMap.get(sList.id);
                     if (!lList || !Array.isArray(lList.items)) return sList;
 
                     const serverItemIds = new Set((sList.items || []).map((it: any) => it.id));
+                    const localItemMap = new Map<string, any>();
+                    for (const li of lList.items) {
+                      if (li?.id) localItemMap.set(li.id, li);
+                    }
                     const localOnlyItems = (lList.items || []).filter((it: any) => !serverItemIds.has(it.id));
 
                     const mergedItems = (sList.items || []).map((sItem: any) => {
-                      const lItem = lList.items.find((it: any) => it.id === sItem.id);
+                      const lItem = localItemMap.get(sItem.id);
                       if (lItem && lItem.checked && !sItem.checked) {
                         shoppingChanged = true;
                         return { ...sItem, checked: true };
@@ -286,15 +332,19 @@ export function useData(user: User | null) {
                   }
                 }
 
-                // 3. Workout Logs: preserve completed sets (opted signs) and any offline logs
+                // 3. Workout Logs: preserve completed sets (opted signs) and any offline logs (O(N) via Map)
                 if (Array.isArray(localData.workoutLogs)) {
                   const serverLogs = Array.isArray(fresh.workoutLogs) ? fresh.workoutLogs : [];
                   let workoutChanged = false;
                   const serverLogDates = new Set(serverLogs.map((w: any) => w.date));
+                  const localLogMap = new Map<string, any>();
+                  for (const lw of localData.workoutLogs) {
+                    if (lw?.date) localLogMap.set(lw.date, lw);
+                  }
                   const localOnlyLogs = localData.workoutLogs.filter((w: any) => !serverLogDates.has(w.date));
 
                   const mergedWorkoutLogs = serverLogs.map((sLog: any) => {
-                    const lLog = localData.workoutLogs.find((w: any) => w.date === sLog.date);
+                    const lLog = localLogMap.get(sLog.date);
                     if (!lLog || !Array.isArray(lLog.exercises)) return sLog;
 
                     const localCompletedSets = (lLog.exercises || []).reduce(
@@ -379,7 +429,6 @@ export function useData(user: User | null) {
                   saveData(currentUid, recoveryPatch).catch(err => console.error('Cloud restore error:', err));
                 }
               }
-            }
             } catch (e) {
               console.warn('Auto-healing check error:', e);
             }
@@ -529,6 +578,9 @@ export function useData(user: User | null) {
     } catch (err) {
       console.error('[LifeOS] Error wiping Firestore user document:', err);
     }
+    try {
+      await removeNativeDbItem(CACHE_KEY_PREFIX + currentUid);
+    } catch {}
     try {
       localStorage.removeItem(CACHE_KEY_PREFIX + currentUid);
     } catch {}

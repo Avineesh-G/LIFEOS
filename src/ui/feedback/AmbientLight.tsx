@@ -1,5 +1,4 @@
 import React from 'react';
-import { useLocation } from 'react-router-dom';
 
 export type AmbientSetting = 'off' | 'low' | 'medium';
 
@@ -11,7 +10,6 @@ export interface AmbientLightProps {
  * Ambient Light Layer — Whisper-light single-hue M3 glow behind top viewport
  */
 export function AmbientLight({ setting }: AmbientLightProps) {
-  useLocation();
   const [ambientSetting, setAmbientSetting] = React.useState<AmbientSetting>(() => {
     if (setting) return setting;
     try {

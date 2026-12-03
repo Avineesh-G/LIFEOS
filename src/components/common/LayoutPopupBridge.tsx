@@ -1,21 +1,15 @@
 import React, { Suspense, lazy } from 'react';
 import { useFullLifeData, useLifeDataActions } from '../../hooks/useLifeDataStore';
-import { MoreHubSheet, type HubItem } from '../../ui/navigation/MoreHubSheet';
 import CalendarQuickPopup from '../calendar/CalendarQuickPopup';
 
 const AskLifeOSModal = lazy(() => import('../ai/AskLifeOSModal'));
 
 // ── Section 1: Popup Data Bridge ────────────────────────────────────────────
 /**
- * Mounts only after a global popup (More Hub, Calendar Quick, Ask Luna) is opened
- * so Layout chrome never subscribes to full AppData while idle.
+ * Mounts only after data-backed popups (Calendar Quick, Ask Luna) are opened
+ * so Layout chrome and MoreHubSheet never subscribe to full AppData while idle.
  */
 export function LayoutPopupBridge({
-  hubItems,
-  moreOpen,
-  hasOpenedMore,
-  onCloseMore,
-  onSelectHubItem,
   calendarOpen,
   hasOpenedCalendar,
   onCloseCalendar,
@@ -23,11 +17,6 @@ export function LayoutPopupBridge({
   hasOpenedAi,
   onCloseAi,
 }: {
-  hubItems: HubItem[];
-  moreOpen: boolean;
-  hasOpenedMore: boolean;
-  onCloseMore: () => void;
-  onSelectHubItem: (item: HubItem) => void;
   calendarOpen: boolean;
   hasOpenedCalendar: boolean;
   onCloseCalendar: () => void;
@@ -40,16 +29,6 @@ export function LayoutPopupBridge({
 
   return (
     <>
-      {hasOpenedMore && (
-        <MoreHubSheet
-          isOpen={moreOpen}
-          onClose={onCloseMore}
-          items={hubItems}
-          data={data}
-          onSelect={onSelectHubItem}
-        />
-      )}
-
       {hasOpenedCalendar && (
         <CalendarQuickPopup
           isOpen={calendarOpen}

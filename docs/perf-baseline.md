@@ -177,3 +177,32 @@ See `AGENTS.md` Performance Rules section.
 - **Non-Blocking Tap Pipeline**: Removed `m3StateLayer.ts` synchronous `getBoundingClientRect()` + DOM ripple `appendChild()` and deferred `haptics.ts` hardware dispatch out of the click frame without cold `AudioContext` blocking.
 - **Instant Routing & Modular Pop-Ups**: Eager primary tabs (`Home`, `Gym`, `Nutrition`), synchronous button/tab `navigate()`, static conditional feature sheets, and removal of artificial `160–240 ms` content delays.
 - **Compositor & Lookup Efficiency**: Cached `resolveItemProteinLocal()` (`aiNutrition.ts`), deferred WebGL probe (`performanceEngine.ts`), added `contain: layout style paint` on `.glass-hero`/`.glass-tile`/`MealSlotCard`, and removed residual `backdropFilter` blur & `animate-pulse` on Home/glass primitives.
+
+---
+
+## v4.6.2 (Build 101) — UI-Preserving Kotlin Background Engine, Non-Blocking Sheets & Nutrition Smoothness (2026-12-03)
+
+### Production Preview Baseline (`baseline_perf.mjs`, `390×844`, `3×` DPR)
+- **1× CPU**: **0.0% jank**, **16.7 ms** avg, **16.7–16.8 ms** p95/max, **0** severe drops, **0** post-nav long tasks across `/`, `/gym`, `/nutrition`, `/tasks`, `/spending`, `/settings`, and 5× rapid Profile Hub open/close (`479 ms` TTI, `0` console/page errors).
+- **4× CPU Throttle**: **0.0% jank**, **16.7 ms** avg, **16.7–16.8 ms** p95/max, **0** severe drops across **ALL 6 routes** (`/`, `/gym`, `/nutrition`, `/tasks`, `/spending`, `/settings`).
+
+### Real User-Flow Trace Verification (`profile_user_flows.mjs`, `390×844`, `3×` DPR, `4×` CPU Throttle)
+- **Profile Icon → More Interfaces (4× CPU)**: **`33 ms` p95** (`483 ms` max, `770 ms` total action, `1` severe frame).
+- **Dock → Nutrition Cold Open + Hydration (4× CPU)**: **`50 ms` p95** (`550 ms` max, `1,395 ms` total action).
+- **Nutrition Scroll Down + Back Up (4× CPU)**: **`17 ms` p95**, **`17 ms` max**, **0** stalls (`>34 ms`), **0** severe drops (`>50 ms`), **0** long tasks across 183 frames.
+- **Secondary Route Transitions (`MoreHub` → Route, 4× CPU)**:
+  - `/spending`: **`67 ms` p95** (`283 ms` max)
+  - `/notes`, `/drive`, `/settings`: **`100–150 ms` p95** (`150–283 ms` max)
+  - `/calendar`, `/focus`: **`167 ms` p95** (`167–183 ms` max)
+
+### Architecture & Android Release Build Summary
+- **UI-Preserving Kotlin Hybrid Engine (`android/app/src/main/java/com/avineesh/lifeos/`)**:
+  - `LocalDatabasePlugin.kt` (`SQLiteOpenHelper` WAL on `Dispatchers.IO` + off-thread warm-up in `MainActivity.java`) paired with `src/utils/nativeDatabase.ts` in `useData.ts` (skips duplicate IndexedDB writes when native SQLite persists cleanly, avoids synchronous `localStorage` blocking on Android backgrounding, and uses `O(1)` `Map` auto-healing).
+  - `NativeComputePlugin.kt` (Kotlin Coroutines `Dispatchers.Default` for EXIF-aware JPEG bitmap downsampling/compression and SHA-256 PIN verification digest) wired via `src/utils/nativeCompute.ts` into `imagePicker.ts` and `cryptoVault.ts` with web/Node fallbacks preserved.
+  - `WebView.RENDERER_PRIORITY_IMPORTANT` enabled in `MainActivity.java`.
+- **100% Preserved React Liquid Glass UI & Non-Blocking Gestures**:
+  - Zero visual UI changes; static `MoreHubSheet` bundling in `Layout.tsx` eliminates cold click `Suspense` stalls while rendering DOM only when opened (`hasOpenedMore`).
+  - Moved `Sheet.tsx` pointer-events wrapper outside `<AnimatePresence>` with `onExitComplete` so closing sheets never block taps behind fading backdrops; native pointer-delta swipe/sheet tracking in `Sheet.tsx`, `FloatingPopup.tsx`, `Toast.tsx`, `SwipeActions.tsx`; pure-CSS transitions on `Button`, `Chip`, `Badge`, `RatingButton`, `Switch`, `TabBar`; lazy sheets in `Spending.tsx`, `CalendarPage.tsx`, and `Nutrition.tsx` (`AddCustomFoodSheet`); unified 5-slot mount in `Nutrition.tsx` eliminating mid-scroll rAF hydration stalls.
+- **R8 Shrinking & Platform Policy**: Enabled `minifyEnabled true` with hardened `proguard-rules.pro`, raised `minSdkVersion` from `24` to `29` (Android 10+), set `android:allowBackup="false"`, and removed redundant `USE_FINGERPRINT`.
+- **Automated Verification**: `tsc --noEmit`, `check:emojis`, `check:palette`, `check:squircles`, `check:borders`, `test:updater`, `test:backup`, `test:plugins`, `test:app-guide`, `test:ai-privacy` (`23/23`), `test:ai-models` (`15/15`), `test-new-ai-safety`, `test:matrix` (`910/910`), `test:scroll` (`98/98`), `audit_interfaces` (`38/38` routes, `380/380` checks), `audit_interactions` (`64/64` states), and `verify_v46` passed with `0` console/page errors.
+- **Pending On-Device Validation**: Live physical-device/emulator profiling (`adb shell dumpsys gfxinfo com.avineesh.lifeos framestats`), native `LocalDatabase` & `NativeCompute` bridge execution on Android, home screen widgets, soft keyboard insets, BiometricPrompt, Google Sign-In, WorkManager, and Outings Firebase CRUD remain to be tested on an Android device.

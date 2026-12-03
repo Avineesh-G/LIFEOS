@@ -60,7 +60,6 @@ export type ModuleKey =
   | 'flashcards'
   | 'braindump'
   | 'transcriber'
-  | 'vault'
   | 'history'
   | 'streak'
   | 'luna'
@@ -90,7 +89,6 @@ export const MODULE_TINTS: Record<ModuleKey, string> = {
   flashcards: '#BF5AF2',  // Orchid Purple
   braindump: '#BF5AF2',   // Orchid Purple
   transcriber: '#FF6B35', // Tangerine
-  vault: '#8E7CFF',       // Violet
   history: '#64D2FF',     // Ice Cyan
   streak: '#FF7A45',      // Flame Orange
   luna: '#BF5AF2',        // Electric Purple

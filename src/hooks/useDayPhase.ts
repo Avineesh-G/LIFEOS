@@ -189,7 +189,18 @@ export function useDayPhase(): DayPhaseState {
   }, []);
 
   const refreshTime = useCallback(() => {
-    setTimeState(calculatePhaseAndProgress());
+    if (typeof document !== 'undefined' && document.hidden) return;
+    setTimeState((prev) => {
+      const next = calculatePhaseAndProgress();
+      if (
+        prev.phase === next.phase &&
+        prev.nextPhase === next.nextPhase &&
+        Math.abs(prev.progress - next.progress) < 0.005
+      ) {
+        return prev;
+      }
+      return next;
+    });
   }, []);
 
   useEffect(() => {

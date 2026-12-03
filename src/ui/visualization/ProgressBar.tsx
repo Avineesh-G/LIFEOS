@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 
 export interface ProgressBarProps {
   progress: number; // 0 to 1
@@ -9,7 +8,7 @@ export interface ProgressBarProps {
   className?: string;
 }
 
-export function ProgressBar({
+export const ProgressBar = React.memo(function ProgressBar({
   progress,
   height = 8,
   color,
@@ -29,16 +28,17 @@ export function ProgressBar({
         backgroundColor: trackColor,
       }}
     >
-      <motion.div
-        className="h-full w-full rounded-full"
-        style={{
-          transformOrigin: 'left',
-          background: fillBg,
-        }}
-        initial={{ scaleX: 0 }}
-        animate={{ scaleX: clamped }}
-        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-      />
+      <div className="h-full w-full lifeos-progress-enter">
+        <div
+          className="h-full w-full rounded-full"
+          style={{
+            transformOrigin: 'left',
+            transform: `scaleX(${clamped})`,
+            transition: 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)',
+            background: fillBg,
+          }}
+        />
+      </div>
     </div>
   );
-}
+});

@@ -78,17 +78,76 @@ export const MealSlotCard = React.memo(function MealSlotCard({
     return map;
   }, [slotItems]);
 
+  const { messRows, topEatList, topAvoidList } = useMemo(() => {
+    if (isSkipped || messItems.length === 0) {
+      return {
+        messRows: [] as {
+          name: string;
+          key: string;
+          estCalories: number;
+          unitProtein: number;
+          verdict?: 'eat' | 'avoid' | 'neutral';
+          reason?: string;
+        }[],
+        topEatList: [] as { name: string; protein: number }[],
+        topAvoidList: [] as string[],
+      };
+    }
+
+    const rows: {
+      name: string;
+      key: string;
+      estCalories: number;
+      unitProtein: number;
+      verdict?: 'eat' | 'avoid' | 'neutral';
+      reason?: string;
+    }[] = [];
+    const eatItems: { name: string; protein: number }[] = [];
+    const avoidItems: string[] = [];
+
+    for (const item of messItems) {
+      const rec = lookupMenuItemVerdict(recommendation, item.name);
+      const rawProtein =
+        item.estProtein !== undefined
+          ? item.estProtein
+          : resolveItemProteinLocal(item.name, item.estCalories, proteinMap);
+      const roundedProtein = Math.round(rawProtein * 10) / 10;
+
+      rows.push({
+        name: item.name,
+        key: item.name.toLowerCase().trim(),
+        estCalories: item.estCalories,
+        unitProtein: rawProtein,
+        verdict: rec?.verdict,
+        reason: rec?.reason,
+      });
+
+      if (rec?.verdict === 'eat') {
+        eatItems.push({ name: item.name, protein: roundedProtein });
+      } else if (rec?.verdict === 'avoid') {
+        avoidItems.push(item.name);
+      }
+    }
+
+    eatItems.sort((a, b) => b.protein - a.protein);
+    return {
+      messRows: rows,
+      topEatList: eatItems.slice(0, 3),
+      topAvoidList: avoidItems.slice(0, 3),
+    };
+  }, [isSkipped, messItems, recommendation, proteinMap]);
+
   return (
     <div
       id={`meal-slot-${slotConfig.slot}`}
-      className={`lifeos-contain-item p-4 flex flex-col gap-3 transition-opacity duration-200 ${
+      className={`p-4 flex flex-col gap-3 transition-opacity duration-200 lifeos-slot-contain ${
         isSkipped ? 'droplet-card opacity-65' : 'glass-card'
       }`}
       style={
         isSelected
           ? {
               background:
-                `linear-gradient(135deg, color-mix(in srgb, ${slotConfig.color} 18%, rgba(28, 28, 30, 0.92)) 0%, rgba(28, 28, 30, 0.96) 72%)`,
+                `linear-gradient(135deg, ${slotConfig.color}2E 0%, rgba(28, 28, 30, 0.96) 72%)`,
             }
           : undefined
       }
@@ -219,32 +278,27 @@ export const MealSlotCard = React.memo(function MealSlotCard({
             Mess Menu Items:
           </span>
           <div className="flex flex-wrap gap-1.5">
-            {messItems.map((item, idx) => {
-              const logged = loggedItemMap.get(item.name.toLowerCase().trim());
+            {messRows.map((item, idx) => {
+              const logged = loggedItemMap.get(item.key);
               const isItemSelected = !!logged;
               const portion = logged?.portion || 1;
-              const unitProtein =
-                item.estProtein !== undefined
-                  ? item.estProtein
-                  : resolveItemProteinLocal(item.name, item.estCalories, proteinMap);
               const displayProtein =
-                Math.round((isItemSelected ? unitProtein * portion : unitProtein) * 10) / 10;
-              const rec = lookupMenuItemVerdict(recommendation, item.name);
+                Math.round((isItemSelected ? item.unitProtein * portion : item.unitProtein) * 10) / 10;
 
               return (
                 <button
-                  key={idx}
+                  key={`${item.name}_${idx}`}
                   type="button"
-                  title={rec?.reason || undefined}
+                  title={item.reason || undefined}
                   onClick={() =>
-                    onToggleMessItem(slotConfig.slot, item.name, item.estCalories, unitProtein)
+                    onToggleMessItem(slotConfig.slot, item.name, item.estCalories, item.unitProtein)
                   }
                   className={`px-3 py-1.5 rounded-full text-[12px] font-medium flex items-center gap-1.5 text-left transition-transform select-none cursor-pointer active:scale-95 ${
                     isItemSelected
                       ? 'text-white font-semibold shadow-md'
-                      : rec?.verdict === 'eat'
+                      : item.verdict === 'eat'
                       ? 'bg-[#30D158]/[0.10] text-white/90 hover:bg-[#30D158]/[0.16]'
-                      : rec?.verdict === 'avoid'
+                      : item.verdict === 'avoid'
                       ? 'bg-[#FF453A]/[0.08] text-white/75 hover:bg-[#FF453A]/[0.14]'
                       : 'bg-white/[0.055] text-white/80 hover:text-white hover:bg-white/[0.09]'
                   }`}
@@ -256,7 +310,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
                       : undefined
                   }
                 >
-                  {rec?.verdict === 'eat' && (
+                  {item.verdict === 'eat' && (
                     <span
                       className="w-2 h-2 rounded-full shrink-0"
                       style={{
@@ -266,7 +320,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
                       aria-label="Eat with protein"
                     />
                   )}
-                  {rec?.verdict === 'avoid' && (
+                  {item.verdict === 'avoid' && (
                     <span
                       className="w-2 h-2 rounded-full shrink-0"
                       style={{
@@ -407,64 +461,41 @@ export const MealSlotCard = React.memo(function MealSlotCard({
       )}
 
       {/* In-Card Color Legend & Gym-Aware Eat with Protein vs Avoid Guide */}
-      {!isSkipped && messItems.length > 0 && (() => {
-        const eatItems: { name: string; protein: number }[] = [];
-        const avoidItems: string[] = [];
-
-        for (const item of messItems) {
-          const rec = lookupMenuItemVerdict(recommendation, item.name);
-          const p = Math.round(
-            (item.estProtein !== undefined
-              ? item.estProtein
-              : resolveItemProteinLocal(item.name, item.estCalories, proteinMap)) * 10
-          ) / 10;
-          if (rec?.verdict === 'eat') {
-            eatItems.push({ name: item.name, protein: p });
-          } else if (rec?.verdict === 'avoid') {
-            avoidItems.push(item.name);
-          }
-        }
-
-        eatItems.sort((a, b) => b.protein - a.protein);
-        const topEatList = eatItems.slice(0, 3);
-        const topAvoidList = avoidItems.slice(0, 3);
-
-        return (
-          <div className="pt-2.5 mt-0.5 flex flex-col gap-1.5 rounded-[14px] bg-white/[0.03] px-3 py-2.5 select-none">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-3 text-[10.5px] font-bold">
-                <span className="inline-flex items-center gap-1.5 text-[#30D158]">
-                  <span className="w-2 h-2 rounded-full bg-[#30D158] shrink-0" />
-                  Eat with Protein
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-[#FF453A]">
-                  <span className="w-2 h-2 rounded-full bg-[#FF453A] shrink-0" />
-                  Avoid
-                </span>
-              </div>
-              {recommendation?.gymContext && (
-                <span className="text-[10px] font-semibold text-white/50 truncate max-w-[160px]">
-                  {recommendation.gymContext.splitType}
-                </span>
-              )}
+      {!isSkipped && messItems.length > 0 && (
+        <div className="pt-2.5 mt-0.5 flex flex-col gap-1.5 rounded-[14px] bg-white/[0.03] px-3 py-2.5 select-none">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-3 text-[10.5px] font-bold">
+              <span className="inline-flex items-center gap-1.5 text-[#30D158]">
+                <span className="w-2 h-2 rounded-full bg-[#30D158] shrink-0" />
+                Eat with Protein
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[#FF453A]">
+                <span className="w-2 h-2 rounded-full bg-[#FF453A] shrink-0" />
+                Avoid
+              </span>
             </div>
-
-            {topEatList.length > 0 && (
-              <div className="text-[11px] leading-snug text-white/75">
-                <span className="font-semibold text-[#30D158]">Eat (Protein): </span>
-                <span>{topEatList.map((e) => `${e.name} (${e.protein}g P)`).join(', ')}</span>
-              </div>
-            )}
-
-            {topAvoidList.length > 0 && (
-              <div className="text-[11px] leading-snug text-white/65">
-                <span className="font-semibold text-[#FF453A]">Avoid: </span>
-                <span>{topAvoidList.join(', ')}</span>
-              </div>
+            {recommendation?.gymContext && (
+              <span className="text-[10px] font-semibold text-white/50 truncate max-w-[160px]">
+                {recommendation.gymContext.splitType}
+              </span>
             )}
           </div>
-        );
-      })()}
+
+          {topEatList.length > 0 && (
+            <div className="text-[11px] leading-snug text-white/75">
+              <span className="font-semibold text-[#30D158]">Eat (Protein): </span>
+              <span>{topEatList.map((e) => `${e.name} (${e.protein}g P)`).join(', ')}</span>
+            </div>
+          )}
+
+          {topAvoidList.length > 0 && (
+            <div className="text-[11px] leading-snug text-white/65">
+              <span className="font-semibold text-[#FF453A]">Avoid: </span>
+              <span>{topAvoidList.join(', ')}</span>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 });

@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 import { GlassSurface } from '../glass/GlassSurface';
 import { MOTION_SPRINGS } from '../tokens/motion';
 
@@ -18,6 +18,8 @@ export function Toast({
   onDismiss,
   duration = 3000,
 }: ToastProps) {
+  const startYRef = useRef<number | null>(null);
+
   useEffect(() => {
     const t = setTimeout(onDismiss, duration);
     return () => clearTimeout(t);
@@ -31,12 +33,19 @@ export function Toast({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: -20, scale: 0.95 }}
         transition={MOTION_SPRINGS.snappy}
-        drag="y"
-        dragConstraints={{ top: -50, bottom: 0 }}
-        onDragEnd={(_, info) => {
-          if (info.offset.y < -20) onDismiss();
+        onPointerDown={(e: React.PointerEvent) => {
+          startYRef.current = e.clientY;
         }}
-        className="pointer-events-auto px-4 py-2.5 rounded-full flex items-center gap-2.5 shadow-xl select-none"
+        onPointerUp={(e: React.PointerEvent) => {
+          if (startYRef.current !== null && e.clientY - startYRef.current < -20) {
+            onDismiss();
+          }
+          startYRef.current = null;
+        }}
+        onPointerCancel={() => {
+          startYRef.current = null;
+        }}
+        className="pointer-events-auto px-4 py-2.5 rounded-full flex items-center gap-2.5 shadow-xl select-none touch-pan-x"
       >
         {icon && <span className="text-white text-base shrink-0">{icon}</span>}
         <span className="text-[14px] font-semibold text-white tracking-tight">{message}</span>

@@ -55,6 +55,9 @@ export default function LunaHistoryDrawer({
           />
 
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Chat Threads"
             initial={{ x: '-100%' }}
             animate={{ x: 0 }}
             exit={{ x: '-100%' }}

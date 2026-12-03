@@ -1,5 +1,6 @@
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { Capacitor } from '@capacitor/core';
+import { compressImageNative } from './nativeCompute';
 
 export interface AttachedImage {
   id: string;
@@ -28,11 +29,16 @@ export async function compressImageDataUrl(
   maxDimension = 1280,
   quality = 0.72
 ): Promise<string> {
+  if (typeof window === 'undefined') {
+    return dataUrl;
+  }
+
+  const nativeCompressed = await compressImageNative(dataUrl, maxDimension, quality);
+  if (nativeCompressed) {
+    return nativeCompressed;
+  }
+
   return new Promise((resolve) => {
-    if (typeof window === 'undefined') {
-      resolve(dataUrl);
-      return;
-    }
 
     const img = new Image();
     img.crossOrigin = 'anonymous';

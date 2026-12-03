@@ -31,7 +31,7 @@ import {
 } from '../components/icons/MaterialSymbols';
 import { AppSection } from '../theme/sectionSeedColors';
 
-export type HubFamily = 'gym' | 'nutrition' | 'study' | 'finance' | 'home' | 'system' | 'history' | 'outing' | 'shopping' | 'vault' | 'notes';
+export type HubFamily = 'gym' | 'nutrition' | 'study' | 'finance' | 'home' | 'system' | 'history' | 'outing' | 'shopping' | 'notes';
 
 export type DestinationId =
   | 'calendar'
@@ -44,7 +44,6 @@ export type DestinationId =
   | 'tasks'
   | 'laundry'
   | 'history'
-  | 'vault'
   | 'settings'
   | 'notes'
   | 'drive'
@@ -278,7 +277,6 @@ export const HUB_FAMILY_CONFIG: Record<string, typeof DEFAULT_FAMILY_SPEC> = {
   history: DEFAULT_FAMILY_SPEC,
   outing: DEFAULT_FAMILY_SPEC,
   shopping: DEFAULT_FAMILY_SPEC,
-  vault: DEFAULT_FAMILY_SPEC,
   notes: DEFAULT_FAMILY_SPEC,
 };
 
@@ -293,7 +291,6 @@ export const HUB_SECTION_NAMES: Record<AppSection, string> = {
   history: 'History',
   outing: 'Outing Expenses',
   shopping: 'Shopping Lists',
-  vault: 'Vault',
   notes: 'Notes & Ideas',
   focus: 'Focus Studio',
   journal: 'Daily Journal',

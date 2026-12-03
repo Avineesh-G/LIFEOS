@@ -22,7 +22,6 @@ async function verify() {
     localStorage.setItem('lifeos_cached_auth_user', JSON.stringify(user));
     localStorage.setItem('lifeos_cache_' + user.uid, JSON.stringify(data));
     localStorage.setItem('lifeos_cached_app_data', JSON.stringify(data));
-    localStorage.setItem('lifeos_vault_unlocked', 'true');
     localStorage.setItem('lifeos_ai_consent', 'true');
     localStorage.setItem('lifeos_cloud_sync_prompt_handled_' + user.uid, 'true');
   }, { user: MOCK_USER, data: MOCK_APP_DATA });

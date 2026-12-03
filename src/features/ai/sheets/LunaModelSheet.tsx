@@ -34,11 +34,14 @@ export default function LunaModelSheet({
             className="fixed inset-0 z-50 bg-black/60"
           />
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Select Intelligence Model"
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 26, stiffness: 280 }}
-            className="fixed bottom-0 inset-x-0 z-50 max-w-lg mx-auto p-4 rounded-t-[28px] bg-[#141418] shadow-2xl text-left"
+            className="fixed bottom-0 inset-x-0 z-50 max-w-lg mx-auto p-4 rounded-t-[28px] bg-[#141418] shadow-2xl text-left max-h-[85dvh] overflow-y-auto"
             style={{
               paddingBottom: 'calc(max(var(--sab, 0px), env(safe-area-inset-bottom, 0px), 16px) + 12px)',
             }}
@@ -49,6 +52,7 @@ export default function LunaModelSheet({
               <button
                 type="button"
                 onClick={onClose}
+                aria-label="Close"
                 className="w-7 h-7 rounded-full glass-tile flex items-center justify-center text-white/60 hover:text-white"
               >
                 <X size={14} weight="bold" />

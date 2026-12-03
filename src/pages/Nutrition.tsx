@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
 import { format } from 'date-fns';
 import type { AppData, MealSlot, NutritionLog, MealItemLog } from '../types';
 import { triggerHaptic } from '../utils/haptics';
@@ -7,10 +7,12 @@ import { MealSlotCard, type MealSlotConfig } from '../components/nutrition/MealS
 import { LargeTitleHeader, ProgressBar, Sun, Moon, Drop } from '../ui';
 import { resolveItemProteinLocal } from '../utils/aiNutrition';
 import { useMessAndProteinData } from '../features/nutrition/hooks/useMessAndProteinData';
-import AddCustomFoodSheet from '../features/nutrition/sheets/AddCustomFoodSheet';
+const AddCustomFoodSheet = lazy(() => import('../features/nutrition/sheets/AddCustomFoodSheet'));
 import {
+  canRunAiMealRecommendations,
   computeDeterministicRecommendations,
   generateAiMealRecommendations,
+  lookupMenuItemVerdict,
   type NutritionAiRecommendationResult,
 } from '../services/nutritionAiRecommendation';
 
@@ -20,6 +22,7 @@ interface NutritionProps {
 }
 
 const EMPTY_MEAL_ITEMS: MealItemLog[] = [];
+const EMPTY_MESS_ITEMS: { name: string; estCalories: number; estProtein?: number }[] = [];
 
 const MEAL_SLOTS: MealSlotConfig[] = [
   { slot: 'breakfast', label: 'Breakfast', shortLabel: 'BRK', icon: <Sun size={18} weight="bold" />, time: '7:30–9:45 AM', color: '#FF9F0A', textColor: '#FFD60A', estBudget: 500 },
@@ -106,6 +109,14 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
     };
   }, [todayLog.mealsEaten, aiProteinMap]);
 
+  // Quantize calorie/protein thresholds so individual item toggles don't re-scan 50+ mess items every tap
+  const isTightBudget = caloriesRemaining < 550;
+  const quantizedCaloriesEaten = isTightBudget ? Math.max(0, calorieTarget - 450) : 0;
+  const quantizedProteinEaten = Math.max(
+    0,
+    proteinTarget - Math.round(Math.max(0, proteinTarget - macroTotals.protein) / 15) * 15
+  );
+
   const localRecommendation = useMemo(
     () =>
       computeDeterministicRecommendations({
@@ -114,8 +125,8 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
         workoutPlans: data.workoutPlans || [],
         workoutLogs: data.workoutLogs || [],
         calorieTarget,
-        caloriesEaten,
-        proteinEaten: macroTotals.protein,
+        caloriesEaten: quantizedCaloriesEaten,
+        proteinEaten: quantizedProteinEaten,
         proteinTarget,
         messItemsBySlot,
         aiProteinMap,
@@ -126,8 +137,8 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
       data.workoutPlans,
       data.workoutLogs,
       calorieTarget,
-      caloriesEaten,
-      macroTotals.protein,
+      quantizedCaloriesEaten,
+      quantizedProteinEaten,
       proteinTarget,
       messItemsBySlot,
       aiProteinMap,
@@ -135,8 +146,16 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
   );
 
   useEffect(() => {
+    if (!canRunAiMealRecommendations()) {
+      setAiRecommendation((prev) => (prev === null ? prev : null));
+      return;
+    }
+
     let cancelled = false;
+    let idleHandle: number | null = null;
     const run = async () => {
+      idleHandle = null;
+      if (cancelled) return;
       const res = await generateAiMealRecommendations({
         todayDateStr: todayStr,
         dayName,
@@ -149,12 +168,38 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
         messItemsBySlot,
         aiProteinMap,
       });
-      if (!cancelled) setAiRecommendation(res);
+      if (!cancelled) {
+        setAiRecommendation((prev) => {
+          if (res.source !== 'ai') {
+            return prev === null ? prev : null;
+          }
+          if (
+            prev &&
+            prev.source === res.source &&
+            prev.headline === res.headline &&
+            prev.gymFocusNote === res.gymFocusNote &&
+            Object.keys(prev.byItemName).length === Object.keys(res.byItemName).length
+          ) {
+            return prev;
+          }
+          return res;
+        });
+      }
     };
-    const timer = setTimeout(run, 180);
+    const timer = setTimeout(() => {
+      if (cancelled) return;
+      if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+        idleHandle = (window as any).requestIdleCallback(() => { run(); }, { timeout: 1500 });
+      } else {
+        run();
+      }
+    }, 350);
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      if (idleHandle !== null && typeof window !== 'undefined' && 'cancelIdleCallback' in window) {
+        try { (window as any).cancelIdleCallback(idleHandle); } catch {}
+      }
     };
   }, [
     todayStr,
@@ -171,6 +216,64 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
 
   const activeRecommendation = aiRecommendation || localRecommendation;
 
+  // Preserve per-slot recommendation identity whenever that slot's verdicts & workout label are unchanged,
+  // preventing untouched MealSlotCard instances from re-rendering during food toggles/portion edits.
+  const prevSlotRecCacheRef = useRef<{
+    slots: Partial<Record<MealSlot, NutritionAiRecommendationResult>>;
+    messBySlot: Record<string, { name: string; estCalories: number; estProtein?: number }[]> | null;
+  }>({ slots: {}, messBySlot: null });
+
+  const stableRecommendationsBySlot = useMemo(() => {
+    const out: Record<MealSlot, NutritionAiRecommendationResult> = {} as Record<
+      MealSlot,
+      NutritionAiRecommendationResult
+    >;
+    const prevCache = prevSlotRecCacheRef.current;
+    const messChanged = prevCache.messBySlot !== messItemsBySlot;
+
+    for (const cfg of MEAL_SLOTS) {
+      const slot = cfg.slot;
+      const prevRec = prevCache.slots[slot];
+      const items = messItemsBySlot[slot] || EMPTY_MESS_ITEMS;
+
+      let canReuse =
+        Boolean(prevRec) &&
+        !messChanged &&
+        prevRec!.source === activeRecommendation.source &&
+        prevRec!.gymContext.splitType === activeRecommendation.gymContext.splitType;
+
+      if (canReuse && prevRec) {
+        for (const item of items) {
+          const prevV = lookupMenuItemVerdict(prevRec, item.name);
+          const nextV = lookupMenuItemVerdict(activeRecommendation, item.name);
+          if (prevV?.verdict !== nextV?.verdict || prevV?.reason !== nextV?.reason) {
+            canReuse = false;
+            break;
+          }
+        }
+      }
+
+      const chosen = canReuse && prevRec ? prevRec : activeRecommendation;
+      prevCache.slots[slot] = chosen;
+      out[slot] = chosen;
+    }
+
+    prevCache.messBySlot = messItemsBySlot;
+    return out;
+  }, [activeRecommendation, messItemsBySlot]);
+
+  // Ref-stabilized latest nutrition state so MealSlotCard action callbacks never break React.memo
+  const latestMutationStateRef = useRef({
+    todayLog,
+    nutritionLogs: data.nutritionLogs,
+    aiProteinMap,
+  });
+  latestMutationStateRef.current = {
+    todayLog,
+    nutritionLogs: data.nutritionLogs,
+    aiProteinMap,
+  };
+
   // ── Section 3: Meal Mutations ─────────────────────────────────────────────
   const commitMealsUpdate = useCallback(
     async (currentMeals: NutritionLog['mealsEaten']) => {
@@ -179,8 +282,9 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
         0
       );
 
+      const { todayLog: liveTodayLog, nutritionLogs: liveLogs } = latestMutationStateRef.current;
       const updatedLog: NutritionLog = {
-        ...todayLog,
+        ...liveTodayLog,
         dailyTotal: newDailyTotal,
         mealsEaten: currentMeals,
         isSaved: true,
@@ -188,11 +292,11 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
 
       const updatedLogs = [
         updatedLog,
-        ...(data.nutritionLogs || []).filter((n) => n.date !== todayStr),
+        ...(liveLogs || []).filter((n) => n.date !== todayStr),
       ];
       await updateData({ nutritionLogs: updatedLogs });
     },
-    [todayLog, data.nutritionLogs, todayStr, updateData]
+    [todayStr, updateData]
   );
 
   const handleSelectSlot = useCallback((slot: MealSlot) => {
@@ -204,7 +308,8 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
 
   const handleToggleMessItem = useCallback(
     async (slot: MealSlot, itemName: string, estCalories: number, estProtein?: number) => {
-      const currentMeals = (todayLog.mealsEaten || []).map((m) => ({
+      const { todayLog: liveTodayLog, aiProteinMap: liveProteinMap } = latestMutationStateRef.current;
+      const currentMeals = (liveTodayLog.mealsEaten || []).map((m) => ({
         ...m,
         items: [...m.items],
       }));
@@ -218,7 +323,7 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
       const resolvedProtein =
         estProtein !== undefined
           ? estProtein
-          : resolveItemProteinLocal(itemName, estCalories, aiProteinMap);
+          : resolveItemProteinLocal(itemName, estCalories, liveProteinMap);
 
       triggerHaptic('selection');
 
@@ -256,12 +361,13 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
 
       await commitMealsUpdate(currentMeals);
     },
-    [todayLog.mealsEaten, aiProteinMap, commitMealsUpdate]
+    [commitMealsUpdate]
   );
 
   const handleUpdateItemPortion = useCallback(
     async (slot: MealSlot, itemId: string, delta: number) => {
-      let currentMeals = (todayLog.mealsEaten || []).map((m) => ({
+      const { todayLog: liveTodayLog } = latestMutationStateRef.current;
+      let currentMeals = (liveTodayLog.mealsEaten || []).map((m) => ({
         ...m,
         items: [...m.items],
       }));
@@ -287,12 +393,13 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
 
       await commitMealsUpdate(currentMeals);
     },
-    [todayLog.mealsEaten, commitMealsUpdate]
+    [commitMealsUpdate]
   );
 
   const handleLogCustomItems = useCallback(
     async (slot: MealSlot, items: MealItemLog[]) => {
-      const currentMeals = (todayLog.mealsEaten || []).map((m) => ({
+      const { todayLog: liveTodayLog } = latestMutationStateRef.current;
+      const currentMeals = (liveTodayLog.mealsEaten || []).map((m) => ({
         ...m,
         items: [...m.items],
       }));
@@ -308,25 +415,27 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
       }
       await commitMealsUpdate(currentMeals);
     },
-    [todayLog.mealsEaten, commitMealsUpdate]
+    [commitMealsUpdate]
   );
 
   const handleRemoveItem = useCallback(
     async (slot: MealSlot, itemId: string) => {
-      const slotLog = (todayLog.mealsEaten || []).find((m) => m.slot === slot);
+      const { todayLog: liveTodayLog } = latestMutationStateRef.current;
+      const slotLog = (liveTodayLog.mealsEaten || []).find((m) => m.slot === slot);
       if (slotLog?.isSkipped) return;
       triggerHaptic('light');
-      const currentMeals = (todayLog.mealsEaten || [])
+      const currentMeals = (liveTodayLog.mealsEaten || [])
         .map((m) => (m.slot === slot ? { ...m, items: m.items.filter((it) => it.id !== itemId) } : m))
         .filter((m) => m.items.length > 0);
       await commitMealsUpdate(currentMeals);
     },
-    [todayLog.mealsEaten, commitMealsUpdate]
+    [commitMealsUpdate]
   );
 
   const handleToggleSkipMeal = useCallback(
     async (slot: MealSlot) => {
-      const currentMeals = (todayLog.mealsEaten || []).map((m) => ({
+      const { todayLog: liveTodayLog } = latestMutationStateRef.current;
+      const currentMeals = (liveTodayLog.mealsEaten || []).map((m) => ({
         ...m,
         items: [...m.items],
       }));
@@ -349,7 +458,7 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
       }
       await commitMealsUpdate(currentMeals);
     },
-    [todayLog.mealsEaten, commitMealsUpdate]
+    [commitMealsUpdate]
   );
 
   const handleOpenCustomLog = useCallback((slot: MealSlot) => {
@@ -357,6 +466,40 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
     setHasOpenedCustomSheet(true);
     setIsAddCustomOpen(true);
   }, []);
+
+  const handleCloseCustomSheet = useCallback(() => {
+    setIsAddCustomOpen(false);
+  }, []);
+
+  const macroCards = useMemo(
+    () => [
+      {
+        key: 'protein',
+        label: 'Protein',
+        grams: macroTotals.protein,
+        target: proteinTarget,
+        color: '#64D2FF',
+        textColor: '#64D2FF',
+      },
+      {
+        key: 'carbs',
+        label: 'Carbs',
+        grams: macroTotals.carbs,
+        target: 220,
+        color: '#FF9F0A',
+        textColor: '#FFD60A',
+      },
+      {
+        key: 'fats',
+        label: 'Fats',
+        grams: macroTotals.fats,
+        target: 60,
+        color: '#BF5AF2',
+        textColor: '#D896FF',
+      },
+    ],
+    [macroTotals.protein, macroTotals.carbs, macroTotals.fats, proteinTarget]
+  );
 
   // ── Section 4: Page Layout ────────────────────────────────────────────────
   return (
@@ -479,32 +622,7 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
 
           {/* Refined Detailed Macronutrient Cards */}
           <div className="grid grid-cols-3 gap-2 w-full">
-            {[
-              {
-                key: 'protein',
-                label: 'Protein',
-                grams: macroTotals.protein,
-                target: proteinTarget,
-                color: '#64D2FF',
-                textColor: '#64D2FF',
-              },
-              {
-                key: 'carbs',
-                label: 'Carbs',
-                grams: macroTotals.carbs,
-                target: 220,
-                color: '#FF9F0A',
-                textColor: '#FFD60A',
-              },
-              {
-                key: 'fats',
-                label: 'Fats',
-                grams: macroTotals.fats,
-                target: 60,
-                color: '#BF5AF2',
-                textColor: '#D896FF',
-              },
-            ].map((macro) => {
+            {macroCards.map((macro) => {
               const pct = Math.min(999, Math.round((macro.grams / macro.target) * 100));
               const remaining = Math.max(0, macro.target - macro.grams);
 
@@ -592,7 +710,7 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
             const slotLog = (todayLog.mealsEaten || []).find((m) => m.slot === slotConfig.slot);
             const isSkipped = Boolean(slotLog?.isSkipped);
             const slotItems = isSkipped ? EMPTY_MEAL_ITEMS : slotLog?.items || EMPTY_MEAL_ITEMS;
-            const messItems = messItemsBySlot[slotConfig.slot] || [];
+            const messItems = messItemsBySlot[slotConfig.slot] || EMPTY_MESS_ITEMS;
 
             return (
               <MealSlotCard
@@ -602,7 +720,7 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
                 slotItems={slotItems}
                 messItems={messItems}
                 proteinMap={aiProteinMap}
-                recommendation={activeRecommendation}
+                recommendation={stableRecommendationsBySlot[slotConfig.slot]}
                 isSelected={selectedSlot === slotConfig.slot}
                 onToggleSkip={handleToggleSkipMeal}
                 onOpenCustomLog={handleOpenCustomLog}
@@ -616,13 +734,15 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
       </div>
 
       {hasOpenedCustomSheet && (
-        <AddCustomFoodSheet
-          isOpen={isAddCustomOpen}
-          onClose={() => setIsAddCustomOpen(false)}
-          slot={customSlot}
-          aiProteinMap={aiProteinMap}
-          onLogItems={handleLogCustomItems}
-        />
+        <Suspense fallback={null}>
+          <AddCustomFoodSheet
+            isOpen={isAddCustomOpen}
+            onClose={handleCloseCustomSheet}
+            slot={customSlot}
+            aiProteinMap={aiProteinMap}
+            onLogItems={handleLogCustomItems}
+          />
+        </Suspense>
       )}
     </div>
   );

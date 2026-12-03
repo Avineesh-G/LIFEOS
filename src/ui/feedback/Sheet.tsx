@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence, PanInfo } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { MOTION_SPRINGS } from '../tokens/motion';
 import { triggerHaptic } from '../../utils/haptics';
 import { registerDismissible } from '../../utils/backNavigation';
@@ -15,12 +15,13 @@ export interface SheetProps {
   className?: string;
   contentClassName?: string;
   heightClass?: string;
+  instantExit?: boolean;
 }
 
 /**
  * Liquid Glass v2 Sheet (Transform + Opacity GPU-Only Transitions)
  * - Hides dock cleanly via lifeos-subinterface-open / close lifecycle
- * - Zero hard outline/borders
+ * - Zero Framer Motion drag layout measurement (no measureScroll reflows)
  * - Swipe-down, backdrop tap, Escape key, and Android hardware Back support
  */
 export function Sheet({
@@ -33,7 +34,22 @@ export function Sheet({
   className = '',
   contentClassName = '',
   heightClass,
+  instantExit = false,
 }: SheetProps) {
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  const isOpenRef = useRef(isOpen);
+  isOpenRef.current = isOpen;
+
+  const [present, setPresent] = useState(isOpen);
+  if (isOpen && !present) {
+    setPresent(true);
+  }
+
+  const sheetSurfaceRef = useRef<HTMLDivElement>(null);
+  const swipeRef = useRef<{ pointerId: number; startY: number; startTime: number; lastY: number } | null>(null);
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -42,14 +58,14 @@ export function Sheet({
     window.dispatchEvent(new CustomEvent('lifeos-subinterface-open'));
 
     const unregister = registerDismissible('active-sheet', () => {
-      onClose();
+      onCloseRef.current();
       return true;
     });
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         triggerHaptic('light');
-        onClose();
+        onCloseRef.current();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -60,57 +76,115 @@ export function Sheet({
       window.removeEventListener('keydown', handleKeyDown);
       window.dispatchEvent(new CustomEvent('lifeos-subinterface-close'));
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
-  const handleDragEnd = (_: any, info: PanInfo) => {
-    if (info.offset.y > 70 || info.velocity.y > 350) {
+  const handleGrabberPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    swipeRef.current = {
+      pointerId: e.pointerId,
+      startY: e.clientY,
+      startTime: performance.now(),
+      lastY: e.clientY,
+    };
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic events without pointer capture support
+    }
+    if (sheetSurfaceRef.current) {
+      sheetSurfaceRef.current.style.transition = 'none';
+    }
+  };
+
+  const handleGrabberPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const swipe = swipeRef.current;
+    if (!swipe || swipe.pointerId !== e.pointerId) return;
+    swipe.lastY = e.clientY;
+    const dy = Math.max(0, e.clientY - swipe.startY);
+    if (sheetSurfaceRef.current) {
+      sheetSurfaceRef.current.style.transform = dy > 0 ? `translate3d(0, ${dy}px, 0)` : '';
+    }
+  };
+
+  const finishGrabberSwipe = (e: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
+    const swipe = swipeRef.current;
+    if (!swipe || swipe.pointerId !== e.pointerId) return;
+    swipeRef.current = null;
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore
+    }
+
+    const dy = Math.max(0, swipe.lastY - swipe.startY);
+    const dt = Math.max(1, performance.now() - swipe.startTime);
+    const velocityPxPerSec = (dy / dt) * 1000;
+
+    if (!cancelled && (dy > 70 || velocityPxPerSec > 350)) {
+      if (sheetSurfaceRef.current) {
+        sheetSurfaceRef.current.style.transform = '';
+        sheetSurfaceRef.current.style.transition = '';
+      }
       triggerHaptic('light');
-      onClose();
+      onCloseRef.current();
+      return;
+    }
+
+    if (sheetSurfaceRef.current) {
+      sheetSurfaceRef.current.style.transition = 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1)';
+      sheetSurfaceRef.current.style.transform = '';
     }
   };
 
   const heightStyle = heightClass || (detent === 'full' ? 'h-[90vh] max-h-[92vh]' : 'max-h-[64vh] h-auto');
 
-  if (typeof document === 'undefined') return null;
+  if (typeof document === 'undefined' || (!isOpen && !present)) return null;
 
   return createPortal(
-    <AnimatePresence>
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-[99999] flex flex-col justify-end"
-          style={{ pointerEvents: isOpen ? 'auto' : 'none' }}
-        >
-          {/* Dimmed Deep Backdrop Overlay */}
+    <div
+      className="fixed inset-0 z-[99999] flex flex-col justify-end"
+      style={{ pointerEvents: isOpen ? 'auto' : 'none' }}
+    >
+      <AnimatePresence onExitComplete={() => { if (!isOpenRef.current) setPresent(false); }}>
+        {isOpen && (
           <motion.div
+            key="sheet-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={instantExit ? { opacity: 0, transition: { duration: 0.04 } } : { opacity: 0 }}
             transition={{ duration: 0.16, ease: 'easeOut' }}
             onClick={() => {
               triggerHaptic('light');
-              onClose();
+              onCloseRef.current();
             }}
             className="absolute inset-0 bg-black/82 sheet-backdrop cursor-pointer"
           />
-
-          {/* Inset Sheet Surface (Liquid Water Glass) */}
+        )}
+        {isOpen && (
           <motion.div
-            initial={{ y: '100%', scale: 0.98, opacity: 0.9 }}
-            animate={{ y: 0, scale: 1, opacity: 1 }}
-            exit={{ y: '100%', scale: 0.98, opacity: 0.9 }}
+            key="sheet-surface"
+            ref={sheetSurfaceRef}
+            role="dialog"
+            aria-modal="true"
+            initial={{ y: '100%', opacity: 0.92 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={
+              instantExit
+                ? { opacity: 0, transition: { duration: 0.04 } }
+                : { y: '100%', opacity: 0.92 }
+            }
             transition={MOTION_SPRINGS.sheet}
             className={`relative mx-2 mb-2 rounded-[32px] ${heightStyle} liquid-sheet flex flex-col overflow-hidden z-10 ${className}`}
           >
             {/* Grabber Handle */}
-            <motion.div
-              drag="y"
-              dragConstraints={{ top: 0, bottom: 0 }}
-              dragElastic={0.22}
-              onDragEnd={handleDragEnd}
+            <div
+              onPointerDown={handleGrabberPointerDown}
+              onPointerMove={handleGrabberPointerMove}
+              onPointerUp={(e) => finishGrabberSwipe(e, false)}
+              onPointerCancel={(e) => finishGrabberSwipe(e, true)}
               className="w-full pt-3 pb-2 flex flex-col items-center justify-center shrink-0 cursor-grab active:cursor-grabbing select-none touch-none"
             >
               <div className="w-10 h-1.5 rounded-full bg-white/35 shadow-[0_1px_2px_rgba(0,0,0,0.5)] hover:bg-white/55 transition-colors" />
-            </motion.div>
+            </div>
 
             {/* Optional Title Header */}
             {title && (
@@ -131,9 +205,9 @@ export function Sheet({
               </div>
             )}
           </motion.div>
-        </div>
-      )}
-    </AnimatePresence>,
+        )}
+      </AnimatePresence>
+    </div>,
     document.body
   );
 }

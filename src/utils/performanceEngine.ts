@@ -236,8 +236,28 @@ export function detectDeviceTier(): PerformanceMetrics {
   const scheduleDeferredProbes = () => {
     monitorBattery(metrics);
     probeNativeHardwareAndModel(metrics);
-    if (rawGpu === 'GPU Pending') {
-      setTimeout(() => {
+    if (rawGpu === 'GPU Pending' && typeof window !== 'undefined') {
+      let lastInteractionAt = 0;
+      const markActive = () => {
+        lastInteractionAt = Date.now();
+      };
+      window.addEventListener('scroll', markActive, { passive: true, capture: true });
+      window.addEventListener('pointerdown', markActive, { passive: true, capture: true });
+      window.addEventListener('touchmove', markActive, { passive: true, capture: true });
+
+      const cleanupActivityListeners = () => {
+        window.removeEventListener('scroll', markActive, true);
+        window.removeEventListener('pointerdown', markActive, true);
+        window.removeEventListener('touchmove', markActive, true);
+      };
+
+      const attemptGpuProbe = () => {
+        const idleSinceInteraction = Date.now() - lastInteractionAt;
+        if (lastInteractionAt > 0 && idleSinceInteraction < 1400) {
+          setTimeout(() => scheduleIdleGpuProbe(), 1400 - idleSinceInteraction + 100);
+          return;
+        }
+        cleanupActivityListeners();
         const detectedGpu = getGpuRenderer();
         metrics.gpuRenderer = detectedGpu;
         metrics.cleanGpu = cleanGpuName(detectedGpu);
@@ -245,7 +265,19 @@ export function detectDeviceTier(): PerformanceMetrics {
         metrics.tier = nextTier;
         metrics.isLowEnd = nextTier === 3;
         applyTierToDom(metrics);
-      }, 2800);
+      };
+
+      const scheduleIdleGpuProbe = () => {
+        if ('requestIdleCallback' in window) {
+          (window as any).requestIdleCallback(attemptGpuProbe, { timeout: 3000 });
+        } else {
+          setTimeout(attemptGpuProbe, 120);
+        }
+      };
+
+      // Defer WebGL context probe slightly more on devices where GPU cannot change CPU/RAM tier
+      const initialDelay = rawRam >= 8 && cores >= 8 ? 5500 : 3200;
+      setTimeout(scheduleIdleGpuProbe, initialDelay);
     }
   };
 
@@ -261,16 +293,18 @@ export function detectDeviceTier(): PerformanceMetrics {
 function applyTierToDom(metrics: PerformanceMetrics) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  root.classList.remove('tier-1', 'tier-2', 'tier-3', 'perf-low-power', 'perf-low-storage', 'perf-lite');
-  root.classList.add(`tier-${metrics.tier}`);
-  if (metrics.tier === 3) {
-    root.classList.add('perf-lite');
-  }
-  if (metrics.isLowPower) {
-    root.classList.add('perf-low-power');
-  }
-  if (metrics.isLowStorage) {
-    root.classList.add('perf-low-storage');
+  const cl = root.classList;
+  const desired = new Set<string>([`tier-${metrics.tier}`]);
+  if (metrics.tier === 3) desired.add('perf-lite');
+  if (metrics.isLowPower) desired.add('perf-low-power');
+  if (metrics.isLowStorage) desired.add('perf-low-storage');
+
+  const managed = ['tier-1', 'tier-2', 'tier-3', 'perf-low-power', 'perf-low-storage', 'perf-lite'];
+  for (const cls of managed) {
+    const shouldHave = desired.has(cls);
+    const has = cl.contains(cls);
+    if (shouldHave && !has) cl.add(cls);
+    else if (!shouldHave && has) cl.remove(cls);
   }
 }
 

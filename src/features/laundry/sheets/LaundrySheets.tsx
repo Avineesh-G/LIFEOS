@@ -72,7 +72,7 @@ export function LaundryLogSheet({
           </div>
         </div>
 
-        <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+        <div className="space-y-2 pr-0.5">
           <label className="text-[11px] uppercase tracking-wider text-[#8E8E93] block">Item Breakdown</label>
           {allCategoriesForNew.map((cat) => (
             <div key={cat} className="flex items-center justify-between p-2.5 rounded-xl bg-[#2C2C2E]">
@@ -189,7 +189,7 @@ export function LaundryEditSheet({
           </div>
         </div>
 
-        <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+        <div className="space-y-2 pr-0.5">
           <label className="text-[11px] uppercase tracking-wider text-[#8E8E93] block">Item Breakdown</label>
           {Object.keys(editItemCounts).map((cat) => (
             <div key={cat} className="flex items-center justify-between p-2.5 rounded-xl bg-[#2C2C2E]">

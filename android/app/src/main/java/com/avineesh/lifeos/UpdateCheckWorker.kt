@@ -88,11 +88,13 @@ class UpdateCheckWorker(
             // 2. Fetch remote version info
             var remoteJson: JSONObject? = null
             for (urlStr in VERSION_URLS) {
+                var conn: HttpURLConnection? = null
                 try {
                     val url = URL(urlStr)
-                    val conn = url.openConnection() as HttpURLConnection
+                    conn = url.openConnection() as HttpURLConnection
                     conn.connectTimeout = 8000
                     conn.readTimeout = 8000
+                    conn.instanceFollowRedirects = true
                     conn.requestMethod = "GET"
                     conn.setRequestProperty("User-Agent", "LifeOS-Android-Background")
 
@@ -100,12 +102,12 @@ class UpdateCheckWorker(
                         val reader = BufferedReader(InputStreamReader(conn.inputStream))
                         val response = reader.use { it.readText() }
                         remoteJson = JSONObject(response)
-                        conn.disconnect()
                         break
                     }
-                    conn.disconnect()
                 } catch (e: Exception) {
                     Log.w(TAG, "Failed reading $urlStr: ${e.message}")
+                } finally {
+                    conn?.disconnect()
                 }
             }
 

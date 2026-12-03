@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { triggerHaptic } from '../../utils/haptics';
 import { GlassSurface } from '../glass/GlassSurface';
@@ -21,6 +21,12 @@ export interface ContextMenuProps {
 export function ContextMenu({ items, children, className = '' }: ContextMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const handlePointerDown = () => {
     timerRef.current = setTimeout(() => {

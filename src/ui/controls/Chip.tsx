@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { CheckCircle } from '../tokens/icons';
 import { triggerHaptic } from '../../utils/haptics';
 
@@ -23,7 +22,6 @@ export function Chip({
   size = 'md',
 }: ChipProps) {
   const accentText = 'var(--app-accent-text, #64D2FF)';
-  const accentPrimary = 'var(--app-accent, #0A84FF)';
 
   const handleClick = () => {
     triggerHaptic('selection');
@@ -33,18 +31,16 @@ export function Chip({
   const heightClass = size === 'sm' ? 'h-7 px-2.5 text-xs' : 'h-8 px-3 text-[13px]';
 
   return (
-    <motion.button
+    <button
       type="button"
-      whileTap={{ scale: 0.96 }}
-      transition={{ type: 'spring', stiffness: 520, damping: 40 }}
       onClick={handleClick}
-      className={`inline-flex items-center gap-1.5 rounded-full font-medium select-none cursor-pointer transition-colors ${heightClass} ${
+      className={`inline-flex items-center gap-1.5 rounded-full font-medium select-none cursor-pointer active:scale-[0.96] transition-[transform,colors] duration-100 ${heightClass} ${
         selected ? 'text-white' : 'glass-flat text-[rgba(240,240,245,0.78)] hover:text-white'
       } ${className}`}
       style={
         selected
           ? {
-              background: `linear-gradient(135deg, color-mix(in srgb, ${accentPrimary} 20%, #1D1D24) 0%, color-mix(in srgb, ${accentText} 10%, #17171C) 100%)`,
+              backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.16))',
               color: accentText,
             }
           : undefined
@@ -56,7 +52,7 @@ export function Chip({
         icon && <span className="shrink-0" style={{ color: accentText }}>{icon}</span>
       )}
       <span className="truncate">{label}</span>
-    </motion.button>
+    </button>
   );
 }
 

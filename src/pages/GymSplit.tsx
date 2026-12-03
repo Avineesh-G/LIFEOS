@@ -250,6 +250,7 @@ export default function GymSplit({ data, updateData }: GymSplitProps) {
           <button
             type="button"
             onClick={() => handleDeleteExercise(ex.id)}
+            aria-label={`Remove ${ex.name}`}
             className="p-1.5 rounded-full text-white/30 hover:text-[#FF453A] transition-colors cursor-pointer"
           >
             <Trash size={16} />

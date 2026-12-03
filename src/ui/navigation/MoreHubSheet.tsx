@@ -63,6 +63,7 @@ export interface MoreHubSheetProps {
   items: HubItem[];
   data?: AppData;
   onSelect: (item: HubItem) => void;
+  instantExit?: boolean;
 }
 
 interface NavSection {
@@ -76,10 +77,12 @@ export function MoreHubSheet({
   items,
   data: _data,
   onSelect,
+  instantExit = false,
 }: MoreHubSheetProps) {
   const [search, setSearch] = useState('');
   const [selectedUpdate, setSelectedUpdate] = useState<AppUpdate | null>(null);
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
+  const [showAllUpdates, setShowAllUpdates] = useState(false);
 
   const userProfile = useUserProfile();
   const userName = userProfile.displayName || 'User Profile';
@@ -92,8 +95,11 @@ export function MoreHubSheet({
     return map;
   }, [items]);
 
-  // App Updates & New Features list from central data source
-  const appUpdates = APP_UPDATES;
+  // Top recent cards initially (full list expanded on demand) so first-open DOM & layout stay light
+  const visibleUpdates = useMemo(
+    () => (showAllUpdates ? APP_UPDATES : APP_UPDATES.slice(0, 4)),
+    [showAllUpdates]
+  );
 
   // Categorized by the work each interface does, with sections & items sorted alphabetically (A–Z)
   const sections: NavSection[] = useMemo(() => {
@@ -133,6 +139,7 @@ export function MoreHubSheet({
       isOpen={isOpen}
       onClose={onClose}
       detent="full"
+      instantExit={instantExit}
       title={
         /* ── Profile Header Bar with Avatar, Status, and Name ── */
         <div className="flex items-center w-full px-2">
@@ -166,7 +173,6 @@ export function MoreHubSheet({
                 const settingsItem = itemMap.get('settings');
                 if (settingsItem) {
                   onSelect(settingsItem);
-                  onClose();
                 }
               }}
               className="flex items-center gap-1.5 cursor-pointer select-none group"
@@ -203,7 +209,6 @@ export function MoreHubSheet({
                 onClick={() => {
                   triggerHaptic('selection');
                   onSelect(item);
-                  onClose();
                 }}
                 className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-white/[0.06] active:bg-white/[0.10] transition-colors cursor-pointer select-none group"
               >
@@ -211,7 +216,7 @@ export function MoreHubSheet({
                   <div
                     className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[18px] shrink-0"
                     style={{
-                      background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #64D2FF) 15%, #1D1D23) 0%, color-mix(in srgb, var(--app-accent, #0A84FF) 6%, #17171B) 100%)',
+                      backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
                       color: 'var(--app-accent-text, #64D2FF)',
                     }}
                   >
@@ -261,7 +266,7 @@ export function MoreHubSheet({
 
               {/* Horizontal Scrolling Cards */}
               <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-0.5 px-0.5">
-                {appUpdates.map((card) => (
+                {visibleUpdates.map((card) => (
                   <div
                     key={card.id}
                     onClick={() => {
@@ -295,6 +300,24 @@ export function MoreHubSheet({
                     </div>
                   </div>
                 ))}
+                {!showAllUpdates && APP_UPDATES.length > 4 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('light');
+                      setShowAllUpdates(true);
+                    }}
+                    className="min-w-[116px] h-[94px] px-3 rounded-2xl glass-tile flex flex-col items-center justify-center gap-1 text-center cursor-pointer select-none shrink-0 active:scale-[0.98] transition-transform"
+                  >
+                    <span
+                      className="text-[11.5px] font-bold"
+                      style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+                    >
+                      +{APP_UPDATES.length - 4} Earlier
+                    </span>
+                    <span className="text-[10px] text-white/50">Show all updates</span>
+                  </button>
+                )}
               </div>
             </div>
 
@@ -320,7 +343,6 @@ export function MoreHubSheet({
                         onClick={() => {
                           triggerHaptic('selection');
                           onSelect(item);
-                          onClose();
                         }}
                         className="flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-white/[0.06] active:bg-white/[0.09] transition-colors cursor-pointer select-none group text-left"
                       >
@@ -328,7 +350,7 @@ export function MoreHubSheet({
                           <div
                             className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[18px] shrink-0"
                             style={{
-                              background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #64D2FF) 15%, #1D1D23) 0%, color-mix(in srgb, var(--app-accent, #0A84FF) 6%, #17171B) 100%)',
+                              backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
                               color: 'var(--app-accent-text, #64D2FF)',
                             }}
                           >

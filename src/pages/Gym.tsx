@@ -199,9 +199,9 @@ export default function Gym({ data, updateData }: GymProps) {
             header="Exercises Routine"
             footer="Tap exercise to view history or long-press for options"
           >
-            {activePlan.exercises.map((ex) => (
+            {activePlan.exercises.map((ex, idx) => (
               <ContextMenu
-                key={ex.id}
+                key={ex.id || `${ex.name}-${idx}`}
                 items={[
                   {
                     key: 'history',

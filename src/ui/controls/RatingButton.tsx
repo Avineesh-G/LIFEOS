@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { triggerHaptic } from '../../utils/haptics';
 
 export type RatingLevel = 'again' | 'hard' | 'good' | 'easy';
@@ -37,27 +36,20 @@ export function RatingButton({
   };
 
   return (
-    <motion.button
+    <button
       type="button"
-      whileTap={disabled ? undefined : { scale: 0.95 }}
-      transition={{ type: 'spring', stiffness: 520, damping: 40 }}
       onClick={handleClick}
       disabled={disabled}
-      className={`glass-flat flex-1 min-w-0 py-2.5 px-2 rounded-2xl flex flex-col items-center justify-center gap-0.5 select-none cursor-pointer transition-colors active:bg-[var(--active-bg)] ${
+      className={`glass-flat flex-1 min-w-0 py-2.5 px-2 rounded-2xl flex flex-col items-center justify-center gap-0.5 select-none cursor-pointer active:scale-95 transition-[transform,colors] duration-100 ${
         disabled ? 'opacity-35 pointer-events-none' : ''
       } ${className}`}
-      style={
-        {
-          color: tint,
-          '--active-bg': `color-mix(in srgb, ${tint} 24%, rgba(255,255,255,0.06))`,
-        } as any
-      }
+      style={{ color: tint }}
     >
       <span className="text-[14px] font-semibold tracking-tight">{label}</span>
       {intervalText && (
         <span className="text-[11px] text-[rgba(235,235,245,0.48)] font-normal">{intervalText}</span>
       )}
-    </motion.button>
+    </button>
   );
 }
 

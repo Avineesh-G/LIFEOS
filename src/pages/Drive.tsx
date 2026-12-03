@@ -542,11 +542,12 @@ export default function Drive({ data, updateData }: DriveProps) {
 
       {/* Upload Error / Notice Banner */}
       {uploadError && (
-        <div className="p-3 rounded-2xl bg-white/[0.06] border border-white/10 mb-4 flex items-center justify-between text-[12px] text-white/80">
+        <div className="p-3 rounded-2xl glass-flat mb-4 flex items-center justify-between text-[12px] text-white/80">
           <span>{uploadError}</span>
           <button
             type="button"
             onClick={() => setUploadError(null)}
+            aria-label="Dismiss notice"
             className="p-1 text-white/50 hover:text-white"
           >
             <X size={14} />
@@ -563,12 +564,13 @@ export default function Drive({ data, updateData }: DriveProps) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search documents or folders..."
-            className="w-full pl-9 pr-3.5 py-2.5 rounded-2xl bg-white/[0.06] border border-white/10 text-[13px] text-white placeholder-white/40 focus:outline-none focus:border-[#0A84FF]"
+            className="w-full pl-9 pr-3.5 py-2.5 rounded-2xl bg-white/[0.06] text-[13px] text-white placeholder-white/40 focus:outline-none focus:bg-white/[0.1] transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
               className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
             >
               <X size={14} />
@@ -581,7 +583,7 @@ export default function Drive({ data, updateData }: DriveProps) {
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as any)}
           aria-label="Sort documents"
-          className="py-2.5 px-3 rounded-2xl bg-white/[0.06] border border-white/10 text-[12px] text-white/80 focus:outline-none"
+          className="py-2.5 px-3 rounded-2xl bg-white/[0.06] text-[12px] text-white/80 focus:outline-none focus:bg-white/[0.1] transition-colors"
         >
           <option value="date" className="bg-[#1C1C1E]">Recent</option>
           <option value="name" className="bg-[#1C1C1E]">Name</option>
@@ -628,7 +630,7 @@ export default function Drive({ data, updateData }: DriveProps) {
                     triggerHaptic('selection');
                     setCurrentFolderId(folder.id);
                   }}
-                  className="p-3.5 rounded-2xl bg-[#1C1C1E] border border-white/10 hover:border-white/20 active:scale-[0.98] transition-[transform,opacity,background-color,color] cursor-pointer flex flex-col justify-between group"
+                  className="p-3.5 rounded-2xl glass-card active:scale-[0.98] transition-[transform,opacity,background-color,color] cursor-pointer flex flex-col justify-between group"
                 >
                   <div className="flex items-center justify-between mb-3">
                     <div
@@ -643,6 +645,7 @@ export default function Drive({ data, updateData }: DriveProps) {
                         type="button"
                         onClick={() => handleDeleteFolder(folder)}
                         title="Delete folder"
+                        aria-label={`Delete folder ${folder.name}`}
                         className="p-1.5 rounded-lg text-white/40 hover:text-red-400 hover:bg-white/10 transition-colors cursor-pointer"
                       >
                         <Trash size={15} />
@@ -674,7 +677,7 @@ export default function Drive({ data, updateData }: DriveProps) {
         </div>
 
         {visibleFiles.length === 0 ? (
-          <div className="py-12 px-4 rounded-3xl bg-[#1C1C1E] border border-white/[0.08] text-center space-y-2">
+          <div className="py-12 px-4 rounded-3xl glass-card text-center space-y-2">
             <div className="w-12 h-12 rounded-2xl bg-white/[0.05] text-white/40 flex items-center justify-center mx-auto">
               <FileText size={24} weight="duotone" />
             </div>

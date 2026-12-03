@@ -295,18 +295,28 @@ function extractJsonObject(raw: string): any {
   }
 }
 
+const inFlightRecommendationRequests = new Map<string, Promise<NutritionAiRecommendationResult>>();
+
+export function canRunAiMealRecommendations(): boolean {
+  const permissions = getSectionPermissions();
+  const hasCredentials = Boolean(getGroqApiKey() || getAiProxyUrl());
+  return Boolean(getLetAiReadData() && permissions.nutrition && permissions.gym && hasCredentials);
+}
+
 export async function generateAiMealRecommendations(
   input: NutritionRecommendationInput,
   options?: { forceRefresh?: boolean }
 ): Promise<NutritionAiRecommendationResult> {
-  const localBaseline = computeDeterministicRecommendations(input);
-  const gym = localBaseline.gymContext;
-
-  const permissions = getSectionPermissions();
-  const hasCredentials = Boolean(getGroqApiKey() || getAiProxyUrl());
-  if (!getLetAiReadData() || !permissions.nutrition || !permissions.gym || !hasCredentials) {
-    return localBaseline;
+  if (!canRunAiMealRecommendations()) {
+    return computeDeterministicRecommendations(input);
   }
+
+  const gym = extractGymWorkoutContext(
+    input.dayName,
+    input.todayDateStr,
+    input.workoutPlans,
+    input.workoutLogs
+  );
 
   const proteinBucket = Math.floor(input.proteinEaten / 35);
   const calBucket = Math.floor(input.caloriesEaten / 400);
@@ -324,35 +334,43 @@ export async function generateAiMealRecommendations(
     } catch {}
   }
 
-  // Build compact prompt from non-canteen core mess meals so AI output is crisp & grounded
-  const coreSlots: MealSlot[] = ['breakfast', 'lunch', 'snacks', 'dinner'];
-  const menuLines: string[] = [];
-  for (const s of coreSlots) {
-    const items = (input.messItemsBySlot[s] || []).slice(0, 14);
-    if (items.length === 0) continue;
-    menuLines.push(
-      `${s.toUpperCase()}: ${items
-        .map((i) => `${i.name} (${i.estCalories}cal/${Math.round(i.estProtein ?? resolveItemProteinLocal(i.name, i.estCalories, input.aiProteinMap))}gP)`)
-        .join(', ')}`
-    );
+  const existingInFlight = inFlightRecommendationRequests.get(cacheKey);
+  if (existingInFlight) {
+    return existingInFlight;
   }
 
-  if (menuLines.length === 0) return localBaseline;
+  const runPromise = (async (): Promise<NutritionAiRecommendationResult> => {
+    const localBaseline = computeDeterministicRecommendations(input);
 
-  const proteinTarget = input.proteinTarget ?? 140;
-  const caloriesRemaining = Math.max(0, input.calorieTarget - input.caloriesEaten);
+    // Build compact prompt from non-canteen core mess meals so AI output is crisp & grounded
+    const coreSlots: MealSlot[] = ['breakfast', 'lunch', 'snacks', 'dinner'];
+    const menuLines: string[] = [];
+    for (const s of coreSlots) {
+      const items = (input.messItemsBySlot[s] || []).slice(0, 14);
+      if (items.length === 0) continue;
+      menuLines.push(
+        `${s.toUpperCase()}: ${items
+          .map((i) => `${i.name} (${i.estCalories}cal/${Math.round(i.estProtein ?? resolveItemProteinLocal(i.name, i.estCalories, input.aiProteinMap))}gP)`)
+          .join(', ')}`
+      );
+    }
 
-  try {
-    const response = await executeAIRequest({
-      messages: [
-        {
-          role: 'system',
-          content:
-            'You are LifeOS Sports Nutrition AI. Analyze the user’s gym workout status and today’s mess menu items, then return ONLY valid JSON selecting exact menu item names to EAT and AVOID/LIMIT.',
-        },
-        {
-          role: 'user',
-          content: `Workout Today: ${gym.summaryLabel} (intensity: ${gym.intensity})
+    if (menuLines.length === 0) return localBaseline;
+
+    const proteinTarget = input.proteinTarget ?? 140;
+    const caloriesRemaining = Math.max(0, input.calorieTarget - input.caloriesEaten);
+
+    try {
+      const response = await executeAIRequest({
+        messages: [
+          {
+            role: 'system',
+            content:
+              'You are LifeOS Sports Nutrition AI. Analyze the user’s gym workout status and today’s mess menu items, then return ONLY valid JSON selecting exact menu item names to EAT and AVOID/LIMIT.',
+          },
+          {
+            role: 'user',
+            content: `Workout Today: ${gym.summaryLabel} (intensity: ${gym.intensity})
 Nutrition Status: ${input.caloriesEaten}/${input.calorieTarget} kcal eaten (${caloriesRemaining} kcal left), Protein: ${input.proteinEaten}/${proteinTarget}g
 
 Today's Mess Menu:
@@ -366,76 +384,84 @@ Return strict JSON:
   "avoid": [{"name": "EXACT_MENU_ITEM_NAME", "reason": "short <=8 word reason"}]
 }
 Pick up to 6 best EAT items and up to 4 AVOID items strictly from the menu list above.`,
-        },
-      ],
-      temperature: 0.2,
-      maxTokens: 650,
-    });
+          },
+        ],
+        temperature: 0.2,
+        maxTokens: 650,
+      });
 
-    const parsed = extractJsonObject(response.text);
-    if (!parsed || typeof parsed !== 'object') return localBaseline;
+      const parsed = extractJsonObject(response.text);
+      if (!parsed || typeof parsed !== 'object') return localBaseline;
 
-    const mergedByName = { ...localBaseline.byItemName };
-    const findKnownItem = (rawName: string): ItemRecommendation | undefined => {
-      const norm = normalizeName(String(rawName || ''));
-      if (!norm) return undefined;
-      if (mergedByName[norm]) return mergedByName[norm];
-      const key = Object.keys(mergedByName).find(
-        (k) => k.includes(norm) || norm.includes(k)
-      );
-      return key ? mergedByName[key] : undefined;
-    };
+      const mergedByName = { ...localBaseline.byItemName };
+      const findKnownItem = (rawName: string): ItemRecommendation | undefined => {
+        const norm = normalizeName(String(rawName || ''));
+        if (!norm) return undefined;
+        if (mergedByName[norm]) return mergedByName[norm];
+        const key = Object.keys(mergedByName).find(
+          (k) => k.includes(norm) || norm.includes(k)
+        );
+        return key ? mergedByName[key] : undefined;
+      };
 
-    const nextTopEat: ItemRecommendation[] = [];
-    if (Array.isArray(parsed.eat)) {
-      for (const entry of parsed.eat) {
-        const match = findKnownItem(entry?.name);
-        if (!match) continue;
-        const updated: ItemRecommendation = {
-          ...match,
-          verdict: 'eat',
-          reason: String(entry?.reason || match.reason || 'High-value workout fuel').slice(0, 90),
-        };
-        mergedByName[normalizeName(match.name)] = updated;
-        nextTopEat.push(updated);
+      const nextTopEat: ItemRecommendation[] = [];
+      if (Array.isArray(parsed.eat)) {
+        for (const entry of parsed.eat) {
+          const match = findKnownItem(entry?.name);
+          if (!match) continue;
+          const updated: ItemRecommendation = {
+            ...match,
+            verdict: 'eat',
+            reason: String(entry?.reason || match.reason || 'High-value workout fuel').slice(0, 90),
+          };
+          mergedByName[normalizeName(match.name)] = updated;
+          nextTopEat.push(updated);
+        }
       }
-    }
 
-    const nextTopAvoid: ItemRecommendation[] = [];
-    if (Array.isArray(parsed.avoid)) {
-      for (const entry of parsed.avoid) {
-        const match = findKnownItem(entry?.name);
-        if (!match) continue;
-        const updated: ItemRecommendation = {
-          ...match,
-          verdict: 'avoid',
-          reason: String(entry?.reason || match.reason || 'Less optimal for today’s goal').slice(0, 90),
-        };
-        mergedByName[normalizeName(match.name)] = updated;
-        nextTopAvoid.push(updated);
+      const nextTopAvoid: ItemRecommendation[] = [];
+      if (Array.isArray(parsed.avoid)) {
+        for (const entry of parsed.avoid) {
+          const match = findKnownItem(entry?.name);
+          if (!match) continue;
+          const updated: ItemRecommendation = {
+            ...match,
+            verdict: 'avoid',
+            reason: String(entry?.reason || match.reason || 'Less optimal for today’s goal').slice(0, 90),
+          };
+          mergedByName[normalizeName(match.name)] = updated;
+          nextTopAvoid.push(updated);
+        }
       }
+
+      const aiResult: NutritionAiRecommendationResult = {
+        headline: String(parsed.headline || localBaseline.headline).slice(0, 64),
+        gymFocusNote: String(parsed.gymFocusNote || localBaseline.gymFocusNote).slice(0, 140),
+        source: 'ai',
+        generatedAt: Date.now(),
+        gymContext: gym,
+        byItemName: mergedByName,
+        topEat: nextTopEat.length > 0 ? nextTopEat.slice(0, 6) : localBaseline.topEat,
+        topAvoid: nextTopAvoid.length > 0 ? nextTopAvoid.slice(0, 4) : localBaseline.topAvoid,
+      };
+
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(aiResult));
+        } catch {}
+      }
+
+      return aiResult;
+    } catch {
+      return localBaseline;
     }
+  })();
 
-    const aiResult: NutritionAiRecommendationResult = {
-      headline: String(parsed.headline || localBaseline.headline).slice(0, 64),
-      gymFocusNote: String(parsed.gymFocusNote || localBaseline.gymFocusNote).slice(0, 140),
-      source: 'ai',
-      generatedAt: Date.now(),
-      gymContext: gym,
-      byItemName: mergedByName,
-      topEat: nextTopEat.length > 0 ? nextTopEat.slice(0, 6) : localBaseline.topEat,
-      topAvoid: nextTopAvoid.length > 0 ? nextTopAvoid.slice(0, 4) : localBaseline.topAvoid,
-    };
-
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem(cacheKey, JSON.stringify(aiResult));
-      } catch {}
-    }
-
-    return aiResult;
-  } catch {
-    return localBaseline;
+  inFlightRecommendationRequests.set(cacheKey, runPromise);
+  try {
+    return await runPromise;
+  } finally {
+    inFlightRecommendationRequests.delete(cacheKey);
   }
 }
 

@@ -12,6 +12,7 @@ import {
 } from '../../../ui';
 import {
   analyzeFoodWithAi,
+  hasNutritionAiCredentials,
   matchLocalFoodDatabase,
   extractPortionFromText,
   parseMultiFoodItems,
@@ -42,7 +43,7 @@ export interface AddCustomFoodSheetProps {
   onLogItems: (slot: MealSlot, items: MealItemLog[]) => Promise<void>;
 }
 
-export default function AddCustomFoodSheet({
+export default React.memo(function AddCustomFoodSheet({
   isOpen,
   onClose,
   slot,
@@ -94,6 +95,13 @@ export default function AddCustomFoodSheet({
         setCustomProtein(instantMatch.macros.protein.toString());
       }
       setAiEstimate(instantMatch);
+    }
+
+    const hasMultiDelimiter = /,|\+|\&|\band\b/i.test(trimmed);
+    if (instantMatch && !hasMultiDelimiter && !hasNutritionAiCredentials()) {
+      setMultiItemEstimate(null);
+      setIsAiAnalyzing(false);
+      return;
     }
 
     let isCancelled = false;
@@ -468,5 +476,5 @@ export default function AddCustomFoodSheet({
       </div>
     </Sheet>
   );
-}
+});
 

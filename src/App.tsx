@@ -150,16 +150,6 @@ const MainContent = React.memo(function MainContent({
     }] : []),
     ...(import.meta.env.DEV && DevShapeBoard ? [
       {
-        path: '/dev/shapes',
-        element: (
-          <RouteErrorBoundary routeName="Shape Board">
-            <Suspense fallback={<div className="p-8 text-center text-secondary">Loading Shape Board...</div>}>
-              <DevShapeBoard />
-            </Suspense>
-          </RouteErrorBoundary>
-        )
-      },
-      {
         path: '/dev-shapes',
         element: (
           <RouteErrorBoundary routeName="Shape Board">

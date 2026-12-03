@@ -122,7 +122,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
   };
 
   return (
-    <motion.div variants={container} initial="hidden" animate="show" className="space-y-6 sm:space-y-7 max-w-xl mx-auto">
+    <motion.div variants={container} initial="hidden" animate="show" className="space-y-6 sm:space-y-7 max-w-xl mx-auto overflow-x-hidden">
 
       {/* Header & Progress Bar */}
       <motion.div
@@ -131,6 +131,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
       >
         <button
           onClick={handleBack}
+          aria-label="Back"
           className="w-10 h-10 rounded-full bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark flex items-center justify-center hover:opacity-80 active:scale-95 transition-[transform,opacity,background-color,color] shadow-sm"
         >
           <ArrowLeft size={18} />
@@ -165,7 +166,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
               </h1>
               <p className="text-xs text-muted-light dark:text-muted-dark mt-2 font-medium">Your goal is our roadmap — let's make it happen!</p>
             </div>
-            <div className="grid grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 min-[300px]:grid-cols-2 gap-3.5">
               {FITNESS_GOALS.map((g) => {
                 const sel = goal === g.id;
                 return (
@@ -418,7 +419,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
               </h1>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 min-[300px]:grid-cols-2 gap-3">
               {INJURY_OPTIONS.map((inj) => {
                 const sel = selectedInjury === inj.id;
                 return (

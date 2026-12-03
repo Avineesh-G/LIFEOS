@@ -160,8 +160,15 @@ interface IndexedFoodDbItem {
   isStrictlyVeg: boolean;
 }
 
+const EXACT_KEYWORD_MAP = new Map<string, FoodDbItem>();
+
 const INDEXED_FOOD_DATABASE: IndexedFoodDbItem[] = FOOD_DATABASE.map((item) => {
   const fullText = (item.canonical + ' ' + item.keywords.join(' ')).toLowerCase();
+  for (const kw of item.keywords) {
+    if (!EXACT_KEYWORD_MAP.has(kw)) {
+      EXACT_KEYWORD_MAP.set(kw, item);
+    }
+  }
   return {
     item,
     isNonVeg: NON_VEG_RE.test(fullText),
@@ -177,6 +184,11 @@ interface CachedMacroEntry {
 }
 
 let inMemoryMacroStore: Record<string, CachedMacroEntry> | null = null;
+let cachedInitialProteinMap: Record<string, number> | null = null;
+
+export function hasNutritionAiCredentials(): boolean {
+  return Boolean(getGroqApiKey() || GEMINI_API_KEY);
+}
 
 function normalizeFoodKey(name: string): string {
   return name.toLowerCase().replace(/\s+/g, ' ').trim();
@@ -196,6 +208,7 @@ function readMacroStore(): Record<string, CachedMacroEntry> {
 function writeMacroEntries(entries: Record<string, CachedMacroEntry>) {
   const store = readMacroStore();
   Object.assign(store, entries);
+  cachedInitialProteinMap = null;
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(MACRO_CACHE_STORAGE_KEY, JSON.stringify(store));
@@ -206,6 +219,7 @@ function writeMacroEntries(entries: Record<string, CachedMacroEntry>) {
 }
 
 export function getInitialAiProteinMap(): Record<string, number> {
+  if (cachedInitialProteinMap) return cachedInitialProteinMap;
   const store = readMacroStore();
   const map: Record<string, number> = {};
   for (const [k, entry] of Object.entries(store)) {
@@ -213,7 +227,20 @@ export function getInitialAiProteinMap(): Record<string, number> {
       map[k] = entry.protein;
     }
   }
+  cachedInitialProteinMap = map;
   return map;
+}
+
+export function hasPendingBatchProteinItems(items: { name: string }[]): boolean {
+  if (!hasNutritionAiCredentials() || items.length === 0) return false;
+  const store = readMacroStore();
+  for (const item of items) {
+    const key = normalizeFoodKey(item.name);
+    if (key && store[key]?.source !== 'ai') {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function resolveItemProteinLocal(foodName: string, estCalories?: number, aiMap?: Record<string, number>): number {
@@ -308,40 +335,36 @@ export function matchLocalFoodDatabase(inputFood: string, explicitPortion = 1): 
   const targetPortion = extractedPortion !== null ? extractedPortion : explicitPortion;
   const searchStr = cleanName.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').trim();
 
-  // Try exact and token keyword matching using pre-indexed diet flags
-  let bestMatch: FoodDbItem | null = null;
-  let highestScore = 0;
+  // O(1) exact keyword lookup before falling back to substring scoring
+  let bestMatch: FoodDbItem | null = EXACT_KEYWORD_MAP.get(searchStr) || null;
+  let highestScore = bestMatch ? 100 : 0;
 
-  const isVegQuery = VEG_QUERY_RE.test(searchStr);
-  const isNonVegQuery = NON_VEG_RE.test(searchStr);
+  if (!bestMatch) {
+    const isVegQuery = VEG_QUERY_RE.test(searchStr);
+    const isNonVegQuery = NON_VEG_RE.test(searchStr);
 
-  for (const entry of INDEXED_FOOD_DATABASE) {
-    // Prevent cross-dietary false positives (e.g., paneer matching chicken biryani)
-    if (isVegQuery && entry.isNonVeg) continue;
-    if (isNonVegQuery && entry.isStrictlyVeg) continue;
+    for (const entry of INDEXED_FOOD_DATABASE) {
+      // Prevent cross-dietary false positives (e.g., paneer matching chicken biryani)
+      if (isVegQuery && entry.isNonVeg) continue;
+      if (isNonVegQuery && entry.isStrictlyVeg) continue;
 
-    const item = entry.item;
-    for (const kw of item.keywords) {
-      if (searchStr === kw) {
-        bestMatch = item;
-        highestScore = 100;
-        break;
-      }
-      if (searchStr.startsWith(kw) || searchStr.endsWith(kw)) {
-        const score = 80 + kw.length;
-        if (score > highestScore) {
-          highestScore = score;
-          bestMatch = item;
-        }
-      } else if (searchStr.includes(kw)) {
-        const score = 60 + kw.length;
-        if (score > highestScore) {
-          highestScore = score;
-          bestMatch = item;
+      const item = entry.item;
+      for (const kw of item.keywords) {
+        if (searchStr.startsWith(kw) || searchStr.endsWith(kw)) {
+          const score = 80 + kw.length;
+          if (score > highestScore) {
+            highestScore = score;
+            bestMatch = item;
+          }
+        } else if (searchStr.includes(kw)) {
+          const score = 60 + kw.length;
+          if (score > highestScore) {
+            highestScore = score;
+            bestMatch = item;
+          }
         }
       }
     }
-    if (highestScore === 100) break;
   }
 
   if (bestMatch) {
@@ -509,6 +532,11 @@ Note: "protein", "carbs", and "fats" MUST be grams for 1 single serving (per ser
 export async function estimateFoodBatchWithAi(
   items: { name: string; estCalories?: number }[]
 ): Promise<Record<string, number>> {
+  const activeKey = getGroqApiKey() || GEMINI_API_KEY;
+  if (!activeKey || items.length === 0) {
+    return getInitialAiProteinMap();
+  }
+
   const store = readMacroStore();
   const missing: { name: string; estCalories?: number }[] = [];
   const seenMissing = new Set<string>();
@@ -523,7 +551,6 @@ export async function estimateFoodBatchWithAi(
     }
   }
 
-  const activeKey = getGroqApiKey() || GEMINI_API_KEY;
   if (missing.length > 0 && activeKey) {
     try {
       const listLines = missing

@@ -19,9 +19,9 @@ export default defineConfig({
       'lucide-react',
       'date-fns',
       '@material/material-color-utilities',
-      '@rive-app/react-canvas-lite',
       '@capacitor/camera',
       'recharts',
+      '@phosphor-icons/react',
     ],
   },
   build: {

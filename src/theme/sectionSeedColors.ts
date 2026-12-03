@@ -22,7 +22,6 @@ export type AppSection =
   | 'history'
   | 'outing'
   | 'shopping'
-  | 'vault'
   | 'notes'
   | 'focus'
   | 'journal'
@@ -53,7 +52,6 @@ export function getSectionFromPathname(pathname: string): AppSection {
   if (p.startsWith('/history')) return 'history';
   if (p.startsWith('/outings')) return 'outing';
   if (p.startsWith('/shopping')) return 'shopping';
-  if (p.startsWith('/vault')) return 'vault';
   if (p.startsWith('/notes')) return 'notes';
   if (p.startsWith('/flow') || p.startsWith('/recall') || p.startsWith('/transcribe')) return 'study';
   if (p.startsWith('/morning')) return 'home';
@@ -121,7 +119,6 @@ export const SECTION_BLOB_POSITIONS: Record<AppSection, BlobPosition> = {
   history: 'bottom-right',
   outing: 'top-right',
   shopping: 'top-left',
-  vault: 'top-center',
   notes: 'top-right',
   focus: 'top-center',
   journal: 'top-left',
@@ -177,7 +174,6 @@ export const SECTION_ACCENTS: Record<AppSection, SectionAccentDef> = {
   history: { primary: '#64D2FF', secondary: '#5E5CE6', tertiary: '#8CDFFF' },
   outing: { primary: '#40C8E0', secondary: '#63E6E2', tertiary: '#7CE3F2' },
   shopping: { primary: '#FF375F', secondary: '#FF6482', tertiary: '#FF8DA1' },
-  vault: { primary: '#8E7CFF', secondary: '#BF5AF2', tertiary: '#B5A8FF' },
   notes: { primary: '#FFD60A', secondary: '#FFB340', tertiary: '#FFE566' },
   focus: { primary: '#64D2FF', secondary: '#0A84FF', tertiary: '#8CE2FF' },
   journal: { primary: '#FFD60A', secondary: '#FF9F0A', tertiary: '#FFE26A' },

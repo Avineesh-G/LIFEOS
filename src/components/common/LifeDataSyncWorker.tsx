@@ -27,9 +27,7 @@ export function LifeDataSyncWorker({
   const latestDataRef = useRef(safeData);
   latestDataRef.current = safeData;
 
-  // Bind stable mutation actions onto the store before pushing snapshot
-  store.setActions({ updateData, refresh, resetAllData });
-
+  // Bind stable mutation actions onto the store after mount/update
   useEffect(() => {
     store.setActions({ updateData, refresh, resetAllData });
   }, [store, updateData, refresh, resetAllData]);

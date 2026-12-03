@@ -40,24 +40,25 @@ export function Stepper({
     }
   };
 
-  const btnSize = size === 'lg' ? 'w-11 h-11 text-lg' : size === 'sm' ? 'w-8 h-8 text-sm' : 'w-9 h-9 text-base';
-  const valSize = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-sm' : 'text-xl';
+  const btnSize = size === 'lg' ? 'w-9 h-9 min-[360px]:w-11 min-[360px]:h-11 text-base min-[360px]:text-lg' : size === 'sm' ? 'w-8 h-8 text-sm' : 'w-9 h-9 text-base';
+  const valSize = size === 'lg' ? 'text-xl min-[360px]:text-2xl' : size === 'sm' ? 'text-sm' : 'text-xl';
 
   return (
-    <div className={`inline-flex items-center gap-3 select-none ${className}`}>
+    <div className={`inline-flex items-center gap-1.5 min-[360px]:gap-3 select-none max-w-full ${className}`}>
       <GlassSurface
         as="button"
         interactive={value > min}
         onClick={handleDecrement}
         disabled={value <= min}
-        className={`${btnSize} rounded-full flex items-center justify-center text-white ${
+        aria-label="Decrease"
+        className={`${btnSize} rounded-full flex items-center justify-center text-white shrink-0 ${
           value <= min ? 'opacity-30 pointer-events-none' : ''
         }`}
       >
         <Minus weight="bold" />
       </GlassSurface>
 
-      <div className="flex items-baseline gap-1 text-center min-w-[3rem]">
+      <div className="flex items-baseline justify-center gap-1 text-center min-w-[2.25rem] min-[360px]:min-w-[3rem]">
         <span className={`font-bold tabular-nums text-white ${valSize}`} style={{ color: tint }}>
           {value}
         </span>
@@ -69,7 +70,8 @@ export function Stepper({
         interactive={value < max}
         onClick={handleIncrement}
         disabled={value >= max}
-        className={`${btnSize} rounded-full flex items-center justify-center text-white ${
+        aria-label="Increase"
+        className={`${btnSize} rounded-full flex items-center justify-center text-white shrink-0 ${
           value >= max ? 'opacity-30 pointer-events-none' : ''
         }`}
       >

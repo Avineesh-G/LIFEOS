@@ -1,4 +1,5 @@
 import type { NavigateFunction } from 'react-router-dom';
+import { loadMonthlyMessMenu } from './messMenuCache';
 
 const prefetchedRoutes = new Set<string>();
 
@@ -6,6 +7,10 @@ const prefetchedRoutes = new Set<string>();
  * Dynamically preloads route chunks on pointerDown or idle time
  * so React.lazy routes commit synchronously with zero loading flash.
  */
+export function prefetchMoreHub(): void {
+  // MoreHubSheet is statically bundled inside Layout for instant synchronous first open
+}
+
 export function prefetchRoute(routePath: string): void {
   if (!routePath) return;
   const clean = routePath.split('?')[0].toLowerCase();
@@ -47,7 +52,7 @@ export function prefetchRoute(routePath: string): void {
       // Statically bundled primary dock tabs
       break;
     case '/nutrition':
-      import('../data/messMenu').catch(() => {});
+      loadMonthlyMessMenu().catch(() => {});
       break;
     case '/spending':
       import('../pages/Spending').catch(() => {});
@@ -137,48 +142,81 @@ export function scheduleIdleRoutePrefetch(): () => void {
     '/ai',
     '/notes',
     '/timetable',
-    '/focus',
-    '/journal',
-    '/circle',
-    '/projects',
-    '/trips',
-    '/decisions',
-    '/drive',
     '/laundry',
-    '/history',
-    '/shopping',
     '/outings',
     '/gym/workout',
     '/gym/split',
   ];
   let cancelled = false;
   let timerId: ReturnType<typeof setTimeout> | null = null;
+  let warmupTimerId: ReturnType<typeof setTimeout> | null = null;
+  let idleId: number | null = null;
   let idx = 0;
+  let lastActivityAt = 0;
+
+  const markActivity = () => {
+    lastActivityAt = Date.now();
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('scroll', markActivity, { passive: true, capture: true });
+    window.addEventListener('pointerdown', markActivity, { passive: true, capture: true });
+    window.addEventListener('touchmove', markActivity, { passive: true, capture: true });
+  }
+
+  const cleanupListeners = () => {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('scroll', markActivity, true);
+      window.removeEventListener('pointerdown', markActivity, true);
+      window.removeEventListener('touchmove', markActivity, true);
+    }
+  };
+
+  // Pre-warm primary TabBar Nutrition menu & MoreHub chunk cleanly during initial post-FCP idle
+  warmupTimerId = setTimeout(() => {
+    if (!cancelled) {
+      prefetchRoute('/nutrition');
+      prefetchMoreHub();
+    }
+  }, 450);
 
   const scheduleNext = () => {
-    if (cancelled || idx >= routes.length) return;
+    if (cancelled || idx >= routes.length) {
+      cleanupListeners();
+      return;
+    }
     const runStep = () => {
+      idleId = null;
       if (cancelled) return;
-      const end = Math.min(idx + 5, routes.length);
-      for (; idx < end; idx++) {
-        prefetchRoute(routes[idx]);
+      const idleSinceActivity = Date.now() - lastActivityAt;
+      if (lastActivityAt > 0 && idleSinceActivity < 1800) {
+        timerId = setTimeout(scheduleNext, 1800 - idleSinceActivity + 120);
+        return;
       }
+      prefetchRoute(routes[idx++]);
       if (idx < routes.length) {
-        timerId = setTimeout(scheduleNext, 55);
+        timerId = setTimeout(scheduleNext, 650);
+      } else {
+        cleanupListeners();
       }
     };
 
     if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-      (window as any).requestIdleCallback(runStep, { timeout: 300 });
+      idleId = (window as any).requestIdleCallback(runStep, { timeout: 2000 });
     } else {
-      timerId = setTimeout(runStep, 45);
+      timerId = setTimeout(runStep, 300);
     }
   };
 
-  timerId = setTimeout(scheduleNext, 120);
+  // Defer background secondary chunk pre-warming until initial startup & FCP/TTI settle cleanly
+  timerId = setTimeout(scheduleNext, 1600);
   return () => {
     cancelled = true;
+    cleanupListeners();
+    if (warmupTimerId !== null) clearTimeout(warmupTimerId);
     if (timerId !== null) clearTimeout(timerId);
+    if (idleId !== null && typeof window !== 'undefined' && 'cancelIdleCallback' in window) {
+      try { (window as any).cancelIdleCallback(idleId); } catch {}
+    }
   };
 }
 

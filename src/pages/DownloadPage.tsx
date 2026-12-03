@@ -408,13 +408,13 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
   // Dynamic Version Manifest Hydration
   const [manifest, setManifest] = useState({
-    versionName: '3.3.3',
-    versionCode: 70,
-    releaseDate: '2026-11-02',
-    apkSize: '8.93 MB',
-    apkSizeBytes: 9365562,
-    sha256: 'e506c299f6a3978179f7fa9fe3486ceb7455f4ff515fb5ae0a0f0eb28e36840b',
-    releaseNotes: '• November 2026 Mess Menu: Complete 30-day schedule with full Veg, Non-Veg, and Special Mess options\n• Nutrition Diary: Interactive 1-tap food logging with portion adjustment and accurate calorie tracking\n• Native Stability: Jitter-free navigation and 120 FPS fluid motion across all device views',
+    versionName: '4.6.2',
+    versionCode: 101,
+    releaseDate: '2026-12-03',
+    apkSize: '8.50 MB',
+    apkSizeBytes: 8917222,
+    sha256: 'b990a4930b0cc9ea9de7dbacfe0e084441b86e84590c96a464b6041c94a9b5c6',
+    releaseNotes: '• Kotlin Hybrid Engine: Background Coroutines SQLite WAL, EXIF JPEG compression, and SHA-256 compute with 100% preserved React UI\n• 0.0% Jank Core Navigation: Eliminated Nutrition scroll stagger, blocking sheet exit backdrops, and More Hub cold stalls\n• Faster Sync & Recovery: Android background persistence without main-thread JSON serialization stalls',
     apkUrl: 'https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk',
   });
 
@@ -575,7 +575,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
   return (
     <div 
-      className={`min-h-screen font-sans selection:bg-rose-500/30 transition-colors duration-300 ${
+      className={`min-h-screen w-full max-w-full overflow-x-hidden font-sans selection:bg-rose-500/30 transition-colors duration-300 ${
         isDarkLocal ? 'bg-[#000000] text-[#F3F4F8]' : 'bg-[#F8F9FA] text-[#131418]'
       }`}
       style={{
@@ -603,17 +603,17 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
       {/* ── Top Navigation Bar: Solid Translucent OLED Header (zero GPU blur) ── */}
       <header
-        className="sticky top-0 z-50 border-b border-white/[0.08] dark:border-white/[0.08] bg-white/95 dark:bg-[#000000]/94 px-4 sm:px-8 pb-3.5 transition-colors"
+        className="sticky top-0 z-50 border-b border-white/[0.08] dark:border-white/[0.08] bg-white/95 dark:bg-[#000000]/94 px-3 sm:px-8 pb-3.5 transition-colors"
         style={{
           paddingTop: 'calc(max(var(--sat, 0px), env(safe-area-inset-top, 0px), 24px) + 8px)',
         }}
       >
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
           
           {/* Brand & Version Badge */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <div 
-              className="w-10 h-10 rounded-2xl p-0.5 shadow-lg flex items-center justify-center transition-colors"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl p-0.5 shadow-lg flex items-center justify-center transition-colors shrink-0"
               style={{
                 background: `linear-gradient(135deg, ${selectedAccent.primary}, ${selectedAccent.secondary})`,
                 boxShadow: `0 8px 24px -4px ${selectedAccent.primary}40`,
@@ -623,11 +623,11 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
                 <img src="/icon.svg" width="22" height="22" alt="LifeOS Logo" />
               </div>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-extrabold text-base tracking-tight font-heading">LifeOS</span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <span className="font-extrabold text-sm sm:text-base tracking-tight font-heading truncate">LifeOS</span>
                 <span 
-                  className="text-[10px] font-black px-2 py-0.5 rounded-full border uppercase tracking-wider"
+                  className="hidden min-[340px]:inline-block text-[10px] font-black px-2 py-0.5 rounded-full border uppercase tracking-wider shrink-0"
                   style={{
                     backgroundColor: `${selectedAccent.primary}20`,
                     borderColor: `${selectedAccent.primary}40`,
@@ -637,9 +637,9 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
                   v{manifest.versionName} (Build {manifest.versionCode})
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">
-                <Bot size={12} style={{ color: selectedAccent.secondary }} />
-                <span>Material 3 Expressive • Luna AI Core</span>
+              <div className="hidden min-[380px]:flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400 font-medium truncate">
+                <Bot size={12} className="shrink-0" style={{ color: selectedAccent.secondary }} />
+                <span className="truncate">Material 3 Expressive • Luna AI Core</span>
               </div>
             </div>
           </div>
@@ -661,11 +661,11 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
           </div>
 
           {/* Quick Actions Dock */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <button
               onClick={toggleTheme}
               aria-label="Toggle theme"
-              className="w-10 h-10 rounded-full flex items-center justify-center border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:scale-105 transition-[transform,opacity,background-color,color]"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:scale-105 transition-[transform,opacity,background-color,color] shrink-0"
             >
               {isDarkLocal ? <Sun size={17} /> : <Moon size={17} />}
             </button>
@@ -681,13 +681,13 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
             <a
               href={manifest.apkUrl}
               download="LifeOS.apk"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-white font-extrabold text-xs sm:text-sm shadow-lg hover:scale-105 active:scale-95 transition-[transform,opacity,background-color,color]"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-full text-white font-extrabold text-xs sm:text-sm whitespace-nowrap shrink-0 shadow-lg hover:scale-105 active:scale-95 transition-[transform,opacity,background-color,color]"
               style={{
                 backgroundColor: selectedAccent.primary,
                 boxShadow: `0 8px 24px -4px ${selectedAccent.primary}60`,
               }}
             >
-              <Download size={15} />
+              <Download size={15} className="shrink-0" />
               <span>Download APK</span>
             </a>
           </div>
@@ -1026,8 +1026,8 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
           </div>
 
           {/* Right Column: Interactive Phone Mockup Frame */}
-          <div className="lg:col-span-5 flex justify-center">
-            <div className="w-[310px] sm:w-[330px] rounded-[48px] p-3.5 bg-zinc-950 border-[6px] border-zinc-800 shadow-2xl relative overflow-hidden text-left">
+          <div className="lg:col-span-5 flex justify-center min-w-0">
+            <div className="w-full max-w-[310px] sm:w-[330px] rounded-[48px] p-3.5 bg-zinc-950 border-[6px] border-zinc-800 shadow-2xl relative overflow-hidden text-left">
               
               {/* Phone Speaker & Dynamic Island Camera */}
               <div className="w-24 h-4 bg-zinc-900 rounded-full mx-auto mb-2 flex items-center justify-center">

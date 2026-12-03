@@ -41,10 +41,13 @@ export default function DriveNewFolderModal({
       {isOpen && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/90">
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Create New Folder"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="w-full max-w-sm rounded-[28px] bg-[#1C1C1E] p-5 sm:p-6 text-white space-y-4 shadow-2xl relative"
+            className="w-full max-w-sm rounded-[28px] bg-[#1C1C1E] p-5 sm:p-6 text-white space-y-4 shadow-2xl relative max-h-[90dvh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -59,6 +62,7 @@ export default function DriveNewFolderModal({
               <button
                 type="button"
                 onClick={onClose}
+                aria-label="Close"
                 className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-white/60 hover:text-white cursor-pointer"
               >
                 <X size={14} />
@@ -84,6 +88,7 @@ export default function DriveNewFolderModal({
                   <button
                     key={c}
                     type="button"
+                    aria-label={`Select folder color ${c}`}
                     onClick={() => {
                       triggerHaptic('light');
                       setNewFolderColor(c);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, startTransition } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -15,7 +15,6 @@ import {
   ShoppingCart,
   Receipt,
   ClockCounterClockwise,
-  ShieldCheck,
   Gear,
   HardDrive,
   HourglassMedium,
@@ -30,20 +29,17 @@ import {
 import { TabBar, TabItem } from '../ui/navigation/TabBar';
 import { CapsuleHeader } from '../ui/navigation/CapsuleHeader';
 import { useUserProfile } from '../utils/userProfileCache';
-import type { HubItem } from '../ui/navigation/MoreHubSheet';
-import type { ActionSheetOption } from '../ui/feedback/ActionSheet';
+import MoreHubSheet, { type HubItem } from '../ui/navigation/MoreHubSheet';
 import { AmbientLight } from '../ui/feedback/AmbientLight';
 import { auth } from '../firebase';
 import { triggerHaptic } from '../utils/haptics';
 import { handleAppBack } from '../utils/backNavigation';
 import { prefetchRoute } from '../utils/routePrefetch';
-import { checkNotificationPermission } from '../utils/notifications';
+// Navigation & Layout notifications helper removed from mount (owned by App.tsx / LifeDataSyncWorker)
 import { useEdgeSwipeBack } from '../hooks/useEdgeSwipeBack';
 import type { AppData, AppSettings } from '../types';
 import { useLifeDataActions } from '../hooks/useLifeDataStore';
 import LayoutPopupBridge from './common/LayoutPopupBridge';
-
-import { ActionSheet } from '../ui/feedback/ActionSheet';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -117,7 +113,6 @@ function getInterfaceHeaderMeta(pathname: string): { title: string; icon: React.
   if (pathname.startsWith('/trips')) return { title: 'Trips & Packing', icon: <SuitcaseRolling size={13} weight="fill" /> };
   if (pathname.startsWith('/decisions')) return { title: 'Decisions', icon: <Scales size={13} weight="fill" /> };
   if (pathname.startsWith('/drive')) return { title: 'Drive & Docs', icon: <HardDrive size={13} weight="fill" /> };
-  if (pathname.startsWith('/vault')) return { title: 'Encrypted Vault', icon: <ShieldCheck size={13} weight="fill" /> };
   return { title: 'Home', icon: <House size={13} weight="fill" /> };
 }
 
@@ -130,14 +125,14 @@ export default function Layout({
   const refresh = refreshProp || storeActions.refresh;
 
   const [moreOpen, setMoreOpen] = useState(false);
-  const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [aiSheetOpen, setAiSheetOpen] = useState(false);
   const [calendarPopupOpen, setCalendarPopupOpen] = useState(false);
   const [isReloading, setIsReloading] = useState(false);
   const [isSubInterfaceOpen, setIsSubInterfaceOpen] = useState(false);
+  const [moreInstantExit, setMoreInstantExit] = useState(false);
 
   // Path Memory Edge-Swipe back gesture
-  useEdgeSwipeBack(!moreOpen && !quickAddOpen && !aiSheetOpen && !isSubInterfaceOpen);
+  useEdgeSwipeBack(!moreOpen && !aiSheetOpen && !isSubInterfaceOpen);
 
   // Sub-interface visibility tracking (hides bottom navigation bar during full-screen sheets / modals)
   useEffect(() => {
@@ -160,15 +155,15 @@ export default function Layout({
   }, []);
 
   useEffect(() => {
-    const handleOpenAi = () => setAiSheetOpen(true);
+    const handleOpenAi = () => {
+      setHasOpenedAi(true);
+      setAiSheetOpen(true);
+    };
     window.addEventListener('lifeos-open-ai', handleOpenAi);
     return () => window.removeEventListener('lifeos-open-ai', handleOpenAi);
   }, []);
 
-  // Notification permission check on mount (syncAllNotifications is owned centrally by App.tsx)
-  useEffect(() => {
-    checkNotificationPermission().catch(() => { });
-  }, []);
+  // Initial notification permission sync is owned centrally by App.tsx / LifeDataSyncWorker
 
   // Reload & Refresh handler: syncs cloud data and cleanly refreshes the application
   const handleReload = async () => {
@@ -274,49 +269,40 @@ export default function Layout({
     }
   }, [pathname, navigate]);
 
-  const quickAddOptions: ActionSheetOption[] = useMemo(() => [
-    {
-      key: 'task',
-      label: 'New To-Do Task',
-      icon: <CheckSquare size={20} weight="duotone" />,
-      onClick: () => startTransition(() => { navigate('/tasks'); }),
-    },
-    {
-      key: 'workout',
-      label: 'Start Workout',
-      icon: <Barbell size={20} weight="duotone" />,
-      onClick: () => startTransition(() => { navigate('/gym/workout'); }),
-    },
-    {
-      key: 'nutrition',
-      label: 'Log Meal & Calories',
-      icon: <ForkKnife size={20} weight="duotone" />,
-      onClick: () => startTransition(() => { navigate('/nutrition'); }),
-    },
-    {
-      key: 'spending',
-      label: 'Log Expense',
-      icon: <Wallet size={20} weight="duotone" />,
-      onClick: () => startTransition(() => { navigate('/spending'); }),
-    },
-    {
-      key: 'notes',
-      label: 'Capture Note / Idea',
-      icon: <NotePencil size={20} weight="duotone" />,
-      onClick: () => startTransition(() => { navigate('/notes'); }),
-    },
-  ], [navigate]);
-
-  // Mount-on-first-open trackers so closed heavy sheets cost zero startup & navigation work
+  // Mount-on-first-open trackers updated inline in handlers to avoid double-render passes
   const [hasOpenedMore, setHasOpenedMore] = useState(false);
-  const [hasOpenedQuickAdd, setHasOpenedQuickAdd] = useState(false);
   const [hasOpenedCalendar, setHasOpenedCalendar] = useState(false);
   const [hasOpenedAi, setHasOpenedAi] = useState(false);
 
-  useEffect(() => { if (moreOpen) setHasOpenedMore(true); }, [moreOpen]);
-  useEffect(() => { if (quickAddOpen) setHasOpenedQuickAdd(true); }, [quickAddOpen]);
-  useEffect(() => { if (calendarPopupOpen) setHasOpenedCalendar(true); }, [calendarPopupOpen]);
-  useEffect(() => { if (aiSheetOpen) setHasOpenedAi(true); }, [aiSheetOpen]);
+  const handleOpenMore = useCallback(() => {
+    triggerHaptic('light');
+    setMoreInstantExit(false);
+    setHasOpenedMore(true);
+    setMoreOpen(true);
+  }, []);
+
+  const handleCloseMore = useCallback(() => {
+    setMoreOpen(false);
+  }, []);
+
+  const handleSelectHubItem = useCallback((item: HubItem) => {
+    const match = ALL_HUB_ITEMS.find((i) => i.id === item.id);
+    setMoreInstantExit(true);
+    setMoreOpen(false);
+    if (match) {
+      prefetchRoute(match.route);
+      navigate(match.route);
+    }
+  }, [navigate]);
+
+  const handleOpenCalendar = useCallback(() => {
+    triggerHaptic('light');
+    setHasOpenedCalendar(true);
+    setCalendarPopupOpen(true);
+  }, []);
+
+  const handleCloseCalendar = useCallback(() => setCalendarPopupOpen(false), []);
+  const handleCloseAi = useCallback(() => setAiSheetOpen(false), []);
 
   // Hide nav on sub-routes that manage their own full-screen flow
   const isSubRoute = useMemo(() => {
@@ -350,10 +336,7 @@ export default function Layout({
             isHomeRoute ? (
               <button
                 type="button"
-                onClick={() => {
-                  triggerHaptic('light');
-                  setMoreOpen(true);
-                }}
+                onClick={handleOpenMore}
                 className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center glass-tile text-white text-xs font-bold cursor-pointer select-none shadow-sm active:scale-90 transition-transform shrink-0 touch-manipulation"
                 title="Open App Directory & More Interfaces"
                 aria-label="Open App Directory & More Interfaces"
@@ -393,10 +376,7 @@ export default function Layout({
               <>
                 <button
                   type="button"
-                  onClick={() => {
-                    triggerHaptic('light');
-                    setCalendarPopupOpen(true);
-                  }}
+                  onClick={handleOpenCalendar}
                   className="w-9 h-9 rounded-full glass-tile flex items-center justify-center active:scale-90 transition-transform cursor-pointer touch-manipulation shrink-0"
                   style={{ color: 'var(--app-accent-text, #64D2FF)' }}
                   title="Calendar & Timeline"
@@ -477,14 +457,14 @@ export default function Layout({
         </div>
       </main>
 
-      {/* ── Floating Liquid Glass Navigation Bar (4 Fixed Icon Slots + Luna AI) ── */}
+      {/* ── Floating Liquid Glass Navigation Bar (unmounts while Sheet / Modal sub-interfaces are open) ── */}
       {!isSubRoute && !isSubInterfaceOpen && (
         <>
           {/* Natural edge fade gradient behind navigation bar */}
           <div className="scroll-edge-bottom" />
 
           <div
-            className="fixed bottom-[max(env(safe-area-inset-bottom,0px),12px)] inset-x-0 z-40 px-4 flex items-center justify-center max-w-lg mx-auto pointer-events-none"
+            className="fixed bottom-[max(env(safe-area-inset-bottom,0px),12px)] inset-x-0 z-40 px-2.5 min-[340px]:px-4 flex items-center justify-center max-w-lg mx-auto pointer-events-none"
           >
             <div className="w-full pointer-events-auto flex justify-center">
               <TabBar
@@ -505,38 +485,26 @@ export default function Layout({
         </>
       )}
 
-      {/* ── Quick Add Action Sheet ── */}
-      {hasOpenedQuickAdd && (
-        <ActionSheet
-          isOpen={quickAddOpen}
-          onClose={() => setQuickAddOpen(false)}
-          title="Quick Actions"
-          options={quickAddOptions}
+      {/* ── More Interfaces Hub Sheet (isolated from AppData subscription) ── */}
+      {hasOpenedMore && (
+        <MoreHubSheet
+          isOpen={moreOpen}
+          onClose={handleCloseMore}
+          items={ALL_HUB_ITEMS}
+          onSelect={handleSelectHubItem}
+          instantExit={moreInstantExit}
         />
       )}
 
       {/* ── Isolated Popup Data Bridge (never subscribes Layout chrome to full AppData) ── */}
-      {(hasOpenedMore || hasOpenedCalendar || hasOpenedAi) && (
+      {(hasOpenedCalendar || hasOpenedAi) && (
         <LayoutPopupBridge
-          hubItems={ALL_HUB_ITEMS}
-          moreOpen={moreOpen}
-          hasOpenedMore={hasOpenedMore}
-          onCloseMore={() => setMoreOpen(false)}
-          onSelectHubItem={(item) => {
-            const match = ALL_HUB_ITEMS.find((i) => i.id === item.id);
-            if (match) {
-              prefetchRoute(match.route);
-              startTransition(() => {
-                navigate(match.route);
-              });
-            }
-          }}
           calendarOpen={calendarPopupOpen}
           hasOpenedCalendar={hasOpenedCalendar}
-          onCloseCalendar={() => setCalendarPopupOpen(false)}
+          onCloseCalendar={handleCloseCalendar}
           aiOpen={aiSheetOpen}
           hasOpenedAi={hasOpenedAi}
-          onCloseAi={() => setAiSheetOpen(false)}
+          onCloseAi={handleCloseAi}
         />
       )}
     </div>

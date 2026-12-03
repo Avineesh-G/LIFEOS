@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { format, startOfMonth, endOfMonth, parseISO, isWithinInterval } from 'date-fns';
 import type { AppData, Expense, MoneyLentItem } from '../types';
@@ -6,25 +6,31 @@ import { triggerHaptic } from '../utils/haptics';
 import { useM3Feedback } from '../components/m3/M3FeedbackContext';
 import { LargeTitleHeader, Segmented, Button, Plus } from '../ui';
 import DailySpendView from '../features/spending/components/DailySpendView';
-import LentBorrowedView from '../features/spending/components/LentBorrowedView';
-import AddExpenseSheet from '../features/spending/sheets/AddExpenseSheet';
-import AddLentRecordSheet from '../features/spending/sheets/AddLentRecordSheet';
-import LentEntityDetailSheet from '../features/spending/sheets/LentEntityDetailSheet';
+const LentBorrowedView = lazy(() => import('../features/spending/components/LentBorrowedView'));
+const AddExpenseSheet = lazy(() => import('../features/spending/sheets/AddExpenseSheet'));
+const AddLentRecordSheet = lazy(() => import('../features/spending/sheets/AddLentRecordSheet'));
+const LentEntityDetailSheet = lazy(() => import('../features/spending/sheets/LentEntityDetailSheet'));
 
 interface SpendingProps {
   data: AppData;
   updateData: (partial: Partial<AppData>) => Promise<AppData>;
 }
 
+const EMPTY_EXPENSES: Expense[] = [];
+const EMPTY_LENT_ITEMS: MoneyLentItem[] = [];
+
 export default function Spending({ data, updateData }: SpendingProps) {
   const { confirmDelete, showSavedFeedback, showEditedFeedback } = useM3Feedback();
   const [searchParams, setSearchParams] = useSearchParams();
   const currentTab = (searchParams.get('tab') as 'expenses' | 'lent') || 'expenses';
 
-  const setTab = (newTab: 'expenses' | 'lent') => {
-    triggerHaptic('selection');
-    setSearchParams(newTab === 'expenses' ? {} : { tab: newTab });
-  };
+  const setTab = useCallback(
+    (newTab: 'expenses' | 'lent') => {
+      triggerHaptic('selection');
+      setSearchParams(newTab === 'expenses' ? {} : { tab: newTab });
+    },
+    [setSearchParams]
+  );
 
   // ── Section 1: Sheet Mount-on-First-Open State ────────────────────────────
   const [isAddExpenseOpen, setIsAddExpenseOpen] = useState(false);
@@ -303,7 +309,7 @@ export default function Spending({ data, updateData }: SpendingProps) {
 
         {currentTab === 'expenses' ? (
           <DailySpendView
-            expenses={data.expenses || []}
+            expenses={data.expenses || EMPTY_EXPENSES}
             monthTotal={monthTotal}
             todayTotal={todayTotal}
             monthlyBudget={monthlyBudget}
@@ -314,50 +320,58 @@ export default function Spending({ data, updateData }: SpendingProps) {
             onDeleteExpense={handleDeleteExpense}
           />
         ) : (
-          <LentBorrowedView
-            totalAllCount={(data.moneyLent || []).length}
-            totalGivenPending={totalGivenPending}
-            totalBorrowedPending={totalBorrowedPending}
-            netPending={netPending}
-            givenCount={givenCount}
-            borrowedCount={borrowedCount}
-            lentDirectionFilter={lentDirectionFilter}
-            lentStatusFilter={lentStatusFilter}
-            filteredLentItems={filteredLentItems}
-            onChangeDirectionFilter={setLentDirectionFilter}
-            onChangeStatusFilter={setLentStatusFilter}
-            onOpenAddLent={openAddLent}
-            onSelectEntity={openLentEntitySheet}
-            onToggleStatus={handleToggleLentStatus}
-            onDeleteLent={handleDeleteLentItem}
-          />
+          <Suspense fallback={null}>
+            <LentBorrowedView
+              totalAllCount={(data.moneyLent || EMPTY_LENT_ITEMS).length}
+              totalGivenPending={totalGivenPending}
+              totalBorrowedPending={totalBorrowedPending}
+              netPending={netPending}
+              givenCount={givenCount}
+              borrowedCount={borrowedCount}
+              lentDirectionFilter={lentDirectionFilter}
+              lentStatusFilter={lentStatusFilter}
+              filteredLentItems={filteredLentItems}
+              onChangeDirectionFilter={setLentDirectionFilter}
+              onChangeStatusFilter={setLentStatusFilter}
+              onOpenAddLent={openAddLent}
+              onSelectEntity={openLentEntitySheet}
+              onToggleStatus={handleToggleLentStatus}
+              onDeleteLent={handleDeleteLentItem}
+            />
+          </Suspense>
         )}
       </div>
 
       {hasOpenedExpenseSheet && (
-        <AddExpenseSheet
-          isOpen={isAddExpenseOpen}
-          onClose={() => setIsAddExpenseOpen(false)}
-          onSave={handleAddExpense}
-        />
+        <Suspense fallback={null}>
+          <AddExpenseSheet
+            isOpen={isAddExpenseOpen}
+            onClose={() => setIsAddExpenseOpen(false)}
+            onSave={handleAddExpense}
+          />
+        </Suspense>
       )}
 
       {hasOpenedLentSheet && (
-        <AddLentRecordSheet
-          isOpen={isAddLentOpen}
-          onClose={() => setIsAddLentOpen(false)}
-          onSave={handleAddLentItem}
-        />
+        <Suspense fallback={null}>
+          <AddLentRecordSheet
+            isOpen={isAddLentOpen}
+            onClose={() => setIsAddLentOpen(false)}
+            onSave={handleAddLentItem}
+          />
+        </Suspense>
       )}
 
       {hasOpenedEntitySheet && (
-        <LentEntityDetailSheet
-          item={selectedLentItem}
-          onClose={() => setSelectedLentId(null)}
-          onSetStatus={handleSetLentStatus}
-          onSaveEdits={handleSaveSelectedLentEdits}
-          onDelete={handleDeleteLentItem}
-        />
+        <Suspense fallback={null}>
+          <LentEntityDetailSheet
+            item={selectedLentItem}
+            onClose={() => setSelectedLentId(null)}
+            onSetStatus={handleSetLentStatus}
+            onSaveEdits={handleSaveSelectedLentEdits}
+            onDelete={handleDeleteLentItem}
+          />
+        </Suspense>
       )}
     </div>
   );

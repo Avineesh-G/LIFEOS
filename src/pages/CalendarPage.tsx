@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, lazy, Suspense } from 'react';
 import {
   format,
   addMonths,
@@ -29,9 +29,9 @@ import { useM3Feedback } from '../components/m3/M3FeedbackContext';
 import type { AppData, CalendarEvent, CalendarCategory, Task, TimetableBlock } from '../types';
 import { CALENDAR_CATEGORIES } from '../features/calendar/constants';
 import CalendarMonthView, { type DateMapEntry } from '../features/calendar/components/CalendarMonthView';
-import CalendarTimelineView from '../features/calendar/components/CalendarTimelineView';
-import CalendarScheduleView from '../features/calendar/components/CalendarScheduleView';
-import CalendarEventSheet from '../features/calendar/sheets/CalendarEventSheet';
+const CalendarTimelineView = lazy(() => import('../features/calendar/components/CalendarTimelineView'));
+const CalendarScheduleView = lazy(() => import('../features/calendar/components/CalendarScheduleView'));
+const CalendarEventSheet = lazy(() => import('../features/calendar/sheets/CalendarEventSheet'));
 
 interface CalendarPageProps {
   data: AppData;
@@ -350,8 +350,8 @@ export default function CalendarPage({ data, updateData }: CalendarPageProps) {
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 mb-2.5">
-        <div className="inline-flex p-0.5 rounded-full glass-tile gap-0.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div className="inline-flex p-0.5 rounded-full glass-tile gap-0.5 max-w-full overflow-x-auto no-scrollbar">
           {(
             [
               { id: 'month', label: 'Month', icon: <SquaresFour size={14} weight="duotone" /> },
@@ -366,7 +366,7 @@ export default function CalendarPage({ data, updateData }: CalendarPageProps) {
                 triggerHaptic('selection');
                 setViewMode(tab.id);
               }}
-              className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-[transform,opacity,background-color,color] cursor-pointer ${
+              className={`flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-[transform,opacity,background-color,color] cursor-pointer ${
                 viewMode === tab.id ? 'glass-nav text-white shadow-sm' : 'text-white/50 hover:text-white/80'
               }`}
             >
@@ -376,13 +376,14 @@ export default function CalendarPage({ data, updateData }: CalendarPageProps) {
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0 ml-auto">
           <button
             type="button"
             onClick={() => setIsSearchOpen((prev) => !prev)}
-            className="w-8 h-8 rounded-full glass-tile flex items-center justify-center transition-[transform,opacity,background-color,color] cursor-pointer active:scale-90 text-white/60 hover:text-white"
+            className="w-8 h-8 rounded-full glass-tile flex items-center justify-center transition-[transform,opacity,background-color,color] cursor-pointer active:scale-90 text-white/60 hover:text-white shrink-0"
             style={isSearchOpen ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
             title="Search calendar"
+            aria-label="Search calendar"
           >
             <MagnifyingGlass size={16} weight="bold" />
           </button>
@@ -390,7 +391,7 @@ export default function CalendarPage({ data, updateData }: CalendarPageProps) {
           <button
             type="button"
             onClick={() => handleOpenCreateModal()}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-full glass-nav nav-rim-light active:scale-95 hover:text-white text-xs font-bold transition-[transform,opacity,background-color,color] cursor-pointer shadow-sm"
+            className="flex items-center gap-1 px-3 py-1.5 rounded-full glass-nav nav-rim-light active:scale-95 hover:text-white text-xs font-bold whitespace-nowrap shrink-0 transition-[transform,opacity,background-color,color] cursor-pointer shadow-sm"
             style={{ color: 'var(--app-accent-text, #64D2FF)' }}
           >
             <Plus size={14} weight="bold" />
@@ -478,40 +479,46 @@ export default function CalendarPage({ data, updateData }: CalendarPageProps) {
       )}
 
       {viewMode === 'timeline' && (
-        <CalendarTimelineView
-          selectedDate={selectedDate}
-          weekStripDays={weekStripDays}
-          dateMap={dateMap}
-          selectedEvents={selectedEvents}
-          selectedClasses={selectedClasses}
-          onSelectDay={handleSelectDay}
-          onOpenCreate={handleOpenCreateModal}
-          onOpenEdit={handleOpenEditModal}
-        />
+        <Suspense fallback={null}>
+          <CalendarTimelineView
+            selectedDate={selectedDate}
+            weekStripDays={weekStripDays}
+            dateMap={dateMap}
+            selectedEvents={selectedEvents}
+            selectedClasses={selectedClasses}
+            onSelectDay={handleSelectDay}
+            onOpenCreate={handleOpenCreateModal}
+            onOpenEdit={handleOpenEditModal}
+          />
+        </Suspense>
       )}
 
       {viewMode === 'schedule' && (
-        <CalendarScheduleView
-          selectedDate={selectedDate}
-          selectedEvents={selectedEvents}
-          selectedTasks={selectedTasks}
-          selectedClasses={selectedClasses}
-          onOpenCreate={() => handleOpenCreateModal()}
-          onOpenEdit={handleOpenEditModal}
-          onToggleTask={handleToggleTask}
-        />
+        <Suspense fallback={null}>
+          <CalendarScheduleView
+            selectedDate={selectedDate}
+            selectedEvents={selectedEvents}
+            selectedTasks={selectedTasks}
+            selectedClasses={selectedClasses}
+            onOpenCreate={() => handleOpenCreateModal()}
+            onOpenEdit={handleOpenEditModal}
+            onToggleTask={handleToggleTask}
+          />
+        </Suspense>
       )}
 
       {hasOpenedEventModal && (
-        <CalendarEventSheet
-          isOpen={isEventModalOpen}
-          onClose={() => setIsEventModalOpen(false)}
-          editingEvent={editingEvent}
-          defaultDateStr={selectedDateStr}
-          prefilledHour={prefilledHour}
-          onSave={handleSaveEvent}
-          onDelete={handleDeleteEvent}
-        />
+        <Suspense fallback={null}>
+          <CalendarEventSheet
+            isOpen={isEventModalOpen}
+            onClose={() => setIsEventModalOpen(false)}
+            editingEvent={editingEvent}
+            defaultDateStr={selectedDateStr}
+            prefilledHour={prefilledHour}
+            onSave={handleSaveEvent}
+            onDelete={handleDeleteEvent}
+          />
+        </Suspense>
       )}
     </div>
   );

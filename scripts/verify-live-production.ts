@@ -12,7 +12,6 @@ const ROUTES = [
   '/timetable',
   '/shopping',
   '/outings',
-  '/vault',
   '/history',
 ];
 

@@ -12,19 +12,26 @@
 #   public *;
 #}
 
-# Preserve Capacitor and Cordova bridge interfaces
+# Preserve Capacitor, Cordova, and custom LifeOS plugin bridge interfaces
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable
 -keep class com.getcapacitor.** { *; }
 -keep class com.avineesh.lifeos.** { *; }
--keepclassmembers class * implements com.getcapacitor.Plugin {
+-keep class * extends com.getcapacitor.Plugin {
     public *;
 }
+-keepclassmembers class * {
+    @com.getcapacitor.PluginMethod <methods>;
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+-keep class com.capacitorjs.** { *; }
+-keep class com.codetrixstudio.capacitor.GoogleAuth.** { *; }
+-keep class ee.forgr.biometric.** { *; }
+-keep class androidx.biometric.** { *; }
 
 # Preserve AndroidX WorkManager Worker classes
 -keep class * extends androidx.work.Worker { *; }
 -keep class * extends androidx.work.CoroutineWorker { *; }
 -keep class * extends androidx.work.ListenableWorker { *; }
 -keepclassmembers class androidx.work.** { *; }
-
-# Line number preservation for production stack traces
--keepattributes SourceFile,LineNumberTable
 

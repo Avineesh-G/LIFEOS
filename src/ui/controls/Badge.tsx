@@ -1,6 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { MOTION_SPRINGS } from '../tokens/motion';
 
 export interface BadgeProps {
   count?: number | string;
@@ -24,13 +22,10 @@ export function Badge({
       : 'M12 2L15 6L20 6L18 11L22 15L17 17L16 22L12 19L8 22L7 17L2 15L6 11L4 6L9 6L12 2Z';
 
   return (
-    <motion.div
-      initial={{ scale: 0.85, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={MOTION_SPRINGS.bouncy}
+    <div
       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold select-none ${className}`}
       style={{
-        background: `linear-gradient(135deg, color-mix(in srgb, ${resolvedColor} 16%, #1B1B20) 0%, color-mix(in srgb, ${resolvedColor} 8%, #151519) 100%)`,
+        backgroundColor: 'var(--app-accent-soft, rgba(90, 200, 250, 0.14))',
         color: resolvedColor,
       }}
     >
@@ -43,6 +38,6 @@ export function Badge({
       </svg>
       {count !== undefined && <span className="tabular-nums">{count}</span>}
       {label && <span>{label}</span>}
-    </motion.div>
+    </div>
   );
 }

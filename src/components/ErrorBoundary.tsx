@@ -55,7 +55,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               : 'w-full my-6 p-6 flex flex-col items-center justify-center'
           }
         >
-          <div className="w-full max-w-lg rounded-[28px] p-6 sm:p-7 border border-red-500/20 bg-red-500/5 dark:bg-red-500/10 shadow-[0_12px_32px_rgba(239,68,68,0.12)] text-center space-y-4">
+          <div className="w-full max-w-lg rounded-[28px] p-6 sm:p-7 bg-red-500/5 dark:bg-red-500/10 shadow-[0_12px_32px_rgba(239,68,68,0.12)] text-center space-y-4">
             <div className="w-14 h-14 rounded-[20px] bg-red-500/15 text-red-600 dark:text-red-400 flex items-center justify-center mx-auto">
               <AlertCircle size={28} strokeWidth={2.2} />
             </div>
@@ -71,7 +71,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
             {/* Error message detail (visible in dev mode for instant diagnosis) */}
             {this.state.error && (
-              <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-left font-mono text-[11px] max-h-36 overflow-y-auto break-words select-text">
+              <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/[0.06] text-left font-mono text-[11px] max-h-36 overflow-y-auto break-words select-text">
                 <p className="font-bold text-red-600 dark:text-red-400 mb-1">
                   {this.state.error.name}: {this.state.error.message}
                 </p>
@@ -83,11 +83,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               </div>
             )}
 
-            <div className="flex items-center justify-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={this.handleReset}
-                className="px-4 py-2.5 rounded-full text-xs font-bold border border-red-500/30 text-red-600 dark:text-red-300 hover:bg-red-500/10 active:scale-95 transition-[transform,opacity,background-color,color] inline-flex items-center gap-2"
+                className="px-4 py-2.5 rounded-full text-xs font-bold bg-red-500/12 text-red-600 dark:text-red-300 hover:bg-red-500/20 active:scale-95 transition-[transform,opacity,background-color,color] inline-flex items-center gap-2"
               >
                 <RotateCcw size={14} />
                 Try again

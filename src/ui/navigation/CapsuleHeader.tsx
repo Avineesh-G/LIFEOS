@@ -13,7 +13,7 @@ export interface CapsuleHeaderProps {
  * Unified Floating OLED Liquid Glass Capsule Header
  * Matches the pill aesthetic (left circular action, mathematically centered title badge with Liquid Glass accent dot, right circular actions).
  */
-export function CapsuleHeader({
+export const CapsuleHeader = React.memo(function CapsuleHeader({
   title,
   icon,
   leading,
@@ -98,7 +98,7 @@ export function CapsuleHeader({
       </div>
     </header>
   );
-}
+});
 
 export default CapsuleHeader;
 

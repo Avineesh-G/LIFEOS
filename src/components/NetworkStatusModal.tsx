@@ -59,11 +59,14 @@ export default function NetworkStatusModal() {
         {showModal && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 pointer-events-auto">
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Network connection status"
               initial={{ opacity: 0, scale: 0.92, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: 16 }}
               transition={{ type: 'spring', damping: 26, stiffness: 360 }}
-              className="w-full max-w-sm rounded-[32px] liquid-sheet border-none p-6 shadow-[0_24px_64px_rgba(0,0,0,0.95)] text-center space-y-4"
+              className="w-full max-w-sm rounded-[32px] liquid-sheet border-none p-6 shadow-[0_24px_64px_rgba(0,0,0,0.95)] text-center space-y-4 max-h-[90dvh] overflow-y-auto"
             >
               {/* Icon (Droplet Glass Container) */}
               <div

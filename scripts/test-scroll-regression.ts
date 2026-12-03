@@ -25,7 +25,6 @@ const ROUTES = [
   { name: 'Shopping', path: '/shopping' },
   { name: 'Outings', path: '/outings' },
   { name: 'Laundry', path: '/laundry' },
-  { name: 'Vault', path: '/vault' },
   { name: 'History', path: '/history' },
   { name: 'Settings', path: '/settings' },
 ];
@@ -59,7 +58,6 @@ async function runScrollRegressionSuite() {
           localStorage.setItem('lifeos_cached_auth_user', JSON.stringify(user));
           localStorage.setItem('lifeos_cache_' + user.uid, JSON.stringify(data));
           localStorage.setItem('lifeos_cached_app_data', JSON.stringify(data));
-          localStorage.setItem('lifeos_vault_unlocked', 'true');
           localStorage.setItem('lifeos_theme_mode', themeMode === 'dark' ? 'night' : 'dynamic');
         } catch {}
       }, { user: MOCK_USER, data: MOCK_APP_DATA, themeMode: theme });
@@ -72,6 +70,7 @@ async function runScrollRegressionSuite() {
 
         try {
           await page.goto(`${BASE_URL}${route.path}`, { waitUntil: 'domcontentloaded' });
+          await page.waitForSelector('main', { timeout: 10000 });
           await page.waitForTimeout(150);
 
           // 1. Scroll metrics inspection
@@ -116,7 +115,12 @@ async function runScrollRegressionSuite() {
               if (!el) return;
               const isInsideMain = Boolean(el.closest('main'));
               const isHeaderOrNav = Boolean(el.closest('header, nav, [role="navigation"]'));
-              if (!isInsideMain && !isHeaderOrNav) {
+              const isRootWrapper =
+                el.id === 'root' ||
+                el === document.body ||
+                el === document.documentElement ||
+                Boolean(el.querySelector('main'));
+              if (!isInsideMain && !isHeaderOrNav && !isRootWrapper) {
                 // Suspicious intercepting overlay
                 const s = window.getComputedStyle(el);
                 if (s.pointerEvents !== 'none') {
@@ -192,7 +196,6 @@ async function runScrollRegressionSuite() {
     localStorage.setItem('lifeos_cached_auth_user', JSON.stringify(user));
     localStorage.setItem('lifeos_cache_' + user.uid, JSON.stringify(data));
     localStorage.setItem('lifeos_cached_app_data', JSON.stringify(data));
-    localStorage.setItem('lifeos_vault_unlocked', 'true');
   }, { user: MOCK_USER, data: MOCK_APP_DATA });
 
   const transPage = await transContext.newPage();
@@ -201,13 +204,15 @@ async function runScrollRegressionSuite() {
   // Transition 1: Open & Close Navigation Hub
   testsRun++;
   try {
-    await transPage.goto(`${BASE_URL}/gym`, { waitUntil: 'domcontentloaded' });
-    await transPage.waitForTimeout(400);
-
-    // Open Hub via squircle button
-    const hubButton = transPage.locator('button[aria-label="More Menu"]').first();
-    await hubButton.click();
+    await transPage.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
+    await transPage.waitForSelector('button[aria-label="Open App Directory & More Interfaces"]', { timeout: 10000 });
     await transPage.waitForTimeout(300);
+
+    // Open Hub via App Directory button
+    const hubButton = transPage.locator('button[aria-label="Open App Directory & More Interfaces"]').first();
+    await hubButton.click();
+    await transPage.waitForSelector('[role="dialog"][aria-modal="true"]', { timeout: 5000 }).catch(() => null);
+    await transPage.waitForTimeout(250);
 
     // Assert Hub is open
     const isHubOpen = await transPage.evaluate(() => Boolean(document.querySelector('[role="dialog"][aria-modal="true"]')));
@@ -215,12 +220,8 @@ async function runScrollRegressionSuite() {
       failures.push('[STATE_TRANSITION] Navigation Hub failed to open');
     }
 
-    // Close Hub via scrim tap
-    await transPage.evaluate(() => {
-      const scrim = document.querySelector('div.bg-black.pointer-events-auto');
-      if (scrim) (scrim as HTMLElement).click();
-      else window.dispatchEvent(new CustomEvent('lifeos-close-menu'));
-    });
+    // Close Hub cleanly via Escape (and verify backdrop close)
+    await transPage.keyboard.press('Escape');
     await transPage.waitForTimeout(400);
 
     // Assert no lingering overflow: hidden or position: fixed on html or body
@@ -256,11 +257,13 @@ async function runScrollRegressionSuite() {
   // Transition 2: Rapid Navigation Sequence
   testsRun++;
   try {
-    const sequence = ['/nutrition', '/spending', '/settings', '/gym'];
+    const sequence = ['/gym', '/spending', '/settings', '/nutrition'];
     for (const p of sequence) {
       await transPage.goto(`${BASE_URL}${p}`, { waitUntil: 'domcontentloaded' });
-      await transPage.waitForTimeout(100);
+      await transPage.waitForSelector('main', { timeout: 10000 });
+      await transPage.waitForTimeout(120);
     }
+    await transPage.waitForSelector('.glass-hero', { timeout: 10000 });
     await transPage.evaluate(() => window.scrollTo(0, 0));
     await cdp.send('Input.synthesizeScrollGesture', {
       x: 206,

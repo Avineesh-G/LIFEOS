@@ -74,7 +74,7 @@ export const DailySpendView = React.memo(function DailySpendView({
 
       {/* Category Breakdown */}
       {categoryBreakdown.length > 0 && (
-        <div className="w-full glass-card rounded-[24px] p-4 flex flex-col gap-2.5 select-none lifeos-contain-item">
+        <div className="w-full glass-card rounded-[24px] p-4 flex flex-col gap-2.5 select-none contain-paint">
           <span className="text-[11px] font-bold text-[rgba(235,235,245,0.65)] uppercase tracking-wider">
             Category Breakdown
           </span>

@@ -189,9 +189,9 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
         </div>
 
         {/* Two Large Display Steppers */}
-        <div className="grid grid-cols-2 gap-4 w-full">
+        <div className="grid grid-cols-1 min-[300px]:grid-cols-2 gap-3 sm:gap-4 w-full">
           {/* Weight Stepper */}
-          <div className="glass-card rounded-[28px] p-4 flex flex-col items-center gap-3">
+          <div className="glass-card rounded-[28px] p-3 min-[340px]:p-4 flex flex-col items-center gap-3 min-w-0">
             <span className="text-xs font-bold text-[rgba(235,235,245,0.50)]">
               WEIGHT (KG)
             </span>
@@ -205,7 +205,7 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
           </div>
 
           {/* Reps Stepper */}
-          <div className="glass-card rounded-[28px] p-4 flex flex-col items-center gap-3">
+          <div className="glass-card rounded-[28px] p-3 min-[340px]:p-4 flex flex-col items-center gap-3 min-w-0">
             <span className="text-xs font-bold text-[rgba(235,235,245,0.50)]">
               REPS
             </span>

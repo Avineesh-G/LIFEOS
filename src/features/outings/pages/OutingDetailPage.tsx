@@ -166,26 +166,31 @@ export default function OutingDetailPage() {
             </div>
             <div className="flex items-center gap-1 shrink-0">
               <button
+                type="button"
                 onClick={() => {
                   triggerHaptic('light');
                   setIsSettleOpen(true);
                 }}
                 className="w-8 h-8 rounded-full glass-tile text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
                 title="Settle"
+                aria-label="Settle Up"
               >
                 <Scales size={17} />
               </button>
               <button
+                type="button"
                 onClick={() => {
                   triggerHaptic('light');
                   setIsEditOutingOpen(true);
                 }}
                 className="w-8 h-8 rounded-full glass-tile text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
                 title="Edit"
+                aria-label="Edit Outing"
               >
                 <PencilSimple size={17} />
               </button>
               <button
+                type="button"
                 onClick={() => {
                   confirmDelete({
                     title: 'Delete Outing?',
@@ -200,6 +205,7 @@ export default function OutingDetailPage() {
                 }}
                 className="w-8 h-8 rounded-full glass-tile text-[#FF453A] hover:bg-[#FF453A]/10 flex items-center justify-center transition-colors cursor-pointer"
                 title="Delete"
+                aria-label="Delete Outing"
               >
                 <Trash size={17} />
               </button>

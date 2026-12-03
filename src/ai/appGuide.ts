@@ -175,25 +175,6 @@ export const APP_GUIDE_DATA: Record<string, InterfaceGuide> = {
     ],
   },
 
-  vault: {
-    id: 'vault',
-    name: 'Vault (Password Keeper)',
-    routes: ['/vault'],
-    purpose: 'Secure local password vault protected by phone screen lock (biometrics/PIN) and AES-GCM encryption.',
-    mainFeatures: [
-      'Categories: Study, Social, Work, Finance, Personal, Other',
-      'AES-256-GCM encryption on device',
-      'Protected by Android Biometrics / Master PIN',
-      'Copy username/password with quick auto-clear clipboard',
-      'IMPORTANT SECURITY RULE: AI assistant ONLY explains how to navigate Vault; AI assistant NEVER reads, handles, or requests actual passwords.',
-    ],
-    commonActions: [
-      { action: 'Open Vault', steps: 'Navigate to Vault (via bottom dock or More Hub) > Authenticate via Phone Screen Lock / Fingerprint.' },
-      { action: 'Add account credentials', steps: 'Tap "+ Add Vault Item" > Select category, enter title, username/email, and password > Save.' },
-      { action: 'Copy password securely', steps: 'Tap the copy icon next to password field (auto-clears from clipboard).' },
-    ],
-  },
-
   shopping: {
     id: 'shopping',
     name: 'Shopping Lists',
@@ -442,7 +423,6 @@ export function getInterfaceIdFromPath(pathname: string): string {
   if (cleanPath.startsWith('/trips')) return 'trips';
   if (cleanPath.startsWith('/decisions')) return 'decisions';
   if (cleanPath.startsWith('/drive')) return 'drive';
-  if (cleanPath.startsWith('/vault')) return 'vault';
   if (cleanPath.startsWith('/shopping')) return 'shopping';
   if (cleanPath.startsWith('/outings')) return 'outings';
   if (cleanPath.startsWith('/laundry')) return 'laundry';
