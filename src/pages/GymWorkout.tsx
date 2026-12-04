@@ -160,7 +160,7 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
   };
 
   return (
-    <div className="w-full min-h-[calc(100vh-92px)] bg-black text-white flex flex-col justify-between p-4 pt-2 selection:bg-[#FF453A]/30">
+    <div className="w-full min-h-[calc(100vh-92px)] bg-black text-white flex flex-col justify-between p-4 pt-2 selection:bg-[#B54B6B]/30">
       {/* Exercises Drawer Quick Row */}
       <div className="w-full flex items-center justify-between pt-1">
         <span className="text-xs font-bold uppercase tracking-wider text-[rgba(235,235,245,0.55)]">
@@ -170,7 +170,7 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
           type="button"
           onClick={() => setIsListSheetOpen(true)}
           className="px-3 py-1.5 rounded-full glass-tile text-xs font-bold text-white active:scale-95 transition-transform cursor-pointer"
-          style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+          style={{ color: 'var(--app-accent-text, #E28BA4)' }}
         >
           Exercises ({currentExIndex + 1}/{activePlan.exercises.length || 1})
         </button>
@@ -199,7 +199,6 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
               value={weight}
               onChange={setWeight}
               step={2.5}
-              tint="#FF453A"
               size="lg"
             />
           </div>
@@ -213,7 +212,6 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
               value={reps}
               onChange={setReps}
               step={1}
-              tint="#FF453A"
               size="lg"
             />
           </div>
@@ -231,7 +229,7 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
             animate={{ scale: 1, opacity: 1 }}
             className="flex flex-col items-center gap-2 p-4 rounded-[28px] glass-card w-full"
           >
-            <div className="text-xs font-bold tracking-wider uppercase" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
+            <div className="text-xs font-bold tracking-wider uppercase" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
               Rest Timer
             </div>
             <Ring
@@ -258,7 +256,6 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
       <div className="flex flex-col gap-2 pb-[env(safe-area-inset-bottom,16px)] max-w-sm mx-auto w-full">
         <Button
           variant="prominent"
-          tint="#FF453A"
           size="lg"
           onClick={handleCompleteSet}
           icon={<Check size={20} weight="bold" />}
@@ -292,12 +289,11 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
               <ListRow
                 key={ex.id}
                 icon={<Barbell weight="bold" />}
-                iconTint={isCur ? '#FF453A' : '#30D158'}
                 title={ex.name}
                 subtitle={`${ex.sets} sets • ${ex.weight} kg`}
                 trailing={
                   completedCount >= ex.sets ? (
-                    <span className="font-bold text-xs" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>DONE</span>
+                    <span className="font-bold text-xs" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>DONE</span>
                   ) : (
                     `${completedCount}/${ex.sets}`
                   )
@@ -321,7 +317,7 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
         title="Workout Complete!"
       >
         <div className="flex flex-col items-center gap-4 py-4 text-center">
-          <Badge count="PR" label="Workout Finished" points={12} color="#FF7A45" />
+          <Badge count="PR" label="Workout Finished" points={12} />
           <h2 className="text-2xl font-bold text-white">{activePlan.type}</h2>
           <p className="text-sm text-[rgba(235,235,245,0.60)]">
             Great job! Your sets, reps, and weights have been logged to History.
@@ -329,7 +325,6 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
           <div className="w-full pt-4">
             <Button
               variant="prominent"
-              tint="#FF453A"
               className="w-full"
               onClick={() => startTransition(() => { navigate('/gym'); })}
             >

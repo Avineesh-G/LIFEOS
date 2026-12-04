@@ -160,28 +160,34 @@ export interface SectionAccentDef {
   tertiary: string;
 }
 
+const UNIFIED_BURGUNDY_ACCENT: SectionAccentDef = {
+  primary: '#B54B6B',
+  secondary: '#C96180',
+  tertiary: '#E28BA4',
+};
+
 export const SECTION_ACCENTS: Record<AppSection, SectionAccentDef> = {
-  home: { primary: '#0A84FF', secondary: '#38A3FF', tertiary: '#64D2FF' },
-  calendar: { primary: '#5E5CE6', secondary: '#7D7AFF', tertiary: '#9E9BFF' },
-  gym: { primary: '#FF453A', secondary: '#FF6961', tertiary: '#FF8A80' },
-  nutrition: { primary: '#FF9F0A', secondary: '#FFB340', tertiary: '#FFD60A' },
-  finance: { primary: '#30D158', secondary: '#52E07A', tertiary: '#6EE7B7' },
-  study: { primary: '#64D2FF', secondary: '#40C8E0', tertiary: '#8CE2FF' },
-  timetable: { primary: '#5E5CE6', secondary: '#7D7AFF', tertiary: '#A5A3FF' },
-  tasks: { primary: '#0A84FF', secondary: '#40C8E0', tertiary: '#64D2FF' },
-  laundry: { primary: '#63E6E2', secondary: '#40C8E0', tertiary: '#8FF0ED' },
-  settings: { primary: '#64D2FF', secondary: '#0A84FF', tertiary: '#8CDFFF' },
-  history: { primary: '#64D2FF', secondary: '#5E5CE6', tertiary: '#8CDFFF' },
-  outing: { primary: '#40C8E0', secondary: '#63E6E2', tertiary: '#7CE3F2' },
-  shopping: { primary: '#FF375F', secondary: '#FF6482', tertiary: '#FF8DA1' },
-  notes: { primary: '#FFD60A', secondary: '#FFB340', tertiary: '#FFE566' },
-  focus: { primary: '#64D2FF', secondary: '#0A84FF', tertiary: '#8CE2FF' },
-  journal: { primary: '#FFD60A', secondary: '#FF9F0A', tertiary: '#FFE26A' },
-  circle: { primary: '#40C8E0', secondary: '#30D158', tertiary: '#7CE3F2' },
-  projects: { primary: '#0A84FF', secondary: '#5E5CE6', tertiary: '#64D2FF' },
-  trips: { primary: '#30D158', secondary: '#40C8E0', tertiary: '#63E6E2' },
-  decisions: { primary: '#BF5AF2', secondary: '#8E7CFF', tertiary: '#D896FF' },
-  ai: { primary: '#BF5AF2', secondary: '#0A84FF', tertiary: '#D896FF' },
+  home: UNIFIED_BURGUNDY_ACCENT,
+  calendar: UNIFIED_BURGUNDY_ACCENT,
+  gym: UNIFIED_BURGUNDY_ACCENT,
+  nutrition: UNIFIED_BURGUNDY_ACCENT,
+  finance: UNIFIED_BURGUNDY_ACCENT,
+  study: UNIFIED_BURGUNDY_ACCENT,
+  timetable: UNIFIED_BURGUNDY_ACCENT,
+  tasks: UNIFIED_BURGUNDY_ACCENT,
+  laundry: UNIFIED_BURGUNDY_ACCENT,
+  settings: UNIFIED_BURGUNDY_ACCENT,
+  history: UNIFIED_BURGUNDY_ACCENT,
+  outing: UNIFIED_BURGUNDY_ACCENT,
+  shopping: UNIFIED_BURGUNDY_ACCENT,
+  notes: UNIFIED_BURGUNDY_ACCENT,
+  focus: UNIFIED_BURGUNDY_ACCENT,
+  journal: UNIFIED_BURGUNDY_ACCENT,
+  circle: UNIFIED_BURGUNDY_ACCENT,
+  projects: UNIFIED_BURGUNDY_ACCENT,
+  trips: UNIFIED_BURGUNDY_ACCENT,
+  decisions: UNIFIED_BURGUNDY_ACCENT,
+  ai: UNIFIED_BURGUNDY_ACCENT,
 };
 
 /**
@@ -197,7 +203,8 @@ export function getM3ThemeForSection(
   accentOverride?: ThemeAccent
 ): SectionM3Theme {
   const active = accentOverride || getActiveAccent();
-  const usePerInterface = !accentOverride || active.id === 'crystal-blue' || active.id === 'warm-brown';
+  const usePerInterface = false;
+  const _unusedActiveId = active.id;
   const sectionDef = SECTION_ACCENTS[section] || SECTION_ACCENTS.home;
 
   const moduleAccent = usePerInterface ? sectionDef.primary : active.primary;
@@ -237,10 +244,10 @@ export function getM3ThemeForSection(
     onTertiary: hexFromArgb(MaterialDynamicColors.onTertiary.getArgb(presetScheme)),
     tertiaryContainer: hexFromArgb(MaterialDynamicColors.tertiaryContainer.getArgb(presetScheme)),
     onTertiaryContainer: hexFromArgb(MaterialDynamicColors.onTertiaryContainer.getArgb(presetScheme)),
-    error: '#FF453A',
+    error: '#D6708D',
     onError: '#FFFFFF',
-    errorContainer: 'rgba(255, 69, 58, 0.16)',
-    onErrorContainer: '#FFB4AF',
+    errorContainer: 'rgba(181, 75, 107, 0.16)',
+    onErrorContainer: '#F5C9D6',
     surface,
     onSurface,
     surfaceVariant: surfaceContainerHigh,

@@ -25,7 +25,7 @@ export interface ChartProps {
 
 export function Chart({
   data,
-  color = '#0A84FF',
+  color = '#E28BA4',
   height = 180,
   unit = '',
   className = '',
@@ -60,7 +60,7 @@ export function Chart({
             content={({ active, payload }) => {
               if (active && payload && payload.length) {
                 return (
-                  <GlassSurface className="px-3 py-1.5 rounded-full shadow-lg border border-white/10">
+                  <GlassSurface className="px-3 py-1.5 rounded-full shadow-lg">
                     <span className="text-xs font-bold text-white tabular-nums">
                       {payload[0].value} {unit}
                     </span>

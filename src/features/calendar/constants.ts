@@ -6,13 +6,13 @@ export const CALENDAR_CATEGORIES: {
   label: string;
   color: string;
 }[] = [
-  { key: 'general', label: 'General', color: '#5E5CE6' },
-  { key: 'study', label: 'Study & Exams', color: '#0A84FF' },
-  { key: 'gym', label: 'Gym & Fitness', color: '#30D158' },
-  { key: 'work', label: 'Work & Projects', color: '#BF5AF2' },
-  { key: 'meeting', label: 'Meetings', color: '#FF9F0A' },
-  { key: 'personal', label: 'Personal', color: '#64D2FF' },
-  { key: 'outing', label: 'Outings', color: '#40C8E0' },
+  { key: 'general', label: 'General', color: '#E28BA4' },
+  { key: 'study', label: 'Study & Exams', color: '#C96180' },
+  { key: 'gym', label: 'Gym & Fitness', color: '#B54B6B' },
+  { key: 'work', label: 'Work & Projects', color: '#D97B97' },
+  { key: 'meeting', label: 'Meetings', color: '#EDB0C2' },
+  { key: 'personal', label: 'Personal', color: '#C45676' },
+  { key: 'outing', label: 'Outings', color: '#9E3E5B' },
 ];
 
 export const NOTIFICATION_LEAD_OPTIONS = [

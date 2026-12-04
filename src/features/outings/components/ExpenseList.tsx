@@ -78,7 +78,7 @@ export function ExpenseList({
 
   if (expenses.length === 0) {
     return (
-      <div className="p-8 rounded-[28px] liquid-glass border border-white/10 text-center space-y-2 select-none">
+      <div className="p-8 rounded-[28px] glass-card text-center space-y-2 select-none">
         <div className="w-12 h-12 rounded-full bg-accent/10 text-accent mx-auto flex items-center justify-center">
           <Receipt size={24} />
         </div>
@@ -107,7 +107,7 @@ export function ExpenseList({
           </div>
 
           {/* Expense Rows for Day */}
-          <div className="rounded-[24px] liquid-glass border border-white/10 divide-y divide-black/5 dark:divide-white/5 overflow-hidden shadow-xs">
+          <div className="rounded-[24px] glass-card divide-y divide-white/[0.06] overflow-hidden shadow-xs">
             {group.items.map((exp) => {
               const meta = OUTING_CATEGORIES.find((c) => c.label === exp.category);
               const Icon = meta?.icon || Receipt;
@@ -125,8 +125,8 @@ export function ExpenseList({
                     <div
                       className="w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0 shadow-xs"
                       style={{
-                        backgroundColor: meta?.color ? `${meta.color}20` : 'rgba(192, 38, 211, 0.15)',
-                        color: meta?.color || '#C026D3',
+                        backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                        color: 'var(--app-accent-text, #E28BA4)',
                       }}
                     >
                       <Icon size={18} strokeWidth={2.2} />
@@ -175,7 +175,7 @@ export function ExpenseList({
                         triggerHaptic('selection');
                         onDeleteExpense(exp.id);
                       }}
-                      className="p-1.5 rounded-full text-white/70 hover:text-rose-500 active:scale-90 transition-[transform,opacity,background-color,color] opacity-0 group-hover:opacity-100 focus:opacity-100"
+                      className="p-1.5 rounded-full text-white/70 hover:text-[#E28BA4] active:scale-90 transition-[transform,opacity,background-color,color] opacity-0 group-hover:opacity-100 focus:opacity-100"
                       title="Delete expense"
                     >
                       <Trash weight="duotone" size={14} />

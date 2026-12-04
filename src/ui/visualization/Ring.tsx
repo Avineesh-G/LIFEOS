@@ -24,7 +24,7 @@ export function Ring({
   const circumference = 2 * Math.PI * radius;
   const clampedProgress = Math.min(1, Math.max(0, progress));
   const strokeDashoffset = circumference - clampedProgress * circumference;
-  const ringStroke = 'var(--app-accent-text, #64D2FF)';
+  const ringStroke = 'var(--app-accent-text, #E28BA4)';
 
   return (
     <div

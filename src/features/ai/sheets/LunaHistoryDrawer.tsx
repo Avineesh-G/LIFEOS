@@ -73,8 +73,8 @@ export default function LunaHistoryDrawer({
                 <div
                   className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
                   style={{
-                    backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                    color: 'var(--app-accent-text, #64D2FF)',
+                    backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                    color: 'var(--app-accent-text, #E28BA4)',
                   }}
                 >
                   <LunaComicBubbleIcon size={16} />
@@ -106,8 +106,8 @@ export default function LunaHistoryDrawer({
                 <div
                   className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 shadow-sm"
                   style={{
-                    backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                    color: 'var(--app-accent-text, #64D2FF)',
+                    backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                    color: 'var(--app-accent-text, #E28BA4)',
                   }}
                 >
                   <Plus size={15} weight="bold" />
@@ -189,7 +189,7 @@ export default function LunaHistoryDrawer({
                           <button
                             type="button"
                             onClick={(e) => onDeleteSession(session.id, e)}
-                            className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-white/30 hover:text-rose-400 hover:bg-rose-500/10 transition-[transform,opacity,background-color,color] touch-manipulation shrink-0"
+                            className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-white/30 hover:text-[#E28BA4] hover:bg-[#B54B6B]/14 transition-[transform,opacity,background-color,color] touch-manipulation shrink-0"
                             title="Delete thread"
                           >
                             <Trash size={14} weight="bold" />
@@ -211,7 +211,7 @@ export default function LunaHistoryDrawer({
               >
                 <div
                   className="relative w-8 h-8 rounded-full overflow-hidden flex items-center justify-center text-white text-xs font-bold shadow-md shrink-0"
-                  style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }}
+                  style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B 0%, #C96180 100%))' }}
                 >
                   {userPhotoUrl ? (
                     <img
@@ -236,7 +236,7 @@ export default function LunaHistoryDrawer({
                     <Key size={11} weight="bold" className="text-white/40 transition-colors shrink-0" />
                   </div>
                   <div className="flex items-center gap-1.5 mt-1">
-                    <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }} />
+                    <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }} />
                     <span className="text-[10px] text-white/40 font-medium truncate">{activeModelDisplay}</span>
                   </div>
                 </div>
@@ -246,7 +246,7 @@ export default function LunaHistoryDrawer({
                 <button
                   type="button"
                   onClick={onClearAllSessions}
-                  className="p-2 rounded-xl glass-tile text-white/40 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0 ml-1 touch-manipulation"
+                  className="p-2 rounded-xl glass-tile text-white/40 hover:text-[#E28BA4] hover:bg-[#B54B6B]/14 transition-colors cursor-pointer shrink-0 ml-1 touch-manipulation"
                   title="Clear all chat history"
                 >
                   <Trash size={14} weight="bold" />

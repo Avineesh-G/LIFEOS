@@ -61,7 +61,7 @@ export default function ShapeBoard() {
                   onClick={() => setSelectedSize(sz)}
                   className={`px-3 py-1 rounded-full text-xs font-semibold transition-[transform,opacity,background-color,color] ${
                     selectedSize === sz
-                      ? 'bg-blue-600 text-white shadow-xs'
+                      ? 'bg-[#B54B6B] text-white shadow-xs'
                       : 'opacity-70 hover:opacity-100'
                   }`}
                 >
@@ -190,7 +190,7 @@ export default function ShapeBoard() {
               <div className="h-[64px] px-[20px] rounded-full flex items-center gap-[28px] bg-[#E0E9FC] dark:bg-[#162545] border border-black/[0.06] dark:border-white/[0.12] shadow-sm">
                 {/* Slot 0: Active Home */}
                 <div className="relative w-[48px] h-[48px] flex items-center justify-center">
-                  <ScallopShape size={48} fill="#2563EB" />
+                  <ScallopShape size={48} fill="#B54B6B" />
                   <Home size={24} strokeWidth={2.5} className="text-white relative z-10" />
                 </div>
                 {/* Slot 1: Inactive Gym */}

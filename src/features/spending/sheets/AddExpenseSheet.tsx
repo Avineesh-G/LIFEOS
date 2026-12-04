@@ -63,7 +63,7 @@ export default function AddExpenseSheet({ isOpen, onClose, onSave }: AddExpenseS
                     ? 'droplet-active font-bold'
                     : 'glass-flat text-[rgba(235,235,245,0.65)] hover:text-white'
                 }`}
-                style={expenseCategory === cat ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
+                style={expenseCategory === cat ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
               >
                 {cat}
               </button>

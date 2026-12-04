@@ -60,7 +60,7 @@ export function PersonDetailSheet({
 
   if (!person) return null;
 
-  const accentText = 'var(--app-accent-text, #64D2FF)';
+  const accentText = 'var(--app-accent-text, #E28BA4)';
   const bdayDays = getDaysUntilBirthday(person.birthday);
   const catchUp = getCatchUpStatus(person);
 
@@ -130,7 +130,7 @@ export function PersonDetailSheet({
           <div className="flex items-center gap-3 min-w-0">
             <div
               className="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-bold text-lg shrink-0"
-              style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF, #38A3FF))' }}
+              style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B, #C96180))' }}
             >
               {person.name.charAt(0).toUpperCase()}
             </div>
@@ -296,7 +296,7 @@ export function PersonDetailSheet({
               </button>
             </div>
           </div>
-          {aiError && <p className="text-xs text-[#FF453A]">{aiError}</p>}
+          {aiError && <p className="text-xs text-[#E28BA4]">{aiError}</p>}
           {aiHelper && (
             <div className="p-3 rounded-2xl bg-white/[0.04] space-y-2.5">
               {aiHelper.message && (
@@ -383,7 +383,7 @@ export function PersonDetailSheet({
                   <button
                     type="button"
                     onClick={() => handleDeleteGift(gift.id)}
-                    className="p-1 text-[rgba(235,235,245,0.4)] hover:text-[#FF453A]"
+                    className="p-1 text-[rgba(235,235,245,0.4)] hover:text-[#E28BA4]"
                     aria-label="Remove gift idea"
                   >
                     <Trash size={15} />
@@ -429,7 +429,7 @@ export function PersonDetailSheet({
         {/* Delete Contact */}
         <Button
           variant="glass"
-          className="w-full text-[#FF453A]"
+          className="w-full text-[#E28BA4]"
           icon={<Trash size={16} weight="duotone" />}
           onClick={async () => {
             await onDeletePerson(person.id);

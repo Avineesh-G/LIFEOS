@@ -135,7 +135,7 @@ export function SwipeActions({
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
         style={{ transform: offset !== 0 ? `translate3d(${offset}px, 0, 0)` : undefined }}
-        className="relative bg-[#1C1C1E] z-10 touch-pan-y transition-transform duration-150 ease-out"
+        className="relative bg-[#130F12] z-10 touch-pan-y transition-transform duration-150 ease-out"
       >
         {children}
       </div>

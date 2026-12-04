@@ -4,7 +4,7 @@ import type { AppData, MealSlot, NutritionLog, MealItemLog } from '../types';
 import { triggerHaptic } from '../utils/haptics';
 import { SplitCalorieCircle, type MealSlotCalorieData } from '../components/nutrition/SplitCalorieCircle';
 import { MealSlotCard, type MealSlotConfig } from '../components/nutrition/MealSlotCard';
-import { LargeTitleHeader, ProgressBar, Sun, Moon, Drop } from '../ui';
+import { LargeTitleHeader, ProgressBar, Sun, Moon } from '../ui';
 import { resolveItemProteinLocal } from '../utils/aiNutrition';
 import { useMessAndProteinData } from '../features/nutrition/hooks/useMessAndProteinData';
 const AddCustomFoodSheet = lazy(() => import('../features/nutrition/sheets/AddCustomFoodSheet'));
@@ -22,14 +22,14 @@ interface NutritionProps {
 }
 
 const EMPTY_MEAL_ITEMS: MealItemLog[] = [];
-const EMPTY_MESS_ITEMS: { name: string; estCalories: number; estProtein?: number }[] = [];
+const EMPTY_MESS_ITEMS: { name: string; estCalories: number; estProtein?: number; isSpecial?: boolean }[] = [];
 
 const MEAL_SLOTS: MealSlotConfig[] = [
-  { slot: 'breakfast', label: 'Breakfast', shortLabel: 'BRK', icon: <Sun size={18} weight="bold" />, time: '7:30–9:45 AM', color: '#FF9F0A', textColor: '#FFD60A', estBudget: 500 },
-  { slot: 'lunch', label: 'Lunch', shortLabel: 'LUNCH', icon: <Sun size={18} weight="bold" />, time: '12:15–2:45 PM', color: '#30D158', textColor: '#6EE7B7', estBudget: 750 },
-  { slot: 'snacks', label: 'Snacks', shortLabel: 'SNACK', icon: <Sun size={18} weight="bold" />, time: '4:15–6:15 PM', color: '#64D2FF', textColor: '#8CE2FF', estBudget: 250 },
-  { slot: 'dinner', label: 'Dinner', shortLabel: 'DINNER', icon: <Moon size={18} weight="bold" />, time: '7:15–9:30 PM', color: '#5E5CE6', textColor: '#9E9BFF', estBudget: 700 },
-  { slot: 'nightCanteen', label: 'Night Canteen', shortLabel: 'NIGHT', icon: <Moon size={18} weight="bold" />, time: '10:30 PM–12:30 AM', color: '#BF5AF2', textColor: '#D896FF', estBudget: 300 },
+  { slot: 'breakfast', label: 'Breakfast', shortLabel: 'BRK', icon: <Sun size={18} weight="bold" />, time: '7:30–9:45 AM', color: '#B54B6B', textColor: '#E28BA4', estBudget: 500 },
+  { slot: 'lunch', label: 'Lunch', shortLabel: 'LUNCH', icon: <Sun size={18} weight="bold" />, time: '12:15–2:45 PM', color: '#C96180', textColor: '#E8A1B6', estBudget: 750 },
+  { slot: 'snacks', label: 'Snacks', shortLabel: 'SNACK', icon: <Sun size={18} weight="bold" />, time: '4:15–6:15 PM', color: '#D97B97', textColor: '#F0B6C7', estBudget: 250 },
+  { slot: 'dinner', label: 'Dinner', shortLabel: 'DINNER', icon: <Moon size={18} weight="bold" />, time: '7:15–9:30 PM', color: '#9E3E5B', textColor: '#DB839E', estBudget: 700 },
+  { slot: 'nightCanteen', label: 'Night Canteen', shortLabel: 'NIGHT', icon: <Moon size={18} weight="bold" />, time: '10:30 PM–12:30 AM', color: '#E28BA4', textColor: '#F5C9D6', estBudget: 300 },
 ];
 
 export default function Nutrition({ data, updateData }: NutritionProps) {
@@ -220,7 +220,7 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
   // preventing untouched MealSlotCard instances from re-rendering during food toggles/portion edits.
   const prevSlotRecCacheRef = useRef<{
     slots: Partial<Record<MealSlot, NutritionAiRecommendationResult>>;
-    messBySlot: Record<string, { name: string; estCalories: number; estProtein?: number }[]> | null;
+    messBySlot: Record<string, { name: string; estCalories: number; estProtein?: number; isSpecial?: boolean }[]> | null;
   }>({ slots: {}, messBySlot: null });
 
   const stableRecommendationsBySlot = useMemo(() => {
@@ -478,24 +478,24 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
         label: 'Protein',
         grams: macroTotals.protein,
         target: proteinTarget,
-        color: '#64D2FF',
-        textColor: '#64D2FF',
+        color: '#B54B6B',
+        textColor: '#E28BA4',
       },
       {
         key: 'carbs',
         label: 'Carbs',
         grams: macroTotals.carbs,
         target: 220,
-        color: '#FF9F0A',
-        textColor: '#FFD60A',
+        color: '#C96180',
+        textColor: '#E8A1B6',
       },
       {
         key: 'fats',
         label: 'Fats',
         grams: macroTotals.fats,
         target: 60,
-        color: '#BF5AF2',
-        textColor: '#D896FF',
+        color: '#D97B97',
+        textColor: '#F0B6C7',
       },
     ],
     [macroTotals.protein, macroTotals.carbs, macroTotals.fats, proteinTarget]
@@ -507,13 +507,12 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
       <LargeTitleHeader
         title="Nutrition"
         subtitle={`Day ${dayOfMonth} Mess Menu & Diary`}
-        tint="#FF9F0A"
         actions={
           <span
             className="text-[12px] font-bold px-3 py-1.5 rounded-full tabular-nums glass-flat"
             style={{
-              backgroundColor: 'rgba(255, 159, 10, 0.16)',
-              color: '#FFD60A',
+              backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+              color: 'var(--app-accent-text, #E28BA4)',
             }}
           >
             {caloriesRemaining} kcal left
@@ -522,37 +521,29 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
       />
 
       <div className="flex flex-col gap-3.5 pb-2">
-        <div className="glass-hero p-4 sm:p-5 flex flex-col gap-3 select-none">
-          {/* Formal Card Header */}
-          <div className="flex items-center justify-between gap-2.5">
-            <div className="flex flex-col min-w-0">
-              <span className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[rgba(235,235,245,0.48)]">
-                Daily Energy Ledger
-              </span>
-              <h2 className="text-[14.5px] font-bold text-white tracking-[-0.015em] leading-tight mt-0.5 truncate">
-                Caloric &amp; Macro Overview
+        <div className="glass-hero p-3.5 sm:p-4 flex flex-col gap-2.5 select-none">
+          {/* Compact Card Header */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-baseline gap-2 min-w-0">
+              <h2 className="text-card-title text-white truncate">
+                Daily Energy
               </h2>
+              <span className="text-sub hidden min-[340px]:inline shrink-0">
+                Caloric &amp; macro summary
+              </span>
             </div>
 
             <span
-              className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.06em] shrink-0"
+              className="text-badge px-2.5 py-0.5 rounded-full shrink-0"
               style={{
                 backgroundColor:
-                  caloriesEaten > calorieTarget
-                    ? 'rgba(255, 69, 58, 0.16)'
-                    : caloriesEaten === 0
-                      ? '#1C1E26'
-                      : caloriesRemaining <= 250
-                        ? 'rgba(48, 209, 88, 0.16)'
-                        : 'rgba(255, 159, 10, 0.15)',
+                  caloriesEaten === 0
+                    ? 'rgba(201, 97, 128, 0.08)'
+                    : 'rgba(181, 75, 107, 0.18)',
                 color:
-                  caloriesEaten > calorieTarget
-                    ? '#FF6961'
-                    : caloriesEaten === 0
-                      ? 'rgba(235, 235, 245, 0.68)'
-                      : caloriesRemaining <= 250
-                        ? '#30D158'
-                        : '#FFD60A',
+                  caloriesEaten === 0
+                    ? 'rgba(235, 235, 245, 0.68)'
+                    : '#E28BA4',
               }}
             >
               {caloriesEaten > calorieTarget
@@ -565,7 +556,7 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
             </span>
           </div>
 
-          {/* Precision Segmented Dial & 5-Meal Allocation Ledger */}
+          {/* Refined Precision Dial + Integrated Caloric Telemetry */}
           <SplitCalorieCircle
             slotsData={slotsCalorieData}
             caloriesRemaining={caloriesRemaining}
@@ -573,129 +564,105 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
             calorieTarget={calorieTarget}
             selectedSlot={selectedSlot}
             onSelectSlot={handleSelectSlot}
+            summarySlot={
+              <div
+                className="rounded-[16px] px-3 py-2.5 flex flex-col gap-2"
+                style={{
+                  background: 'linear-gradient(155deg, rgba(201, 97, 128, 0.075) 0%, rgba(181, 75, 107, 0.024) 48%, rgba(22, 16, 20, 0.96) 100%)',
+                }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-col">
+                    <span className="text-[10.5px] font-medium text-[rgba(235,235,245,0.52)]">
+                      Consumed
+                    </span>
+                    <span className="text-[15px] font-semibold text-white tabular-nums leading-tight mt-0.5">
+                      {caloriesEaten.toLocaleString()}
+                      <span className="text-[10.5px] font-normal text-[rgba(235,235,245,0.48)] ml-1">
+                        kcal
+                      </span>
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col items-end text-right">
+                    <span className="text-[10.5px] font-medium text-[rgba(235,235,245,0.52)]">
+                      Target
+                    </span>
+                    <span className="text-[15px] font-semibold text-white tabular-nums leading-tight mt-0.5">
+                      {calorieTarget.toLocaleString()}
+                      <span className="text-[10.5px] font-normal text-[rgba(235,235,245,0.48)] ml-1">
+                        kcal
+                      </span>
+                    </span>
+                  </div>
+                </div>
+
+                <ProgressBar
+                  progress={Math.min(1, caloriesEaten / Math.max(1, calorieTarget))}
+                  height={4}
+                  color="#C96180"
+                />
+
+                <div className="flex items-center justify-between text-[10.5px] tabular-nums">
+                  <span className="font-medium text-[rgba(235,235,245,0.52)]">
+                    Budget Used
+                  </span>
+                  <span
+                    className="font-semibold"
+                    style={{
+                      color: '#E28BA4',
+                    }}
+                  >
+                    {calorieUtilizationPct}%
+                  </span>
+                </div>
+              </div>
+            }
           />
 
-          {/* Quantitative Energy Summary Band */}
-          <div className="droplet-tile px-3 py-2.5 flex flex-col gap-2">
-            <div className="grid grid-cols-3 gap-2">
-              <div className="flex flex-col">
-                <span className="text-[9px] font-bold uppercase tracking-[0.08em] text-[rgba(235,235,245,0.46)]">
-                  Consumed
-                </span>
-                <span className="text-[13.5px] font-extrabold text-white tabular-nums mt-0.5">
-                  {caloriesEaten.toLocaleString()}
-                  <span className="text-[10px] font-semibold text-[rgba(235,235,245,0.48)] ml-1">kcal</span>
-                </span>
-              </div>
-
-              <div className="flex flex-col items-center text-center">
-                <span className="text-[9px] font-bold uppercase tracking-[0.08em] text-[rgba(235,235,245,0.46)]">
-                  Daily Target
-                </span>
-                <span className="text-[13.5px] font-extrabold text-white tabular-nums mt-0.5">
-                  {calorieTarget.toLocaleString()}
-                  <span className="text-[10px] font-semibold text-[rgba(235,235,245,0.48)] ml-1">kcal</span>
-                </span>
-              </div>
-
-              <div className="flex flex-col items-end text-right">
-                <span className="text-[9px] font-bold uppercase tracking-[0.08em] text-[rgba(235,235,245,0.46)]">
-                  Budget Used
-                </span>
-                <span
-                  className="text-[13.5px] font-extrabold tabular-nums mt-0.5"
-                  style={{
-                    color: caloriesEaten > calorieTarget ? '#FF6961' : '#FFD60A',
-                  }}
-                >
-                  {calorieUtilizationPct}%
-                </span>
-              </div>
-            </div>
-
-            <ProgressBar
-              progress={Math.min(1, caloriesEaten / Math.max(1, calorieTarget))}
-              height={4}
-              color={caloriesEaten > calorieTarget ? '#FF453A' : '#FF9F0A'}
-            />
-          </div>
-
-          {/* Refined Detailed Macronutrient Cards */}
-          <div className="grid grid-cols-3 gap-2 w-full">
+          {/* Compact 1-Row Macronutrient Strip */}
+          <div className="grid grid-cols-3 gap-1.5 w-full">
             {macroCards.map((macro) => {
               const pct = Math.min(999, Math.round((macro.grams / macro.target) * 100));
-              const remaining = Math.max(0, macro.target - macro.grams);
 
               return (
                 <div
                   key={macro.key}
-                  className="droplet-tile flex flex-col justify-between gap-1.5 px-2.5 py-2 text-left"
+                  className="rounded-[14px] flex flex-col justify-between gap-1.5 px-2.5 py-2 text-left"
+                  style={{
+                    background: 'linear-gradient(155deg, rgba(201, 97, 128, 0.075) 0%, rgba(181, 75, 107, 0.022) 48%, rgba(22, 16, 20, 0.96) 100%)',
+                  }}
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span
-                      className="text-[9px] font-bold uppercase tracking-[0.07em]"
+                      className="text-[10.5px] font-medium leading-none"
                       style={{ color: macro.textColor }}
                     >
                       {macro.label}
                     </span>
-                    <span className="text-[9.5px] font-bold text-[rgba(235,235,245,0.58)] tabular-nums">
+                    <span className="text-[10px] font-medium text-[rgba(235,235,245,0.52)] tabular-nums leading-none">
                       {pct}%
                     </span>
                   </div>
 
-                  <div className="flex items-baseline gap-1 min-w-0">
-                    <span className="text-[14.5px] font-extrabold text-white tabular-nums leading-none">
+                  <div className="flex items-baseline gap-0.5 min-w-0">
+                    <span className="text-[14px] font-semibold text-white tabular-nums leading-none">
                       {macro.grams}g
                     </span>
-                    <span className="text-[10px] font-semibold text-[rgba(235,235,245,0.44)] tabular-nums truncate">
-                      /{macro.target}
+                    <span className="text-[10px] font-normal text-[rgba(235,235,245,0.45)] tabular-nums truncate">
+                      /{macro.target}g
                     </span>
                   </div>
 
                   <ProgressBar
                     progress={Math.min(1, macro.grams / macro.target)}
-                    height={4}
+                    height={3}
                     color={macro.color}
                   />
-
-                  <span className="text-[9.5px] font-semibold text-[rgba(235,235,245,0.50)] tabular-nums leading-none truncate">
-                    {remaining > 0 ? `${remaining}g left` : 'Target met'}
-                  </span>
                 </div>
               );
             })}
           </div>
-        </div>
-
-        <div className="droplet-card p-3.5 flex items-center justify-between gap-3 select-none">
-          <div className="flex items-center gap-3 min-w-0">
-            <div
-              className="w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0"
-              style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                color: 'var(--app-accent-text, #64D2FF)',
-              }}
-            >
-              <Drop size={22} weight="fill" />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-[13.5px] font-bold text-white leading-tight">
-                Smart Hydration Active
-              </span>
-              <span className="text-[11.5px] text-[rgba(235,235,245,0.64)] mt-0.5 truncate">
-                Automated 30-min reminders sent to your phone
-              </span>
-            </div>
-          </div>
-          <span
-            className="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0"
-            style={{
-              backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-              color: 'var(--app-accent-text, #64D2FF)',
-            }}
-          >
-            Every 30m
-          </span>
         </div>
 
         <div className="flex flex-col gap-3 pt-1">

@@ -79,7 +79,7 @@ export default function CalendarQuickPopup({
       date: todayStr,
       startTime: quickTime,
       category: 'general',
-      color: '#5E5CE6',
+      color: '#B54B6B',
       notificationLeadMinutes: quickLead,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -106,7 +106,7 @@ export default function CalendarQuickPopup({
       onClose={onClose}
       title="Today's Schedule"
       subtitle={format(new Date(), 'EEEE, MMMM d')}
-      icon={<CalendarBlank size={18} weight="duotone" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />}
+      icon={<CalendarBlank size={18} weight="duotone" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />}
       maxWidth="max-w-md"
     >
       <div className="space-y-3.5 select-none text-left">
@@ -171,7 +171,7 @@ export default function CalendarQuickPopup({
               <button
                 type="submit"
                 className="flex-1 py-1.5 rounded-xl text-white text-xs font-bold active:scale-95 transition-transform cursor-pointer shadow-sm"
-                style={{ background: 'linear-gradient(135deg, var(--app-accent, #0A84FF) 0%, var(--app-accent-end, #5AC8FA) 100%)' }}
+                style={{ background: 'linear-gradient(135deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)' }}
               >
                 Save
               </button>
@@ -186,7 +186,7 @@ export default function CalendarQuickPopup({
             }}
             className="w-full py-2.5 px-3 rounded-2xl glass-tile flex items-center justify-center gap-1.5 text-xs font-semibold text-white/90 hover:text-white transition-colors cursor-pointer"
           >
-            <Plus size={14} weight="bold" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
+            <Plus size={14} weight="bold" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
             <span>Add Event for Today</span>
           </button>
         )}
@@ -197,7 +197,7 @@ export default function CalendarQuickPopup({
             <div className="py-7 px-4 text-center rounded-2xl glass-tile flex flex-col items-center justify-center space-y-1.5">
               <div
                 className="w-10 h-10 rounded-2xl glass-flat flex items-center justify-center mb-0.5 shadow-sm"
-                style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+                style={{ color: 'var(--app-accent-text, #E28BA4)' }}
               >
                 <CalendarBlank size={22} weight="duotone" />
               </div>
@@ -216,7 +216,7 @@ export default function CalendarQuickPopup({
             >
               <div
                 className="w-1 h-6 rounded-full shrink-0"
-                style={{ backgroundColor: ev.color || '#5E5CE6' }}
+                style={{ backgroundColor: 'var(--app-accent, #B54B6B)' }}
               />
               <div className="pl-1.5 min-w-0 flex-1">
                 <h4 className="text-xs font-semibold text-white truncate">{ev.title}</h4>
@@ -226,15 +226,15 @@ export default function CalendarQuickPopup({
                     {ev.isAllDay ? 'All-Day' : `${ev.startTime || '10:00'} – ${ev.endTime || '11:00'}`}
                   </span>
                   {ev.notificationLeadMinutes !== -1 && (
-                    <Bell size={12} weight="fill" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
+                    <Bell size={12} weight="fill" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
                   )}
                 </div>
               </div>
               <span
                 className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                  color: 'var(--app-accent-text, #64D2FF)',
+                  backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                  color: 'var(--app-accent-text, #E28BA4)',
                 }}
               >
                 {ev.category}
@@ -253,7 +253,7 @@ export default function CalendarQuickPopup({
                 <button
                   type="button"
                   className="shrink-0 transition-colors"
-                  style={{ color: t.completed ? 'var(--app-accent-text, #64D2FF)' : 'rgba(255,255,255,0.38)' }}
+                  style={{ color: t.completed ? 'var(--app-accent-text, #E28BA4)' : 'rgba(255,255,255,0.38)' }}
                 >
                   {t.completed ? (
                     <CheckCircle size={18} weight="fill" />
@@ -277,8 +277,8 @@ export default function CalendarQuickPopup({
               <span
                 className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 uppercase tracking-wider"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                  color: 'var(--app-accent-text, #64D2FF)',
+                  backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                  color: 'var(--app-accent-text, #E28BA4)',
                 }}
               >
                 Task
@@ -296,8 +296,8 @@ export default function CalendarQuickPopup({
                 <div
                   className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
                   style={{
-                    backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                    color: 'var(--app-accent-text, #64D2FF)',
+                    backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                    color: 'var(--app-accent-text, #E28BA4)',
                   }}
                 >
                   <GraduationCap size={15} weight="duotone" />
@@ -312,8 +312,8 @@ export default function CalendarQuickPopup({
               <span
                 className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 uppercase tracking-wider"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                  color: 'var(--app-accent-text, #64D2FF)',
+                  backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                  color: 'var(--app-accent-text, #E28BA4)',
                 }}
               >
                 Class
@@ -328,8 +328,8 @@ export default function CalendarQuickPopup({
                 <div
                   className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
                   style={{
-                    backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                    color: 'var(--app-accent-text, #64D2FF)',
+                    backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                    color: 'var(--app-accent-text, #E28BA4)',
                   }}
                 >
                   <Barbell size={15} weight="duotone" />
@@ -344,8 +344,8 @@ export default function CalendarQuickPopup({
               <span
                 className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 uppercase tracking-wider"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                  color: 'var(--app-accent-text, #64D2FF)',
+                  backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                  color: 'var(--app-accent-text, #E28BA4)',
                 }}
               >
                 Done

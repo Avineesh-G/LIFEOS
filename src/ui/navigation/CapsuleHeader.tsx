@@ -55,8 +55,8 @@ export const CapsuleHeader = React.memo(function CapsuleHeader({
               <span
                 className="w-5 h-5 rounded-[6px] flex items-center justify-center shrink-0"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                  color: 'var(--app-accent-text, #64D2FF)',
+                  backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                  color: 'var(--app-accent-text, #E28BA4)',
                 }}
               >
                 {icon}
@@ -66,7 +66,7 @@ export const CapsuleHeader = React.memo(function CapsuleHeader({
               </span>
               <span
                 className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }}
+                style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }}
               />
             </button>
           ) : (
@@ -74,8 +74,8 @@ export const CapsuleHeader = React.memo(function CapsuleHeader({
               <span
                 className="w-5 h-5 rounded-[6px] flex items-center justify-center shrink-0"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                  color: 'var(--app-accent-text, #64D2FF)',
+                  backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                  color: 'var(--app-accent-text, #E28BA4)',
                 }}
               >
                 {icon}
@@ -85,7 +85,7 @@ export const CapsuleHeader = React.memo(function CapsuleHeader({
               </span>
               <span
                 className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }}
+                style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }}
               />
             </div>
           )}

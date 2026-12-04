@@ -49,11 +49,11 @@ export default function AskHistoryTab({
               className="p-3.5 rounded-[22px] glass-tile active:scale-[0.98] transition-[transform,opacity,background-color,color] flex items-center justify-between cursor-pointer group"
             >
               <div className="flex items-center gap-3 min-w-0 flex-1 pr-2">
-                <div className="w-9 h-9 rounded-2xl glass-flat text-[#BF5AF2] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-2xl glass-flat text-[#E28BA4] flex items-center justify-center shrink-0">
                   <ChatCircleText size={18} weight="duotone" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h4 className="text-xs font-bold text-white truncate leading-tight group-hover:text-[#BF5AF2] font-sans-flex">
+                  <h4 className="text-xs font-bold text-white truncate leading-tight group-hover:text-[#E28BA4] font-sans-flex">
                     {session.title}
                   </h4>
                   <span className="text-[10px] text-white/40 mt-0.5 block font-sans-flex">
@@ -72,7 +72,7 @@ export default function AskHistoryTab({
               <button
                 type="button"
                 onClick={(e) => onDeleteSession(session.id, e)}
-                className="p-2 rounded-full text-white/40 hover:text-red-400 hover:bg-red-500/10 transition-colors shrink-0"
+                className="p-2 rounded-full text-white/40 hover:text-[#E28BA4] hover:bg-[#B54B6B]/14 transition-colors shrink-0"
                 title="Delete Session"
               >
                 <Trash size={15} />

@@ -67,9 +67,9 @@ export const LentBorrowedView = React.memo(function LentBorrowedView({
           <span
             className={`text-[26px] leading-tight font-bold tabular-nums tracking-tight ${
               netPending > 0
-                ? 'text-[#30D158]'
+                ? 'text-[#EDB0C2]'
                 : netPending < 0
-                  ? 'text-[#FF453A]'
+                  ? 'text-[#D6708D]'
                   : 'text-white'
             }`}
           >
@@ -78,9 +78,9 @@ export const LentBorrowedView = React.memo(function LentBorrowedView({
           <span
             className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
               netPending > 0
-                ? 'bg-[#30D158]/15 text-[#30D158]'
+                ? 'bg-[#E28BA4]/16 text-[#EDB0C2]'
                 : netPending < 0
-                  ? 'bg-[#FF453A]/15 text-[#FF453A]'
+                  ? 'bg-[#B54B6B]/18 text-[#D6708D]'
                   : 'bg-white/10 text-white/70'
             }`}
           >
@@ -91,12 +91,12 @@ export const LentBorrowedView = React.memo(function LentBorrowedView({
         <div className="flex flex-col gap-2.5 relative z-10">
           <div
             className={`h-1.5 w-full rounded-full relative overflow-hidden ${
-              totalGivenPending + totalBorrowedPending > 0 ? 'bg-[#FF453A]' : 'bg-white/10'
+              totalGivenPending + totalBorrowedPending > 0 ? 'bg-[#9E3E5B]' : 'bg-white/10'
             }`}
           >
             {totalGivenPending + totalBorrowedPending > 0 && (
               <div
-                className="h-full w-full bg-[#30D158] transition-transform duration-300 origin-left"
+                className="h-full w-full bg-[#E28BA4] transition-transform duration-300 origin-left"
                 style={{
                   transform: `scaleX(${totalGivenPending / (totalGivenPending + totalBorrowedPending)})`,
                 }}
@@ -110,11 +110,11 @@ export const LentBorrowedView = React.memo(function LentBorrowedView({
                 <span className="text-[10.5px] font-bold text-[rgba(235,235,245,0.68)] uppercase tracking-wider truncate">
                   To Receive
                 </span>
-                <div className="w-5 h-5 rounded-full bg-[#30D158]/20 text-[#30D158] flex items-center justify-center shrink-0">
+                <div className="w-5 h-5 rounded-full bg-[#E28BA4]/20 text-[#EDB0C2] flex items-center justify-center shrink-0">
                   <ArrowUpRight size={12} weight="bold" />
                 </div>
               </div>
-              <div className="text-[18px] leading-tight font-bold text-[#30D158] tabular-nums">
+              <div className="text-[18px] leading-tight font-bold text-[#EDB0C2] tabular-nums">
                 Rs {totalGivenPending}
               </div>
               <span className="text-[10.5px] text-[rgba(235,235,245,0.52)] truncate">
@@ -127,11 +127,11 @@ export const LentBorrowedView = React.memo(function LentBorrowedView({
                 <span className="text-[10.5px] font-bold text-[rgba(235,235,245,0.68)] uppercase tracking-wider truncate">
                   To Pay
                 </span>
-                <div className="w-5 h-5 rounded-full bg-[#FF453A]/20 text-[#FF453A] flex items-center justify-center shrink-0">
+                <div className="w-5 h-5 rounded-full bg-[#B54B6B]/22 text-[#D6708D] flex items-center justify-center shrink-0">
                   <ArrowDownLeft size={12} weight="bold" />
                 </div>
               </div>
-              <div className="text-[18px] leading-tight font-bold text-[#FF453A] tabular-nums">
+              <div className="text-[18px] leading-tight font-bold text-[#D6708D] tabular-nums">
                 Rs {totalBorrowedPending}
               </div>
               <span className="text-[10.5px] text-[rgba(235,235,245,0.52)] truncate">
@@ -160,7 +160,7 @@ export const LentBorrowedView = React.memo(function LentBorrowedView({
                     ? 'droplet-active font-bold'
                     : 'text-[rgba(235,235,245,0.64)] hover:text-white'
                 }`}
-                style={active ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
+                style={active ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
               >
                 {dir === 'all' ? 'All Flows' : dir === 'given' ? 'Lent Out' : 'Borrowed'}
               </button>
@@ -184,7 +184,7 @@ export const LentBorrowedView = React.memo(function LentBorrowedView({
                     ? 'droplet-active font-bold'
                     : 'text-[rgba(235,235,245,0.64)] hover:text-white'
                 }`}
-                style={active ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
+                style={active ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
               >
                 {st === 'all' ? 'All Status' : st === 'pending' ? 'Pending' : 'Returned'}
               </button>
@@ -226,21 +226,21 @@ export const LentBorrowedView = React.memo(function LentBorrowedView({
                     key: 'toggle-status',
                     label: isReturned ? 'Pending' : 'Returned',
                     icon: isReturned ? <Clock size={16} weight="bold" /> : <Check size={16} weight="bold" />,
-                    color: isReturned ? '#FF9F0A' : '#30D158',
+                    color: isReturned ? '#C96180' : '#E28BA4',
                     onClick: () => onToggleStatus(item),
                   },
                   {
                     key: 'delete',
                     label: 'Delete',
                     icon: <Trash size={16} weight="bold" />,
-                    color: '#FF453A',
+                    color: '#B54B6B',
                     onClick: () => onDeleteLent(item.id),
                   },
                 ]}
               >
                 <ListRow
                   icon={isGiven ? <ArrowUpRight size={16} weight="bold" /> : <ArrowDownLeft size={16} weight="bold" />}
-                  iconTint={isReturned ? undefined : isGiven ? '#30D158' : '#FF453A'}
+                  iconTint={isReturned ? undefined : isGiven ? '#EDB0C2' : '#C96180'}
                   title={
                     <span className={isReturned ? 'line-through text-white/55' : 'text-white'}>
                       {item.personName}
@@ -259,8 +259,8 @@ export const LentBorrowedView = React.memo(function LentBorrowedView({
                           isReturned
                             ? 'text-white/45 line-through'
                             : isGiven
-                              ? 'text-[#30D158]'
-                              : 'text-[#FF453A]'
+                              ? 'text-[#EDB0C2]'
+                              : 'text-[#D6708D]'
                         }`}
                       >
                         {isGiven ? '+' : '-'}Rs {item.amount}
@@ -272,14 +272,14 @@ export const LentBorrowedView = React.memo(function LentBorrowedView({
                           onToggleStatus(item);
                         }}
                         className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-semibold cursor-pointer active:scale-95 transition-transform touch-manipulation ${
-                          isReturned ? 'bg-[#30D158]/15 text-[#30D158]' : ''
+                          isReturned ? 'bg-[#E28BA4]/18 text-[#EDB0C2]' : ''
                         }`}
                         style={
                           isReturned
                             ? undefined
                             : {
-                                backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.16))',
-                                color: 'var(--app-accent-text, #64D2FF)',
+                                backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                                color: 'var(--app-accent-text, #E28BA4)',
                               }
                         }
                         title={isReturned ? 'Mark as Pending' : 'Mark as Returned'}

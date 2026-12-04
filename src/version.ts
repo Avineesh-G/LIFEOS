@@ -8,11 +8,11 @@ export interface AppVersionConfig {
 }
 
 export const APP_VERSION: AppVersionConfig = {
-  versionCode: 101,
-  versionName: '4.6.2',
-  releaseDate: '2026-12-03',
+  versionCode: 103,
+  versionName: '4.6.4',
+  releaseDate: '2026-12-04',
   apkSize: '8.50 MB',
-  releaseNotes: "LifeOS v4.6.2 (4.6.2 · Build 101):\n• Kotlin Hybrid Background Engine (Zero UI Change): Added Kotlin Coroutines SQLite WAL persistence (LocalDatabasePlugin on Dispatchers.IO), off-thread JPEG EXIF compression & SHA-256 hashing (NativeComputePlugin on Dispatchers.Default), and WebView.RENDERER_PRIORITY_IMPORTANT while keeping 100% of the React Liquid Glass UI intact.\n• 0.0% Jank Across Core Routes (1× & 4× CPU): Eliminated Nutrition cold-scroll rAF staggers, lazy-loaded closed sheets, made Sheet exit pointer pass-through non-blocking, and bundled MoreHubSheet cleanly for instant profile hub opening.\n• Zero-Stall State & Auto-Healing: Bypassed duplicate SQLite/IDB writes and synchronous localStorage backgrounding stalls on Android, with O(1) Map recovery in useData.",
+  releaseNotes: "LifeOS v4.6.4 (4.6.4 · Build 103):\n• Unified Light Burgundy Design System: Applied one unified Light Burgundy accent across every interface, sub-interface, pop-up sheet, icon, chart, ring, and notification, paired with subtle Light Burgundy gradients on all borderless OLED cards.\n• Refined Nutrition & Home Cards: Upgraded the Daily Energy Ledger card and segmented progress ring, streamlined Quick Hub into 4 refined tiles, added a long-press full Quote Pop-up on Home, and separated Special Mess items with a thin divider.\n• Decluttered Views With Preserved Workflows: Removed redundant status pills and banners on Home, Nutrition, and Tasks while keeping all hydration alerts, task nudges, and native workflows unchanged.",
 };
 
 export const CURRENT_VERSION_CODE = APP_VERSION.versionCode;

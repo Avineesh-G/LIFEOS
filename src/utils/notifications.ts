@@ -12,7 +12,7 @@ export const HYDRATION_CHANNEL_ID = 'lifeos_hydration';
 export const LAUNDRY_CHANNEL_ID = 'lifeos_laundry';
 
 export const NOTIFICATION_ICON = 'ic_stat_lifeos';
-export const NOTIFICATION_COLOR = '#6366F1';
+export const NOTIFICATION_COLOR = '#B54B6B';
 export const STUDY_TIMER_NOTIF_ID = 88888;
 export const FOCUS_COMPLETE_NOTIF_ID = 88889;
 
@@ -34,7 +34,7 @@ async function ensureNotificationChannels(): Promise<void> {
           visibility: 1,
           vibration: true,
           lights: true,
-          lightColor: '#5E5CE6',
+          lightColor: '#B54B6B',
         }),
         LocalNotifications.createChannel({
           id: TASKS_CHANNEL_ID,
@@ -44,7 +44,7 @@ async function ensureNotificationChannels(): Promise<void> {
           visibility: 1,
           vibration: true,
           lights: true,
-          lightColor: '#0A84FF',
+          lightColor: '#B54B6B',
         }),
         LocalNotifications.createChannel({
           id: NUTRITION_CHANNEL_ID,
@@ -54,7 +54,7 @@ async function ensureNotificationChannels(): Promise<void> {
           visibility: 1,
           vibration: true,
           lights: true,
-          lightColor: '#FF9F0A',
+          lightColor: '#B54B6B',
         }),
         LocalNotifications.createChannel({
           id: STUDY_CHANNEL_ID,
@@ -64,7 +64,7 @@ async function ensureNotificationChannels(): Promise<void> {
           visibility: 1,
           vibration: false,
           lights: false,
-          lightColor: '#64D2FF',
+          lightColor: '#B54B6B',
         }),
         LocalNotifications.createChannel({
           id: GYM_CHANNEL_ID,
@@ -74,7 +74,7 @@ async function ensureNotificationChannels(): Promise<void> {
           visibility: 1,
           vibration: true,
           lights: true,
-          lightColor: '#FF453A',
+          lightColor: '#B54B6B',
         }),
         LocalNotifications.createChannel({
           id: HYDRATION_CHANNEL_ID,
@@ -84,7 +84,7 @@ async function ensureNotificationChannels(): Promise<void> {
           visibility: 1,
           vibration: true,
           lights: true,
-          lightColor: '#64D2FF',
+          lightColor: '#B54B6B',
         }),
         LocalNotifications.createChannel({
           id: CALENDAR_CHANNEL_ID,
@@ -94,7 +94,7 @@ async function ensureNotificationChannels(): Promise<void> {
           visibility: 1,
           vibration: true,
           lights: true,
-          lightColor: '#5E5CE6',
+          lightColor: '#B54B6B',
         }),
         LocalNotifications.createChannel({
           id: LAUNDRY_CHANNEL_ID,
@@ -104,7 +104,7 @@ async function ensureNotificationChannels(): Promise<void> {
           visibility: 1,
           vibration: true,
           lights: true,
-          lightColor: '#63E6E2',
+          lightColor: '#B54B6B',
         }),
       ]);
 
@@ -320,7 +320,7 @@ export async function syncTimetableNotifications(
             body: bodyText,
             channelId: TIMETABLE_CHANNEL_ID,
             smallIcon: NOTIFICATION_ICON,
-            iconColor: '#5E5CE6',
+            iconColor: '#B54B6B',
             isExactNotification: true,
             schedule: { at: preTriggerTime, allowWhileIdle: true },
             extra: {
@@ -347,7 +347,7 @@ export async function syncTimetableNotifications(
             body: bodyText,
             channelId: TIMETABLE_CHANNEL_ID,
             smallIcon: NOTIFICATION_ICON,
-            iconColor: '#5E5CE6',
+            iconColor: '#B54B6B',
             isExactNotification: true,
             schedule: { at: postTriggerTime, allowWhileIdle: true },
             extra: {
@@ -496,7 +496,7 @@ export async function sendInstantTaskPendingNotification(
           body: status.body,
           channelId: TASKS_CHANNEL_ID,
           smallIcon: NOTIFICATION_ICON,
-          iconColor: '#0A84FF',
+          iconColor: '#B54B6B',
           isExactNotification: true,
           schedule: { at: new Date(Date.now() + 25), allowWhileIdle: true },
           extra: {
@@ -557,7 +557,7 @@ export async function sendInstantTaskAllDoneNotification(
           body: status.body,
           channelId: TASKS_CHANNEL_ID,
           smallIcon: NOTIFICATION_ICON,
-          iconColor: '#30D158',
+          iconColor: '#B54B6B',
           isExactNotification: true,
           schedule: { at: new Date(Date.now() + 25), allowWhileIdle: true },
           extra: {
@@ -625,7 +625,7 @@ export async function syncTaskNotifications(
           body: status.body,
           channelId: TASKS_CHANNEL_ID,
           smallIcon: NOTIFICATION_ICON,
-          iconColor: '#0A84FF',
+          iconColor: '#B54B6B',
           isExactNotification: true,
           schedule: { at: new Date(now.getTime() + 150), allowWhileIdle: true },
           extra: { type: 'task', route: '/tasks', phase: 'empty_fast' },
@@ -652,7 +652,7 @@ export async function syncTaskNotifications(
             body: status.body,
             channelId: TASKS_CHANNEL_ID,
             smallIcon: NOTIFICATION_ICON,
-            iconColor: '#0A84FF',
+            iconColor: '#B54B6B',
             isExactNotification: true,
             schedule: { at: trigger, allowWhileIdle: true },
             extra: { type: 'task', route: '/tasks', phase: 'empty_checkin' },
@@ -684,7 +684,7 @@ export async function syncTaskNotifications(
             body: status.body,
             channelId: TASKS_CHANNEL_ID,
             smallIcon: NOTIFICATION_ICON,
-            iconColor: '#30D158',
+            iconColor: '#B54B6B',
             isExactNotification: true,
             schedule: { at: trigger, allowWhileIdle: true },
             extra: { type: 'task', route: '/tasks', phase: 'pending_digest' },
@@ -718,7 +718,7 @@ export async function syncTaskNotifications(
             body: bodyText,
             channelId: TASKS_CHANNEL_ID,
             smallIcon: NOTIFICATION_ICON,
-            iconColor: '#10B981',
+            iconColor: '#B54B6B',
             isExactNotification: true,
             schedule: { at: preTriggerTime, allowWhileIdle: true },
             extra: {
@@ -742,7 +742,7 @@ export async function syncTaskNotifications(
             body: bodyText,
             channelId: TASKS_CHANNEL_ID,
             smallIcon: NOTIFICATION_ICON,
-            iconColor: '#10B981',
+            iconColor: '#B54B6B',
             isExactNotification: true,
             schedule: { at: postTriggerTime, allowWhileIdle: true },
             extra: {
@@ -765,7 +765,7 @@ export async function syncTaskNotifications(
         body: 'Fresh day ahead! Open To-Do Tasks to queue today’s goals.',
         channelId: TASKS_CHANNEL_ID,
         smallIcon: NOTIFICATION_ICON,
-        iconColor: '#0A84FF',
+        iconColor: '#B54B6B',
         isExactNotification: true,
         schedule: { at: tomorrowCheck, allowWhileIdle: true },
         extra: { type: 'task', route: '/tasks', phase: 'tomorrow_fresh' },
@@ -835,7 +835,7 @@ export async function syncNutritionNotifications(): Promise<number> {
             body: `Mess opens at ${meal.startTimeStr} (${meal.windowStr}). Check high-protein picks.`,
             channelId: NUTRITION_CHANNEL_ID,
             smallIcon: NOTIFICATION_ICON,
-            iconColor: '#FF9F0A',
+            iconColor: '#B54B6B',
             isExactNotification: true,
             schedule: { at: preTriggerTime, allowWhileIdle: true },
             extra: {
@@ -857,7 +857,7 @@ export async function syncNutritionNotifications(): Promise<number> {
             body: `Mess serving now (${meal.windowStr}). Tap to log your meal.`,
             channelId: NUTRITION_CHANNEL_ID,
             smallIcon: NOTIFICATION_ICON,
-            iconColor: '#FF9F0A',
+            iconColor: '#B54B6B',
             isExactNotification: true,
             schedule: { at: postTriggerTime, allowWhileIdle: true },
             extra: {
@@ -951,7 +951,7 @@ export async function syncNutritionNudgeNotifications(nutritionLogs?: NutritionL
           body: `No meals logged yet today (${timeLabel}). Tap to record what you ate.`,
           channelId: NUTRITION_CHANNEL_ID,
           smallIcon: NOTIFICATION_ICON,
-          iconColor: '#FF9F0A',
+          iconColor: '#B54B6B',
           isExactNotification: true,
           schedule: { at: new Date(nextSlot), allowWhileIdle: true },
           extra: {
@@ -1037,7 +1037,7 @@ export async function syncGymNotifications(
           body: 'Training day ahead — stay hydrated and review your target sets.',
           channelId: GYM_CHANNEL_ID,
           smallIcon: NOTIFICATION_ICON,
-          iconColor: '#FF453A',
+          iconColor: '#B54B6B',
           isExactNotification: true,
           schedule: { at: morningTime, allowWhileIdle: true },
           extra: {
@@ -1060,7 +1060,7 @@ export async function syncGymNotifications(
           body: 'No session logged today yet — tap to start or record your workout.',
           channelId: GYM_CHANNEL_ID,
           smallIcon: NOTIFICATION_ICON,
-          iconColor: '#FF453A',
+          iconColor: '#B54B6B',
           isExactNotification: true,
           schedule: { at: eveningTime, allowWhileIdle: true },
           extra: {
@@ -1142,7 +1142,7 @@ export async function syncCalendarNotifications(events: CalendarEvent[]): Promis
           body: bodyText,
           channelId: CALENDAR_CHANNEL_ID,
           smallIcon: NOTIFICATION_ICON,
-          iconColor: event.color || '#5E5CE6',
+          iconColor: event.color || '#B54B6B',
           isExactNotification: true,
           schedule: { at: triggerTime, allowWhileIdle: true },
           extra: {
@@ -1233,7 +1233,7 @@ export async function syncHydrationNotifications(): Promise<number> {
               body: `${reminder.body} (${timeLabel})`,
               channelId: HYDRATION_CHANNEL_ID,
               smallIcon: NOTIFICATION_ICON,
-              iconColor: '#64D2FF',
+              iconColor: '#B54B6B',
               isExactNotification: true,
               schedule: { at: slotTime, allowWhileIdle: true },
               extra: {
@@ -1445,7 +1445,7 @@ export async function sendAllAppInterfaceTestAlerts(): Promise<number> {
       title: 'Laundry Handed Over',
       body: '14 clothes logged and sent for wash. Pickup checks are scheduled.',
       channelId: LAUNDRY_CHANNEL_ID,
-      iconColor: '#63E6E2',
+      iconColor: '#B54B6B',
       route: '/laundry',
       type: 'laundry',
     },
@@ -1454,7 +1454,7 @@ export async function sendAllAppInterfaceTestAlerts(): Promise<number> {
       title: 'Class in 20m: Mathematics',
       body: 'Starts at 9:00 AM · Room 302. Head over with time to spare.',
       channelId: TIMETABLE_CHANNEL_ID,
-      iconColor: '#5E5CE6',
+      iconColor: '#B54B6B',
       route: '/timetable',
       type: 'timetable',
     },
@@ -1463,7 +1463,7 @@ export async function sendAllAppInterfaceTestAlerts(): Promise<number> {
       title: 'Pending Task Reminder',
       body: 'You have your following tasks pending: Physics problem set (Due 4:00 PM)',
       channelId: TASKS_CHANNEL_ID,
-      iconColor: '#0A84FF',
+      iconColor: '#B54B6B',
       route: '/tasks',
       type: 'task',
     },
@@ -1472,7 +1472,7 @@ export async function sendAllAppInterfaceTestAlerts(): Promise<number> {
       title: 'Lunch in 20m',
       body: 'Mess opens at 12:15 PM (12:15–2:45 PM). Check high-protein picks.',
       channelId: NUTRITION_CHANNEL_ID,
-      iconColor: '#FF9F0A',
+      iconColor: '#B54B6B',
       route: '/nutrition',
       type: 'nutrition',
     },
@@ -1481,7 +1481,7 @@ export async function sendAllAppInterfaceTestAlerts(): Promise<number> {
       title: 'Today’s Split: Push Day',
       body: '6 exercises queued — tap to start or track your sets.',
       channelId: GYM_CHANNEL_ID,
-      iconColor: '#FF453A',
+      iconColor: '#B54B6B',
       route: '/gym',
       type: 'gym',
     },
@@ -1490,7 +1490,7 @@ export async function sendAllAppInterfaceTestAlerts(): Promise<number> {
       title: 'Upcoming Event: Campus Hackathon',
       body: 'Starts in 20m at 2:00 PM — tap to view event details.',
       channelId: CALENDAR_CHANNEL_ID,
-      iconColor: '#5E5CE6',
+      iconColor: '#B54B6B',
       route: '/calendar',
       type: 'calendar',
     },
@@ -1639,7 +1639,7 @@ export async function syncLaundryNotifications(batches?: LaundryBatch[]): Promis
             body: 'Your laundry batch is still out for wash — tap to mark collected once ready.',
             channelId: LAUNDRY_CHANNEL_ID,
             smallIcon: NOTIFICATION_ICON,
-            iconColor: '#63E6E2',
+            iconColor: '#B54B6B',
             isExactNotification: true,
             schedule: { at: morningCheck, allowWhileIdle: true },
             extra: {
@@ -1665,7 +1665,7 @@ export async function syncLaundryNotifications(batches?: LaundryBatch[]): Promis
             body: 'Checked if your laundry batch is ready? Tap to update pickup status.',
             channelId: LAUNDRY_CHANNEL_ID,
             smallIcon: NOTIFICATION_ICON,
-            iconColor: '#63E6E2',
+            iconColor: '#B54B6B',
             isExactNotification: true,
             schedule: { at: eveningCheck, allowWhileIdle: true },
             extra: {
@@ -1709,7 +1709,7 @@ export async function sendInstantLaundryDispatchedNotification(
           body: `${totalClothes} clothes logged and sent for wash. Pickup reminders are active.`,
           channelId: LAUNDRY_CHANNEL_ID,
           smallIcon: NOTIFICATION_ICON,
-          iconColor: '#63E6E2',
+          iconColor: '#B54B6B',
           schedule: { at: new Date(Date.now() + 25), allowWhileIdle: true },
           extra: {
             type: 'laundry',
@@ -1743,7 +1743,7 @@ export async function sendInstantLaundryReceivedNotification(batchId: string): P
           body: 'Your laundry batch is back and marked collected in LifeOS.',
           channelId: LAUNDRY_CHANNEL_ID,
           smallIcon: NOTIFICATION_ICON,
-          iconColor: '#30D158',
+          iconColor: '#B54B6B',
           schedule: { at: new Date(Date.now() + 25), allowWhileIdle: true },
           extra: {
             type: 'laundry',

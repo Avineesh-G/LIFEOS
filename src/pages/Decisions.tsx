@@ -47,7 +47,7 @@ export default function Decisions({ data, updateData }: DecisionsProps) {
 
   const decisions = data.decisions || [];
   const todayStr = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
-  const accentText = 'var(--app-accent-text, #64D2FF)';
+  const accentText = 'var(--app-accent-text, #E28BA4)';
 
   const counts = useMemo(() => {
     const open = decisions.filter((d) => d.status === 'open').length;
@@ -270,7 +270,7 @@ export default function Decisions({ data, updateData }: DecisionsProps) {
                         <div
                           className="h-full rounded-full"
                           style={{
-                            background: 'var(--preset-gradient, linear-gradient(90deg, #0A84FF, #38A3FF))',
+                            background: 'var(--preset-gradient, linear-gradient(90deg, #B54B6B, #C96180))',
                             transform: `scaleX(${Math.max(0.03, leader.percentage / 100)})`,
                             transformOrigin: 'left',
                           }}

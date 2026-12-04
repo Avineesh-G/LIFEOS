@@ -20,7 +20,7 @@ export function GroupedList({
       {header && (
         <div
           className="text-[11px] uppercase tracking-wider font-semibold px-3 select-none flex items-center gap-1.5"
-          style={{ color: 'color-mix(in srgb, var(--app-accent-text, #5AC8FA) 40%, rgba(235, 235, 245, 0.72))' }}
+          style={{ color: 'color-mix(in srgb, var(--app-accent-text, #E28BA4) 45%, rgba(235, 235, 245, 0.72))' }}
         >
           <span>{header}</span>
         </div>

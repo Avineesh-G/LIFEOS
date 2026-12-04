@@ -89,7 +89,7 @@ export function ContextMenu({ items, children, className = '' }: ContextMenuProp
                   }}
                   className={`w-full px-3.5 py-2.5 rounded-[12px] flex items-center justify-between text-sm font-medium transition-colors select-none ${
                     it.destructive
-                      ? 'text-[#FF453A] hover:bg-[#FF453A]/15'
+                      ? 'text-[#E28BA4] hover:bg-[#B54B6B]/18'
                       : 'text-white hover:bg-white/10'
                   }`}
                 >

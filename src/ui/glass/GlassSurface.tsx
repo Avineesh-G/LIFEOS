@@ -47,7 +47,7 @@ export const GlassSurface = forwardRef<HTMLDivElement, GlassSurfaceProps>(functi
           ? {
               '--card-accent': tint,
               '--tile-accent': tint,
-              backgroundColor: `color-mix(in srgb, ${tint} ${Math.round(tintOpacity * 100)}%, #14141A)`,
+              backgroundColor: `color-mix(in srgb, ${tint} ${Math.round(tintOpacity * 100)}%, #130F12)`,
             } as React.CSSProperties
           : {}),
         ...style,

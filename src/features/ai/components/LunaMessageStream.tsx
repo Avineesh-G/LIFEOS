@@ -66,7 +66,7 @@ export const LunaMessageStream = React.memo(function LunaMessageStream({
                 background:
                   'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 40%, rgba(20,20,24,0.98) 100%)',
                 boxShadow: '0 16px 32px -10px rgba(0, 0, 0, 0.92)',
-                color: 'var(--app-accent-text, #64D2FF)',
+                color: 'var(--app-accent-text, #E28BA4)',
               }}
             >
               <LunaComicBubbleIcon size={34} />
@@ -78,7 +78,7 @@ export const LunaMessageStream = React.memo(function LunaMessageStream({
           </h2>
 
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-tile text-[11.5px] font-semibold text-white/60 shadow-sm">
-            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }} />
+            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }} />
             <span>Ask about workouts, schedule, budget, or studies</span>
           </div>
         </div>
@@ -106,7 +106,7 @@ export const LunaMessageStream = React.memo(function LunaMessageStream({
                     <div className="flex items-center gap-2 mb-1">
                       <div
                         className="w-7 h-7 rounded-xl glass-tile flex items-center justify-center shadow-sm shrink-0"
-                        style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+                        style={{ color: 'var(--app-accent-text, #E28BA4)' }}
                       >
                         <LunaComicBubbleIcon size={15} />
                       </div>
@@ -120,15 +120,15 @@ export const LunaMessageStream = React.memo(function LunaMessageStream({
                           {isGenerating && messages[messages.length - 1]?.id === msg.id && (
                             <span
                               className="inline-block w-1.5 h-3.5 ml-1 animate-pulse align-middle rounded-sm"
-                              style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }}
+                              style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }}
                             />
                           )}
                         </div>
                       ) : isGenerating ? (
                         <div className="flex items-center gap-1.5 py-1 text-white/50">
-                          <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }} />
-                          <span className="w-1.5 h-1.5 rounded-full animate-pulse opacity-70 [animation-delay:150ms]" style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }} />
-                          <span className="w-1.5 h-1.5 rounded-full animate-pulse opacity-40 [animation-delay:300ms]" style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }} />
+                          <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }} />
+                          <span className="w-1.5 h-1.5 rounded-full animate-pulse opacity-70 [animation-delay:150ms]" style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }} />
+                          <span className="w-1.5 h-1.5 rounded-full animate-pulse opacity-40 [animation-delay:300ms]" style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }} />
                         </div>
                       ) : null}
                     </div>
@@ -156,7 +156,7 @@ export const LunaMessageStream = React.memo(function LunaMessageStream({
                           title="Copy response"
                         >
                           {copiedId === msg.id ? (
-                            <Check size={14} weight="bold" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
+                            <Check size={14} weight="bold" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
                           ) : (
                             <Copy size={14} weight="bold" />
                           )}
@@ -165,7 +165,7 @@ export const LunaMessageStream = React.memo(function LunaMessageStream({
                           type="button"
                           onClick={() => onToggleSpeak(msg.id, msg.content)}
                           className="p-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer hover:text-white"
-                          style={speakingMsgId === msg.id ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
+                          style={speakingMsgId === msg.id ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
                           title="Read aloud"
                         >
                           <SpeakerHigh size={14} weight="bold" />
@@ -201,8 +201,8 @@ export const LunaMessageStream = React.memo(function LunaMessageStream({
                 onClick={() => onSendRetry(messages[messages.length - 1].content, messages.slice(0, -1))}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                  color: 'var(--app-accent-text, #64D2FF)',
+                  backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                  color: 'var(--app-accent-text, #E28BA4)',
                 }}
               >
                 <ArrowClockwise size={13} weight="bold" />
@@ -220,15 +220,15 @@ export const LunaMessageStream = React.memo(function LunaMessageStream({
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.18 }}
                 className="flex items-center gap-2 pl-1 pt-1.5 text-xs font-semibold"
-                style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+                style={{ color: 'var(--app-accent-text, #E28BA4)' }}
               >
                 <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }}
                   className="w-5 h-5 rounded-[6px] flex items-center justify-center shrink-0"
                   style={{
-                    backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                    color: 'var(--app-accent-text, #64D2FF)',
+                    backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                    color: 'var(--app-accent-text, #E28BA4)',
                   }}
                 >
                   <LunaComicBubbleIcon size={14} />
@@ -249,8 +249,8 @@ export const LunaMessageStream = React.memo(function LunaMessageStream({
                   <div
                     className="w-5 h-5 rounded-[6px] flex items-center justify-center shrink-0"
                     style={{
-                      backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                      color: 'var(--app-accent-text, #64D2FF)',
+                      backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                      color: 'var(--app-accent-text, #E28BA4)',
                     }}
                     title="Luna Ready"
                   >
@@ -263,9 +263,9 @@ export const LunaMessageStream = React.memo(function LunaMessageStream({
           </AnimatePresence>
 
           {errorMessage && (
-            <div className="p-3 rounded-2xl bg-rose-500/15 text-rose-300 text-xs flex items-center justify-between gap-2 mt-2">
+            <div className="p-3 rounded-2xl bg-[#B54B6B]/18 text-[#E28BA4] text-xs flex items-center justify-between gap-2 mt-2">
               <span>{errorMessage}</span>
-              <button type="button" onClick={onDismissError} className="p-1 text-rose-300 hover:text-white">
+              <button type="button" onClick={onDismissError} className="p-1 text-[#E28BA4] hover:text-white">
                 <X size={14} weight="bold" />
               </button>
             </div>

@@ -28,7 +28,7 @@ export const DARK_COLORS: ColorTokens = {
   text2: 'rgba(242, 242, 247, 0.78)',
   text3: 'rgba(235, 235, 245, 0.56)',
   fillGlass: 'rgba(28, 28, 34, 0.78)',
-  danger: '#FF453A',
+  danger: '#D6708D',
 };
 
 export const LIGHT_COLORS: ColorTokens = {
@@ -72,43 +72,40 @@ export type ModuleKey =
   | 'trips'
   | 'decisions';
 
+const UNIFIED_BURGUNDY = '#B54B6B';
+const UNIFIED_BURGUNDY_TEXT = '#E28BA4';
+
 export const MODULE_TINTS: Record<ModuleKey, string> = {
-  home: '#0A84FF',        // Crystal Blue
-  calendar: '#5E5CE6',    // Indigo
-  gym: '#FF453A',         // Coral Red
-  nutrition: '#FF9F0A',   // Vibrant Orange
-  study: '#64D2FF',       // Sky Cyan
-  flow: '#64D2FF',        // Sky Cyan
-  timetable: '#5E5CE6',   // Indigo
-  spending: '#30D158',    // Emerald Green
-  outing: '#40C8E0',      // Ocean Teal
-  shopping: '#FF375F',    // Rose Pink
-  tasks: '#0A84FF',       // Liquid Blue
-  laundry: '#63E6E2',     // Aqua Mint
-  notes: '#FFD60A',       // Sun Yellow
-  flashcards: '#BF5AF2',  // Orchid Purple
-  braindump: '#BF5AF2',   // Orchid Purple
-  transcriber: '#FF6B35', // Tangerine
-  history: '#64D2FF',     // Ice Cyan
-  streak: '#FF7A45',      // Flame Orange
-  luna: '#BF5AF2',        // Electric Purple
-  drive: '#0A84FF',       // Crystal Blue
-  focus: '#64D2FF',       // Cyan
-  journal: '#FFD60A',     // Warm Gold
-  circle: '#40C8E0',      // Aqua Teal
-  projects: '#0A84FF',    // Cobalt Blue
-  trips: '#30D158',       // Pine Emerald
-  decisions: '#BF5AF2',   // Violet Purple
+  home: UNIFIED_BURGUNDY,
+  calendar: UNIFIED_BURGUNDY,
+  gym: UNIFIED_BURGUNDY,
+  nutrition: UNIFIED_BURGUNDY,
+  study: UNIFIED_BURGUNDY,
+  flow: UNIFIED_BURGUNDY,
+  timetable: UNIFIED_BURGUNDY,
+  spending: UNIFIED_BURGUNDY,
+  outing: UNIFIED_BURGUNDY,
+  shopping: UNIFIED_BURGUNDY,
+  tasks: UNIFIED_BURGUNDY,
+  laundry: UNIFIED_BURGUNDY,
+  notes: UNIFIED_BURGUNDY,
+  flashcards: UNIFIED_BURGUNDY,
+  braindump: UNIFIED_BURGUNDY,
+  transcriber: UNIFIED_BURGUNDY,
+  history: UNIFIED_BURGUNDY,
+  streak: UNIFIED_BURGUNDY,
+  luna: UNIFIED_BURGUNDY,
+  drive: UNIFIED_BURGUNDY,
+  focus: UNIFIED_BURGUNDY,
+  journal: UNIFIED_BURGUNDY,
+  circle: UNIFIED_BURGUNDY,
+  projects: UNIFIED_BURGUNDY,
+  trips: UNIFIED_BURGUNDY,
+  decisions: UNIFIED_BURGUNDY,
 };
 
-export const LUNA_GRADIENT = ['#0A84FF', '#BF5AF2', '#FF375F'];
+export const LUNA_GRADIENT = ['#B54B6B', '#C96180', '#E28BA4'];
 
-export function getModuleTint(key?: string | null, customAccent?: string): string {
-  if (!key) {
-    const active = getActiveAccent();
-    return customAccent || active.tertiary || active.primary || MODULE_TINTS.home;
-  }
-  const k = key.toLowerCase() as ModuleKey;
-  if (k === 'home' && customAccent) return customAccent;
-  return MODULE_TINTS[k] || customAccent || MODULE_TINTS.home;
+export function getModuleTint(_key?: string | null, _customAccent?: string): string {
+  return UNIFIED_BURGUNDY_TEXT;
 }

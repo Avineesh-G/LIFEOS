@@ -6,9 +6,9 @@
 
 :root {
   --canvas: #000000;
-  --card-main: #141416;
-  --card-hero: #161618;
-  --droplet-base: rgba(24, 24, 28, 0.72);
+  --card-main: #130F12;
+  --card-hero: #140F12;
+  --droplet-base: rgba(24, 18, 22, 0.78);
   --droplet-border: transparent;
 }
 
@@ -20,12 +20,13 @@
   contain: layout style paint;
   border-radius: 24px; /* squircle-exception */
   background:
-    radial-gradient(ellipse 108% 48% at 50% -14%, rgba(255, 255, 255, 0.095) 0%, transparent 78%),
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.048) 0%,
-      rgba(20, 20, 22, 0.98) 100%
+    radial-gradient(ellipse 108% 48% at 50% -14%, rgba(201, 97, 128, 0.12) 0%, rgba(181, 75, 107, 0.03) 56%, transparent 82%),
+    linear-gradient(158deg,
+      rgba(201, 97, 128, 0.085) 0%,
+      rgba(181, 75, 107, 0.03) 42%,
+      rgba(19, 15, 18, 0.98) 100%
     ),
-    #141416;
+    #130F12;
   border: none !important;
   box-shadow:
     0 16px 36px -8px rgba(0, 0, 0, 0.85),
@@ -40,13 +41,13 @@
   contain: layout style paint;
   border-radius: 28px;
   background:
-    radial-gradient(ellipse 115% 52% at 50% -12%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 55%, transparent 84%),
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.055) 0%,
-      rgba(255, 255, 255, 0.012) 32%,
-      rgba(20, 20, 24, 0.98) 100%
+    radial-gradient(ellipse 115% 54% at 50% -12%, rgba(226, 139, 164, 0.135) 0%, rgba(181, 75, 107, 0.035) 56%, transparent 86%),
+    linear-gradient(155deg,
+      rgba(201, 97, 128, 0.105) 0%,
+      rgba(181, 75, 107, 0.038) 40%,
+      rgba(20, 15, 18, 0.99) 100%
     ),
-    #151518;
+    #140F12;
   border: none !important;
   box-shadow:
     0 20px 48px -10px rgba(0, 0, 0, 0.92),
@@ -62,12 +63,13 @@
   contain: layout style paint;
   border-radius: 18px; /* squircle-exception */
   background:
-    radial-gradient(ellipse 102% 46% at 50% -14%, rgba(255, 255, 255, 0.08) 0%, transparent 78%),
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.042) 0%,
-      rgba(25, 25, 29, 0.98) 100%
+    radial-gradient(ellipse 102% 46% at 50% -14%, rgba(201, 97, 128, 0.10) 0%, transparent 78%),
+    linear-gradient(158deg,
+      rgba(201, 97, 128, 0.072) 0%,
+      rgba(181, 75, 107, 0.025) 45%,
+      rgba(24, 18, 22, 0.98) 100%
     ),
-    #19191D;
+    #181216;
   border: none !important;
   box-shadow:
     0 6px 20px -4px rgba(0, 0, 0, 0.72),
@@ -80,13 +82,13 @@
   transform: scale(0.982);
 }
 
-/* ── Active / Selected Water Droplet State (Crystal iOS Capsule) ── */
+/* ── Active / Selected Water Droplet State (Light Burgundy Capsule) ── */
 .droplet-active {
   background:
-    radial-gradient(ellipse 95% 58% at 50% 0%, rgba(255, 255, 255, 0.16) 0%, transparent 78%),
+    radial-gradient(ellipse 95% 58% at 50% 0%, rgba(226, 139, 164, 0.20) 0%, transparent 78%),
     linear-gradient(180deg,
-      color-mix(in srgb, var(--app-accent, #0A84FF) 18%, rgba(255, 255, 255, 0.08)) 0%,
-      color-mix(in srgb, var(--app-accent-end, #64D2FF) 10%, #22222A) 100%
+      color-mix(in srgb, var(--app-accent, #B54B6B) 22%, rgba(201, 97, 128, 0.10)) 0%,
+      color-mix(in srgb, var(--app-accent-end, #C96180) 12%, #1E1519) 100%
     ) !important;
   border: none !important;
   box-shadow:
@@ -99,13 +101,13 @@
   overflow: hidden;
   border-radius: 22px; /* squircle-exception */
   background:
-    radial-gradient(ellipse 100% 42% at 50% -14%, rgba(255, 255, 255, 0.068) 0%, transparent 80%),
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.038) 0%,
-      rgba(255, 255, 255, 0.006) 35%,
-      rgba(20, 20, 24, 0.98) 100%
+    radial-gradient(ellipse 100% 42% at 50% -14%, rgba(201, 97, 128, 0.095) 0%, transparent 80%),
+    linear-gradient(160deg,
+      rgba(201, 97, 128, 0.068) 0%,
+      rgba(181, 75, 107, 0.022) 40%,
+      rgba(21, 16, 19, 0.98) 100%
     ),
-    #16161A;
+    #151013;
   border: none !important;
   box-shadow:
     0 10px 28px -6px rgba(0, 0, 0, 0.80),
@@ -115,9 +117,9 @@
 /* ── Flat Sub-Card / Nested Droplet Item (.glass-flat) ── */
 .glass-flat {
   background:
-    radial-gradient(ellipse 100% 50% at 50% -15%, rgba(255, 255, 255, 0.055) 0%, transparent 78%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.034) 0%, #18181C 100%),
-    #18181C;
+    radial-gradient(ellipse 100% 50% at 50% -15%, rgba(201, 97, 128, 0.08) 0%, transparent 78%),
+    linear-gradient(160deg, rgba(201, 97, 128, 0.058) 0%, #171215 100%),
+    #171215;
   border-radius: 16px; /* squircle-exception */
   border: none !important;
   outline: none !important;
@@ -129,13 +131,13 @@
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 110% 45% at 50% -10%, rgba(255, 255, 255, 0.088) 0%, rgba(255, 255, 255, 0.015) 55%, transparent 82%),
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.05) 0%,
-      rgba(255, 255, 255, 0.008) 26%,
-      rgba(18, 18, 22, 0.99) 100%
+    radial-gradient(ellipse 110% 45% at 50% -10%, rgba(201, 97, 128, 0.125) 0%, rgba(181, 75, 107, 0.03) 55%, transparent 82%),
+    linear-gradient(165deg,
+      rgba(201, 97, 128, 0.082) 0%,
+      rgba(181, 75, 107, 0.024) 36%,
+      rgba(18, 13, 16, 0.99) 100%
     ),
-    #141416;
+    #120D10;
   border: none !important;
   box-shadow:
     0 24px 64px rgba(0, 0, 0, 0.95);
@@ -144,14 +146,14 @@
 /* ── Floating Navigation Capsule (.glass-nav) ── */
 .glass-nav {
   background:
-    radial-gradient(ellipse 105% 60% at 50% -18%, rgba(255, 255, 255, 0.105) 0%, rgba(255, 255, 255, 0.018) 58%, transparent 85%),
+    radial-gradient(ellipse 105% 60% at 50% -18%, rgba(226, 139, 164, 0.13) 0%, rgba(181, 75, 107, 0.03) 58%, transparent 85%),
     radial-gradient(ellipse 85% 40% at 50% 112%, rgba(0, 0, 0, 0.55) 0%, transparent 78%),
-    linear-gradient(180deg,
-      rgba(255, 255, 255, 0.045) 0%,
-      rgba(255, 255, 255, 0.008) 42%,
-      rgba(16, 16, 20, 0.98) 100%
+    linear-gradient(165deg,
+      rgba(201, 97, 128, 0.085) 0%,
+      rgba(181, 75, 107, 0.022) 45%,
+      rgba(19, 14, 17, 0.98) 100%
     ),
-    #141416;
+    #130E11;
   border: none !important;
   box-shadow:
     0 18px 44px -8px rgba(0, 0, 0, 0.95);
@@ -161,9 +163,9 @@
 /* ── Grouped Toolbar Capsule (.glass-grouped-toolbar) ── */
 .glass-grouped-toolbar {
   background:
-    radial-gradient(ellipse 100% 50% at 50% -15%, rgba(255, 255, 255, 0.068) 0%, transparent 80%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.038) 0%, #18181C 100%),
-    #18181C;
+    radial-gradient(ellipse 100% 50% at 50% -15%, rgba(201, 97, 128, 0.095) 0%, transparent 80%),
+    linear-gradient(160deg, rgba(201, 97, 128, 0.068) 0%, #171215 100%),
+    #171215;
   border: none !important;
   box-shadow:
     0 8px 24px -4px rgba(0, 0, 0, 0.75);
@@ -182,7 +184,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(ellipse 85% 32% at 50% 0%, rgba(255, 255, 255, 0.075) 0%, transparent 72%);
+  background: radial-gradient(ellipse 85% 32% at 50% 0%, rgba(226, 139, 164, 0.075) 0%, transparent 72%);
   pointer-events: none;
   z-index: 1;
 }
@@ -190,34 +192,34 @@
 /* ── Universal Water Liquid Reflection Utility ── */
 .water-reflection {
   background:
-    radial-gradient(ellipse 85% 45% at 50% -5%, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.012) 60%, transparent 85%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(20, 20, 24, 0.98) 100%),
-    #141416;
+    radial-gradient(ellipse 85% 45% at 50% -5%, rgba(201, 97, 128, 0.115) 0%, rgba(181, 75, 107, 0.026) 60%, transparent 85%),
+    linear-gradient(160deg, rgba(201, 97, 128, 0.08) 0%, rgba(20, 15, 18, 0.98) 100%),
+    #140F12;
 }
 
 /* ── GlassSurface Tier Classes ── */
 .glass-tier-1 {
   background:
-    radial-gradient(ellipse 85% 45% at 50% -5%, rgba(255, 255, 255, 0.088) 0%, transparent 85%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.048) 0%, rgba(20, 20, 24, 0.98) 100%),
-    #141416;
+    radial-gradient(ellipse 85% 45% at 50% -5%, rgba(201, 97, 128, 0.115) 0%, transparent 85%),
+    linear-gradient(160deg, rgba(201, 97, 128, 0.085) 0%, rgba(20, 15, 18, 0.98) 100%),
+    #140F12;
   box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.85);
   border: none !important;
 }
 
 .glass-tier-2 {
   background:
-    radial-gradient(ellipse 85% 45% at 50% -5%, rgba(255, 255, 255, 0.068) 0%, transparent 85%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.038) 0%, #141418 100%),
-    #141416;
+    radial-gradient(ellipse 85% 45% at 50% -5%, rgba(201, 97, 128, 0.095) 0%, transparent 85%),
+    linear-gradient(160deg, rgba(201, 97, 128, 0.07) 0%, #140F12 100%),
+    #140F12;
   box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.75);
   border: none !important;
 }
 
 .glass-tier-3 {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.032) 0%, #17171B 100%),
-    #17171B;
+    linear-gradient(160deg, rgba(201, 97, 128, 0.065) 0%, #171215 100%),
+    #171215;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
   border: none !important;
 }
@@ -236,34 +238,38 @@
 .tier-3 .glass-tile,
 .tier-3 .droplet-tile {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, #18181B 100%),
-    #18181B !important;
+    linear-gradient(160deg, rgba(201, 97, 128, 0.068) 0%, #171215 100%),
+    #171215 !important;
   border: none !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7) !important;
 }
 
 .tier-3 .glass-row {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.032) 0%, rgba(22, 22, 26, 0.98) 100%),
-    #16161A !important;
+    linear-gradient(160deg, rgba(201, 97, 128, 0.064) 0%, rgba(21, 16, 19, 0.98) 100%),
+    #151013 !important;
   border: none !important;
 }
 
 .tier-3 .glass-flat {
-  background: #1C1C21 !important;
+  background:
+    linear-gradient(160deg, rgba(201, 97, 128, 0.055) 0%, #181316 100%),
+    #181316 !important;
   border: none !important;
 }
 
 .tier-3 .glass-nav {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(18, 18, 22, 0.98) 100%),
-    #141416 !important;
+    linear-gradient(165deg, rgba(201, 97, 128, 0.08) 0%, rgba(19, 14, 17, 0.98) 100%),
+    #130E11 !important;
   border: none !important;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85) !important;
 }
 
 .tier-3 .glass-grouped-toolbar {
-  background: #1B1B20 !important;
+  background:
+    linear-gradient(160deg, rgba(201, 97, 128, 0.065) 0%, #171215 100%),
+    #171215 !important;
   border: none !important;
 }
 
@@ -276,9 +282,9 @@
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   background:
-    radial-gradient(ellipse 90% 50% at 50% -10%, rgba(255, 255, 255, 0.068) 0%, transparent 80%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.038) 0%, rgba(22, 22, 26, 0.98) 100%),
-    #17171B !important;
+    radial-gradient(ellipse 90% 50% at 50% -10%, rgba(201, 97, 128, 0.095) 0%, transparent 80%),
+    linear-gradient(160deg, rgba(201, 97, 128, 0.07) 0%, rgba(22, 17, 20, 0.98) 100%),
+    #161114 !important;
   border: none !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6) !important;
 }
@@ -287,9 +293,9 @@
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   background:
-    radial-gradient(ellipse 90% 60% at 50% -20%, rgba(255, 255, 255, 0.075) 0%, transparent 80%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.042) 0%, rgba(18, 18, 22, 0.98) 100%),
-    #141416 !important;
+    radial-gradient(ellipse 90% 60% at 50% -20%, rgba(201, 97, 128, 0.11) 0%, transparent 80%),
+    linear-gradient(165deg, rgba(201, 97, 128, 0.075) 0%, rgba(19, 14, 17, 0.98) 100%),
+    #130E11 !important;
   border: none !important;
 }
 
@@ -299,22 +305,22 @@
   background-color: rgba(0, 0, 0, 0.78) !important;
 }
 
-/* TIER 1 ONLY: Flagship / Top-Tier Devices (Fast Single-Pass Water Liquid Glass) */
+/* TIER 1 ONLY: Flagship / Top-Tier Devices (Delicate Light Burgundy Gradient) */
 .tier-1 .glass-card,
 .tier-1 .droplet-card {
   background:
-    radial-gradient(ellipse 106% 50% at 50% -10%, rgba(255, 255, 255, 0.098) 0%, transparent 80%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, #141416 100%),
-    #141416 !important;
+    radial-gradient(ellipse 106% 50% at 50% -10%, rgba(201, 97, 128, 0.12) 0%, rgba(181, 75, 107, 0.03) 56%, transparent 82%),
+    linear-gradient(158deg, rgba(201, 97, 128, 0.085) 0%, rgba(181, 75, 107, 0.03) 42%, #130F12 100%),
+    #130F12 !important;
   box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.88) !important;
   border: none !important;
 }
 
 .tier-1 .glass-hero {
   background:
-    radial-gradient(ellipse 115% 56% at 50% -12%, rgba(255, 255, 255, 0.115) 0%, rgba(255, 255, 255, 0.02) 56%, transparent 86%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.062) 0%, rgba(20, 20, 24, 0.98) 100%),
-    #151518 !important;
+    radial-gradient(ellipse 115% 56% at 50% -12%, rgba(226, 139, 164, 0.135) 0%, rgba(181, 75, 107, 0.035) 56%, transparent 86%),
+    linear-gradient(155deg, rgba(201, 97, 128, 0.105) 0%, rgba(181, 75, 107, 0.038) 40%, rgba(20, 15, 18, 0.99) 100%),
+    #140F12 !important;
   box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.92) !important;
   border: none !important;
 }
@@ -322,18 +328,18 @@
 .tier-1 .glass-tile,
 .tier-1 .droplet-tile {
   background:
-    radial-gradient(ellipse 98% 48% at 50% -12%, rgba(255, 255, 255, 0.085) 0%, transparent 80%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.044) 0%, #19191D 100%),
-    #19191D !important;
+    radial-gradient(ellipse 98% 48% at 50% -12%, rgba(201, 97, 128, 0.10) 0%, transparent 80%),
+    linear-gradient(158deg, rgba(201, 97, 128, 0.072) 0%, #181216 100%),
+    #181216 !important;
   box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.78) !important;
   border: none !important;
 }
 
 .tier-1 .glass-row {
   background:
-    radial-gradient(ellipse 95% 48% at 50% -12%, rgba(255, 255, 255, 0.07) 0%, transparent 80%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.042) 0%, rgba(20, 20, 24, 0.98) 100%),
-    #16161A !important;
+    radial-gradient(ellipse 95% 48% at 50% -12%, rgba(201, 97, 128, 0.095) 0%, transparent 80%),
+    linear-gradient(160deg, rgba(201, 97, 128, 0.068) 0%, rgba(21, 16, 19, 0.98) 100%),
+    #151013 !important;
   box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.80) !important;
   border: none !important;
 }
@@ -341,9 +347,9 @@
 .tier-1 .glass-sheet,
 .tier-1 .liquid-sheet {
   background:
-    radial-gradient(ellipse 105% 52% at 50% -10%, rgba(255, 255, 255, 0.09) 0%, transparent 76%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.052) 0%, rgba(255, 255, 255, 0.010) 25%, rgba(16, 16, 20, 0.99) 100%),
-    #121216 !important;
+    radial-gradient(ellipse 105% 52% at 50% -10%, rgba(201, 97, 128, 0.125) 0%, rgba(181, 75, 107, 0.03) 56%, transparent 80%),
+    linear-gradient(165deg, rgba(201, 97, 128, 0.082) 0%, rgba(181, 75, 107, 0.024) 36%, rgba(18, 13, 16, 0.99) 100%),
+    #120D10 !important;
   box-shadow: 0 20px 44px rgba(0, 0, 0, 0.94) !important;
   border: none !important;
 }
@@ -352,9 +358,9 @@
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   background:
-    radial-gradient(ellipse 105% 60% at 50% -18%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 58%, transparent 85%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.048) 0%, rgba(16, 16, 20, 0.98) 100%),
-    #141416 !important;
+    radial-gradient(ellipse 105% 60% at 50% -18%, rgba(226, 139, 164, 0.13) 0%, rgba(181, 75, 107, 0.03) 58%, transparent 85%),
+    linear-gradient(165deg, rgba(201, 97, 128, 0.085) 0%, rgba(19, 14, 17, 0.98) 100%),
+    #130E11 !important;
   border: none !important;
   box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.92) !important;
 }

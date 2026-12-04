@@ -61,15 +61,15 @@ export default function LunaApiKeyModal({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ type: 'spring', damping: 26, stiffness: 340 }}
-              className="w-full max-w-sm rounded-[28px] bg-[#141418] p-5 shadow-2xl pointer-events-auto border-none space-y-4"
+              className="w-full max-w-sm rounded-[28px] glass-sheet p-5 shadow-2xl pointer-events-auto border-none space-y-4"
             >
               <div className="flex items-center justify-between pb-1">
                 <div className="flex items-center gap-2.5">
                   <div
                     className="w-8 h-8 rounded-xl flex items-center justify-center shadow-sm shrink-0"
                     style={{
-                      backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                      color: 'var(--app-accent-text, #64D2FF)',
+                      backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                      color: 'var(--app-accent-text, #E28BA4)',
                     }}
                   >
                     <Key size={17} weight="bold" />
@@ -94,7 +94,7 @@ export default function LunaApiKeyModal({
 
               <div className="p-3 rounded-2xl bg-white/[0.04] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }} />
+                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }} />
                   <span className="text-xs font-semibold text-white/90">
                     {apiKeyInput.trim() ? 'Custom API Key Active' : 'Proxy Fallback Mode'}
                   </span>
@@ -141,7 +141,7 @@ export default function LunaApiKeyModal({
                   <button
                     type="button"
                     onClick={() => handleSave('')}
-                    className="flex-1 py-2.5 rounded-2xl bg-white/5 hover:bg-rose-500/15 text-white/60 hover:text-rose-300 text-xs font-semibold transition-[transform,opacity,background-color,color] cursor-pointer text-center touch-manipulation"
+                    className="flex-1 py-2.5 rounded-2xl bg-white/5 hover:bg-[#B54B6B]/18 text-white/60 hover:text-[#E28BA4] text-xs font-semibold transition-[transform,opacity,background-color,color] cursor-pointer text-center touch-manipulation"
                   >
                     Clear Key
                   </button>
@@ -150,7 +150,7 @@ export default function LunaApiKeyModal({
                   type="button"
                   onClick={() => handleSave(apiKeyInput)}
                   className="flex-1 py-2.5 rounded-2xl text-white text-xs font-bold active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer text-center flex items-center justify-center gap-1.5 touch-manipulation shadow-lg"
-                  style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }}
+                  style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B 0%, #C96180 100%))' }}
                 >
                   {apiKeySaveSuccess ? (
                     <>

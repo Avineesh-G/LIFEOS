@@ -68,15 +68,15 @@ interface AskLifeOSModalProps {
 }
 
 export const SPEC_STARTER_CHIPS = [
-  { id: 'tasks_today', label: 'What are my top tasks today?', icon: <CheckSquare size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />, tint: 'var(--app-accent-text)' },
-  { id: 'notes_summary', label: 'What notes did I capture recently?', icon: <NotePencil size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />, tint: 'var(--app-accent-text)' },
-  { id: 'gym_split', label: 'What workout is scheduled today?', icon: <Barbell size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />, tint: 'var(--app-accent-text)' },
-  { id: 'budget_status', label: 'Am I within my daily spending limit?', icon: <Wallet size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />, tint: 'var(--app-accent-text)' },
+  { id: 'tasks_today', label: 'What are my top tasks today?', icon: <CheckSquare size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />, tint: 'var(--app-accent-text)' },
+  { id: 'notes_summary', label: 'What notes did I capture recently?', icon: <NotePencil size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />, tint: 'var(--app-accent-text)' },
+  { id: 'gym_split', label: 'What workout is scheduled today?', icon: <Barbell size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />, tint: 'var(--app-accent-text)' },
+  { id: 'budget_status', label: 'Am I within my daily spending limit?', icon: <Wallet size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />, tint: 'var(--app-accent-text)' },
 ];
 
 function getContextualStarterChips(pathname: string) {
   const path = (pathname || '/').toLowerCase();
-  const iconStyle = { color: 'var(--app-accent-text, #64D2FF)' };
+  const iconStyle = { color: 'var(--app-accent-text, #E28BA4)' };
   if (path.startsWith('/projects')) {
     return [
       { id: 'proj_next', label: 'Which project milestone should I tackle next?', icon: <RocketLaunch size={16} weight="duotone" style={iconStyle} />, tint: 'var(--app-accent-text)' },
@@ -774,7 +774,7 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
 
         {/* Offline Banner */}
         {!isOnline && (
-          <div className="mx-4 mb-2 px-3.5 py-2 rounded-2xl glass-tile flex items-center gap-2 text-xs font-semibold font-sans-flex shrink-0" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
+          <div className="mx-4 mb-2 px-3.5 py-2 rounded-2xl glass-tile flex items-center gap-2 text-xs font-semibold font-sans-flex shrink-0" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
             <WifiSlash size={16} weight="bold" className="shrink-0" />
             <span className="text-white/80">You are offline. Luna AI requires internet access.</span>
           </div>
@@ -815,8 +815,8 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                       <span
                         className="text-[10px] font-semibold font-sans-flex px-2 py-0.5 rounded-full"
                         style={{
-                          backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                          color: 'var(--app-accent-text, #64D2FF)',
+                          backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                          color: 'var(--app-accent-text, #E28BA4)',
                         }}
                       >
                         Groq Vision (Max 3)
@@ -833,8 +833,8 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                         <div
                           className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 shadow-sm"
                           style={{
-                            backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                            color: 'var(--app-accent-text, #64D2FF)',
+                            backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                            color: 'var(--app-accent-text, #E28BA4)',
                           }}
                         >
                           <Camera size={16} weight="duotone" />
@@ -858,8 +858,8 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                         <div
                           className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 shadow-sm"
                           style={{
-                            backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                            color: 'var(--app-accent-text, #64D2FF)',
+                            backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                            color: 'var(--app-accent-text, #E28BA4)',
                           }}
                         >
                           <ImageIcon size={16} weight="duotone" />
@@ -920,8 +920,8 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                       <div
                         className={`font-sans-flex min-w-0 ${
                           isUser
-                            ? 'max-w-[85%] p-3.5 rounded-[22px] rounded-br-[6px] bg-[#0A84FF] text-white shadow-md self-end'
-                            : 'w-full p-3.5 sm:p-4 rounded-[22px] rounded-tl-[6px] bg-[#141416] text-white/95 shadow-md border-none overflow-hidden'
+                            ? 'max-w-[85%] p-3.5 rounded-[22px] rounded-br-[6px] bg-[#B54B6B] text-white shadow-md self-end'
+                            : 'w-full p-3.5 sm:p-4 rounded-[22px] rounded-tl-[6px] glass-card text-white/95 shadow-md border-none overflow-hidden'
                         }`}
                       >
                         {isUser ? (
@@ -944,8 +944,8 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                           <div className="space-y-2">
                             <FormattedAiMessage content={msg.content} />
                             {msg.content === '' && isGenerating && (
-                              <div className="flex items-center gap-2 py-1.5 px-3 rounded-full bg-white/[0.06] border border-white/[0.08] text-white/80 text-xs w-fit animate-pulse">
-                                <SpinnerGap size={14} className="animate-spin text-[#38BDF8] shrink-0" />
+                              <div className="flex items-center gap-2 py-1.5 px-3 rounded-full glass-flat text-white/80 text-xs w-fit animate-pulse">
+                                <SpinnerGap size={14} className="animate-spin text-[#E28BA4] shrink-0" />
                                 <span className="font-sans-flex font-medium text-white/90">Choosing the best model for your question...</span>
                               </div>
                             )}
@@ -976,7 +976,7 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                             onClick={() => handleCopyMessage(msg.id, msg.content)}
                             className="hover:text-white transition-colors flex items-center gap-1 cursor-pointer font-sans-flex"
                           >
-                            {copiedId === msg.id ? <Check size={13} className="text-green-400" /> : <Copy size={13} />}
+                            {copiedId === msg.id ? <Check size={13} className="text-[#E28BA4]" /> : <Copy size={13} />}
                             <span>{copiedId === msg.id ? 'Copied' : 'Copy'}</span>
                           </button>
                           <span>•</span>
@@ -984,7 +984,7 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                             type="button"
                             onClick={() => handleToggleSpeak(msg.id, msg.content)}
                             className={`hover:text-white transition-colors flex items-center gap-1 cursor-pointer font-sans-flex ${
-                              speakingMsgId === msg.id ? 'text-[#BF5AF2]' : ''
+                              speakingMsgId === msg.id ? 'text-[#E28BA4]' : ''
                             }`}
                           >
                             <SpeakerHigh size={13} />
@@ -1009,7 +1009,7 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
 
             {/* Error Message Alert */}
             {errorMessage && (
-              <div className="mx-4 my-1.5 p-2.5 rounded-2xl bg-red-500/15 text-red-300 text-xs flex items-center justify-between shrink-0 font-sans-flex">
+              <div className="mx-4 my-1.5 p-2.5 rounded-2xl bg-[#B54B6B]/18 text-[#E28BA4] text-xs flex items-center justify-between shrink-0 font-sans-flex">
                 <div className="flex items-center gap-2">
                   <WarningCircle size={15} weight="bold" />
                   <span>{errorMessage}</span>
@@ -1028,17 +1028,17 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
             <div className="px-4 pt-2 pb-[max(env(safe-area-inset-bottom,0px),16px)] shrink-0 relative z-30">
               {/* Active Voice Recording Status Banner */}
               {isRecording && (
-                <div className="flex items-center justify-between px-3 py-1.5 mb-2 rounded-xl bg-red-500/15 border border-red-500/30 text-xs text-white">
+                <div className="flex items-center justify-between px-3 py-1.5 mb-2 rounded-xl bg-[#B54B6B]/18 text-xs text-white">
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#E28BA4] animate-pulse" />
                     <span className="font-medium text-[11.5px]">Listening... (Auto-analyzing language)</span>
                   </div>
                   <span className="text-[10.5px] text-white/60">Tap mic when done</span>
                 </div>
               )}
               {transcribing && (
-                <div className="flex items-center gap-2 px-3 py-1.5 mb-2 rounded-xl bg-[#0A84FF]/15 border border-[#0A84FF]/30 text-xs text-white">
-                  <SpinnerGap size={13} className="animate-spin text-[#0A84FF]" />
+                <div className="flex items-center gap-2 px-3 py-1.5 mb-2 rounded-xl bg-[#B54B6B]/18 text-xs text-white">
+                  <SpinnerGap size={13} className="animate-spin text-[#E28BA4]" />
                   <span className="text-[11.5px]">Analyzing language & transcribing...</span>
                 </div>
               )}
@@ -1050,7 +1050,7 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                     onClick={handleCaptureCamera}
                     className="px-2.5 py-1 rounded-full glass-flat text-[11px] font-medium text-white/80 hover:text-white hover:bg-white/10 flex items-center gap-1.5 shrink-0 transition-colors"
                   >
-                    <Camera size={13} weight="bold" className="text-[#0A84FF]" />
+                    <Camera size={13} weight="bold" className="text-[#E28BA4]" />
                     <span>{Capacitor.isNativePlatform() ? 'Take Photo' : 'Webcam'}</span>
                   </button>
                   <button
@@ -1058,7 +1058,7 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                     onClick={handlePickGallery}
                     className="px-2.5 py-1 rounded-full glass-flat text-[11px] font-medium text-white/80 hover:text-white hover:bg-white/10 flex items-center gap-1.5 shrink-0 transition-colors"
                   >
-                    <ImageIcon size={13} weight="bold" className="text-[#BF5AF2]" />
+                    <ImageIcon size={13} weight="bold" className="text-[#E28BA4]" />
                     <span>{Capacitor.isNativePlatform() ? 'Upload Photo' : 'Upload Images'}</span>
                   </button>
                 </div>
@@ -1072,14 +1072,14 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 8 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute bottom-[calc(100%-8px)] left-16 w-52 rounded-2xl bg-[#1C1C1E] border border-white/20 shadow-2xl p-1.5 z-50 space-y-1 pointer-events-auto"
+                    className="absolute bottom-[calc(100%-8px)] left-16 w-52 rounded-2xl glass-sheet shadow-2xl p-1.5 z-50 space-y-1 pointer-events-auto"
                   >
                     <button
                       type="button"
                       onClick={handleCaptureCamera}
                       className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer text-left"
                     >
-                      <Camera size={15} weight="duotone" className="text-[#0A84FF]" />
+                      <Camera size={15} weight="duotone" className="text-[#E28BA4]" />
                       <span>{Capacitor.isNativePlatform() ? 'Take Photo' : 'Open Webcam'}</span>
                     </button>
                     <button
@@ -1087,7 +1087,7 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                       onClick={handlePickGallery}
                       className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer text-left"
                     >
-                      <ImageIcon size={15} weight="duotone" className="text-[#BF5AF2]" />
+                      <ImageIcon size={15} weight="duotone" className="text-[#E28BA4]" />
                       <span>{Capacitor.isNativePlatform() ? 'Upload from Gallery' : 'Choose from Computer'}</span>
                     </button>
                   </motion.div>
@@ -1106,7 +1106,7 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                       <button
                         type="button"
                         onClick={() => handleRemoveImage(img.id)}
-                        className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center shadow hover:bg-red-600 transition-colors cursor-pointer"
+                        className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#B54B6B] text-white flex items-center justify-center shadow hover:bg-[#C96180] transition-colors cursor-pointer"
                         title="Remove image"
                       >
                         <X size={12} weight="bold" />
@@ -1134,7 +1134,7 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                   disabled={isGenerating || transcribing}
                   className={`w-9 h-9 rounded-full flex items-center justify-center transition-[transform,opacity,background-color,color] shrink-0 cursor-pointer mb-0.5 ${
                     isRecording
-                      ? 'bg-red-500 text-white animate-pulse'
+                      ? 'bg-[#B54B6B] text-white animate-pulse'
                       : 'bg-white/10 text-white/80 hover:text-white hover:bg-white/20'
                   }`}
                   title={isRecording ? 'Stop Recording' : 'Voice Input'}
@@ -1164,7 +1164,7 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                       attachedImages.length >= 3
                         ? 'bg-white/5 text-white/20 cursor-not-allowed'
                         : isImageMenuOpen
-                        ? 'bg-[#0A84FF] text-white shadow-md'
+                        ? 'bg-[#B54B6B] text-white shadow-md'
                         : 'bg-white/10 text-white/80 hover:text-white hover:bg-white/20'
                     }`}
                     title={attachedImages.length >= 3 ? 'Max 3 photos reached' : 'Attach note photo'}
@@ -1210,7 +1210,7 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                   disabled={(!inputQuery.trim() && attachedImages.length === 0) || isGenerating}
                   className={`w-9 h-9 rounded-full flex items-center justify-center transition-[transform,opacity,background-color,color] shrink-0 mb-0.5 ${
                     (inputQuery.trim() || attachedImages.length > 0) && !isGenerating
-                      ? 'bg-gradient-to-tr from-[#0A84FF] to-[#BF5AF2] text-white shadow-md active:scale-95 cursor-pointer'
+                      ? 'bg-gradient-to-tr from-[#B54B6B] to-[#C96180] text-white shadow-md active:scale-95 cursor-pointer'
                       : 'bg-white/5 text-white/30 cursor-not-allowed'
                   }`}
                   aria-label="Send message"

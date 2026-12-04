@@ -48,14 +48,14 @@ export function loadSavedTheme(): ThemeConfig {
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<ThemeConfig>;
       const validPalette =
-        parsed.paletteId && parsed.paletteId !== 'warm-brown'
+        parsed.paletteId === DEFAULT_PALETTE_ID
           ? parsed.paletteId
           : DEFAULT_PALETTE_ID;
       const normalized: ThemeConfig = {
         paletteId: validPalette,
         mode: DEFAULT_THEME_MODE,
       };
-      if (parsed.paletteId === 'warm-brown') {
+      if (parsed.paletteId !== DEFAULT_PALETTE_ID) {
         localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(normalized));
       }
       return normalized;
@@ -144,11 +144,8 @@ export function getActiveTheme(): ThemeConfig {
 /**
  * Saves and applies a new theme configuration across the app
  */
-export function saveAndApplyTheme(config: ThemeConfig): void {
-  const validPalette =
-    config.paletteId && config.paletteId !== 'warm-brown'
-      ? config.paletteId
-      : DEFAULT_PALETTE_ID;
+export function saveAndApplyTheme(_config: ThemeConfig): void {
+  const validPalette = DEFAULT_PALETTE_ID;
   currentConfig = {
     paletteId: validPalette,
     mode: DEFAULT_THEME_MODE,

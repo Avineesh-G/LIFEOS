@@ -13,10 +13,10 @@ export interface RatingButtonProps {
 }
 
 const RATING_COLORS: Record<RatingLevel, string> = {
-  again: '#FF453A',
-  hard: '#FF9F0A',
-  good: '#30D158',
-  easy: '#0A84FF',
+  again: '#D6708D',
+  hard: '#C96180',
+  good: '#E28BA4',
+  easy: '#EDB0C2',
 };
 
 export function RatingButton({

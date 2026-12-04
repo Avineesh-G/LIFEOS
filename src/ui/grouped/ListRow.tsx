@@ -28,7 +28,7 @@ export function ListRow({
   className = '',
 }: ListRowProps) {
   const isClickable = Boolean(onClick);
-  const effectiveTint = destructive ? '#FF453A' : (iconTint || 'var(--app-accent-text, #64D2FF)');
+  const effectiveTint = 'var(--app-accent-text, #E28BA4)';
 
   const handleClick = () => {
     if (!isClickable) return;
@@ -57,7 +57,7 @@ export function ListRow({
           <div
             className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
             style={{
-              background: `linear-gradient(135deg, color-mix(in srgb, ${effectiveTint} 16%, #1D1D22) 0%, color-mix(in srgb, ${effectiveTint} 7%, #17171B) 100%)`,
+              background: `linear-gradient(135deg, color-mix(in srgb, ${effectiveTint} 16%, #1D161A) 0%, color-mix(in srgb, ${effectiveTint} 7%, #151013) 100%)`,
               color: effectiveTint,
             }}
           >
@@ -69,7 +69,7 @@ export function ListRow({
         <div className="flex-1 flex flex-col justify-center min-w-0">
           <div
             className={`text-[14px] leading-[19px] font-semibold tracking-tight truncate ${
-              destructive ? 'text-[#FF453A]' : 'text-white'
+              destructive ? 'text-[#E28BA4]' : 'text-white'
             }`}
           >
             {title}

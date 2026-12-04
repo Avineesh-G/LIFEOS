@@ -56,18 +56,17 @@ export default function OutingsListPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-black text-white pb-4 selection:bg-[#40C8E0]/30">
+    <div className="min-h-screen bg-black text-white pb-4 selection:bg-[#B54B6B]/30">
       <LargeTitleHeader
         title="Outings"
         subtitle="Group trips, dinners · Expense balance splitter"
-        tint="#40C8E0"
         actions={
           <button
             onClick={() => {
               triggerHaptic('light');
               setIsCreateOpen(true);
             }}
-            className="p-2 rounded-full glass-flat text-[#40C8E0] active:scale-95 transition-transform"
+            className="p-2 rounded-full glass-flat text-[#E28BA4] active:scale-95 transition-transform"
             title="New Outing"
           >
             <Plus size={20} weight="bold" />
@@ -91,7 +90,6 @@ export default function OutingsListPage() {
             triggerHaptic('selection');
             setActiveTab(val as FilterTab);
           }}
-          tint="#40C8E0"
         />
 
         {/* Undo Toast */}
@@ -123,7 +121,7 @@ export default function OutingsListPage() {
           </div>
         ) : (
           <EmptyState
-            icon={<Compass size={36} weight="light" className="text-[#40C8E0]" />}
+            icon={<Compass size={36} weight="light" className="text-[#E28BA4]" />}
             title={
               searchQuery
                 ? 'No matching outings'
@@ -145,7 +143,6 @@ export default function OutingsListPage() {
                   }
                 : undefined
             }
-            tint="#40C8E0"
           />
         )}
       </div>

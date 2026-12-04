@@ -71,7 +71,7 @@ export default function JournalTimelineTab({
         )}
       </div>
 
-      {aiJournalError && <p className="text-xs text-[#FF453A] px-1">{aiJournalError}</p>}
+      {aiJournalError && <p className="text-xs text-[#E28BA4] px-1">{aiJournalError}</p>}
 
       {weeklyPulse && (
         <section className="p-4 rounded-[22px] liquid-glass space-y-2">

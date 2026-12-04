@@ -121,15 +121,13 @@ export default function Timetable({ data, updateData }: TimetableProps) {
   };
 
   return (
-    <div className="w-full text-white selection:bg-[#5E5CE6]/30">
+    <div className="w-full text-white selection:bg-[#B54B6B]/30">
       <LargeTitleHeader
         title="Timetable"
         subtitle={`${activeDayName}, ${format(weekDates[activeDayIndex], 'd MMM')} · ${dayBlocks.length} classes`}
-        tint="#5E5CE6"
         actions={
           <Button
             variant="glass"
-            tint="#5E5CE6"
             size="sm"
             onClick={() => setIsAddOpen(true)}
             icon={<Plus size={15} weight="bold" />}
@@ -159,14 +157,14 @@ export default function Timetable({ data, updateData }: TimetableProps) {
                 }`}
                 style={
                   isSelected
-                    ? { background: 'linear-gradient(135deg, var(--app-accent, #0A84FF) 0%, var(--app-accent-end, #5AC8FA) 100%)' }
+                    ? { background: 'linear-gradient(135deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)' }
                     : undefined
                 }
               >
                 <span className="text-[10px] font-bold uppercase">{SHORT_DAYS[idx]}</span>
                 <span
                   className="text-xs font-bold mt-0.5"
-                  style={isCur && !isSelected ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
+                  style={isCur && !isSelected ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
                 >
                   {format(weekDates[idx], 'd')}
                 </span>
@@ -183,7 +181,6 @@ export default function Timetable({ data, updateData }: TimetableProps) {
             description="Enjoy your free time or schedule study blocks."
             actionLabel="Add Class"
             onAction={() => setIsAddOpen(true)}
-            tint="#5E5CE6"
           />
         ) : (
           <div className="flex flex-col gap-3 py-1">
@@ -198,8 +195,8 @@ export default function Timetable({ data, updateData }: TimetableProps) {
                   style={
                     active
                       ? {
-                          backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                          boxShadow: '0 8px 24px -4px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.12)',
+                          background: 'linear-gradient(155deg, rgba(201, 97, 128, 0.22) 0%, rgba(181, 75, 107, 0.08) 55%, rgba(20, 15, 18, 0.98) 100%)',
+                          boxShadow: '0 8px 24px -4px rgba(0, 0, 0, 0.55)',
                         }
                       : undefined
                   }
@@ -225,7 +222,7 @@ export default function Timetable({ data, updateData }: TimetableProps) {
                             className="px-1.5 py-0.5 rounded-full text-[10px] font-bold text-white"
                             style={{
                               backgroundImage:
-                                'linear-gradient(135deg, var(--app-accent, #0A84FF) 0%, var(--app-accent-end, #5AC8FA) 100%)',
+                                'linear-gradient(135deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)',
                             }}
                           >
                             LIVE NOW
@@ -238,7 +235,6 @@ export default function Timetable({ data, updateData }: TimetableProps) {
                   <div className="flex items-center gap-2 shrink-0">
                     <Button
                       variant="glass"
-                      tint="#5E5CE6"
                       size="sm"
                       onClick={() => handleStartTimer(block)}
                       icon={<Timer size={15} weight="bold" />}
@@ -248,7 +244,7 @@ export default function Timetable({ data, updateData }: TimetableProps) {
                     <button
                       type="button"
                       onClick={() => handleDeleteBlock(block.id)}
-                      className="p-2 rounded-full text-[rgba(235,235,245,0.35)] hover:text-[#FF453A] transition-colors cursor-pointer"
+                      className="p-2 rounded-full text-[rgba(235,235,245,0.35)] hover:text-[#E28BA4] transition-colors cursor-pointer"
                     >
                       <Trash size={15} weight="bold" />
                     </button>
@@ -301,7 +297,6 @@ export default function Timetable({ data, updateData }: TimetableProps) {
           <div className="pt-3">
             <Button
               variant="prominent"
-              tint="#5E5CE6"
               className="w-full"
               disabled={!subject.trim()}
               onClick={handleCreateBlock}

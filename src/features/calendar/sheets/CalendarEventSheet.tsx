@@ -116,7 +116,7 @@ export default function CalendarEventSheet({
           <div className="flex items-center gap-2">
             <div
               className="w-8 h-8 rounded-xl glass-tile flex items-center justify-center"
-              style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+              style={{ color: 'var(--app-accent-text, #E28BA4)' }}
             >
               <CalendarBlank size={17} weight="duotone" />
             </div>
@@ -134,15 +134,15 @@ export default function CalendarEventSheet({
         </div>
 
         {formError && (
-          <div className="p-2.5 rounded-xl bg-rose-500/15 text-rose-300 text-xs flex items-center gap-2">
-            <WarningCircle size={15} weight="fill" className="shrink-0 text-rose-400" />
+          <div className="p-2.5 rounded-xl bg-[#B54B6B]/18 text-[#EDB0C2] text-xs flex items-center gap-2">
+            <WarningCircle size={15} weight="fill" className="shrink-0 text-[#E28BA4]" />
             <span>{formError}</span>
           </div>
         )}
 
         <div>
           <label className="block text-[11px] font-semibold text-white/70 mb-1">
-            Event Title <span style={{ color: 'var(--app-accent-text, #64D2FF)' }}>*</span>
+            Event Title <span style={{ color: 'var(--app-accent-text, #E28BA4)' }}>*</span>
           </label>
           <input
             type="text"
@@ -187,7 +187,7 @@ export default function CalendarEventSheet({
               type="checkbox"
               checked={isAllDay}
               onChange={(e) => setIsAllDay(e.target.checked)}
-              className="w-4 h-4 accent-[#0A84FF] rounded cursor-pointer"
+              className="w-4 h-4 accent-[#B54B6B] rounded cursor-pointer"
             />
           </div>
 
@@ -259,7 +259,7 @@ export default function CalendarEventSheet({
                 onDelete(editingEvent.id);
                 onClose();
               }}
-              className="p-3 rounded-xl bg-rose-500/15 text-rose-400 active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer"
+              className="p-3 rounded-xl bg-[#B54B6B]/18 text-[#E28BA4] active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer"
               title="Delete Event"
             >
               <Trash size={16} weight="bold" />
@@ -278,7 +278,7 @@ export default function CalendarEventSheet({
             type="button"
             onClick={handleSubmit}
             className="flex-[2] py-3 rounded-xl text-xs font-bold text-white active:scale-95 transition-[transform,opacity,background-color,color] shadow-lg cursor-pointer text-center"
-            style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }}
+            style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B 0%, #C96180 100%))' }}
           >
             {editingEvent ? 'Update Event' : 'Save Event'}
           </button>

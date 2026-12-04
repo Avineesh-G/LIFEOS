@@ -48,7 +48,7 @@ export function ReceiptsGrid({
 
   if (receipts.length === 0) {
     return (
-      <div className="p-8 rounded-[28px] liquid-glass border border-white/10 text-center space-y-2 select-none">
+      <div className="p-8 rounded-[28px] glass-card text-center space-y-2 select-none">
         <div className="w-12 h-12 rounded-full bg-accent/10 text-accent mx-auto flex items-center justify-center">
           <ImageIcon size={24} />
         </div>
@@ -75,7 +75,7 @@ export function ReceiptsGrid({
                 triggerHaptic('light');
                 setSelectedReceipt(r);
               }}
-              className="aspect-square rounded-[20px] overflow-hidden border border-white/10 bg-black/5 dark:bg-white/5 relative group active:scale-95 transition-transform cursor-pointer"
+              className="aspect-square rounded-[20px] overflow-hidden glass-tile relative group active:scale-95 transition-transform cursor-pointer"
             >
               {thumbUrl ? (
                 <img
@@ -202,7 +202,7 @@ export function ReceiptViewerModal({
                 },
               });
             }}
-            className="p-2 rounded-full bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer"
+            className="p-2 rounded-full bg-[#B54B6B]/22 text-[#E28BA4] hover:bg-[#B54B6B]/32 active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer"
             title="Delete receipt"
           >
             <Trash weight="duotone" size={18} />

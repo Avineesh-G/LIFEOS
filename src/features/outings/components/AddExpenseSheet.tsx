@@ -344,14 +344,14 @@ export function AddExpenseSheet({
         </div>
 
         {error && (
-          <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
+          <div className="p-3 rounded-2xl bg-[#B54B6B]/18 text-[#E28BA4] text-xs flex items-center gap-2">
             <WarningCircle weight="fill" size={14} className="shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         {/* 1. Large Amount Field (Tap 1) */}
-        <div className="p-4 rounded-[24px] bg-white/[0.06] border border-white/10 text-center">
+        <div className="p-4 rounded-[24px] glass-tile text-center">
           <label className="block text-[11px] font-tag uppercase tracking-wider text-white/70 mb-1">
             Amount Spent
           </label>
@@ -387,10 +387,10 @@ export function AddExpenseSheet({
                     setCategory(cat.label);
                     if (!title) setTitle(cat.label);
                   }}
-                  className={`py-2.5 px-2 rounded-2xl border text-xs font-bold flex flex-col items-center gap-1.5 transition-[transform,opacity,background-color,color] ${
+                  className={`py-2.5 px-2 rounded-2xl text-xs font-bold flex flex-col items-center gap-1.5 transition-[transform,opacity,background-color,color] ${
                     isSelected
-                      ? 'bg-accent text-white border-accent shadow-sm shadow-accent/25 scale-[1.02]'
-                      : 'bg-black/[0.02] dark:bg-white/[0.03] border-white/10 text-white/70 hover:border-accent/40'
+                      ? 'bg-accent text-white shadow-sm shadow-accent/25 scale-[1.02]'
+                      : 'glass-flat text-white/70 hover:text-white'
                   }`}
                 >
                   <Icon size={18} strokeWidth={2.2} />
@@ -411,7 +411,7 @@ export function AddExpenseSheet({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={`e.g. ${category} at Downtown`}
-            className="w-full px-4 py-2.5 rounded-2xl bg-white/[0.06] border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-accent"
+            className="w-full px-4 py-2.5 rounded-2xl glass-flat text-sm text-white placeholder:text-white/40 focus:outline-none"
           />
         </div>
 
@@ -431,10 +431,10 @@ export function AddExpenseSheet({
                     triggerHaptic('selection');
                     setPaidByPersonId(p.id);
                   }}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-[transform,opacity,background-color,color] ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-[transform,opacity,background-color,color] ${
                     active
-                      ? 'bg-accent text-white border-accent shadow-xs'
-                      : 'bg-black/[0.02] dark:bg-white/[0.03] border-white/10 text-white/70'
+                      ? 'bg-accent text-white shadow-xs'
+                      : 'glass-flat text-white/70'
                   }`}
                 >
                   {p.isMe ? 'Me' : p.name}
@@ -445,7 +445,7 @@ export function AddExpenseSheet({
         </div>
 
         {/* 5. Split Options */}
-        <div className="p-4 rounded-[24px] bg-white/[0.03] border border-white/10 space-y-3">
+        <div className="p-4 rounded-[24px] glass-tile space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-tag uppercase tracking-wider text-white/70 font-bold">
               Split Mode
@@ -516,10 +516,10 @@ export function AddExpenseSheet({
                           included ? prev.filter((id) => id !== p.id) : [...prev, p.id]
                         );
                       }}
-                      className={`px-3 py-1 rounded-full text-xs font-medium border transition-[transform,opacity,background-color,color] ${
+                      className={`px-3 py-1 rounded-full text-xs font-medium transition-[transform,opacity,background-color,color] ${
                         included
-                          ? 'bg-accent/15 border-accent text-accent font-bold'
-                          : 'bg-black/[0.02] dark:bg-white/[0.03] border-white/10 text-white/40 opacity-60'
+                          ? 'bg-accent/18 text-[#E28BA4] font-bold'
+                          : 'glass-flat text-white/40 opacity-60'
                       }`}
                     >
                       {p.isMe ? 'Me' : p.name}
@@ -548,8 +548,8 @@ export function AddExpenseSheet({
                 <span
                   className={`font-bold ${
                     customSplitSummary.isValid
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-amber-600 dark:text-amber-400'
+                      ? 'text-[#EDB0C2]'
+                      : 'text-[#D6708D]'
                   }`}
                 >
                   {customSplitSummary.isValid ? (
@@ -580,7 +580,7 @@ export function AddExpenseSheet({
                           setCustomSharesInput((prev) => ({ ...prev, [p.id]: e.target.value }))
                         }
                         placeholder="0"
-                        className="w-full pl-6 pr-2.5 py-1 rounded-xl bg-white/[0.06] border border-white/10 text-xs font-stat font-bold text-white text-right focus:outline-none focus:border-accent"
+                        className="w-full pl-6 pr-2.5 py-1 rounded-xl glass-flat text-xs font-stat font-bold text-white text-right focus:outline-none"
                       />
                     </div>
                   </div>
@@ -597,7 +597,7 @@ export function AddExpenseSheet({
               Spent At
             </label>
             {isDateOutsideOuting && (
-              <span className="text-[10px] font-bold text-amber-500 dark:text-amber-400 flex items-center gap-1">
+              <span className="text-[10px] font-bold text-[#E28BA4] flex items-center gap-1">
                 <WarningCircle weight="fill" size={11} /> Outside outing dates
               </span>
             )}
@@ -606,7 +606,7 @@ export function AddExpenseSheet({
             type="datetime-local"
             value={spentAt}
             onChange={(e) => setSpentAt(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.06] border border-white/10 text-xs text-white focus:outline-none focus:border-accent"
+            className="w-full px-3.5 py-2.5 rounded-2xl glass-flat text-xs text-white focus:outline-none"
           />
         </div>
 
@@ -624,10 +624,10 @@ export function AddExpenseSheet({
                   triggerHaptic('selection');
                   setPaymentMethod(m);
                 }}
-                className={`py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition-[transform,opacity,background-color,color] ${
+                className={`py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-[transform,opacity,background-color,color] ${
                   paymentMethod === m
-                    ? 'bg-accent text-white border-accent shadow-xs'
-                    : 'bg-black/[0.02] dark:bg-white/[0.03] border-white/10 text-white/70'
+                    ? 'bg-accent text-white shadow-xs'
+                    : 'glass-flat text-white/70'
                 }`}
               >
                 {m}
@@ -701,7 +701,7 @@ export function AddExpenseSheet({
                   triggerHaptic('medium');
                   removePendingReceipt(idx);
                 }}
-                className="relative h-16 w-16 rounded-2xl overflow-hidden border border-black/10 dark:border-white/10 shrink-0 group select-none cursor-pointer"
+                className="relative h-16 w-16 rounded-2xl overflow-hidden glass-flat shrink-0 group select-none cursor-pointer"
                 title="Long press or tap X to delete"
               >
                 <img

@@ -98,7 +98,7 @@ export const CalendarMonthView = React.memo(function CalendarMonthView({
                         ? 'text-white/85 font-semibold'
                         : 'text-white/25 font-normal'
                     }`}
-                    style={isTodayDay ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
+                    style={isTodayDay ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
                   >
                     {format(day, 'd')}
                   </span>
@@ -109,11 +109,11 @@ export const CalendarMonthView = React.memo(function CalendarMonthView({
                     <span
                       key={ev.id}
                       className="w-1.5 h-1.5 rounded-full shrink-0 shadow-sm"
-                      style={{ backgroundColor: ev.color || '#5E5CE6' }}
+                      style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }}
                     />
                   ))}
-                  {tasks.length > 0 && <span className="w-1.5 h-1.5 rounded-full bg-[#0A84FF] shrink-0" />}
-                  {entry?.hasWorkout && <span className="w-1.5 h-1.5 rounded-full bg-[#30D158] shrink-0" />}
+                  {tasks.length > 0 && <span className="w-1.5 h-1.5 rounded-full bg-[#C96180] shrink-0" />}
+                  {entry?.hasWorkout && <span className="w-1.5 h-1.5 rounded-full bg-[#B54B6B] shrink-0" />}
                   {totalItems > 4 && <span className="w-1.5 h-1.5 rounded-full bg-white/40 shrink-0" />}
                 </div>
               </button>
@@ -133,8 +133,8 @@ export const CalendarMonthView = React.memo(function CalendarMonthView({
                 <span
                   className="text-[11px] font-bold px-2 py-0.5 rounded-full"
                   style={{
-                    backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                    color: 'var(--app-accent-text, #64D2FF)',
+                    backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                    color: 'var(--app-accent-text, #E28BA4)',
                   }}
                 >
                   Today
@@ -145,7 +145,7 @@ export const CalendarMonthView = React.memo(function CalendarMonthView({
               type="button"
               onClick={() => onOpenCreate()}
               className="text-xs font-bold hover:text-white flex items-center gap-1 cursor-pointer active:scale-95 transition-[transform,opacity,background-color,color]"
-              style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+              style={{ color: 'var(--app-accent-text, #E28BA4)' }}
             >
               <Plus size={14} weight="bold" />
               <span>Add Item</span>
@@ -171,10 +171,10 @@ export const CalendarMonthView = React.memo(function CalendarMonthView({
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
                         className="w-1 h-7 rounded-full shrink-0"
-                        style={{ backgroundColor: ev.color || '#5E5CE6' }}
+                        style={{ backgroundColor: 'var(--app-accent, #B54B6B)' }}
                       />
                       <div className="min-w-0">
-                        <h4 className="text-xs font-bold truncate leading-tight" style={{ color: ev.color }}>
+                        <h4 className="text-xs font-bold truncate leading-tight" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
                           {ev.title}
                         </h4>
                         <p className="text-[11px] text-white/50 font-mono mt-0.5">
@@ -186,8 +186,8 @@ export const CalendarMonthView = React.memo(function CalendarMonthView({
                     <span
                       className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0"
                       style={{
-                        backgroundColor: `${ev.color || '#5E5CE6'}18`,
-                        color: ev.color,
+                        backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                        color: 'var(--app-accent-text, #E28BA4)',
                       }}
                     >
                       {ev.category}
@@ -207,7 +207,7 @@ export const CalendarMonthView = React.memo(function CalendarMonthView({
                         className={`shrink-0 transition-colors ${
                           t.completed ? '' : 'text-white/30 hover:text-white/60'
                         }`}
-                        style={t.completed ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
+                        style={t.completed ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
                       >
                         {t.completed ? <CheckCircle size={18} weight="fill" /> : <Circle size={18} weight="bold" />}
                       </button>
@@ -218,8 +218,8 @@ export const CalendarMonthView = React.memo(function CalendarMonthView({
                     <span
                       className="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 uppercase tracking-wider"
                       style={{
-                        backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                        color: 'var(--app-accent-text, #64D2FF)',
+                        backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                        color: 'var(--app-accent-text, #E28BA4)',
                       }}
                     >
                       Task
@@ -232,12 +232,12 @@ export const CalendarMonthView = React.memo(function CalendarMonthView({
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
                         className="w-7 h-7 rounded-lg glass-flat flex items-center justify-center shrink-0"
-                        style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+                        style={{ color: 'var(--app-accent-text, #E28BA4)' }}
                       >
                         <GraduationCap size={16} weight="duotone" />
                       </div>
                       <div className="min-w-0">
-                        <h4 className="text-xs font-bold truncate" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
+                        <h4 className="text-xs font-bold truncate" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
                           {cls.subject}
                         </h4>
                         <p className="text-[11px] text-white/50 font-mono mt-0.5">
@@ -248,8 +248,8 @@ export const CalendarMonthView = React.memo(function CalendarMonthView({
                     <span
                       className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider"
                       style={{
-                        backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                        color: 'var(--app-accent-text, #64D2FF)',
+                        backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                        color: 'var(--app-accent-text, #E28BA4)',
                       }}
                     >
                       Class

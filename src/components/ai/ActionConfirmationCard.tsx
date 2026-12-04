@@ -38,7 +38,7 @@ export default function ActionConfirmationCard({
   );
 
   const getActionIcon = () => {
-    const iconProps = { size: 16, weight: 'duotone' as const, style: { color: 'var(--app-accent-text, #64D2FF)' } };
+    const iconProps = { size: 16, weight: 'duotone' as const, style: { color: 'var(--app-accent-text, #E28BA4)' } };
     switch (proposal.type) {
       case 'ADD_TASK':
         return <CheckSquare {...iconProps} />;
@@ -66,7 +66,7 @@ export default function ActionConfirmationCard({
       case 'LOG_CIRCLE_CATCHUP':
         return <UsersThree {...iconProps} />;
       default:
-        return <Sparkle size={16} weight="fill" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />;
+        return <Sparkle size={16} weight="fill" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />;
     }
   };
 
@@ -109,8 +109,8 @@ export default function ActionConfirmationCard({
       <div
         className="w-full max-w-full p-3 rounded-2xl border-none text-xs font-semibold flex items-center gap-2 shadow-sm"
         style={{
-          backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-          color: 'var(--app-accent-text, #64D2FF)',
+          backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+          color: 'var(--app-accent-text, #E28BA4)',
         }}
       >
         <Check size={16} weight="bold" className="shrink-0" />
@@ -120,7 +120,7 @@ export default function ActionConfirmationCard({
   }
 
   return (
-    <div className="w-full max-w-full p-3.5 rounded-[22px] bg-[#141418] border-none shadow-[0_12px_36px_-8px_rgba(0,0,0,0.85)] space-y-2.5 my-2.5 overflow-hidden">
+    <div className="w-full max-w-full p-3.5 rounded-[22px] glass-card border-none shadow-[0_12px_36px_-8px_rgba(0,0,0,0.85)] space-y-2.5 my-2.5 overflow-hidden">
       {/* Header Row: Title & Badge with Flexible Wrap */}
       <div className="flex items-start justify-between gap-2.5 w-full">
         <div className="flex items-start gap-2.5 min-w-0 flex-1">
@@ -136,8 +136,8 @@ export default function ActionConfirmationCard({
         <span
           className="text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 shadow-sm self-start mt-0.5"
           style={{
-            backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-            color: 'var(--app-accent-text, #64D2FF)',
+            backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+            color: 'var(--app-accent-text, #E28BA4)',
           }}
         >
           Proposal

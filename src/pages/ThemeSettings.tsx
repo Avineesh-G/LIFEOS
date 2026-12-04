@@ -62,8 +62,8 @@ export default function ThemeSettings() {
             <span
               className="text-[10.5px] font-bold px-2.5 py-1 rounded-full shrink-0"
               style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                color: 'var(--app-accent-text, #64D2FF)',
+                backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                color: 'var(--app-accent-text, #E28BA4)',
               }}
             >
               Active
@@ -74,7 +74,7 @@ export default function ThemeSettings() {
             <div
               className="h-full w-full rounded-full"
               style={{
-                background: 'linear-gradient(90deg, var(--app-accent, #0A84FF) 0%, var(--app-accent-end, #64D2FF) 100%)',
+                background: 'linear-gradient(90deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)',
               }}
             />
           </div>
@@ -83,10 +83,10 @@ export default function ThemeSettings() {
         <div className="glass-card p-3.5 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-white/75">
-              Accent Mode & Presets
+              Unified Theme Accent
             </span>
-            <span className="text-[11px] font-semibold" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
-              OLED Liquid Glass
+            <span className="text-[11px] font-semibold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+              OLED Light Burgundy
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -115,7 +115,7 @@ export default function ThemeSettings() {
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-bold text-white truncate">{pal.name}</div>
                     <div className="text-[10px] text-white/50 truncate">
-                      {pal.isDefault ? 'Per-interface colors' : pal.seed}
+                      {pal.isDefault ? 'Unified across all screens' : pal.seed}
                     </div>
                   </div>
                 </button>
@@ -127,12 +127,12 @@ export default function ThemeSettings() {
         <div className="glass-card p-3.5 space-y-2.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <SunHorizon size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
+              <SunHorizon size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
               <span className="text-xs font-bold uppercase tracking-wider text-white/75">
                 Ambient Glow Intensity
               </span>
             </div>
-            <span className="text-[11px] font-semibold" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
+            <span className="text-[11px] font-semibold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
               {ambient === 'medium' ? 'Light Ambient' : ambient === 'low' ? 'Ultra Subtle' : 'Off'}
             </span>
           </div>
@@ -151,7 +151,7 @@ export default function ThemeSettings() {
                   className={`py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                     active ? 'droplet-active' : 'glass-flat text-white/60 hover:text-white'
                   }`}
-                  style={active ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
+                  style={active ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
                 >
                   {opt.label}
                 </button>

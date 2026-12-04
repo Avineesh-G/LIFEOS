@@ -478,15 +478,15 @@ Payload specifications:
   const getModuleMeta = (mod: ExtractedModule) => {
     switch (mod) {
       case 'FINANCE':
-        return { name: 'Finance & Spending', color: '#FF9F0A', icon: <Wallet size={16} weight="duotone" />, route: '/spending' };
+        return { name: 'Finance & Spending', color: '#E28BA4', icon: <Wallet size={16} weight="duotone" />, route: '/spending' };
       case 'GYM':
-        return { name: 'Gym & Fitness', color: '#FF453A', icon: <Barbell size={16} weight="duotone" />, route: '/gym' };
+        return { name: 'Gym & Fitness', color: '#E28BA4', icon: <Barbell size={16} weight="duotone" />, route: '/gym' };
       case 'NUTRITION':
-        return { name: 'Nutrition Log', color: '#30D158', icon: <ForkKnife size={16} weight="duotone" />, route: '/nutrition' };
+        return { name: 'Nutrition Log', color: '#E28BA4', icon: <ForkKnife size={16} weight="duotone" />, route: '/nutrition' };
       case 'TASKS':
-        return { name: 'To-Do Tasks', color: '#0A84FF', icon: <CheckSquare size={16} weight="duotone" />, route: '/tasks' };
+        return { name: 'To-Do Tasks', color: '#E28BA4', icon: <CheckSquare size={16} weight="duotone" />, route: '/tasks' };
       case 'NOTES':
-        return { name: 'Notes & Ideas', color: '#BF5AF2', icon: <NotePencil size={16} weight="duotone" />, route: '/notes' };
+        return { name: 'Notes & Ideas', color: '#E28BA4', icon: <NotePencil size={16} weight="duotone" />, route: '/notes' };
     }
   };
 
@@ -586,7 +586,7 @@ Payload specifications:
               type="button"
               onClick={handleRunAiExtraction}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-white font-semibold text-[11px] active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer touch-manipulation shadow-md"
-              style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }}
+              style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B 0%, #C96180 100%))' }}
               title="AI Intelligence Extraction"
             >
               <Sparkle size={13} weight="fill" />
@@ -613,7 +613,7 @@ Payload specifications:
                     triggerHaptic('medium');
                     onDeleteFile(file);
                   }}
-                  className="w-7 h-7 rounded-full flex items-center justify-center text-rose-400 hover:text-rose-300 hover:bg-rose-500/20 active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer touch-manipulation"
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-[#E28BA4] hover:text-white hover:bg-[#B54B6B]/25 active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer touch-manipulation"
                   title="Delete"
                   aria-label="Delete"
                 >
@@ -629,7 +629,7 @@ Payload specifications:
           <div className="flex-1 min-h-0 flex items-center justify-center p-2.5 overflow-hidden bg-black/50">
             {isLoadingContent ? (
               <div className="flex flex-col items-center gap-2 text-white/60">
-                <SpinnerGap size={28} className="animate-spin" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
+                <SpinnerGap size={28} className="animate-spin" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
                 <span className="text-[13px]">Opening file...</span>
               </div>
             ) : isImage && (blobUrl || file.localCachedUri) ? (
@@ -637,16 +637,16 @@ Payload specifications:
                 <img
                   src={blobUrl || file.localCachedUri || ''}
                   alt={file.name}
-                  className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl border border-white/10"
+                  className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl"
                 />
               </div>
             ) : isPdf && (blobUrl || file.downloadUrl) ? (
               /* Dedicated In-App PDF Document Viewport */
-              <div className="w-full h-full flex flex-col items-center justify-center relative overflow-hidden rounded-2xl bg-[#1C1C1E] border border-white/10">
+              <div className="w-full h-full flex flex-col items-center justify-center relative overflow-hidden rounded-2xl glass-card">
                 <object
                   data={`${blobUrl || file.downloadUrl}#toolbar=0&navpanes=0&scrollbar=1`}
                   type="application/pdf"
-                  className="w-full h-full rounded-2xl bg-[#1C1C1E]"
+                  className="w-full h-full rounded-2xl bg-[#130F12]"
                 >
                   <iframe
                     src={`${blobUrl || file.downloadUrl}#toolbar=0&navpanes=0`}
@@ -654,7 +654,7 @@ Payload specifications:
                     className="w-full h-full rounded-2xl border-none"
                   >
                     <div className="flex flex-col items-center justify-center p-6 text-center h-full">
-                      <div className="w-14 h-14 rounded-2xl bg-red-500/20 flex items-center justify-center text-red-400 mb-3 border border-red-500/30">
+                      <div className="w-14 h-14 rounded-2xl bg-[#B54B6B]/20 flex items-center justify-center text-[#E28BA4] mb-3">
                         <FilePdf size={32} weight="duotone" />
                       </div>
                       <h3 className="text-[15px] font-bold text-white truncate max-w-full">{file.name}</h3>
@@ -668,7 +668,7 @@ Payload specifications:
                           if (targetUrl) window.open(targetUrl, '_blank');
                         }}
                         className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-[13px] font-semibold active:scale-95 transition-[transform,opacity,background-color,color] shadow-md cursor-pointer touch-manipulation"
-                        style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }}
+                        style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B 0%, #C96180 100%))' }}
                       >
                         <FilePdf size={16} weight="bold" />
                         <span>Open Document Reader</span>
@@ -678,11 +678,11 @@ Payload specifications:
                 </object>
               </div>
             ) : isText && textContent !== null ? (
-              <div className="w-full h-full p-4 rounded-2xl bg-[#1C1C1E] border border-white/10 overflow-y-auto select-text font-mono text-[12.5px] leading-relaxed text-white/90">
+              <div className="w-full h-full p-4 rounded-2xl glass-card overflow-y-auto select-text font-mono text-[12.5px] leading-relaxed text-white/90">
                 <pre className="whitespace-pre-wrap break-words">{textContent}</pre>
               </div>
             ) : isAudio && blobUrl ? (
-              <div className="flex flex-col items-center justify-center p-6 rounded-3xl bg-[#1C1C1E] border border-white/10 text-center max-w-xs w-full mx-auto shadow-2xl">
+              <div className="flex flex-col items-center justify-center p-6 rounded-3xl glass-card text-center max-w-xs w-full mx-auto shadow-2xl">
                 <h3 className="text-[15px] font-bold text-white mb-2 truncate max-w-full">{file.name}</h3>
                 <p className="text-[11.5px] text-white/50 mb-4">{formatStorageSize(file.fileSize)}</p>
                 <audio controls src={blobUrl} className="w-full" />
@@ -696,8 +696,8 @@ Payload specifications:
                 <div
                   className="w-14 h-14 rounded-2xl flex items-center justify-center mb-3"
                   style={{
-                    backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                    color: 'var(--app-accent-text, #64D2FF)',
+                    backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                    color: 'var(--app-accent-text, #E28BA4)',
                   }}
                 >
                   <FileText size={32} weight="duotone" />
@@ -713,7 +713,7 @@ Payload specifications:
                     if (targetUrl) window.open(targetUrl, '_blank');
                   }}
                   className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-[13px] font-semibold active:scale-95 transition-[transform,opacity,background-color,color] shadow-md cursor-pointer touch-manipulation"
-                  style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }}
+                  style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B 0%, #C96180 100%))' }}
                 >
                   <FileText size={16} weight="bold" />
                   <span>Open Document</span>
@@ -739,7 +739,7 @@ Payload specifications:
               type="button"
               onClick={handleRunAiExtraction}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-white font-semibold text-[12.5px] shadow-md active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer touch-manipulation"
-              style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }}
+              style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B 0%, #C96180 100%))' }}
             >
               <Sparkle size={15} weight="fill" />
               <span>AI Document Analysis</span>
@@ -760,14 +760,14 @@ Payload specifications:
                   animate={{ y: 0 }}
                   exit={{ y: '100%' }}
                   transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-                  className="fixed inset-x-0 bottom-0 z-[1010] rounded-t-[32px] bg-[#16171A] border-t border-white/15 shadow-2xl max-h-[85vh] flex flex-col overflow-hidden"
+                  className="fixed inset-x-0 bottom-0 z-[1010] rounded-t-[32px] glass-sheet shadow-2xl max-h-[85vh] flex flex-col overflow-hidden"
                 >
                   {/* Header */}
-                  <div className="p-4 pb-3 border-b border-white/10 shrink-0">
+                  <div className="p-4 pb-3 border-b border-white/[0.06] shrink-0">
                     <div className="w-10 h-1.5 rounded-full bg-white/20 mx-auto -mt-1 mb-2.5" />
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <Sparkle size={18} weight="fill" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
+                        <Sparkle size={18} weight="fill" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
                         <span className="text-[14px] font-bold text-white tracking-tight">
                           LifeOS AI Document Intelligence
                         </span>
@@ -791,7 +791,7 @@ Payload specifications:
                     {/* Loading State */}
                     {isAiAnalyzing && (
                       <div className="p-6 rounded-2xl glass-flat flex flex-col items-center justify-center text-center gap-3">
-                        <SpinnerGap size={30} className="animate-spin" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
+                        <SpinnerGap size={30} className="animate-spin" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
                         <div>
                           <p className="text-[13px] font-semibold text-white">Analyzing Content...</p>
                           <p className="text-[11px] text-white/50 mt-0.5">
@@ -803,15 +803,15 @@ Payload specifications:
 
                     {/* Error State */}
                     {aiError && !isAiAnalyzing && (
-                      <div className="p-3.5 rounded-2xl bg-red-500/15 border border-red-500/25 flex items-start gap-2.5 text-red-400 text-[12px]">
+                      <div className="p-3.5 rounded-2xl bg-[#B54B6B]/18 flex items-start gap-2.5 text-[#E28BA4] text-[12px]">
                         <WarningCircle size={18} weight="bold" className="shrink-0 mt-0.5" />
                         <div className="flex-1">
-                          <p className="font-semibold text-red-300">Extraction Notice</p>
+                          <p className="font-semibold text-[#EDB0C2]">Extraction Notice</p>
                           <p className="mt-0.5 opacity-90">{aiError}</p>
                           <button
                             type="button"
                             onClick={handleRunAiExtraction}
-                            className="mt-2.5 px-3 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 font-semibold text-[11px] cursor-pointer"
+                            className="mt-2.5 px-3 py-1 rounded-lg bg-[#B54B6B]/25 hover:bg-[#B54B6B]/35 font-semibold text-[11px] cursor-pointer"
                           >
                             Try Again
                           </button>
@@ -852,7 +852,7 @@ Payload specifications:
                         })()}
 
                         {/* Title & Summary */}
-                        <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-1">
+                        <div className="p-3.5 rounded-2xl glass-tile space-y-1">
                           <h4 className="text-[13.5px] font-bold text-white">{extractedData.title}</h4>
                           <p className="text-[12px] text-white/70 leading-relaxed">
                             {extractedData.summary}
@@ -861,7 +861,7 @@ Payload specifications:
 
                         {/* Extracted Fields Table */}
                         {extractedData.fields && extractedData.fields.length > 0 && (
-                          <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] space-y-2">
+                          <div className="p-3.5 rounded-2xl glass-tile space-y-2">
                             <div className="text-[11px] font-bold text-white/50 uppercase tracking-wider">
                               Extracted Points
                             </div>
@@ -887,14 +887,14 @@ Payload specifications:
                   {/* Action Footer */}
                   {extractedData && !isAiAnalyzing && (
                     <div
-                      className="shrink-0 p-4 border-t border-white/10 bg-[#16171A]"
+                      className="shrink-0 p-4 border-t border-white/[0.06] bg-[#140D11]"
                       style={{
                         paddingBottom: 'calc(max(var(--sab, 0px), env(safe-area-inset-bottom, 0px), 16px) + 8px)',
                       }}
                     >
                       {actionAdded ? (
-                        <div className="p-3 rounded-2xl bg-[#30D158]/15 border border-[#30D158]/30 flex flex-col gap-2">
-                          <div className="flex items-center gap-2 text-[#30D158] text-[13px] font-bold">
+                        <div className="p-3 rounded-2xl bg-[#B54B6B]/16 flex flex-col gap-2">
+                          <div className="flex items-center gap-2 text-[#E28BA4] text-[13px] font-bold">
                             <Check size={18} weight="bold" />
                             <span>{actionAddedMessage}</span>
                           </div>
@@ -907,7 +907,7 @@ Payload specifications:
                               navigate(meta.route);
                             }}
                             className="flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl text-white font-bold text-[12.5px] active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer shadow-md"
-                            style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }}
+                            style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B 0%, #C96180 100%))' }}
                           >
                             <span>Open in {getModuleMeta(extractedData.module).name}</span>
                             <ArrowSquareOut size={15} weight="bold" />
@@ -918,7 +918,7 @@ Payload specifications:
                           type="button"
                           onClick={handleApplyAiAction}
                           className="flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl active:scale-95 text-white font-bold text-[14px] transition-[transform,opacity,background-color,color] cursor-pointer shadow-lg"
-                          style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }}
+                          style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B 0%, #C96180 100%))' }}
                         >
                           <Sparkle size={17} weight="fill" />
                           <span>Add to {getModuleMeta(extractedData.module).name}</span>

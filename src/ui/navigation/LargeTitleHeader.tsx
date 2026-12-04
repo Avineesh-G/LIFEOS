@@ -41,8 +41,8 @@ export function LargeTitleHeader({
     return () => window.removeEventListener('lifeos-header-back', handleGlobalBack);
   }, [Boolean(onBack)]);
 
-  const accentText = tint || 'var(--app-accent-text, #64D2FF)';
-  const accentPrimary = tint || 'var(--app-accent, #0A84FF)';
+  const accentText = 'var(--app-accent-text, #E28BA4)';
+  const accentPrimary = 'var(--app-accent, #B54B6B)';
 
   return (
     <div className={`w-full select-none ${className}`}>

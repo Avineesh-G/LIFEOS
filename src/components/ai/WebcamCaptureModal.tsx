@@ -139,8 +139,8 @@ export default function WebcamCaptureModal({
             <div
               className="w-8 h-8 rounded-full flex items-center justify-center"
               style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                color: 'var(--app-accent-text, #64D2FF)',
+                backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                color: 'var(--app-accent-text, #E28BA4)',
               }}
             >
               <Camera size={16} weight="bold" />
@@ -163,14 +163,14 @@ export default function WebcamCaptureModal({
         <div className="relative aspect-[4/3] bg-black flex items-center justify-center overflow-hidden">
           {loading && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/70 bg-[#121214]">
-              <SpinnerGap size={28} className="animate-spin" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
+              <SpinnerGap size={28} className="animate-spin" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
               <span className="text-xs">Starting camera...</span>
             </div>
           )}
 
           {error ? (
             <div className="p-6 text-center space-y-3 bg-[#121214] w-full h-full flex flex-col items-center justify-center">
-              <p className="text-xs text-red-400 font-medium leading-relaxed max-w-xs">{error}</p>
+              <p className="text-xs text-[#E28BA4] font-medium leading-relaxed max-w-xs">{error}</p>
               <button
                 type="button"
                 onClick={() => {
@@ -178,7 +178,7 @@ export default function WebcamCaptureModal({
                   onFallbackToFile();
                 }}
                 className="px-4 py-2 rounded-xl text-xs font-semibold text-white transition-[transform,opacity,background-color,color] flex items-center gap-2 shadow"
-                style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }}
+                style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B 0%, #C96180 100%))' }}
               >
                 <Folder size={14} weight="bold" />
                 <span>Choose Image from Files Instead</span>

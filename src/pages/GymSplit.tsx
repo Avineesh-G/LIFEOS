@@ -152,14 +152,14 @@ export default function GymSplit({ data, updateData }: GymSplitProps) {
                   ? 'glass-tile font-bold shadow-sm'
                   : 'text-white/60 hover:text-white'
               }`}
-              style={isSelected ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
+              style={isSelected ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
             >
               <span className="text-[11px] font-bold uppercase">{day}</span>
               <span
                 className={`text-[9px] font-semibold truncate w-full text-center ${
                   isSelected ? '' : 'text-white/40'
                 }`}
-                style={isSelected ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
+                style={isSelected ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
               >
                 {type}
               </span>
@@ -183,7 +183,7 @@ export default function GymSplit({ data, updateData }: GymSplitProps) {
                     ? 'glass-tile shadow-sm'
                     : 'glass-flat text-white/70 hover:text-white'
                 }`}
-                style={isActive ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
+                style={isActive ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
               >
                 {preset}
               </button>
@@ -221,14 +221,13 @@ export default function GymSplit({ data, updateData }: GymSplitProps) {
         </div>
       ) : currentExercises.length === 0 ? (
         <div className="my-6 p-8 rounded-[28px] glass-card text-center space-y-3">
-          <Barbell size={32} weight="duotone" className="mx-auto" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
+          <Barbell size={32} weight="duotone" className="mx-auto" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
           <h3 className="text-base font-bold text-white">No exercises planned for {currentDaySplit}</h3>
           <p className="text-xs text-white/50 max-w-xs mx-auto leading-relaxed">
             Tap the button below to add target exercises, sets, and weights.
           </p>
           <Button
             variant="prominent"
-            tint="#FF453A"
             icon={<Plus size={16} weight="bold" />}
             onClick={() => setExerciseModalOpen(true)}
           >
@@ -241,7 +240,6 @@ export default function GymSplit({ data, updateData }: GymSplitProps) {
             <ListRow
               key={ex.id || i}
               icon={<Barbell size={18} weight="duotone" />}
-              iconTint="#FF453A"
               title={ex.name}
               subtitle={`${ ex.sets || 3 } sets × ${ex.reps || 10} reps${
           ex.weight ? ` • ${ex.weight} kg` : ''
@@ -251,7 +249,7 @@ export default function GymSplit({ data, updateData }: GymSplitProps) {
             type="button"
             onClick={() => handleDeleteExercise(ex.id)}
             aria-label={`Remove ${ex.name}`}
-            className="p-1.5 rounded-full text-white/30 hover:text-[#FF453A] transition-colors cursor-pointer"
+            className="p-1.5 rounded-full text-white/30 hover:text-[#E28BA4] transition-colors cursor-pointer"
           >
             <Trash size={16} />
           </button>
@@ -301,7 +299,6 @@ export default function GymSplit({ data, updateData }: GymSplitProps) {
           <div className="flex justify-end pt-2">
             <Button
               variant="prominent"
-              tint="#FF453A"
               onClick={handleAddExercise}
             >
               Add Exercise

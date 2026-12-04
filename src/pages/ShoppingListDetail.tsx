@@ -215,7 +215,7 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
   };
 
   return (
-    <div className="min-h-screen bg-black text-white pb-4 selection:bg-[#FF375F]/30">
+    <div className="min-h-screen bg-black text-white pb-4 selection:bg-[#B54B6B]/30">
       <div className="max-w-xl mx-auto px-4 pt-2 space-y-4">
         {/* ── Title & Progress Card ── */}
         <div className="p-4 rounded-2xl glass-card space-y-3">
@@ -238,7 +238,7 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
               {completedItems.length > 0 && (
                 <button
                   onClick={handleClearChecked}
-                  className="px-2.5 py-1.5 rounded-full bg-[#FF453A]/15 text-[#FF453A] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-full bg-[#B54B6B]/16 text-[#E28BA4] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                   title="Clear Done"
                 >
                   <ArrowCounterClockwise size={15} />
@@ -267,12 +267,12 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
                       if (e.key === 'Escape') setIsRenaming(false);
                     }}
                     className="w-full text-xl font-bold text-white bg-transparent border-b focus:outline-none pb-0.5"
-                    style={{ borderColor: 'var(--app-accent-text, #64D2FF)' }}
+                    style={{ borderColor: 'var(--app-accent-text, #E28BA4)' }}
                   />
                   <button
                     onClick={handleSaveRename}
                     className="p-1.5 rounded-lg text-white"
-                    style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }}
+                    style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B 0%, #C96180 100%))' }}
                   >
                     <Check size={16} />
                   </button>
@@ -346,7 +346,6 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
               type="submit"
               size="sm"
               variant="prominent"
-              tint="#FF375F"
               disabled={!itemName.trim()}
               icon={<Plus size={16} weight="bold" />}
             >
@@ -403,7 +402,7 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
                   <button
                     type="button"
                     onClick={() => handleDeleteItem(item.id)}
-                    className="p-1.5 rounded-lg text-[#8E8E93] hover:text-[#FF453A] hover:bg-[#FF453A]/10 transition-colors"
+                    className="p-1.5 rounded-lg text-[#8E8E93] hover:text-[#E28BA4] hover:bg-[#B54B6B]/15 transition-colors"
                     title="Remove Item"
                   >
                     <Trash size={15} />
@@ -451,7 +450,7 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
                         className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer"
                         onClick={() => handleToggleItem(item.id)}
                       >
-                        <CheckCircle size={22} weight="fill" className="shrink-0" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
+                        <CheckCircle size={22} weight="fill" className="shrink-0" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
 
                         <div className="flex-1 min-w-0">
                           <span className="text-sm font-medium line-through text-[#8E8E93] block truncate">
@@ -470,7 +469,7 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
                         <button
                           type="button"
                           onClick={() => handleDeleteItem(item.id)}
-                          className="p-1.5 rounded-lg text-[#636366] hover:text-[#FF453A] hover:bg-[#FF453A]/10 transition-colors"
+                          className="p-1.5 rounded-lg text-[#636366] hover:text-[#E28BA4] hover:bg-[#B54B6B]/12 transition-colors"
                           title="Remove Item"
                         >
                           <Trash size={15} />
@@ -507,7 +506,7 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
             <Button variant="glass" onClick={() => setShowSaveTemplateModal(false)}>
               Cancel
             </Button>
-            <Button variant="prominent" tint="#FF375F" onClick={handleSaveAsTemplate}>
+            <Button variant="prominent" onClick={handleSaveAsTemplate}>
               Save Template
             </Button>
           </div>

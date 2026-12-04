@@ -256,12 +256,12 @@ export const DESTINATIONS: HubDestination[] = [
 export const HUB_DESTINATIONS = DESTINATIONS;
 
 const DEFAULT_FAMILY_SPEC = {
-  seed: '#2DD4BF',
-  rgb: [45, 212, 191] as [number, number, number],
-  darkGlyph: '#2DD4BF',
-  textAccent: '#2DD4BF',
+  seed: '#B54B6B',
+  rgb: [181, 75, 107] as [number, number, number],
+  darkGlyph: '#E28BA4',
+  textAccent: '#E28BA4',
   onAccent: '#FFFFFF',
-  darkStrong: '#2DD4BF',
+  darkStrong: '#C96180',
 };
 
 /**

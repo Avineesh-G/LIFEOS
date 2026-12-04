@@ -46,7 +46,7 @@ export const DailySpendView = React.memo(function DailySpendView({
             </span>
             <div
               className="text-[26px] leading-tight font-bold tabular-nums tracking-tight mt-1"
-              style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+              style={{ color: 'var(--app-accent-text, #E28BA4)' }}
             >
               Rs {monthTotal}{' '}
               <span className="text-[12.5px] font-normal text-[rgba(235,235,245,0.50)]">
@@ -68,7 +68,7 @@ export const DailySpendView = React.memo(function DailySpendView({
             <span className="text-[rgba(235,235,245,0.60)]">Budget Utilization</span>
             <span className="text-white">{Math.round(budgetPercent * 100)}%</span>
           </div>
-          <ProgressBar progress={budgetPercent} height={5} color="#30D158" />
+          <ProgressBar progress={budgetPercent} height={5} />
         </div>
       </div>
 
@@ -83,7 +83,7 @@ export const DailySpendView = React.memo(function DailySpendView({
               <div key={cat}>
                 <div className="flex justify-between text-[12px] font-medium mb-1">
                   <span className="text-white font-semibold">{cat}</span>
-                  <span className="tabular-nums font-semibold" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
+                  <span className="tabular-nums font-semibold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
                     Rs {amt}{' '}
                     <span className="text-white/55 font-normal">
                       ({Math.round((amt / (monthTotal || 1)) * 100)}%)
@@ -120,7 +120,7 @@ export const DailySpendView = React.memo(function DailySpendView({
                     key: 'delete',
                     label: 'Delete',
                     icon: <Trash size={16} weight="bold" />,
-                    color: '#FF453A',
+                    color: '#D6708D',
                     onClick: () => onDeleteExpense(exp.id),
                   },
                 ]}

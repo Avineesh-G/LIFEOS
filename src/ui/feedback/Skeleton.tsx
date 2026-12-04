@@ -15,7 +15,7 @@ export function Skeleton({
 }: SkeletonProps) {
   return (
     <div
-      className={`bg-[#1C1C1E] animate-pulse ${className}`}
+      className={`bg-[#1A1115] animate-pulse ${className}`}
       style={{
         borderRadius: `${radius}px`,
         width: typeof width === 'number' ? `${width}px` : width,

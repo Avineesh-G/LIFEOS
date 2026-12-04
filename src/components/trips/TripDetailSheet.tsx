@@ -54,7 +54,7 @@ export function TripDetailSheet({
 
   if (!trip) return null;
 
-  const accentText = 'var(--app-accent-text, #64D2FF)';
+  const accentText = 'var(--app-accent-text, #E28BA4)';
   const totalCount = trip.packingItems.length;
   const packedCount = trip.packingItems.filter((i) => i.packed).length;
   const ratio = totalCount > 0 ? packedCount / totalCount : 0;
@@ -168,7 +168,7 @@ export function TripDetailSheet({
             <div
               className="h-full rounded-full"
               style={{
-                background: 'var(--preset-gradient, linear-gradient(90deg, #0A84FF, #38A3FF))',
+                background: 'var(--preset-gradient, linear-gradient(90deg, #B54B6B, #C96180))',
                 transform: `scaleX(${Math.max(0.03, ratio)})`,
                 transformOrigin: 'left',
               }}
@@ -247,7 +247,7 @@ export function TripDetailSheet({
               <span>AI Packing Audit</span>
             </button>
           </div>
-          {aiError && <p className="text-xs text-[#FF453A]">{aiError}</p>}
+          {aiError && <p className="text-xs text-[#E28BA4]">{aiError}</p>}
           {aiAudit && (
             <div className="p-3 rounded-2xl bg-white/[0.04] space-y-2">
               {aiAudit.note && <p className="text-xs text-[rgba(240,240,245,0.85)]">{aiAudit.note}</p>}
@@ -368,7 +368,7 @@ export function TripDetailSheet({
                     <button
                       type="button"
                       onClick={() => void handleDeleteItem(item.id)}
-                      className="p-1 text-[rgba(235,235,245,0.38)] hover:text-[#FF453A]"
+                      className="p-1 text-[rgba(235,235,245,0.38)] hover:text-[#E28BA4]"
                       aria-label="Remove item"
                     >
                       <Trash size={14} />
@@ -408,7 +408,7 @@ export function TripDetailSheet({
 
         <Button
           variant="glass"
-          className="w-full text-[#FF453A]"
+          className="w-full text-[#E28BA4]"
           icon={<Trash size={16} weight="duotone" />}
           onClick={async () => {
             await onDeleteTrip(trip.id);

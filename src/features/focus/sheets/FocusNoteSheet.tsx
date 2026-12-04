@@ -41,7 +41,7 @@ export default function FocusNoteSheet({
             className="px-3 py-1 rounded-full text-xs font-bold"
             style={{
               background: markDistraction
-                ? 'color-mix(in srgb, var(--app-accent-text, #64D2FF) 22%, #1C1C22)'
+                ? 'color-mix(in srgb, var(--app-accent-text, #E28BA4) 22%, #1C1C22)'
                 : 'rgba(255,255,255,0.06)',
               color: markDistraction ? accentText : 'rgba(240,240,245,0.7)',
             }}

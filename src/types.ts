@@ -300,6 +300,7 @@ export interface MenuItem {
   estCalories: number;
   estProtein?: number;
   diet?: 'veg' | 'non-veg' | null;
+  isSpecial?: boolean;
 }
 
 export interface MealMenu {

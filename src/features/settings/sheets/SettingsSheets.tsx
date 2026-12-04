@@ -48,7 +48,7 @@ export function SettingsAiKeySheet({
         <div className="p-3.5 rounded-2xl glass-card flex items-center gap-3.5 shadow-lg">
           <div
             className="w-12 h-12 rounded-2xl glass-tile shrink-0 shadow-md flex items-center justify-center"
-            style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+            style={{ color: 'var(--app-accent-text, #E28BA4)' }}
           >
             <LunaComicBubbleIcon size={26} />
           </div>
@@ -58,8 +58,8 @@ export function SettingsAiKeySheet({
               <span
                 className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                  color: 'var(--app-accent-text, #64D2FF)',
+                  backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                  color: 'var(--app-accent-text, #E28BA4)',
                 }}
               >
                 {groqKey ? 'Direct Key' : 'Proxy Mode'}
@@ -100,7 +100,7 @@ export function SettingsResetSheet({
   return (
     <Sheet isOpen={isOpen} onClose={onClose} title="Reset All Data?">
       <div className="space-y-4 py-2 text-white text-center">
-        <WarningCircle size={40} className="text-[#FF453A] mx-auto" />
+        <WarningCircle size={40} className="text-[#E28BA4] mx-auto" />
         <p className="text-sm text-white/80 leading-relaxed">
           This will permanently delete all local tasks, workout logs, nutrition history, and routines.
         </p>

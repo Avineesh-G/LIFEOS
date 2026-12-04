@@ -23,18 +23,18 @@
     --more-icon: #1B1C22;
   }
 
-  /* ── Pure Black OLED + Water Liquid Glass Surfaces (Neutral Obsidian + Specular Meniscus) ── */
+  /* ── Pure Black OLED + Subtle Light Burgundy Gradient Surfaces (Zero Borders) ── */
   .liquid-glass,
   .glass-surface {
     position: relative;
     background:
-      radial-gradient(ellipse 105% 46% at 50% -14%, rgba(255, 255, 255, 0.095) 0%, rgba(255, 255, 255, 0.016) 55%, transparent 82%),
-      linear-gradient(180deg,
-        rgba(255, 255, 255, 0.048) 0%,
-        rgba(255, 255, 255, 0.01) 28%,
-        rgba(18, 18, 22, 0.98) 100%
+      radial-gradient(ellipse 105% 46% at 50% -14%, rgba(201, 97, 128, 0.12) 0%, rgba(181, 75, 107, 0.03) 55%, transparent 82%),
+      linear-gradient(158deg,
+        rgba(201, 97, 128, 0.085) 0%,
+        rgba(181, 75, 107, 0.028) 38%,
+        rgba(19, 15, 18, 0.98) 100%
       ),
-      #141416 !important;
+      #130F12 !important;
     color: #FFFFFF !important;
     border: none !important;
     backdrop-filter: none !important;
@@ -48,13 +48,13 @@
   .card-tonal {
     position: relative;
     background:
-      radial-gradient(ellipse 100% 45% at 50% -14%, rgba(255, 255, 255, 0.075) 0%, transparent 80%),
-      linear-gradient(180deg,
-        rgba(255, 255, 255, 0.04) 0%,
-        rgba(255, 255, 255, 0.008) 35%,
-        rgba(23, 23, 27, 0.98) 100%
+      radial-gradient(ellipse 100% 45% at 50% -14%, rgba(201, 97, 128, 0.105) 0%, transparent 80%),
+      linear-gradient(158deg,
+        rgba(201, 97, 128, 0.075) 0%,
+        rgba(181, 75, 107, 0.025) 42%,
+        rgba(23, 18, 21, 0.98) 100%
       ),
-      #19191D !important;
+      #171215 !important;
     color: #FFFFFF !important;
     border: none !important;
     box-shadow:
@@ -66,13 +66,13 @@
   .floating-shell {
     position: relative;
     background:
-      radial-gradient(ellipse 108% 46% at 50% -12%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.015) 55%, transparent 82%),
-      linear-gradient(180deg,
-        rgba(255, 255, 255, 0.05) 0%,
-        rgba(255, 255, 255, 0.008) 25%,
-        rgba(18, 18, 22, 0.99) 100%
+      radial-gradient(ellipse 108% 46% at 50% -12%, rgba(201, 97, 128, 0.125) 0%, rgba(181, 75, 107, 0.03) 55%, transparent 82%),
+      linear-gradient(165deg,
+        rgba(201, 97, 128, 0.082) 0%,
+        rgba(181, 75, 107, 0.024) 36%,
+        rgba(18, 13, 16, 0.99) 100%
       ),
-      #141416 !important;
+      #120D10 !important;
     color: #FFFFFF !important;
     border: none !important;
     backdrop-filter: none !important;
@@ -88,9 +88,9 @@
   html:not(.tier-1) .liquid-sheet,
   html:not(.tier-1) .floating-shell {
     background:
-      radial-gradient(ellipse 85% 45% at 50% -5%, rgba(255, 255, 255, 0.07) 0%, transparent 80%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(20, 20, 24, 0.98) 100%),
-      #141416 !important;
+      radial-gradient(ellipse 85% 45% at 50% -5%, rgba(201, 97, 128, 0.095) 0%, transparent 80%),
+      linear-gradient(160deg, rgba(201, 97, 128, 0.072) 0%, rgba(19, 15, 18, 0.98) 100%),
+      #130F12 !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     border: none !important;
@@ -100,8 +100,8 @@
   html:not(.tier-1) .glow-card,
   html:not(.tier-1) .card-tonal {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(22, 22, 26, 0.98) 100%),
-      #18181B !important;
+      linear-gradient(160deg, rgba(201, 97, 128, 0.068) 0%, rgba(23, 18, 21, 0.98) 100%),
+      #171215 !important;
     border: none !important;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6) !important;
   }
@@ -119,7 +119,7 @@
     border-radius: 9999px;
   }
   .custom-table-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: var(--md-primary, #0A84FF);
+    background: var(--md-primary, #B54B6B);
   }
 
   *, *::before, *::after {
@@ -228,8 +228,8 @@
 
   .input-field:focus-visible {
     outline: none;
-    border-color: var(--md-primary, #0A84FF);
-    box-shadow: 0 0 0 2px rgba(var(--md-primary-rgb, 10, 132, 255), 0.25);
+    border-color: var(--md-primary, #B54B6B);
+    box-shadow: 0 0 0 2px rgba(var(--md-primary-rgb, 181, 75, 107), 0.25);
   }
 
   .input-field::placeholder {
@@ -647,25 +647,30 @@
     text-transform: uppercase;
   }
 
-  /* Material 3 Tonal Surface Container (Replaces Pixel Grid & Liquid Glass) */
+  /* Material 3 Tonal Surface Container (Unified Light Burgundy Gradient · Zero Borders) */
   .card,
   .pixel-card,
   .liquid-glass {
-    background-color: var(--md-surface-container-low);
-    border: 1px solid var(--md-outline-variant);
+    background:
+      radial-gradient(ellipse 105% 46% at 50% -14%, rgba(201, 97, 128, 0.115) 0%, rgba(181, 75, 107, 0.028) 55%, transparent 82%),
+      linear-gradient(158deg, rgba(201, 97, 128, 0.08) 0%, rgba(181, 75, 107, 0.025) 40%, rgba(19, 15, 18, 0.98) 100%),
+      #130F12;
+    border: none;
     border-radius: var(--md-shape-xl);
-    box-shadow: none;
+    box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.8);
     transform: translateZ(0);
     transition: background-color 350ms cubic-bezier(0.2, 0, 0, 1),
-                border-color 350ms cubic-bezier(0.2, 0, 0, 1),
                 color 350ms cubic-bezier(0.2, 0, 0, 1);
   }
   .dark .card,
   .dark .pixel-card,
   .dark .liquid-glass {
-    background-color: var(--md-surface-container-low);
-    border: 1px solid var(--md-outline-variant);
-    box-shadow: none;
+    background:
+      radial-gradient(ellipse 105% 46% at 50% -14%, rgba(201, 97, 128, 0.115) 0%, rgba(181, 75, 107, 0.028) 55%, transparent 82%),
+      linear-gradient(158deg, rgba(201, 97, 128, 0.08) 0%, rgba(181, 75, 107, 0.025) 40%, rgba(19, 15, 18, 0.98) 100%),
+      #130F12;
+    border: none;
+    box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.8);
   }
 
   /* Material 3 Expressive State Layer Ripple */
@@ -879,8 +884,10 @@
 
   .fluid-card {
     border-radius: var(--md-shape-xl);
-    background-color: var(--md-surface-container-low);
-    border: 1px solid var(--md-outline-variant);
+    background:
+      linear-gradient(158deg, rgba(201, 97, 128, 0.08) 0%, rgba(181, 75, 107, 0.025) 42%, rgba(19, 15, 18, 0.98) 100%),
+      #130F12;
+    border: none;
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, background-color 0.2s ease;
   }
   @media (min-width: 640px) {
@@ -891,8 +898,10 @@
 
   .fluid-capsule {
     border-radius: var(--md-shape-full);
-    background-color: var(--md-surface-container-low);
-    border: 1px solid var(--md-outline-variant);
+    background:
+      linear-gradient(158deg, rgba(201, 97, 128, 0.08) 0%, rgba(21, 16, 19, 0.98) 100%),
+      #151013;
+    border: none;
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, background-color 0.2s ease;
   }
 
@@ -913,41 +922,18 @@
     transform: scale(0.96);
   }
 
-  /* Semantic Category & Milestone Accent Highlights (Narrowly applied for semantic moments) */
-  .glow-mint {
-    box-shadow: 0 4px 20px -2px rgba(34, 197, 94, 0.2); /* Gym semantic */
-    border-color: rgba(34, 197, 94, 0.35) !important;
-  }
-  .dark .glow-mint {
-    box-shadow: 0 6px 24px -2px rgba(34, 197, 94, 0.28) !important;
-    border-color: rgba(34, 197, 94, 0.45) !important;
-  }
-
-  .glow-peach {
-    box-shadow: 0 4px 20px -2px rgba(245, 166, 35, 0.2); /* Spending semantic */
-    border-color: rgba(245, 166, 35, 0.35) !important;
-  }
-  .dark .glow-peach {
-    box-shadow: 0 6px 24px -2px rgba(245, 166, 35, 0.28) !important;
-    border-color: rgba(245, 166, 35, 0.45) !important;
-  }
-
-  .glow-lavender {
-    box-shadow: 0 4px 20px -2px rgba(59, 130, 246, 0.2); /* Study semantic */
-    border-color: rgba(59, 130, 246, 0.35) !important;
-  }
-  .dark .glow-lavender {
-    box-shadow: 0 6px 24px -2px rgba(59, 130, 246, 0.28) !important;
-    border-color: rgba(59, 130, 246, 0.45) !important;
-  }
-
+  /* Unified Light Burgundy Ambient Highlight Utilities (Zero Borders) */
+  .glow-mint,
+  .glow-peach,
+  .glow-lavender,
   .glow-rose {
-    box-shadow: 0 4px 22px -2px rgba(var(--md-primary-rgb), 0.22); /* Milestone celebratory highlight */
-    border-color: rgba(var(--md-primary-rgb), 0.35) !important;
+    box-shadow: 0 6px 24px -4px rgba(181, 75, 107, 0.22);
   }
+  .dark .glow-mint,
+  .dark .glow-peach,
+  .dark .glow-lavender,
   .dark .glow-rose {
-    box-shadow: 0 6px 26px -2px rgba(var(--md-primary-rgb), 0.32) !important;
-    border-color: rgba(var(--md-primary-rgb), 0.45) !important;
+    box-shadow: 0 8px 26px -4px rgba(181, 75, 107, 0.28) !important;
   }
 
   /* Micro Elastic Pop Animation */

@@ -177,7 +177,7 @@ export default function CalendarPage({ data, updateData }: CalendarPageProps) {
       syncToTasks: boolean;
     }) => {
       const categoryConfig = CALENDAR_CATEGORIES.find((c) => c.key === payload.category);
-      const chosenColor = categoryConfig?.color || '#5E5CE6';
+      const chosenColor = categoryConfig?.color || '#B54B6B';
 
       const newEvent: CalendarEvent = {
         id: payload.editingEventId || `cal_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -288,12 +288,12 @@ export default function CalendarPage({ data, updateData }: CalendarPageProps) {
 
   // ── Section 4: Header, Filter Controls & Active View Switch ───────────────
   return (
-    <div className="w-full text-white selection:bg-[#5E5CE6]/30 pb-28 sm:pb-32 pt-1 select-none font-sans">
+    <div className="w-full text-white selection:bg-[#B54B6B]/30 pb-28 sm:pb-32 pt-1 select-none font-sans">
       <div className="glass-card px-4 py-3 rounded-[24px] mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5 min-w-0">
           <div
             className="w-8 h-8 rounded-xl glass-tile flex items-center justify-center shadow-sm shrink-0"
-            style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+            style={{ color: 'var(--app-accent-text, #E28BA4)' }}
           >
             <CalendarBlank size={18} weight="duotone" />
           </div>
@@ -319,7 +319,7 @@ export default function CalendarPage({ data, updateData }: CalendarPageProps) {
             className={`px-2.5 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
               isToday(selectedDate) ? 'droplet-active shadow-sm' : 'glass-tile text-white/75 hover:text-white'
             }`}
-            style={isToday(selectedDate) ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
+            style={isToday(selectedDate) ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
           >
             Today
           </button>
@@ -331,7 +331,7 @@ export default function CalendarPage({ data, updateData }: CalendarPageProps) {
             }}
             aria-label="Previous month"
             className="w-7 h-7 rounded-full glass-tile flex items-center justify-center hover:text-white active:scale-90 transition-transform cursor-pointer"
-            style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+            style={{ color: 'var(--app-accent-text, #E28BA4)' }}
           >
             <CaretLeft size={14} weight="bold" />
           </button>
@@ -343,7 +343,7 @@ export default function CalendarPage({ data, updateData }: CalendarPageProps) {
             }}
             aria-label="Next month"
             className="w-7 h-7 rounded-full glass-tile flex items-center justify-center hover:text-white active:scale-90 transition-transform cursor-pointer"
-            style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+            style={{ color: 'var(--app-accent-text, #E28BA4)' }}
           >
             <CaretRight size={14} weight="bold" />
           </button>
@@ -381,7 +381,7 @@ export default function CalendarPage({ data, updateData }: CalendarPageProps) {
             type="button"
             onClick={() => setIsSearchOpen((prev) => !prev)}
             className="w-8 h-8 rounded-full glass-tile flex items-center justify-center transition-[transform,opacity,background-color,color] cursor-pointer active:scale-90 text-white/60 hover:text-white shrink-0"
-            style={isSearchOpen ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
+            style={isSearchOpen ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
             title="Search calendar"
             aria-label="Search calendar"
           >
@@ -392,7 +392,7 @@ export default function CalendarPage({ data, updateData }: CalendarPageProps) {
             type="button"
             onClick={() => handleOpenCreateModal()}
             className="flex items-center gap-1 px-3 py-1.5 rounded-full glass-nav nav-rim-light active:scale-95 hover:text-white text-xs font-bold whitespace-nowrap shrink-0 transition-[transform,opacity,background-color,color] cursor-pointer shadow-sm"
-            style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+            style={{ color: 'var(--app-accent-text, #E28BA4)' }}
           >
             <Plus size={14} weight="bold" />
             <span>New</span>

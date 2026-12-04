@@ -38,9 +38,9 @@ export function KineticSparkIcon({
           fy="50%"
         >
           <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="30%" stopColor="var(--app-accent-text, #64D2FF)" />
-          <stop offset="68%" stopColor="var(--app-accent-end, #38A3FF)" />
-          <stop offset="100%" stopColor="var(--app-accent, #0A84FF)" />
+          <stop offset="30%" stopColor="var(--app-accent-text, #E28BA4)" />
+          <stop offset="68%" stopColor="var(--app-accent-end, #C96180)" />
+          <stop offset="100%" stopColor="var(--app-accent, #B54B6B)" />
         </radialGradient>
 
         {/* Polished Chrome Specular Rim Gradient */}
@@ -53,8 +53,8 @@ export function KineticSparkIcon({
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="35%" stopColor="var(--app-accent-text, #64D2FF)" />
-          <stop offset="70%" stopColor="var(--app-accent-end, #38A3FF)" />
+          <stop offset="35%" stopColor="var(--app-accent-text, #E28BA4)" />
+          <stop offset="70%" stopColor="var(--app-accent-end, #C96180)" />
           <stop offset="100%" stopColor="#FFFFFF" />
         </linearGradient>
 
@@ -68,7 +68,7 @@ export function KineticSparkIcon({
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
-          <stop offset="50%" stopColor="var(--app-accent-text, #64D2FF)" stopOpacity="0.45" />
+          <stop offset="50%" stopColor="var(--app-accent-text, #E28BA4)" stopOpacity="0.45" />
           <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.9" />
         </linearGradient>
       </defs>
@@ -104,7 +104,7 @@ export function KineticSparkIcon({
 
       {/* Central Supernova Radiant Sparkle */}
       <circle cx="16" cy="16" r="2.2" fill="#FFFFFF" />
-      <circle cx="16" cy="16" r="3.5" fill="#E0F2FE" opacity="0.6" />
+      <circle cx="16" cy="16" r="3.5" fill="#F7D4DF" opacity="0.6" />
     </svg>
   );
 }

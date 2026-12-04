@@ -160,7 +160,7 @@ export const TabBar = React.memo(function TabBar({
 
   const tabWidthPercent = 100 / Math.max(1, items.length);
   const activeTabItem = items[activeIndex];
-  const activeTint = activeTabItem?.tint || 'var(--app-accent-text, #64D2FF)';
+  const activeTint = 'var(--app-accent-text, #E28BA4)';
 
   return (
     <nav
@@ -287,7 +287,7 @@ export const TabBar = React.memo(function TabBar({
             <div
               className="absolute inset-2 rounded-full border-2 border-transparent animate-spin"
               style={{
-                borderTopColor: 'var(--app-accent-text, #64D2FF)',
+                borderTopColor: 'var(--app-accent-text, #E28BA4)',
                 borderRightColor: 'rgba(255, 255, 255, 0.35)',
               }}
             />
@@ -300,7 +300,7 @@ export const TabBar = React.memo(function TabBar({
                   key={i}
                   className="w-0.5 rounded-full h-full animate-pulse"
                   style={{
-                    backgroundColor: 'var(--app-accent-text, #64D2FF)',
+                    backgroundColor: 'var(--app-accent-text, #E28BA4)',
                     transform: `scaleY(${scale})`,
                     animationDelay: `${i * 80}ms`,
                   }}
@@ -316,7 +316,7 @@ export const TabBar = React.memo(function TabBar({
           {lunaState === 'unread' && (
             <span
               className="absolute top-2 right-2 w-2 h-2 rounded-full"
-              style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }}
+              style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }}
             />
           )}
         </button>

@@ -38,7 +38,7 @@ export function CategoryBreakdown({ expenses, totalCost }: CategoryBreakdownProp
   }
 
   return (
-    <div className="rounded-[24px] liquid-glass border border-white/10 p-4 sm:p-5 space-y-3 select-none shadow-xs">
+    <div className="rounded-[24px] glass-card p-4 sm:p-5 space-y-3 select-none shadow-xs">
       <div className="flex items-center justify-between">
         <h4 className="text-xs font-tag uppercase tracking-wider text-white/70 font-bold">
           Category Breakdown
@@ -58,7 +58,7 @@ export function CategoryBreakdown({ expenses, totalCost }: CategoryBreakdownProp
               key={catName}
               style={{
                 width: `${pct}%`,
-                backgroundColor: meta?.color || '#A21CAF',
+                backgroundColor: meta?.color || '#C96180',
               }}
               title={`${catName}: ${formatPaiseToRupees(amount)}`}
               className="h-full transition-[transform,opacity,background-color,color] duration-300"
@@ -77,12 +77,12 @@ export function CategoryBreakdown({ expenses, totalCost }: CategoryBreakdownProp
           return (
             <div
               key={catName}
-              className="flex items-center justify-between p-2 rounded-xl bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.03] dark:border-white/[0.03]"
+              className="flex items-center justify-between p-2 rounded-xl glass-flat"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <span
                   className="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: meta?.color || '#A21CAF' }}
+                  style={{ backgroundColor: meta?.color || '#C96180' }}
                 />
                 <span className="text-xs font-medium text-white truncate">
                   {catName}

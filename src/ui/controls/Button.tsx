@@ -23,9 +23,9 @@ export function Button({
   onClick,
   ...props
 }: ButtonProps) {
-  const accentPrimary = tint || 'var(--app-accent, #0A84FF)';
-  const accentEnd = tint ? `color-mix(in srgb, ${tint} 76%, #FFFFFF)` : 'var(--app-accent-end, #38A3FF)';
-  const accentText = tint || 'var(--app-accent-text, #64D2FF)';
+  const accentPrimary = 'var(--app-accent, #B54B6B)';
+  const accentEnd = 'var(--app-accent-end, #C96180)';
+  const accentText = 'var(--app-accent-text, #E28BA4)';
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (disabled) return;
@@ -75,7 +75,7 @@ export function Button({
         disabled={disabled}
         className={`inline-flex items-center justify-center gap-2 rounded-full font-semibold select-none cursor-pointer text-white ${heightClass} ${tapClass} ${className}`}
         style={{
-          background: 'linear-gradient(135deg, #FF453A 0%, #E03546 100%)',
+          background: 'linear-gradient(135deg, #B54B6B 0%, #9E3E5B 100%)',
           boxShadow: '0 8px 22px -6px rgba(255, 69, 58, 0.45)',
         }}
         {...props}

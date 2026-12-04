@@ -327,7 +327,7 @@ export default function FloatingPopup({
                     }}
                     disabled={saveDisabled || saveLoading}
                     className="px-5 py-2.5 rounded-2xl text-white text-xs font-bold shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition-transform disabled:opacity-40"
-                    style={{ background: 'linear-gradient(135deg, var(--app-accent, #0A84FF) 0%, var(--app-accent-end, #5AC8FA) 100%)' }}
+                    style={{ background: 'linear-gradient(135deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)' }}
                   >
                   {saveLoading ? (
                     <span>Saving...</span>
@@ -352,7 +352,7 @@ export default function FloatingPopup({
                   exit={{ scale: 0.92, opacity: 0 }}
                   className="w-full max-w-xs glass-card rounded-3xl p-4 space-y-3 text-white shadow-2xl"
                 >
-                  <div className="flex items-center gap-2.5" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
+                  <div className="flex items-center gap-2.5" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
                     <Warning size={20} weight="duotone" />
                     <h3 className="text-sm font-bold text-white">Discard Unsaved Changes?</h3>
                   </div>
@@ -373,7 +373,7 @@ export default function FloatingPopup({
                       className="py-2.5 rounded-xl text-white text-xs font-bold shadow-md transition-opacity hover:opacity-90"
                       style={{
                         backgroundImage:
-                          'linear-gradient(135deg, var(--app-accent, #0A84FF) 0%, var(--app-accent-end, #5AC8FA) 100%)',
+                          'linear-gradient(135deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)',
                       }}
                     >
                       Discard

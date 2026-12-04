@@ -146,9 +146,9 @@ export function CreateOutingSheet({ isOpen, onClose, outingToEdit }: CreateOutin
     <BottomSheet isOpen={isOpen} onClose={onClose}>
       <div className="space-y-4 pt-1 pb-6 select-none font-sans text-left">
         {/* Header Bar */}
-        <div className="flex items-center justify-between pb-3 border-b border-white/10">
+        <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#E11D48]/15 border border-[#E11D48]/25 flex items-center justify-center text-[#FB7185]">
+            <div className="w-8 h-8 rounded-xl bg-[#B54B6B]/18 flex items-center justify-center text-[#E28BA4]">
               <Compass size={18} weight="duotone" />
             </div>
             <h2 className="text-lg font-bold text-white tracking-tight">
@@ -165,8 +165,8 @@ export function CreateOutingSheet({ isOpen, onClose, outingToEdit }: CreateOutin
         </div>
 
         {error && (
-          <div className="p-3 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
-            <WarningCircle size={16} weight="fill" className="shrink-0 text-rose-400" />
+          <div className="p-3 rounded-2xl bg-[#B54B6B]/18 text-[#E28BA4] text-xs flex items-center gap-2">
+            <WarningCircle size={16} weight="fill" className="shrink-0 text-[#E28BA4]" />
             <span>{error}</span>
           </div>
         )}
@@ -174,14 +174,14 @@ export function CreateOutingSheet({ isOpen, onClose, outingToEdit }: CreateOutin
         {/* 1. Name */}
         <div>
           <label className="block text-[11.5px] font-semibold text-white/70 tracking-wide mb-1.5">
-            Outing Name <span className="text-[#FB7185]">*</span>
+            Outing Name <span className="text-[#E28BA4]">*</span>
           </label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Goa Trip, Weekend Movies, Dinner with Friends"
-            className="w-full px-4 py-3 rounded-2xl bg-white/[0.04] border border-white/10 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#FB7185]/60 focus:ring-1 focus:ring-[#FB7185]/30 transition-[transform,opacity,background-color,color] font-sans"
+            className="w-full px-4 py-3 rounded-2xl glass-tile text-sm text-white placeholder:text-white/30 focus:outline-none transition-[transform,opacity,background-color,color] font-sans"
             autoFocus={!outingToEdit}
           />
         </div>
@@ -192,13 +192,13 @@ export function CreateOutingSheet({ isOpen, onClose, outingToEdit }: CreateOutin
             Place / Destination
           </label>
           <div className="relative">
-            <MapPin size={18} weight="duotone" className="absolute left-3.5 top-3.5 text-[#FB7185] pointer-events-none" />
+            <MapPin size={18} weight="duotone" className="absolute left-3.5 top-3.5 text-[#E28BA4] pointer-events-none" />
             <input
               type="text"
               value={place}
               onChange={(e) => setPlace(e.target.value)}
               placeholder="e.g. North Goa, PVR Cinemas, Downtown Cafe"
-              className="w-full pl-10 pr-4 py-3 rounded-2xl bg-white/[0.04] border border-white/10 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#FB7185]/60 focus:ring-1 focus:ring-[#FB7185]/30 transition-[transform,opacity,background-color,color] font-sans"
+              className="w-full pl-10 pr-4 py-3 rounded-2xl glass-tile text-sm text-white placeholder:text-white/30 focus:outline-none transition-[transform,opacity,background-color,color] font-sans"
             />
           </div>
         </div>
@@ -207,14 +207,14 @@ export function CreateOutingSheet({ isOpen, onClose, outingToEdit }: CreateOutin
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-[11.5px] font-semibold text-white/70 tracking-wide mb-1.5 flex items-center gap-1.5">
-              <CalendarBlank size={14} weight="duotone" className="text-[#FB7185]" />
+              <CalendarBlank size={14} weight="duotone" className="text-[#E28BA4]" />
               <span>Start Date</span>
             </label>
             <input
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.04] border border-white/10 text-xs text-white [color-scheme:dark] focus:outline-none focus:border-[#FB7185]/60 transition-[transform,opacity,background-color,color] font-sans"
+              className="w-full px-3.5 py-2.5 rounded-2xl glass-tile text-xs text-white [color-scheme:dark] focus:outline-none transition-[transform,opacity,background-color,color] font-sans"
             />
           </div>
 
@@ -228,26 +228,26 @@ export function CreateOutingSheet({ isOpen, onClose, outingToEdit }: CreateOutin
               value={endDate}
               min={startDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.04] border border-white/10 text-xs text-white [color-scheme:dark] focus:outline-none focus:border-[#FB7185]/60 transition-[transform,opacity,background-color,color] font-sans"
+              className="w-full px-3.5 py-2.5 rounded-2xl glass-tile text-xs text-white [color-scheme:dark] focus:outline-none transition-[transform,opacity,background-color,color] font-sans"
             />
           </div>
         </div>
 
         {/* 4. Budget & Basis */}
-        <div className="p-4 rounded-[22px] bg-white/[0.03] border border-white/10 space-y-3">
+        <div className="p-4 rounded-[22px] glass-tile space-y-3">
           <div>
             <label className="block text-[11.5px] font-semibold text-white/70 tracking-wide mb-1.5">
               Budget (₹, Optional)
             </label>
             <div className="relative">
-              <span className="absolute left-3.5 top-2.5 text-sm font-bold text-[#FB7185]">₹</span>
+              <span className="absolute left-3.5 top-2.5 text-sm font-bold text-[#E28BA4]">₹</span>
               <input
                 type="text"
                 inputMode="decimal"
                 value={budgetInput}
                 onChange={(e) => setBudgetInput(e.target.value)}
                 placeholder="0"
-                className="w-full pl-8 pr-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm font-bold text-white placeholder:text-white/30 focus:outline-none focus:border-[#FB7185]/60 font-sans"
+                className="w-full pl-8 pr-4 py-2.5 rounded-xl glass-flat text-sm font-bold text-white placeholder:text-white/30 focus:outline-none font-sans"
               />
             </div>
           </div>
@@ -256,7 +256,7 @@ export function CreateOutingSheet({ isOpen, onClose, outingToEdit }: CreateOutin
             <span className="block text-[11px] font-semibold text-white/50 uppercase tracking-wider mb-1.5">
               Budget applies to
             </span>
-            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/10">
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl glass-flat">
               <button
                 type="button"
                 onClick={() => {
@@ -265,7 +265,7 @@ export function CreateOutingSheet({ isOpen, onClose, outingToEdit }: CreateOutin
                 }}
                 className={`py-2 text-xs font-bold rounded-lg transition-[transform,opacity,background-color,color] cursor-pointer ${
                   budgetBasis === 'myShare'
-                    ? 'bg-white/[0.10] border border-white/15 text-[#FB7185] shadow-sm'
+                    ? 'droplet-active text-[#E28BA4] shadow-sm'
                     : 'text-white/50 hover:text-white'
                 }`}
               >
@@ -279,7 +279,7 @@ export function CreateOutingSheet({ isOpen, onClose, outingToEdit }: CreateOutin
                 }}
                 className={`py-2 text-xs font-bold rounded-lg transition-[transform,opacity,background-color,color] cursor-pointer ${
                   budgetBasis === 'totalCost'
-                    ? 'bg-white/[0.10] border border-white/15 text-[#FB7185] shadow-sm'
+                    ? 'droplet-active text-[#E28BA4] shadow-sm'
                     : 'text-white/50 hover:text-white'
                 }`}
               >
@@ -293,7 +293,7 @@ export function CreateOutingSheet({ isOpen, onClose, outingToEdit }: CreateOutin
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="text-[11.5px] font-semibold text-white/70 tracking-wide flex items-center gap-1.5">
-              <Users size={14} weight="duotone" className="text-[#FB7185]" />
+              <Users size={14} weight="duotone" className="text-[#E28BA4]" />
               <span>Participants ({selectedPersonIds.length})</span>
             </label>
             <span className="text-[11px] text-white/40">
@@ -304,7 +304,7 @@ export function CreateOutingSheet({ isOpen, onClose, outingToEdit }: CreateOutin
           {/* Chips list */}
           <div className="flex flex-wrap gap-1.5 mb-2.5">
             {/* Me Chip (Fixed) */}
-            <span className="px-3 py-1.5 rounded-full text-xs font-bold bg-white/[0.06] border border-[#FB7185]/40 text-[#FB7185] shadow-sm flex items-center gap-1.5">
+            <span className="px-3 py-1.5 rounded-full text-xs font-bold droplet-active text-[#E28BA4] shadow-sm flex items-center gap-1.5">
               <span>Me (You)</span>
             </span>
 
@@ -318,10 +318,10 @@ export function CreateOutingSheet({ isOpen, onClose, outingToEdit }: CreateOutin
                     key={p.id}
                     type="button"
                     onClick={() => togglePerson(p.id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-[transform,opacity,background-color,color] cursor-pointer flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-[transform,opacity,background-color,color] cursor-pointer flex items-center gap-1.5 ${
                       selected
-                        ? 'bg-white/[0.08] border-[#FB7185]/60 text-[#FB7185] font-bold shadow-sm'
-                        : 'bg-white/[0.03] border-white/10 text-white/60 hover:border-white/20 hover:text-white'
+                        ? 'droplet-active text-[#E28BA4] font-bold shadow-sm'
+                        : 'glass-flat text-white/60 hover:text-white'
                     }`}
                   >
                     <span>{p.name}</span>
@@ -344,13 +344,13 @@ export function CreateOutingSheet({ isOpen, onClose, outingToEdit }: CreateOutin
                 }
               }}
               placeholder="Add friend's name..."
-              className="flex-1 px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-white/30 focus:outline-none focus:border-[#FB7185]/60 font-sans"
+              className="flex-1 px-3.5 py-2.5 rounded-xl glass-tile text-xs text-white placeholder:text-white/30 focus:outline-none font-sans"
             />
             <button
               type="button"
               onClick={handleAddCustomPerson}
               disabled={!newPersonName.trim()}
-              className="px-3.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-[#FB7185]/40 text-[#FB7185] text-xs font-bold flex items-center gap-1 active:scale-95 disabled:opacity-40 transition-[transform,opacity,background-color,color] cursor-pointer shadow-sm"
+              className="px-3.5 py-2.5 rounded-xl droplet-active text-[#E28BA4] text-xs font-bold flex items-center gap-1 active:scale-95 disabled:opacity-40 transition-[transform,opacity,background-color,color] cursor-pointer shadow-sm"
             >
               <Plus size={14} weight="bold" />
               <span>Add</span>
@@ -373,10 +373,10 @@ export function CreateOutingSheet({ isOpen, onClose, outingToEdit }: CreateOutin
                     triggerHaptic('selection');
                     setStatus(s);
                   }}
-                  className={`py-2 rounded-xl text-xs font-bold uppercase tracking-wider border transition-[transform,opacity,background-color,color] cursor-pointer ${
+                  className={`py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-[transform,opacity,background-color,color] cursor-pointer ${
                     status === s
-                      ? 'bg-white/[0.10] text-[#FB7185] border-[#FB7185]/60 shadow-sm'
-                      : 'bg-white/[0.03] border-white/10 text-white/50 hover:text-white'
+                      ? 'droplet-active text-[#E28BA4] shadow-sm'
+                      : 'glass-flat text-white/50 hover:text-white'
                   }`}
                 >
                   {s}
@@ -397,7 +397,7 @@ export function CreateOutingSheet({ isOpen, onClose, outingToEdit }: CreateOutin
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
             placeholder="Packing list, booking references, or general ideas..."
-            className="w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-white/30 focus:outline-none focus:border-[#FB7185]/60 resize-none font-sans"
+            className="w-full px-3.5 py-2.5 rounded-2xl glass-tile text-xs text-white placeholder:text-white/30 focus:outline-none resize-none font-sans"
           />
         </div>
 
@@ -406,7 +406,8 @@ export function CreateOutingSheet({ isOpen, onClose, outingToEdit }: CreateOutin
           <button
             type="button"
             onClick={handleSave}
-            className="w-full py-3.5 rounded-2xl bg-white/[0.10] hover:bg-white/[0.16] border border-[#FB7185]/50 text-[#FB7185] font-bold text-sm shadow-md active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-3.5 rounded-2xl text-white font-bold text-sm shadow-md active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer flex items-center justify-center gap-2"
+            style={{ background: 'linear-gradient(135deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)' }}
           >
             <span>{outingToEdit ? 'Save Changes' : 'Create Outing'}</span>
           </button>

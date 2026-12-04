@@ -225,7 +225,7 @@ export default React.memo(function AddCustomFoodSheet({
                   }`}
                   style={
                     selected
-                      ? { background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }
+                      ? { background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B 0%, #C96180 100%))' }
                       : undefined
                   }
                 >
@@ -244,8 +244,8 @@ export default React.memo(function AddCustomFoodSheet({
             <span
               className="flex items-center gap-1 text-[10.5px] font-bold px-2 py-0.5 rounded-full"
               style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                color: 'var(--app-accent-text, #64D2FF)',
+                backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                color: 'var(--app-accent-text, #E28BA4)',
               }}
             >
               <LunaComicBubbleIcon size={12} color="currentColor" variant="filled" />
@@ -264,8 +264,8 @@ export default React.memo(function AddCustomFoodSheet({
           <div
             className="flex items-center gap-2 p-2.5 rounded-xl text-xs font-semibold animate-pulse"
             style={{
-              backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-              color: 'var(--app-accent-text, #64D2FF)',
+              backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+              color: 'var(--app-accent-text, #E28BA4)',
             }}
           >
             <LunaComicBubbleIcon size={14} color="currentColor" className="animate-spin" />
@@ -279,7 +279,7 @@ export default React.memo(function AddCustomFoodSheet({
             style={{ backgroundColor: 'var(--app-accent-whisper, rgba(10, 132, 255, 0.08))' }}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
+              <span className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
                 <LunaComicBubbleIcon size={13} color="currentColor" />
                 AI Detected {multiItemEstimate.items.length} Items:
               </span>
@@ -298,7 +298,7 @@ export default React.memo(function AddCustomFoodSheet({
                     className="px-2.5 py-1 rounded-full bg-white/10 text-[11px] text-white/90 font-medium"
                   >
                     {it.detectedPortion}× {it.name}{' '}
-                    <span className="font-bold" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
+                    <span className="font-bold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
                       ({it.totalCalories} kcal · {Math.round(itProtein * it.detectedPortion * 10) / 10}g P)
                     </span>
                   </span>
@@ -311,7 +311,7 @@ export default React.memo(function AddCustomFoodSheet({
         {aiEstimate && !multiItemEstimate && !isAiAnalyzing && (
           <div className="flex flex-col gap-1.5 p-3 rounded-2xl bg-white/[0.04]">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
+              <span className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
                 <LunaComicBubbleIcon size={13} color="currentColor" />
                 {aiEstimate.name}
               </span>
@@ -329,13 +329,13 @@ export default React.memo(function AddCustomFoodSheet({
               {aiEstimate.macros && (
                 <div className="flex items-center gap-2 text-[11px] text-white/80 font-mono">
                   <span>
-                    <span style={{ color: 'var(--app-accent-text, #64D2FF)' }}>P:</span> {aiEstimate.macros.protein}g
+                    <span style={{ color: 'var(--app-accent-text, #E28BA4)' }}>P:</span> {aiEstimate.macros.protein}g
                   </span>
                   <span>
-                    <span style={{ color: 'var(--app-accent-text, #64D2FF)' }}>C:</span> {aiEstimate.macros.carbs}g
+                    <span style={{ color: 'var(--app-accent-text, #E28BA4)' }}>C:</span> {aiEstimate.macros.carbs}g
                   </span>
                   <span>
-                    <span style={{ color: 'var(--app-accent-text, #64D2FF)' }}>F:</span> {aiEstimate.macros.fats}g
+                    <span style={{ color: 'var(--app-accent-text, #E28BA4)' }}>F:</span> {aiEstimate.macros.fats}g
                   </span>
                 </div>
               )}
@@ -367,7 +367,7 @@ export default React.memo(function AddCustomFoodSheet({
                   }`}
                   style={
                     customPortion === q
-                      ? { background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }
+                      ? { background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B 0%, #C96180 100%))' }
                       : undefined
                   }
                 >
@@ -412,8 +412,8 @@ export default React.memo(function AddCustomFoodSheet({
             <div
               className="inline-flex items-center gap-1 text-[10.5px] font-bold px-2.5 py-0.5 rounded-full shrink-0 select-none border-none"
               style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                color: 'var(--app-accent-text, #64D2FF)',
+                backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                color: 'var(--app-accent-text, #E28BA4)',
               }}
             >
               <Sparkle size={10} weight="fill" />
@@ -453,7 +453,7 @@ export default React.memo(function AddCustomFoodSheet({
             <span className="text-base font-extrabold tabular-nums text-white leading-tight">
               {multiItemEstimate ? multiItemEstimate.totalCalories : singleTotalCalories} kcal
             </span>
-            <span className="text-xs font-bold tabular-nums leading-tight" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
+            <span className="text-xs font-bold tabular-nums leading-tight" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
               {multiItemEstimate ? multiItemEstimate.totalProtein : singleTotalProtein}g protein
             </span>
           </div>

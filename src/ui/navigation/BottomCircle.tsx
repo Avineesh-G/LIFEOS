@@ -13,7 +13,7 @@ export interface BottomCircleProps {
 }
 
 export function BottomCircle({
-  tint = '#0A84FF',
+  tint = '#B54B6B',
   isCompact = false,
   onClick,
   icon,

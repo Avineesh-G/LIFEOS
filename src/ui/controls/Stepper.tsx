@@ -22,7 +22,7 @@ export function Stepper({
   step = 1,
   onChange,
   unit = '',
-  tint = 'var(--app-accent-text, #64D2FF)',
+  tint = 'var(--app-accent-text, #E28BA4)',
   size = 'md',
   className = '',
 }: StepperProps) {

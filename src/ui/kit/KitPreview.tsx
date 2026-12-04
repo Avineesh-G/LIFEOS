@@ -102,7 +102,7 @@ export default function KitPreview() {
             ]}
             value={ambientSetting}
             onChange={handleAmbientChange}
-            tint="#5E5CE6"
+            tint="#B54B6B"
           />
         </div>
 
@@ -120,7 +120,7 @@ export default function KitPreview() {
               <span className="text-value-hero">0:00</span>
               <span className="text-label text-white/60">hrs focused</span>
             </div>
-            <Button variant="prominent" tint="#5E5CE6" size="md">
+            <Button variant="prominent" tint="#B54B6B" size="md">
               Start Focus Block
             </Button>
           </div>
@@ -128,7 +128,7 @@ export default function KitPreview() {
           {/* Glass Tiles Grid (Bento) */}
           <div className="grid grid-cols-2 gap-3">
             <div className="glass-tile p-4 flex flex-col gap-2">
-              <div className="w-7 h-7 rounded-lg flex items-center justify-center glass-flat text-[#FF9F0A]">
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center glass-flat text-[#E28BA4]">
                 <ForkKnife size={16} weight="fill" />
               </div>
               <div className="text-value">510 <span className="text-sub">kcal</span></div>
@@ -136,7 +136,7 @@ export default function KitPreview() {
             </div>
 
             <div className="glass-tile p-4 flex flex-col gap-2">
-              <div className="w-7 h-7 rounded-lg flex items-center justify-center glass-flat text-[#30D158]">
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center glass-flat text-[#EDB0C2]">
                 <Wallet size={16} weight="fill" />
               </div>
               <div className="text-value">Rs 0</div>
@@ -148,7 +148,7 @@ export default function KitPreview() {
           <div className="glass-row divide-y divide-white/[0.06]">
             <div className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center glass-flat text-[#FF453A]">
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center glass-flat text-[#C96180]">
                   <Barbell size={16} weight="fill" />
                 </div>
                 <div>
@@ -161,7 +161,7 @@ export default function KitPreview() {
 
             <div className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center glass-flat text-[#64D2FF]">
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center glass-flat text-[#E28BA4]">
                   <Flame size={16} weight="fill" />
                 </div>
                 <div>
@@ -180,10 +180,10 @@ export default function KitPreview() {
           <div className="glass-nav nav-rim-light p-4 rounded-2xl flex items-center justify-between">
             <span className="text-inline-title text-white">.glass-nav</span>
             <div className="flex items-center gap-2">
-              <Button variant="pill" tint="#FF453A" icon={<SlidersHorizontal size={14} weight="bold" />}>
+              <Button variant="pill" tint="#B54B6B" icon={<SlidersHorizontal size={14} weight="bold" />}>
                 Split
               </Button>
-              <Button variant="pill" tint="#30D158" icon={<CheckCircle size={14} weight="bold" />}>
+              <Button variant="pill" tint="#E28BA4" icon={<CheckCircle size={14} weight="bold" />}>
                 Done
               </Button>
             </div>
@@ -199,19 +199,19 @@ export default function KitPreview() {
             <Chip
               label="Chest"
               selected={selectedChips.chest}
-              tint="#FF453A"
+              tint="#B54B6B"
               onSelect={() => setSelectedChips((p) => ({ ...p, chest: !p.chest }))}
             />
             <Chip
               label="Triceps"
               selected={selectedChips.triceps}
-              tint="#FF453A"
+              tint="#B54B6B"
               onSelect={() => setSelectedChips((p) => ({ ...p, triceps: !p.triceps }))}
             />
             <Chip
               label="Cardio"
               selected={selectedChips.cardio}
-              tint="#FF453A"
+              tint="#B54B6B"
               onSelect={() => setSelectedChips((p) => ({ ...p, cardio: !p.cardio }))}
             />
           </div>
@@ -226,10 +226,10 @@ export default function KitPreview() {
 
           {/* Primary Buttons */}
           <div className="flex items-center gap-2">
-            <Button variant="prominent" tint="#FF453A" className="flex-1" size="md">
+            <Button variant="prominent" tint="#B54B6B" className="flex-1" size="md">
               Primary Sheen
             </Button>
-            <Button variant="glass" tint="#0A84FF" className="flex-1" size="md">
+            <Button variant="glass" tint="#E28BA4" className="flex-1" size="md">
               Glass Action
             </Button>
           </div>
@@ -284,21 +284,21 @@ export default function KitPreview() {
         {/* Visualizations (Rings, Progress, Heatmap) */}
         <GroupedList header="Visualizations & Metrics">
           <div className="p-4 flex items-center justify-around">
-            <Ring progress={0.75} size={72} strokeWidth={7} color="#FF9F0A">
+            <Ring progress={0.75} size={72} strokeWidth={7} color="#C96180">
               <span className="text-xs font-bold text-white tabular-nums">75%</span>
             </Ring>
-            <Ring progress={0.9} size={72} strokeWidth={7} color="#FF453A">
+            <Ring progress={0.9} size={72} strokeWidth={7} color="#B54B6B">
               <span className="text-xs font-bold text-white tabular-nums">90%</span>
             </Ring>
-            <Ring progress={0.5} size={72} strokeWidth={7} color="#64D2FF">
+            <Ring progress={0.5} size={72} strokeWidth={7} color="#E28BA4">
               <span className="text-xs font-bold text-white tabular-nums">50%</span>
             </Ring>
           </div>
           <div className="px-4 pb-4">
-            <ProgressBar progress={0.65} height={8} color="#0A84FF" />
+            <ProgressBar progress={0.65} height={8} color="#B54B6B" />
           </div>
           <div className="px-4 pb-4">
-            <Heatmap days={sampleHeatmapDays} color="#64D2FF" />
+            <Heatmap days={sampleHeatmapDays} color="#E28BA4" />
           </div>
         </GroupedList>
 
@@ -306,7 +306,7 @@ export default function KitPreview() {
         <div className="flex gap-2">
           <Button
             variant="glass"
-            tint="#0A84FF"
+            tint="#B54B6B"
             className="flex-1"
             onClick={() => setSheetOpen(true)}
           >
@@ -314,7 +314,7 @@ export default function KitPreview() {
           </Button>
           <Button
             variant="glass"
-            tint="#FF453A"
+            tint="#C96180"
             className="flex-1"
             onClick={() => setActionSheetOpen(true)}
           >
@@ -329,7 +329,7 @@ export default function KitPreview() {
           description="You're all caught up for today. Enjoy your evening!"
           actionLabel="Add Tomorrow's Task"
           onAction={() => {}}
-          tint="#0A84FF"
+          tint="#B54B6B"
         />
       </div>
 

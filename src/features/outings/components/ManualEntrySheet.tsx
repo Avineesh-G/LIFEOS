@@ -237,14 +237,14 @@ export function ManualEntrySheet({
 
         {/* Error Banner */}
         {error && (
-          <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
+          <div className="p-3 rounded-2xl bg-[#B54B6B]/18 text-[#E28BA4] text-xs flex items-center gap-2">
             <WarningCircle weight="fill" size={14} className="shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         {/* Amount Field */}
-        <div className="p-4 rounded-[24px] bg-white/[0.06] border border-white/10 text-center">
+        <div className="p-4 rounded-[24px] glass-tile text-center">
           <label className="block text-[11px] font-tag uppercase tracking-wider text-white/70 mb-1">
             Amount (₹)
           </label>
@@ -274,7 +274,7 @@ export function ManualEntrySheet({
               {mode === 'lend' ? 'Lent To' : 'Received From'}
             </label>
             {otherPeople.length === 0 ? (
-              <p className="text-xs text-amber-600 dark:text-amber-400 py-2">
+              <p className="text-xs text-[#E28BA4] py-2">
                 No other participants added to this outing yet. Add people first in the People tab.
               </p>
             ) : (
@@ -289,10 +289,10 @@ export function ManualEntrySheet({
                         triggerHaptic('selection');
                         setSelectedPersonId(p.id);
                       }}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-[transform,opacity,background-color,color] ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-[transform,opacity,background-color,color] ${
                         active
-                          ? 'bg-accent text-white border-accent shadow-xs'
-                          : 'bg-black/[0.02] dark:bg-white/[0.03] border-white/10 text-white/70'
+                          ? 'bg-accent text-white shadow-xs'
+                          : 'glass-flat text-white/70'
                       }`}
                     >
                       {p.name}
@@ -320,7 +320,7 @@ export function ManualEntrySheet({
                 ? 'e.g. Bus fare advance'
                 : 'e.g. Returned share from dinner'
             }
-            className="w-full px-4 py-2.5 rounded-2xl bg-white/[0.06] border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-accent"
+            className="w-full px-4 py-2.5 rounded-2xl glass-flat text-sm text-white placeholder:text-white/40 focus:outline-none"
           />
         </div>
 
@@ -333,7 +333,7 @@ export function ManualEntrySheet({
             type="datetime-local"
             value={spentAt}
             onChange={(e) => setSpentAt(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-2xl bg-white/[0.06] border border-white/10 text-xs text-white focus:outline-none focus:border-accent"
+            className="w-full px-3.5 py-2.5 rounded-2xl glass-flat text-xs text-white focus:outline-none"
           />
         </div>
 
@@ -347,7 +347,7 @@ export function ManualEntrySheet({
             onChange={(e) => setNote(e.target.value)}
             placeholder="Any additional context..."
             rows={2}
-            className="w-full px-4 py-2.5 rounded-2xl bg-white/[0.06] border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-accent resize-none"
+            className="w-full px-4 py-2.5 rounded-2xl glass-flat text-sm text-white placeholder:text-white/40 focus:outline-none resize-none"
           />
         </div>
 
@@ -357,12 +357,10 @@ export function ManualEntrySheet({
             type="button"
             onClick={handleSave}
             disabled={amountPaise <= 0 || isSaving || ((mode === 'lend' || mode === 'received') && !selectedPersonId)}
-            className={`w-full py-3.5 rounded-2xl font-bold text-sm shadow-md active:scale-95 disabled:opacity-50 transition-[transform,opacity,background-color,color] cursor-pointer flex items-center justify-center gap-2 ${
-              mode === 'shopping'
-                ? 'bg-indigo-600 text-white shadow-indigo-500/25'
-                : mode === 'lend'
-                ? 'bg-rose-600 text-white shadow-rose-500/25'
-                : 'bg-emerald-600 text-white shadow-emerald-500/25'
+            className={`w-full py-3.5 rounded-2xl font-bold text-sm shadow-md active:scale-95 disabled:opacity-50 transition-[transform,opacity,background-color,color] cursor-pointer flex items-center justify-center gap-2 text-white ${
+              mode === 'lend'
+                ? 'bg-[#B54B6B]'
+                : 'bg-accent'
             }`}
           >
             <ModeIcon size={16} strokeWidth={2.4} />

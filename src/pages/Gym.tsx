@@ -71,7 +71,7 @@ export default function Gym({ data, updateData }: GymProps) {
   };
 
   return (
-    <div className="w-full text-white selection:bg-[#FF453A]/30">
+    <div className="w-full text-white selection:bg-[#B54B6B]/30">
       <LargeTitleHeader
         title="Gym"
         subtitle={
@@ -79,11 +79,9 @@ export default function Gym({ data, updateData }: GymProps) {
             ? 'Workout completed today'
             : `${todayName} · ${activePlan.exercises?.length || 0} exercises`
         }
-        tint="#FF453A"
         actions={
           <Button
             variant="glass"
-            tint="#FF453A"
             size="sm"
             onClick={() => {
               triggerHaptic('nav');
@@ -116,14 +114,14 @@ export default function Gym({ data, updateData }: GymProps) {
                     ? 'droplet-active'
                     : 'text-white/60 hover:text-white hover:bg-white/[0.04]'
                 }`}
-                style={isSelected ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
+                style={isSelected ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
               >
                 <span className="text-[12px] font-bold tracking-tight">{d.short}</span>
                 {isToday && (
                   <span
                     className="w-1 h-1 rounded-full mt-1"
                     style={{
-                      backgroundColor: 'var(--app-accent-text, #64D2FF)',
+                      backgroundColor: 'var(--app-accent-text, #E28BA4)',
                       opacity: isSelected ? 1 : 0.48,
                     }}
                   />
@@ -152,7 +150,7 @@ export default function Gym({ data, updateData }: GymProps) {
             {isCompletedToday ? (
               <div
                 className="px-3 py-1.5 rounded-full glass-flat font-bold text-xs flex items-center gap-1"
-                style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+                style={{ color: 'var(--app-accent-text, #E28BA4)' }}
               >
                 <Check size={14} weight="bold" />
                 <span>Finished</span>
@@ -160,7 +158,6 @@ export default function Gym({ data, updateData }: GymProps) {
             ) : (
               <Button
                 variant="prominent"
-                tint="#FF453A"
                 size="md"
                 onClick={handleStartWorkout}
                 icon={<Play size={15} weight="fill" />}
@@ -192,7 +189,6 @@ export default function Gym({ data, updateData }: GymProps) {
             description="No exercises planned for this day. Rest and recover."
             actionLabel="Customize Split"
             onAction={() => navigate('/gym/split')}
-            tint="#FF453A"
           />
         ) : (
           <GroupedList
@@ -217,7 +213,6 @@ export default function Gym({ data, updateData }: GymProps) {
               >
                 <ListRow
                   icon={<Barbell weight="bold" />}
-                  iconTint="#FF453A"
                   title={ex.name}
                   subtitle={
                     ex.rest ? `Rest: ${ex.rest}` : `Target: ${ex.weight || 0} kg`
@@ -242,21 +237,21 @@ export default function Gym({ data, updateData }: GymProps) {
                 <span className="text-white">Chest</span>
                 <span className="text-[rgba(235,235,245,0.60)]">14 / 16 sets</span>
               </div>
-              <ProgressBar progress={0.88} height={5} color="#FF453A" />
+              <ProgressBar progress={0.88} height={5} />
             </div>
             <div>
               <div className="flex justify-between text-xs font-medium mb-1">
                 <span className="text-white">Back</span>
                 <span className="text-[rgba(235,235,245,0.60)]">12 / 16 sets</span>
               </div>
-              <ProgressBar progress={0.75} height={5} color="#FF453A" />
+              <ProgressBar progress={0.75} height={5} />
             </div>
             <div>
               <div className="flex justify-between text-xs font-medium mb-1">
                 <span className="text-white">Legs</span>
                 <span className="text-[rgba(235,235,245,0.60)]">10 / 14 sets</span>
               </div>
-              <ProgressBar progress={0.71} height={5} color="#FF453A" />
+              <ProgressBar progress={0.71} height={5} />
             </div>
           </div>
         </div>
@@ -264,7 +259,7 @@ export default function Gym({ data, updateData }: GymProps) {
         {/* ── 4. AI Split Suggestion (glass-card) ── */}
         <div className="glass-card p-4 flex items-center justify-between gap-3 select-none">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-[12px] glass-flat flex items-center justify-center shrink-0" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
+            <div className="w-9 h-9 rounded-[12px] glass-flat flex items-center justify-center shrink-0" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
               <Sparkle size={18} weight="fill" />
             </div>
             <div className="flex flex-col min-w-0">
@@ -279,7 +274,6 @@ export default function Gym({ data, updateData }: GymProps) {
 
           <Button
             variant="glass"
-            tint="#BF5AF2"
             size="sm"
             onClick={() => {
               triggerHaptic('nav');

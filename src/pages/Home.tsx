@@ -1,5 +1,5 @@
 import { auth } from '../firebase';
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import type { AppData } from '../types';
@@ -10,16 +10,13 @@ import {
   Ring,
   Barbell,
   ForkKnife,
-  Drop,
   Wallet,
   CheckCircle,
-  CalendarCheck,
   Plus,
 } from '../ui';
 
 import { HomeCalendarSync } from '../components/home/HomeCalendarSync';
 import HomeStreakQuotesCard from '../components/home/HomeStreakQuotesCard';
-import { CheckSquare, NotePencil, Receipt } from '../ui/tokens/icons';
 import { useUserProfile } from '../utils/userProfileCache';
 import { prefetchRoute } from '../utils/routePrefetch';
 
@@ -65,44 +62,23 @@ export default function Home({ data, updateData }: HomeProps) {
     };
   }, [data.workoutLogs, data.workoutPlans, todayStr, dayOfWeek]);
 
-  const [waterVersion, setWaterVersion] = useState(0);
-
-  // Calories & Water
+  // Calories today
   const nutritionToday = useMemo(() => {
     const log = (data.nutritionLogs || []).find((n) => n.date === todayStr);
     const cals = log?.dailyTotal || 0;
     const target = data.profile?.currentCalorieTarget || 2200;
-    let water = 1.5;
-    try {
-      const saved = localStorage.getItem(`lifeos_water_${auth.currentUser?.uid || 'guest'}_${todayStr}`);
-      if (saved) water = parseFloat(saved);
-    } catch {}
     return {
       calories: cals,
       target,
       percent: Math.min(1, cals / target),
-      waterLiters: water.toFixed(1),
     };
-  }, [data.nutritionLogs, data.profile, todayStr, waterVersion]);
+  }, [data.nutritionLogs, data.profile, todayStr]);
 
-  // Quick add water with instant optimistic UI refresh
-  const handleQuickAddWater = useCallback((e: React.MouseEvent) => {
-    e.stopPropagation();
-    triggerHaptic('light');
-    const current = parseFloat(nutritionToday.waterLiters);
-    const next = Math.round((current + 0.25) * 100) / 100;
-    try {
-      localStorage.setItem(`lifeos_water_${auth.currentUser?.uid || 'guest'}_${todayStr}`, next.toString());
-    } catch {}
-    setWaterVersion((v) => v + 1);
-  }, [nutritionToday.waterLiters, todayStr]);
-
-  // Tasks summary & top 3 active items
-  const { topTasks, pendingTaskCount } = useMemo(() => {
+  // Top 3 active tasks summary
+  const { topTasks } = useMemo(() => {
     const allTasks = data.tasks || [];
-    const pending = allTasks.filter((t) => !t.completed).length;
     const priority = allTasks.filter((t) => t.date === todayStr || !t.completed).slice(0, 3);
-    return { topTasks: priority, pendingTaskCount: pending };
+    return { topTasks: priority };
   }, [data.tasks, todayStr]);
 
   const handleToggleTask = useCallback(
@@ -130,16 +106,16 @@ export default function Home({ data, updateData }: HomeProps) {
 
   return (
     <div className="w-full text-white">
-      {/* ── Two-Tone Greeting Header with Quick Task Status Pill ── */}
-      <div className="pt-1 pb-3.5 px-0.5 flex items-end justify-between gap-3 select-none">
+      {/* ── Two-Tone Greeting Header ── */}
+      <div className="pt-1 pb-3.5 px-0.5 select-none">
         <div className="min-w-0">
           <p
             className="text-[12.5px] font-semibold tracking-tight flex items-center gap-1.5"
-            style={{ color: 'color-mix(in srgb, var(--app-accent-text, #64D2FF) 55%, rgba(242, 242, 247, 0.85))' }}
+            style={{ color: 'color-mix(in srgb, var(--app-accent-text, #E28BA4) 65%, rgba(242, 242, 247, 0.88))' }}
           >
             <span
               className="w-1.5 h-1.5 rounded-full shrink-0"
-              style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }}
+              style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }}
             />
             <span>{greeting} &middot; {todayDisplay}</span>
           </p>
@@ -147,27 +123,6 @@ export default function Home({ data, updateData }: HomeProps) {
             {userName}
           </h1>
         </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            triggerHaptic('light');
-            navigate('/tasks');
-          }}
-          className="px-3 py-1.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 transition-transform active:scale-95 cursor-pointer outline-none focus:outline-none"
-          style={{
-            backgroundColor:
-              pendingTaskCount > 0
-                ? 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))'
-                : 'rgba(48, 209, 88, 0.14)',
-            color:
-              pendingTaskCount > 0
-                ? 'var(--app-accent-text, #64D2FF)'
-                : '#30D158',
-          }}
-        >
-          {pendingTaskCount > 0 ? `${pendingTaskCount} Pending` : 'All Caught Up'}
-        </button>
       </div>
 
       {/* ── 0. Daily Motivation Quotes Marquee ── */}
@@ -179,145 +134,122 @@ export default function Home({ data, updateData }: HomeProps) {
         {/* ── 1. Synced Monthly Calendar & Daily Agenda ── */}
         <HomeCalendarSync data={data} updateData={updateData} />
 
-        {/* ── 2. Today's Vitals 2x2 Bento Grid ── */}
-        <div className="grid grid-cols-2 gap-3 select-none">
+        {/* ── 2. Today's Vitals Refined 3-Card Bento Grid (2 + 1) ── */}
+        <div className="grid grid-cols-2 gap-2.5 select-none">
           {/* Tile A: Daily Fuel */}
-          <div
+          <button
+            type="button"
             onMouseEnter={() => prefetchRoute('/nutrition')}
             onPointerDown={() => prefetchRoute('/nutrition')}
             onClick={() => {
               triggerHaptic('medium');
               navigate('/nutrition');
             }}
-            className="glass-tile p-4 flex flex-col justify-between h-[122px] cursor-pointer select-none active:scale-[0.985] transition-transform duration-150"
+            className="glass-tile p-3.5 flex flex-col justify-between h-[108px] text-left cursor-pointer select-none active:scale-[0.985] transition-transform duration-150 min-w-0"
           >
-            <div className="flex items-center justify-between">
-              <span className="text-[20px] font-bold text-white tabular-nums tracking-tight leading-none">
-                {nutritionToday.calories}{' '}
-                <span className="text-[12px] text-[rgba(235,235,245,0.58)] font-normal">kcal</span>
-              </span>
+            <div className="flex items-center justify-between gap-2 w-full">
+              <div className="min-w-0 flex items-baseline gap-1">
+                <span className="text-[20px] font-semibold text-white tabular-nums tracking-[-0.02em] leading-none truncate">
+                  {nutritionToday.calories.toLocaleString()}
+                </span>
+                <span className="text-[11px] font-normal text-[rgba(235,235,245,0.52)] shrink-0">
+                  kcal
+                </span>
+              </div>
               <Ring progress={nutritionToday.percent} size={34} strokeWidth={3.5}>
-                <ForkKnife size={15} style={{ color: 'var(--app-accent-text, #64D2FF)' }} weight="bold" />
+                <ForkKnife size={14} style={{ color: 'var(--app-accent-text, #E28BA4)' }} weight="bold" />
               </Ring>
             </div>
-            <div>
-              <div className="text-[13px] font-semibold text-white">Daily Fuel</div>
-              <div className="text-[11px] text-[rgba(235,235,245,0.60)] mt-0.5">Calories today</div>
+            <div className="min-w-0">
+              <div className="text-[13px] font-semibold text-white tracking-tight leading-tight">
+                Daily Fuel
+              </div>
+              <div className="text-[11px] font-medium text-[rgba(235,235,245,0.55)] mt-0.5 tabular-nums truncate">
+                {nutritionToday.target.toLocaleString()} kcal target
+              </div>
             </div>
-          </div>
+          </button>
 
           {/* Tile B: Daily Ledger */}
-          <div
+          <button
+            type="button"
             onMouseEnter={() => prefetchRoute('/spending')}
             onPointerDown={() => prefetchRoute('/spending')}
             onClick={() => {
               triggerHaptic('medium');
               navigate('/spending');
             }}
-            className="glass-tile p-4 flex flex-col justify-between h-[122px] cursor-pointer select-none active:scale-[0.985] transition-transform duration-150"
+            className="glass-tile p-3.5 flex flex-col justify-between h-[108px] text-left cursor-pointer select-none active:scale-[0.985] transition-transform duration-150 min-w-0"
           >
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2 w-full">
               <span
-                className="text-[20px] font-bold tabular-nums tracking-tight leading-none"
-                style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+                className="text-[20px] font-semibold tabular-nums tracking-[-0.02em] leading-none truncate"
+                style={{ color: 'var(--app-accent-text, #E28BA4)' }}
               >
-                Rs {totalSpentToday}
+                Rs {totalSpentToday.toLocaleString()}
               </span>
               <div
-                className="w-[34px] h-[34px] rounded-[11px] flex items-center justify-center"
+                className="w-[34px] h-[34px] rounded-[11px] flex items-center justify-center shrink-0"
                 style={{
-                  background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #64D2FF) 16%, #1D1D23) 0%, color-mix(in srgb, var(--app-accent, #0A84FF) 7%, #17171B) 100%)',
-                  color: 'var(--app-accent-text, #64D2FF)',
+                  background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #E28BA4) 16%, #1D161A) 0%, color-mix(in srgb, var(--app-accent, #B54B6B) 8%, #151013) 100%)',
+                  color: 'var(--app-accent-text, #E28BA4)',
                 }}
               >
-                <Wallet size={17} weight="bold" />
+                <Wallet size={16} weight="bold" />
               </div>
             </div>
-            <div>
-              <div className="text-[13px] font-semibold text-white">Daily Ledger</div>
-              <div className="text-[11px] text-[rgba(235,235,245,0.60)] mt-0.5">Spent today</div>
+            <div className="min-w-0">
+              <div className="text-[13px] font-semibold text-white tracking-tight leading-tight">
+                Daily Ledger
+              </div>
+              <div className="text-[11px] font-medium text-[rgba(235,235,245,0.55)] mt-0.5 truncate">
+                Spent today
+              </div>
             </div>
-          </div>
+          </button>
 
-          {/* Tile C: Workout Split */}
-          <div
+          {/* Tile C: Full-Width Balanced Workout Split Card */}
+          <button
+            type="button"
             onMouseEnter={() => prefetchRoute('/gym')}
             onPointerDown={() => prefetchRoute('/gym')}
             onClick={() => {
               triggerHaptic('medium');
               navigate('/gym');
             }}
-            className="glass-tile p-4 flex flex-col justify-between h-[122px] cursor-pointer select-none active:scale-[0.985] transition-transform duration-150"
+            className="col-span-2 glass-tile px-3.5 py-3 flex items-center justify-between gap-3 text-left cursor-pointer select-none active:scale-[0.988] transition-transform duration-150 min-w-0"
           >
-            <div className="flex items-center justify-between">
-              <span
-                className="text-[14px] font-bold truncate pr-1 leading-none"
-                style={{ color: workoutToday.done ? 'var(--app-accent-text, #64D2FF)' : '#FFFFFF' }}
-              >
-                {workoutToday.name}
-              </span>
+            <div className="flex items-center gap-3 min-w-0 flex-1">
               <div
-                className="w-[34px] h-[34px] rounded-[11px] flex items-center justify-center shrink-0"
+                className="w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0"
                 style={{
-                  background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #64D2FF) 16%, #1D1D23) 0%, color-mix(in srgb, var(--app-accent, #0A84FF) 7%, #17171B) 100%)',
-                  color: 'var(--app-accent-text, #64D2FF)',
+                  background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #E28BA4) 16%, #1D161A) 0%, color-mix(in srgb, var(--app-accent, #B54B6B) 8%, #151013) 100%)',
+                  color: 'var(--app-accent-text, #E28BA4)',
                 }}
               >
                 <Barbell size={17} weight="bold" />
               </div>
-            </div>
-            <div>
-              <div className="text-[13px] font-semibold text-white">
-                {workoutToday.done ? 'Completed' : "Today's Split"}
-              </div>
-              <div className="text-[11px] text-[rgba(235,235,245,0.60)] mt-0.5">Gym routine</div>
-            </div>
-          </div>
 
-          {/* Tile D: Hydration */}
-          <div
-            onMouseEnter={() => prefetchRoute('/nutrition')}
-            onPointerDown={() => prefetchRoute('/nutrition')}
-            onClick={() => {
-              triggerHaptic('medium');
-              navigate('/nutrition');
-            }}
-            className="glass-tile p-4 flex flex-col justify-between h-[122px] cursor-pointer group select-none active:scale-[0.985] transition-transform duration-150"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[20px] font-bold text-white tabular-nums tracking-tight leading-none">
-                {nutritionToday.waterLiters}{' '}
-                <span className="text-[12px] text-[rgba(235,235,245,0.58)] font-normal">L</span>
-              </span>
-              <div
-                className="w-[34px] h-[34px] rounded-[11px] flex items-center justify-center"
-                style={{
-                  background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #64D2FF) 16%, #1D1D23) 0%, color-mix(in srgb, var(--app-accent, #0A84FF) 7%, #17171B) 100%)',
-                  color: 'var(--app-accent-text, #64D2FF)',
-                }}
-              >
-                <Drop size={17} weight="fill" />
+              <div className="flex flex-col min-w-0">
+                <span className="text-[11px] font-medium text-[rgba(235,235,245,0.55)] leading-tight">
+                  {workoutToday.done ? 'Workout Completed' : "Today's Gym Split"}
+                </span>
+                <span className="text-[14.5px] font-semibold text-white tracking-[-0.01em] truncate leading-tight mt-0.5">
+                  {workoutToday.name}
+                </span>
               </div>
             </div>
-            <div className="flex items-end justify-between">
-              <div>
-                <div className="text-[13px] font-semibold text-white">Hydration</div>
-                <div className="text-[11px] text-[rgba(235,235,245,0.60)] mt-0.5">Water logged</div>
-              </div>
-              <button
-                type="button"
-                onClick={handleQuickAddWater}
-                className="px-2.5 py-1 rounded-full text-[10.5px] font-bold active:scale-95 transition-transform outline-none focus:outline-none"
-                style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                  color: 'var(--app-accent-text, #64D2FF)',
-                }}
-                title="Add 250ml"
-              >
-                +250ml
-              </button>
-            </div>
-          </div>
+
+            <span
+              className="text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0"
+              style={{
+                backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                color: 'var(--app-accent-text, #E28BA4)',
+              }}
+            >
+              {workoutToday.done ? 'Done' : workoutToday.name === 'Rest Day' ? 'Rest' : 'Active'}
+            </span>
+          </button>
         </div>
 
         {/* ── 3. Priority Tasks Checklist ── */}
@@ -342,7 +274,7 @@ export default function Home({ data, updateData }: HomeProps) {
           <ListRow
             icon={<Plus weight="bold" />}
             title={
-              <span className="font-semibold" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
+              <span className="font-semibold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
                 Add new task
               </span>
             }
@@ -353,46 +285,6 @@ export default function Home({ data, updateData }: HomeProps) {
             showSeparator={false}
           />
         </GroupedList>
-
-        {/* ── 4. Quick Hub Power Tools ── */}
-        <div className="flex flex-col gap-2 select-none pt-1">
-          <div className="text-section-header px-1">
-            Quick Hub
-          </div>
-          <div className="grid grid-cols-4 gap-1.5 min-[340px]:gap-2.5">
-            {[
-              { label: 'Classes', route: '/timetable', icon: <CalendarCheck size={18} weight="duotone" /> },
-              { label: 'Tasks', route: '/tasks', icon: <CheckSquare size={18} weight="duotone" /> },
-              { label: 'Notes', route: '/notes', icon: <NotePencil size={18} weight="duotone" /> },
-              { label: 'Outings', route: '/outings', icon: <Receipt size={18} weight="duotone" /> },
-            ].map((hub) => (
-              <button
-                key={hub.route}
-                type="button"
-                onMouseEnter={() => prefetchRoute(hub.route)}
-                onPointerDown={() => prefetchRoute(hub.route)}
-                onClick={() => {
-                  triggerHaptic('nav');
-                  navigate(hub.route);
-                }}
-                className="glass-tile px-1.5 py-2.5 min-[340px]:p-3 flex flex-col items-center justify-center gap-1.5 cursor-pointer outline-none focus:outline-none active:scale-[0.97] transition-transform duration-150 min-w-0"
-              >
-                <div
-                  className="w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0"
-                  style={{
-                    background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #64D2FF) 16%, #1D1D23) 0%, color-mix(in srgb, var(--app-accent, #0A84FF) 7%, #17171B) 100%)',
-                    color: 'var(--app-accent-text, #64D2FF)',
-                  }}
-                >
-                  {hub.icon}
-                </div>
-                <span className="text-[10px] min-[340px]:text-[11.5px] font-semibold text-white/95 leading-tight max-w-full truncate">
-                  {hub.label}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
     </div>
   );

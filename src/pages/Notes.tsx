@@ -127,15 +127,13 @@ export default function Notes({ data, updateData }: NotesProps) {
   };
 
   return (
-    <div className="w-full text-white selection:bg-[#FFD60A]/30">
+    <div className="w-full text-white selection:bg-[#B54B6B]/30">
       <LargeTitleHeader
         title="Notes & Ideas"
         subtitle={`${notesList.length} notes stored · Fast search & markdown`}
-        tint="#FFD60A"
         actions={
           <Button
             variant="glass"
-            tint="#FFD60A"
             size="sm"
             onClick={handleOpenNewNote}
             icon={<Plus size={16} weight="bold" />}
@@ -161,7 +159,6 @@ export default function Notes({ data, updateData }: NotesProps) {
             description="Jot down concepts, ideas, meeting notes and project architectures."
             actionLabel="Create First Note"
             onAction={handleOpenNewNote}
-            tint="#FFD60A"
           />
         ) : (
           <GroupedList header="All Notes">
@@ -169,7 +166,6 @@ export default function Notes({ data, updateData }: NotesProps) {
               <ListRow
                 key={note.id}
                 icon={<NotePencil weight="bold" />}
-                iconTint="#FFD60A"
                 title={note.title}
                 subtitle={
                   note.content
@@ -206,8 +202,7 @@ export default function Notes({ data, updateData }: NotesProps) {
             )}
             <Button
               variant="prominent"
-              tint="#FFD60A"
-              className="flex-1 text-black font-bold"
+              className="flex-1 text-white font-bold"
               onClick={handleSaveNote}
             >
               Save Note

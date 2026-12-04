@@ -17,7 +17,7 @@ export function EmptyState({
   description,
   actionLabel,
   onAction,
-  tint = '#0A84FF',
+  tint = 'var(--app-accent, #B54B6B)',
   className = '',
 }: EmptyStateProps) {
   return (

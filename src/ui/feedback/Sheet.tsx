@@ -200,7 +200,7 @@ export function Sheet({
 
             {/* Optional Sticky Action Footer */}
             {footer && (
-              <div className="px-5 py-3 bg-[#16161A]/95 shrink-0">
+              <div className="px-5 py-3 bg-[#140D11]/95 shrink-0">
                 {footer}
               </div>
             )}

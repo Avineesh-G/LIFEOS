@@ -48,7 +48,7 @@ export function DecisionDetailSheet({
 
   if (!decision) return null;
 
-  const accentText = 'var(--app-accent-text, #64D2FF)';
+  const accentText = 'var(--app-accent-text, #E28BA4)';
   const ranked = computeOptionScores(decision);
 
   const handleAddCriterion = async () => {
@@ -193,7 +193,7 @@ export function DecisionDetailSheet({
                     <div
                       className="h-full rounded-full"
                       style={{
-                        background: 'var(--preset-gradient, linear-gradient(90deg, #0A84FF, #38A3FF))',
+                        background: 'var(--preset-gradient, linear-gradient(90deg, #B54B6B, #C96180))',
                         transform: `scaleX(${Math.max(0.03, row.percentage / 100)})`,
                         transformOrigin: 'left',
                       }}
@@ -228,7 +228,7 @@ export function DecisionDetailSheet({
               Luna Blind-Spot &amp; Steelman Check
             </Button>
 
-            {aiError && <p className="text-xs text-[#FF453A]">{aiError}</p>}
+            {aiError && <p className="text-xs text-[#E28BA4]">{aiError}</p>}
 
             {aiAudit && (
               <div className="p-3 rounded-2xl bg-white/[0.04] space-y-2">
@@ -313,7 +313,7 @@ export function DecisionDetailSheet({
                     <button
                       type="button"
                       onClick={() => void handleDeleteCriterion(crit.id)}
-                      className="p-1 text-[rgba(235,235,245,0.38)] hover:text-[#FF453A]"
+                      className="p-1 text-[rgba(235,235,245,0.38)] hover:text-[#E28BA4]"
                       aria-label="Delete criterion"
                     >
                       <Trash size={13} />
@@ -387,7 +387,7 @@ export function DecisionDetailSheet({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold text-[#30D158]">PROS</span>
+                  <span className="text-[11px] font-bold text-[#EDB0C2]">PROS</span>
                   {opt.pros.map((p, i) => (
                     <p key={`p_${i}`} className="text-xs text-white bg-white/[0.04] px-2.5 py-1.5 rounded-lg">
                       + {p}
@@ -416,7 +416,7 @@ export function DecisionDetailSheet({
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold text-[#FF453A]">CONS</span>
+                  <span className="text-[11px] font-bold text-[#D6708D]">CONS</span>
                   {opt.cons.map((c, i) => (
                     <p key={`c_${i}`} className="text-xs text-white bg-white/[0.04] px-2.5 py-1.5 rounded-lg">
                       - {c}
@@ -556,7 +556,7 @@ export function DecisionDetailSheet({
 
         <Button
           variant="glass"
-          className="w-full text-[#FF453A]"
+          className="w-full text-[#E28BA4]"
           icon={<Trash size={16} weight="duotone" />}
           onClick={async () => {
             await onDeleteDecision(decision.id);

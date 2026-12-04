@@ -201,7 +201,7 @@ export interface PasswordStrength {
 
 export function evaluatePasswordStrength(password: string): PasswordStrength {
   if (!password) {
-    return { score: 0, label: 'Very Weak', color: 'text-rose-500 bg-rose-500', percentage: 5 };
+    return { score: 0, label: 'Very Weak', color: 'text-[#9E3E5B] bg-[#9E3E5B]', percentage: 5 };
   }
 
   let score = 0;
@@ -212,13 +212,13 @@ export function evaluatePasswordStrength(password: string): PasswordStrength {
   if (/[^A-Za-z0-9]/.test(password)) score++;
 
   if (score <= 1) {
-    return { score: 1, label: 'Weak', color: 'text-rose-500 bg-rose-500', percentage: 25 };
+    return { score: 1, label: 'Weak', color: 'text-[#B54B6B] bg-[#B54B6B]', percentage: 25 };
   }
   if (score === 2 || score === 3) {
-    return { score: 2, label: 'Medium', color: 'text-amber-500 bg-amber-500', percentage: 50 };
+    return { score: 2, label: 'Medium', color: 'text-[#C96180] bg-[#C96180]', percentage: 50 };
   }
   if (score === 4) {
-    return { score: 3, label: 'Strong', color: 'text-emerald-500 bg-emerald-500', percentage: 75 };
+    return { score: 3, label: 'Strong', color: 'text-[#E28BA4] bg-[#E28BA4]', percentage: 75 };
   }
-  return { score: 4, label: 'Bulletproof', color: 'text-cyan-400 bg-cyan-400', percentage: 100 };
+  return { score: 4, label: 'Bulletproof', color: 'text-[#EDB0C2] bg-[#EDB0C2]', percentage: 100 };
 }

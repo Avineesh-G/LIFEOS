@@ -44,8 +44,8 @@ export default function DevShapes() {
           </div>
           <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
             supportInfo?.isNativeSupported
-              ? 'bg-emerald-500/15 text-emerald-500'
-              : 'bg-amber-500/15 text-amber-500'
+              ? 'bg-[#B54B6B]/20 text-[#E28BA4]'
+              : 'bg-[#C96180]/18 text-[#D97B97]'
           }`}>
             {supportInfo?.isNativeSupported ? 'Native Squircle ✓' : 'Fallback Rounding (border-radius)'}
           </span>

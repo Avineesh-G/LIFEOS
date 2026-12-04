@@ -61,7 +61,7 @@ export default function Auth() {
       {/* Subtle Atmospheric Single-Hue Glow */}
       <div
         className="absolute w-72 h-72 rounded-full pointer-events-none opacity-25"
-        style={{ background: 'radial-gradient(circle, var(--app-accent, #0A84FF) 0%, transparent 72%)' }}
+        style={{ background: 'radial-gradient(circle, var(--app-accent, #B54B6B) 0%, transparent 72%)' }}
       />
 
       {/* Top Branding */}
@@ -90,7 +90,7 @@ export default function Auth() {
           </p>
 
           {error && (
-            <div className="mb-4 p-3 bg-red-500/15 rounded-2xl text-red-300 text-xs w-full text-center">
+            <div className="mb-4 p-3 bg-[#B54B6B]/18 rounded-2xl text-[#E28BA4] text-xs w-full text-center">
               {error}
             </div>
           )}
@@ -127,7 +127,7 @@ export default function Auth() {
           </button>
 
           <div className="mt-6 flex items-center justify-center gap-1.5 text-[11px] text-white/40">
-            <ShieldCheck size={14} weight="bold" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
+            <ShieldCheck size={14} weight="bold" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
             <span>End-to-end encrypted partition</span>
           </div>
         </div>

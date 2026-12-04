@@ -55,7 +55,7 @@ export function LaundryLogSheet({
               type="date"
               value={submitDate}
               onChange={(e) => onChangeSubmitDate(e.target.value)}
-              className="w-full bg-[#2C2C2E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
+              className="w-full glass-flat rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
             />
           </div>
 
@@ -67,7 +67,7 @@ export function LaundryLogSheet({
               type="date"
               value={returnDate}
               onChange={(e) => onChangeReturnDate(e.target.value)}
-              className="w-full bg-[#2C2C2E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
+              className="w-full glass-flat rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
             />
           </div>
         </div>
@@ -75,7 +75,7 @@ export function LaundryLogSheet({
         <div className="space-y-2 pr-0.5">
           <label className="text-[11px] uppercase tracking-wider text-[#8E8E93] block">Item Breakdown</label>
           {allCategoriesForNew.map((cat) => (
-            <div key={cat} className="flex items-center justify-between p-2.5 rounded-xl bg-[#2C2C2E]">
+            <div key={cat} className="flex items-center justify-between p-2.5 rounded-xl glass-flat">
               <span className="text-xs text-white font-medium">{cat}</span>
               <Stepper
                 value={itemCounts[cat] || 0}
@@ -100,7 +100,7 @@ export function LaundryLogSheet({
               }
             }}
             placeholder="Add custom item..."
-            className="flex-1 bg-[#2C2C2E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none placeholder:text-[#636366]"
+            className="flex-1 glass-flat rounded-xl px-3 py-2 text-xs text-white focus:outline-none placeholder:text-[#636366]"
           />
           <Button size="sm" variant="glass" onClick={onAddCustomCategory}>
             Add
@@ -120,7 +120,6 @@ export function LaundryLogSheet({
           </Button>
           <Button
             variant="prominent"
-            tint="#63E6E2"
             disabled={totalClothesInNewBatch === 0}
             onClick={onCreateBatch}
           >
@@ -172,7 +171,7 @@ export function LaundryEditSheet({
               type="date"
               value={editSubmitDate}
               onChange={(e) => onChangeSubmitDate(e.target.value)}
-              className="w-full bg-[#2C2C2E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
+              className="w-full glass-flat rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
             />
           </div>
 
@@ -184,7 +183,7 @@ export function LaundryEditSheet({
               type="date"
               value={editReturnDate}
               onChange={(e) => onChangeReturnDate(e.target.value)}
-              className="w-full bg-[#2C2C2E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
+              className="w-full glass-flat rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
             />
           </div>
         </div>
@@ -192,7 +191,7 @@ export function LaundryEditSheet({
         <div className="space-y-2 pr-0.5">
           <label className="text-[11px] uppercase tracking-wider text-[#8E8E93] block">Item Breakdown</label>
           {Object.keys(editItemCounts).map((cat) => (
-            <div key={cat} className="flex items-center justify-between p-2.5 rounded-xl bg-[#2C2C2E]">
+            <div key={cat} className="flex items-center justify-between p-2.5 rounded-xl glass-flat">
               <span className="text-xs text-white font-medium">{cat}</span>
               <Stepper
                 value={editItemCounts[cat] || 0}
@@ -216,7 +215,7 @@ export function LaundryEditSheet({
           <Button variant="glass" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="prominent" tint="#63E6E2" onClick={onSaveEdit}>
+          <Button variant="prominent" onClick={onSaveEdit}>
             Save Changes
           </Button>
         </div>

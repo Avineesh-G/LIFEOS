@@ -24,7 +24,7 @@ export interface MealSlotCardProps {
   slotConfig: MealSlotConfig;
   isSkipped: boolean;
   slotItems: MealItemLog[];
-  messItems: { name: string; estCalories: number; estProtein?: number }[];
+  messItems: { name: string; estCalories: number; estProtein?: number; isSpecial?: boolean }[];
   proteinMap?: Record<string, number>;
   recommendation?: NutritionAiRecommendationResult | null;
   isSelected: boolean;
@@ -78,14 +78,24 @@ export const MealSlotCard = React.memo(function MealSlotCard({
     return map;
   }, [slotItems]);
 
-  const { messRows, topEatList, topAvoidList } = useMemo(() => {
+  const { regularMessRows, specialMessRows, topEatList, topAvoidList } = useMemo(() => {
     if (isSkipped || messItems.length === 0) {
       return {
-        messRows: [] as {
+        regularMessRows: [] as {
           name: string;
           key: string;
           estCalories: number;
           unitProtein: number;
+          isSpecial: boolean;
+          verdict?: 'eat' | 'avoid' | 'neutral';
+          reason?: string;
+        }[],
+        specialMessRows: [] as {
+          name: string;
+          key: string;
+          estCalories: number;
+          unitProtein: number;
+          isSpecial: boolean;
           verdict?: 'eat' | 'avoid' | 'neutral';
           reason?: string;
         }[],
@@ -94,14 +104,16 @@ export const MealSlotCard = React.memo(function MealSlotCard({
       };
     }
 
-    const rows: {
+    const regularRows: {
       name: string;
       key: string;
       estCalories: number;
       unitProtein: number;
+      isSpecial: boolean;
       verdict?: 'eat' | 'avoid' | 'neutral';
       reason?: string;
     }[] = [];
+    const specialRows: typeof regularRows = [];
     const eatItems: { name: string; protein: number }[] = [];
     const avoidItems: string[] = [];
 
@@ -113,14 +125,20 @@ export const MealSlotCard = React.memo(function MealSlotCard({
           : resolveItemProteinLocal(item.name, item.estCalories, proteinMap);
       const roundedProtein = Math.round(rawProtein * 10) / 10;
 
-      rows.push({
+      const row = {
         name: item.name,
         key: item.name.toLowerCase().trim(),
         estCalories: item.estCalories,
         unitProtein: rawProtein,
+        isSpecial: Boolean(item.isSpecial),
         verdict: rec?.verdict,
         reason: rec?.reason,
-      });
+      };
+      if (row.isSpecial) {
+        specialRows.push(row);
+      } else {
+        regularRows.push(row);
+      }
 
       if (rec?.verdict === 'eat') {
         eatItems.push({ name: item.name, protein: roundedProtein });
@@ -131,11 +149,84 @@ export const MealSlotCard = React.memo(function MealSlotCard({
 
     eatItems.sort((a, b) => b.protein - a.protein);
     return {
-      messRows: rows,
+      regularMessRows: regularRows,
+      specialMessRows: specialRows,
       topEatList: eatItems.slice(0, 3),
       topAvoidList: avoidItems.slice(0, 3),
     };
   }, [isSkipped, messItems, recommendation, proteinMap]);
+
+  const renderMessItemPill = (
+    item: (typeof regularMessRows)[number],
+    idx: number
+  ) => {
+    const logged = loggedItemMap.get(item.key);
+    const isItemSelected = !!logged;
+    const portion = logged?.portion || 1;
+    const displayProtein =
+      Math.round((isItemSelected ? item.unitProtein * portion : item.unitProtein) * 10) / 10;
+
+    return (
+      <button
+        key={`${item.name}_${idx}`}
+        type="button"
+        title={item.reason || undefined}
+        onClick={() =>
+          onToggleMessItem(slotConfig.slot, item.name, item.estCalories, item.unitProtein)
+        }
+        className={`px-3 py-1.5 rounded-full text-[12px] font-medium flex items-center gap-1.5 text-left transition-transform select-none cursor-pointer active:scale-95 ${
+          isItemSelected
+            ? 'text-white font-semibold shadow-md'
+            : item.verdict === 'eat'
+            ? 'bg-[#E28BA4]/[0.13] text-white/95 hover:bg-[#E28BA4]/[0.19]'
+            : item.verdict === 'avoid'
+            ? 'bg-[#B54B6B]/[0.10] text-white/75 hover:bg-[#B54B6B]/[0.16]'
+            : 'bg-white/[0.055] text-white/80 hover:text-white hover:bg-white/[0.09]'
+        }`}
+        style={
+          isItemSelected
+            ? {
+                background: 'linear-gradient(135deg, #B54B6B 0%, #C96180 100%)',
+              }
+            : undefined
+        }
+      >
+        {item.verdict === 'eat' && (
+          <span
+            className="w-2 h-2 rounded-full shrink-0"
+            style={{
+              backgroundColor: isItemSelected ? '#FFFFFF' : '#EDB0C2',
+              boxShadow: isItemSelected ? undefined : '0 0 6px rgba(226, 139, 164, 0.65)',
+            }}
+            aria-label="Eat with protein"
+          />
+        )}
+        {item.verdict === 'avoid' && (
+          <span
+            className="w-2 h-2 rounded-full shrink-0"
+            style={{
+              backgroundColor: isItemSelected ? '#FFFFFF' : '#9E3E5B',
+              boxShadow: isItemSelected ? undefined : '0 0 6px rgba(158, 62, 91, 0.65)',
+            }}
+            aria-label="Avoid"
+          />
+        )}
+        <span className="leading-snug">{item.name}</span>
+        {isItemSelected && portion > 1 && (
+          <span className="px-1.5 py-0.2 rounded-md bg-white/20 text-white text-[10px] font-bold shrink-0">
+            {portion}x
+          </span>
+        )}
+        <span
+          className={`text-[10.5px] tabular-nums whitespace-nowrap shrink-0 ${
+            isItemSelected ? 'text-white/90 font-semibold' : 'text-white/50'
+          }`}
+        >
+          {isItemSelected ? Math.round(item.estCalories * portion) : item.estCalories} kcal · {displayProtein}g P
+        </span>
+      </button>
+    );
+  };
 
   return (
     <div
@@ -147,7 +238,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
         isSelected
           ? {
               background:
-                `linear-gradient(135deg, ${slotConfig.color}2E 0%, rgba(28, 28, 30, 0.96) 72%)`,
+                'linear-gradient(155deg, rgba(201, 97, 128, 0.16) 0%, rgba(181, 75, 107, 0.05) 45%, rgba(20, 15, 18, 0.98) 100%)',
             }
           : undefined
       }
@@ -160,11 +251,11 @@ export const MealSlotCard = React.memo(function MealSlotCard({
               className="w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0 transition-colors"
               style={{
                 backgroundColor: isSkipped
-                  ? 'rgba(255, 255, 255, 0.08)'
-                  : `color-mix(in srgb, ${slotConfig.color} 18%, transparent)`,
+                  ? 'rgba(181, 75, 107, 0.08)'
+                  : 'rgba(181, 75, 107, 0.18)',
                 color: isSkipped
-                  ? 'rgba(255, 255, 255, 0.45)'
-                  : (slotConfig.textColor || slotConfig.color),
+                  ? 'rgba(226, 139, 164, 0.5)'
+                  : '#E28BA4',
               }}
             >
               {slotConfig.icon}
@@ -179,7 +270,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
                   {slotConfig.label}
                 </h3>
                 {isSkipped && (
-                  <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#FF453A]/15 text-[#FF453A] uppercase tracking-wider shrink-0">
+                  <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#B54B6B]/18 text-[#E28BA4] uppercase tracking-wider shrink-0">
                     Skipped
                   </span>
                 )}
@@ -193,7 +284,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
           <div className="shrink-0">
             {isSkipped ? (
               <div
-                className="px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 bg-[#FF453A]/15 text-[#FF453A] select-none cursor-default"
+                className="px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 bg-[#B54B6B]/18 text-[#E28BA4] select-none cursor-default"
                 title="Meal recorded as skipped"
               >
                 <Prohibit size={12} weight="bold" />
@@ -231,7 +322,12 @@ export const MealSlotCard = React.memo(function MealSlotCard({
 
         {/* Clean Summary + AI Log Action Bar */}
         {!isSkipped && (
-          <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-[14px] bg-white/[0.04]">
+          <div
+            className="flex items-center justify-between gap-2 px-3 py-2 rounded-[14px]"
+            style={{
+              background: 'linear-gradient(155deg, rgba(201, 97, 128, 0.068) 0%, rgba(22, 16, 20, 0.94) 100%)',
+            }}
+          >
             <div className="flex items-center gap-1.5 min-w-0 text-[12px] tabular-nums">
               {slotCalories > 0 ? (
                 <>
@@ -239,7 +335,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
                   <span className="text-white/35">·</span>
                   <span
                     className="font-bold"
-                    style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+                    style={{ color: 'var(--app-accent-text, #E28BA4)' }}
                   >
                     {slotProtein}g P
                   </span>
@@ -259,8 +355,8 @@ export const MealSlotCard = React.memo(function MealSlotCard({
               }}
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-bold shrink-0 active:scale-[0.97] transition-transform cursor-pointer touch-manipulation select-none"
               style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.16))',
-                color: 'var(--app-accent-text, #64D2FF)',
+                backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                color: 'var(--app-accent-text, #E28BA4)',
               }}
               title="Log Outside / Custom Food with AI"
             >
@@ -277,76 +373,25 @@ export const MealSlotCard = React.memo(function MealSlotCard({
           <span className="text-[11px] font-semibold text-[rgba(235,235,245,0.45)]">
             Mess Menu Items:
           </span>
-          <div className="flex flex-wrap gap-1.5">
-            {messRows.map((item, idx) => {
-              const logged = loggedItemMap.get(item.key);
-              const isItemSelected = !!logged;
-              const portion = logged?.portion || 1;
-              const displayProtein =
-                Math.round((isItemSelected ? item.unitProtein * portion : item.unitProtein) * 10) / 10;
-
-              return (
-                <button
-                  key={`${item.name}_${idx}`}
-                  type="button"
-                  title={item.reason || undefined}
-                  onClick={() =>
-                    onToggleMessItem(slotConfig.slot, item.name, item.estCalories, item.unitProtein)
-                  }
-                  className={`px-3 py-1.5 rounded-full text-[12px] font-medium flex items-center gap-1.5 text-left transition-transform select-none cursor-pointer active:scale-95 ${
-                    isItemSelected
-                      ? 'text-white font-semibold shadow-md'
-                      : item.verdict === 'eat'
-                      ? 'bg-[#30D158]/[0.10] text-white/90 hover:bg-[#30D158]/[0.16]'
-                      : item.verdict === 'avoid'
-                      ? 'bg-[#FF453A]/[0.08] text-white/75 hover:bg-[#FF453A]/[0.14]'
-                      : 'bg-white/[0.055] text-white/80 hover:text-white hover:bg-white/[0.09]'
-                  }`}
-                  style={
-                    isItemSelected
-                      ? {
-                          background: `linear-gradient(135deg, ${slotConfig.color} 0%, color-mix(in srgb, ${slotConfig.color} 78%, #FFFFFF) 100%)`,
-                        }
-                      : undefined
-                  }
-                >
-                  {item.verdict === 'eat' && (
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{
-                        backgroundColor: isItemSelected ? '#FFFFFF' : '#30D158',
-                        boxShadow: isItemSelected ? undefined : '0 0 6px rgba(48, 209, 88, 0.75)',
-                      }}
-                      aria-label="Eat with protein"
-                    />
-                  )}
-                  {item.verdict === 'avoid' && (
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{
-                        backgroundColor: isItemSelected ? '#FFFFFF' : '#FF453A',
-                        boxShadow: isItemSelected ? undefined : '0 0 6px rgba(255, 69, 58, 0.75)',
-                      }}
-                      aria-label="Avoid"
-                    />
-                  )}
-                  <span className="leading-snug">{item.name}</span>
-                  {isItemSelected && portion > 1 && (
-                    <span className="px-1.5 py-0.2 rounded-md bg-white/20 text-white text-[10px] font-bold shrink-0">
-                      {portion}x
-                    </span>
-                  )}
-                  <span
-                    className={`text-[10.5px] tabular-nums whitespace-nowrap shrink-0 ${
-                      isItemSelected ? 'text-white/90 font-semibold' : 'text-white/50'
-                    }`}
-                  >
-                    {isItemSelected ? Math.round(item.estCalories * portion) : item.estCalories} kcal · {displayProtein}g P
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          {regularMessRows.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {regularMessRows.map((item, idx) => renderMessItemPill(item, idx))}
+            </div>
+          )}
+          {specialMessRows.length > 0 && (
+            <>
+              <div className="flex items-center gap-2 pt-1.5 pb-0.5">
+                <div className="h-px flex-1 bg-white/[0.10]" />
+                <span className="text-[10px] font-semibold tracking-wide text-white/45 shrink-0">
+                  Special mess
+                </span>
+                <div className="h-px flex-1 bg-white/[0.10]" />
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {specialMessRows.map((item, idx) => renderMessItemPill(item, idx))}
+              </div>
+            </>
+          )}
         </div>
       )}
 
@@ -367,7 +412,10 @@ export const MealSlotCard = React.memo(function MealSlotCard({
               return (
                 <div
                   key={item.id}
-                  className="flex flex-col gap-2 px-3 py-2.5 rounded-[14px] bg-white/[0.045] text-xs"
+                  className="flex flex-col gap-2 px-3 py-2.5 rounded-[14px] text-xs"
+                  style={{
+                    background: 'linear-gradient(155deg, rgba(201, 97, 128, 0.068) 0%, rgba(22, 16, 20, 0.94) 100%)',
+                  }}
                 >
                   {/* Top row: full item title + total kcal & protein + delete */}
                   <div className="flex items-start justify-between gap-2.5">
@@ -379,8 +427,8 @@ export const MealSlotCard = React.memo(function MealSlotCard({
                         <span
                           className="ml-1.5 inline-flex align-middle px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider"
                           style={{
-                            backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.16))',
-                            color: 'var(--app-accent-text, #64D2FF)',
+                            backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                            color: 'var(--app-accent-text, #E28BA4)',
                           }}
                         >
                           Outside
@@ -395,7 +443,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
                         </span>
                         <span
                           className="text-[10.5px] font-bold tabular-nums leading-tight whitespace-nowrap"
-                          style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+                          style={{ color: 'var(--app-accent-text, #E28BA4)' }}
                         >
                           {totalProtein}g P
                         </span>
@@ -404,7 +452,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
                       <button
                         type="button"
                         onClick={() => onRemoveItem(slotConfig.slot, item.id)}
-                        className="w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.05] text-white/45 hover:text-[#FF453A] hover:bg-[#FF453A]/10 transition-colors cursor-pointer touch-manipulation"
+                        className="w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.05] text-white/45 hover:text-[#E28BA4] hover:bg-[#B54B6B]/14 transition-colors cursor-pointer touch-manipulation"
                         title="Delete food"
                         aria-label={`Delete ${item.name}`}
                       >
@@ -452,8 +500,8 @@ export const MealSlotCard = React.memo(function MealSlotCard({
 
       {/* Skipped Message State (Permanently Locked) */}
       {isSkipped && (
-        <div className="py-2.5 px-3 rounded-[16px] bg-[#FF453A]/10 flex items-center gap-2 text-xs select-none">
-          <Prohibit size={14} className="text-[#FF453A] shrink-0" weight="bold" />
+        <div className="py-2.5 px-3 rounded-[16px] bg-[#B54B6B]/14 flex items-center gap-2 text-xs select-none">
+          <Prohibit size={14} className="text-[#E28BA4] shrink-0" weight="bold" />
           <span className="text-white/80 font-medium">
             Meal recorded as skipped (0 kcal). This entry is permanently locked.
           </span>
@@ -462,15 +510,20 @@ export const MealSlotCard = React.memo(function MealSlotCard({
 
       {/* In-Card Color Legend & Gym-Aware Eat with Protein vs Avoid Guide */}
       {!isSkipped && messItems.length > 0 && (
-        <div className="pt-2.5 mt-0.5 flex flex-col gap-1.5 rounded-[14px] bg-white/[0.03] px-3 py-2.5 select-none">
+        <div
+          className="pt-2.5 mt-0.5 flex flex-col gap-1.5 rounded-[14px] px-3 py-2.5 select-none"
+          style={{
+            background: 'linear-gradient(155deg, rgba(201, 97, 128, 0.055) 0%, rgba(20, 15, 18, 0.94) 100%)',
+          }}
+        >
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-3 text-[10.5px] font-bold">
-              <span className="inline-flex items-center gap-1.5 text-[#30D158]">
-                <span className="w-2 h-2 rounded-full bg-[#30D158] shrink-0" />
+              <span className="inline-flex items-center gap-1.5 text-[#EDB0C2]">
+                <span className="w-2 h-2 rounded-full bg-[#EDB0C2] shrink-0" />
                 Eat with Protein
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[#FF453A]">
-                <span className="w-2 h-2 rounded-full bg-[#FF453A] shrink-0" />
+              <span className="inline-flex items-center gap-1.5 text-[#C97B92]">
+                <span className="w-2 h-2 rounded-full bg-[#9E3E5B] shrink-0" />
                 Avoid
               </span>
             </div>
@@ -483,14 +536,14 @@ export const MealSlotCard = React.memo(function MealSlotCard({
 
           {topEatList.length > 0 && (
             <div className="text-[11px] leading-snug text-white/75">
-              <span className="font-semibold text-[#30D158]">Eat (Protein): </span>
+              <span className="font-semibold text-[#EDB0C2]">Eat (Protein): </span>
               <span>{topEatList.map((e) => `${e.name} (${e.protein}g P)`).join(', ')}</span>
             </div>
           )}
 
           {topAvoidList.length > 0 && (
             <div className="text-[11px] leading-snug text-white/65">
-              <span className="font-semibold text-[#FF453A]">Avoid: </span>
+              <span className="font-semibold text-[#C97B92]">Avoid: </span>
               <span>{topAvoidList.join(', ')}</span>
             </div>
           )}

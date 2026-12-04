@@ -57,7 +57,7 @@ export function useMessAndProteinData(dayOfMonth: number, todayLog: NutritionLog
   }, [monthlyMessMenu, dayOfMonth]);
 
   const messItemsBySlot = useMemo(() => {
-    const map: Record<string, { name: string; estCalories: number; estProtein?: number }[]> = {
+    const map: Record<string, { name: string; estCalories: number; estProtein?: number; isSpecial?: boolean }[]> = {
       breakfast: [],
       lunch: [],
       snacks: [],

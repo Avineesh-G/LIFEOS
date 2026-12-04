@@ -21,7 +21,7 @@ export function Chip({
   className = '',
   size = 'md',
 }: ChipProps) {
-  const accentText = 'var(--app-accent-text, #64D2FF)';
+  const accentText = 'var(--app-accent-text, #E28BA4)';
 
   const handleClick = () => {
     triggerHaptic('selection');
@@ -40,7 +40,7 @@ export function Chip({
       style={
         selected
           ? {
-              backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.16))',
+              backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
               color: accentText,
             }
           : undefined

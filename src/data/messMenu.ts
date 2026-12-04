@@ -115,15 +115,18 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Brown Bread+Peanut Butter+Jam",
-            "estCalories": 130
+            "estCalories": 130,
+            "isSpecial": true
           },
           {
             "name": "Pomegranate Fresh Juice without Sugar",
-            "estCalories": 70
+            "estCalories": 70,
+            "isSpecial": true
           },
           {
             "name": "Chocos",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           }
         ]
       },
@@ -180,7 +183,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Makkan Peda",
-            "estCalories": 180
+            "estCalories": 180,
+            "isSpecial": true
           }
         ]
       },
@@ -256,16 +260,19 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           {
             "name": "Dhaba Style Double Egg Curry",
             "estCalories": 240,
-            "diet": "non-veg"
+            "diet": "non-veg",
+            "isSpecial": true
           },
           {
             "name": "Dhaba Style Paneer Bhurji",
             "estCalories": 220,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           },
           {
             "name": "Brocolli Soup",
-            "estCalories": 65
+            "estCalories": 65,
+            "isSpecial": true
           }
         ]
       }
@@ -313,16 +320,19 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Pineapple Fresh Juice without Sugar",
-            "estCalories": 75
+            "estCalories": 75,
+            "isSpecial": true
           },
           {
             "name": "Chocos",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           },
           {
             "name": "Greek Yogurt Salad",
             "estCalories": 40,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           }
         ]
       },
@@ -451,7 +461,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Tomato Soup with Roasted Bread",
-            "estCalories": 130
+            "estCalories": 130,
+            "isSpecial": true
           }
         ]
       }
@@ -499,20 +510,24 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Brown Bread+Peanut Butter+Jam",
-            "estCalories": 130
+            "estCalories": 130,
+            "isSpecial": true
           },
           {
             "name": "Orange Fresh Juice without Sugar",
-            "estCalories": 75
+            "estCalories": 75,
+            "isSpecial": true
           },
           {
             "name": "Museli",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           },
           {
             "name": "Boiled White Chana Salad",
             "estCalories": 90,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           }
         ]
       },
@@ -569,7 +584,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Mothichoor Laddu",
-            "estCalories": 160
+            "estCalories": 160,
+            "isSpecial": true
           }
         ]
       },
@@ -640,16 +656,19 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           {
             "name": "Chicken Varuval/Fish Fry",
             "estCalories": 240,
-            "diet": "non-veg"
+            "diet": "non-veg",
+            "isSpecial": true
           },
           {
             "name": "Paneer Tikka/Baby Corn Kothimeera Bullets",
             "estCalories": 210,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           },
           {
             "name": "Creamy Mushroom Soup",
-            "estCalories": 90
+            "estCalories": 90,
+            "isSpecial": true
           }
         ]
       }
@@ -697,16 +716,19 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Papaya Fresh Juice without Sugar",
-            "estCalories": 70
+            "estCalories": 70,
+            "isSpecial": true
           },
           {
             "name": "Cornflakes",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           },
           {
             "name": "Boiled Chick Peas Salad",
             "estCalories": 40,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           }
         ]
       },
@@ -831,7 +853,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Mix Veg Raagi Soup",
-            "estCalories": 90
+            "estCalories": 90,
+            "isSpecial": true
           }
         ]
       }
@@ -879,20 +902,24 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Brown Bread+Peanut Butter+Jam",
-            "estCalories": 130
+            "estCalories": 130,
+            "isSpecial": true
           },
           {
             "name": "Mosambi Fresh Juice without Sugar",
-            "estCalories": 65
+            "estCalories": 65,
+            "isSpecial": true
           },
           {
             "name": "Cornflakes",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           },
           {
             "name": "Boiled Soya Bean Salad",
             "estCalories": 40,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           }
         ]
       },
@@ -949,7 +976,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Chocolate Cake (Egg Less)",
-            "estCalories": 120
+            "estCalories": 120,
+            "isSpecial": true
           }
         ]
       },
@@ -1019,7 +1047,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Veg Manchow Soup",
-            "estCalories": 90
+            "estCalories": 90,
+            "isSpecial": true
           }
         ]
       }
@@ -1067,16 +1096,19 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Apple Fresh Juice without Sugar",
-            "estCalories": 75
+            "estCalories": 75,
+            "isSpecial": true
           },
           {
             "name": "Museli",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           },
           {
             "name": "Ragi Malt",
             "estCalories": 80,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           }
         ]
       },
@@ -1134,7 +1166,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Gajar Ka Halwa",
-            "estCalories": 180
+            "estCalories": 180,
+            "isSpecial": true
           }
         ]
       },
@@ -1208,7 +1241,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Lemon Coriander Soup",
-            "estCalories": 90
+            "estCalories": 90,
+            "isSpecial": true
           }
         ]
       }
@@ -1256,20 +1290,24 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Brown Bread+Peanut Butter+Jam",
-            "estCalories": 130
+            "estCalories": 130,
+            "isSpecial": true
           },
           {
             "name": "Cold Badam Milk without Sugar",
-            "estCalories": 120
+            "estCalories": 120,
+            "isSpecial": true
           },
           {
             "name": "Museli",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           },
           {
             "name": "Boiled Red Beans Salad",
             "estCalories": 40,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           }
         ]
       },
@@ -1406,11 +1444,13 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Butter Methi Naan",
-            "estCalories": 200
+            "estCalories": 200,
+            "isSpecial": true
           },
           {
             "name": "Mix Veg Raagi Soup",
-            "estCalories": 90
+            "estCalories": 90,
+            "isSpecial": true
           }
         ]
       }
@@ -1458,16 +1498,19 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Pomegranate Fresh Juice without Sugar",
-            "estCalories": 70
+            "estCalories": 70,
+            "isSpecial": true
           },
           {
             "name": "Museli",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           },
           {
             "name": "Boiled Mixed Beans Salad",
             "estCalories": 40,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           }
         ]
       },
@@ -1524,7 +1567,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Kalakand",
-            "estCalories": 160
+            "estCalories": 160,
+            "isSpecial": true
           }
         ]
       },
@@ -1600,7 +1644,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Brocolli Soup",
-            "estCalories": 65
+            "estCalories": 65,
+            "isSpecial": true
           }
         ]
       }
@@ -1648,20 +1693,24 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Brown Bread+Peanut Butter+Jam",
-            "estCalories": 130
+            "estCalories": 130,
+            "isSpecial": true
           },
           {
             "name": "Muskmelon Fresh Juice without Sugar",
-            "estCalories": 60
+            "estCalories": 60,
+            "isSpecial": true
           },
           {
             "name": "Chocos",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           },
           {
             "name": "Boiled Black Chana Salad",
             "estCalories": 90,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           }
         ]
       },
@@ -1793,11 +1842,13 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Apple Cut Fruit",
-            "estCalories": 60
+            "estCalories": 60,
+            "isSpecial": true
           },
           {
             "name": "Tomato Soup with Roasted Bread",
-            "estCalories": 130
+            "estCalories": 130,
+            "isSpecial": true
           }
         ]
       }
@@ -1845,16 +1896,19 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Grapes Fresh Juice without sugar",
-            "estCalories": 75
+            "estCalories": 75,
+            "isSpecial": true
           },
           {
             "name": "Cornflakes",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           },
           {
             "name": "Boiled Chickpeas Salad",
             "estCalories": 40,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           }
         ]
       },
@@ -1911,7 +1965,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Rasamalai",
-            "estCalories": 180
+            "estCalories": 180,
+            "isSpecial": true
           }
         ]
       },
@@ -1978,16 +2033,19 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           {
             "name": "Chicken Tikka / Andhra Fish Fry",
             "estCalories": 240,
-            "diet": "non-veg"
+            "diet": "non-veg",
+            "isSpecial": true
           },
           {
             "name": "Paneer Tikka",
             "estCalories": 210,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           },
           {
             "name": "Creamy Mushroom Soup",
-            "estCalories": 90
+            "estCalories": 90,
+            "isSpecial": true
           }
         ]
       }
@@ -2035,20 +2093,24 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Brown Bread+Peanut Butter+Jam",
-            "estCalories": 130
+            "estCalories": 130,
+            "isSpecial": true
           },
           {
             "name": "Pineapple Fresh Juice without sugar",
-            "estCalories": 75
+            "estCalories": 75,
+            "isSpecial": true
           },
           {
             "name": "Museli",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           },
           {
             "name": "Boiled Peanut Sundal",
             "estCalories": 150,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           }
         ]
       },
@@ -2177,7 +2239,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Vegetable Minestrone Soup",
-            "estCalories": 65
+            "estCalories": 65,
+            "isSpecial": true
           }
         ]
       }
@@ -2225,16 +2288,19 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Sapota Fresh Juice without sugar",
-            "estCalories": 85
+            "estCalories": 85,
+            "isSpecial": true
           },
           {
             "name": "Chocos",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           },
           {
             "name": "Sweet Potato Salad",
             "estCalories": 40,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           }
         ]
       },
@@ -2291,7 +2357,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Pooranam",
-            "estCalories": 160
+            "estCalories": 160,
+            "isSpecial": true
           }
         ]
       },
@@ -2361,7 +2428,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Red Lentil Soup",
-            "estCalories": 90
+            "estCalories": 90,
+            "isSpecial": true
           }
         ]
       }
@@ -2409,20 +2477,24 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Brown Bread+Peanut Butter+Jam",
-            "estCalories": 130
+            "estCalories": 130,
+            "isSpecial": true
           },
           {
             "name": "Apple Juice without Sugar",
-            "estCalories": 75
+            "estCalories": 75,
+            "isSpecial": true
           },
           {
             "name": "Cornflakes",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           },
           {
             "name": "Raagi Malt",
             "estCalories": 150,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           }
         ]
       },
@@ -2480,7 +2552,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Gulab Jamun",
-            "estCalories": 160
+            "estCalories": 160,
+            "isSpecial": true
           }
         ]
       },
@@ -2555,7 +2628,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Lemon Coriander Soup",
-            "estCalories": 90
+            "estCalories": 90,
+            "isSpecial": true
           }
         ]
       }
@@ -2603,16 +2677,19 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Banana Milk Shake without Sugar",
-            "estCalories": 120
+            "estCalories": 120,
+            "isSpecial": true
           },
           {
             "name": "Cornflakes",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           },
           {
             "name": "Boiled Mixed Beans Salad",
             "estCalories": 40,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           }
         ]
       },
@@ -2749,11 +2826,13 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Butter Methi Naan",
-            "estCalories": 200
+            "estCalories": 200,
+            "isSpecial": true
           },
           {
             "name": "Sweet Corn Soup",
-            "estCalories": 90
+            "estCalories": 90,
+            "isSpecial": true
           }
         ]
       }
@@ -2796,15 +2875,18 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Brown Bread+Peanut Butter+Jam",
-            "estCalories": 130
+            "estCalories": 130,
+            "isSpecial": true
           },
           {
             "name": "Pomegranate Fresh Juice without Sugar",
-            "estCalories": 70
+            "estCalories": 70,
+            "isSpecial": true
           },
           {
             "name": "Chocos",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           }
         ]
       },
@@ -2861,7 +2943,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Makkan Peda",
-            "estCalories": 180
+            "estCalories": 180,
+            "isSpecial": true
           }
         ]
       },
@@ -2937,16 +3020,19 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           {
             "name": "Dhaba Style Double Egg Curry",
             "estCalories": 240,
-            "diet": "non-veg"
+            "diet": "non-veg",
+            "isSpecial": true
           },
           {
             "name": "Dhaba Style Paneer Bhurji",
             "estCalories": 220,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           },
           {
             "name": "Brocolli Soup",
-            "estCalories": 65
+            "estCalories": 65,
+            "isSpecial": true
           }
         ]
       }
@@ -2994,16 +3080,19 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Pineapple Fresh Juice without Sugar",
-            "estCalories": 75
+            "estCalories": 75,
+            "isSpecial": true
           },
           {
             "name": "Chocos",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           },
           {
             "name": "Greek Yogurt Salad",
             "estCalories": 40,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           }
         ]
       },
@@ -3132,7 +3221,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Tomato Soup with Roasted Bread",
-            "estCalories": 130
+            "estCalories": 130,
+            "isSpecial": true
           }
         ]
       }
@@ -3180,20 +3270,24 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Brown Bread+Peanut Butter+Jam",
-            "estCalories": 130
+            "estCalories": 130,
+            "isSpecial": true
           },
           {
             "name": "Orange Fresh Juice without Sugar",
-            "estCalories": 75
+            "estCalories": 75,
+            "isSpecial": true
           },
           {
             "name": "Museli",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           },
           {
             "name": "Boiled White Chana Salad",
             "estCalories": 90,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           }
         ]
       },
@@ -3250,7 +3344,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Mothichoor Laddu",
-            "estCalories": 160
+            "estCalories": 160,
+            "isSpecial": true
           }
         ]
       },
@@ -3321,16 +3416,19 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           {
             "name": "Chicken Varuval/Fish Fry",
             "estCalories": 240,
-            "diet": "non-veg"
+            "diet": "non-veg",
+            "isSpecial": true
           },
           {
             "name": "Paneer Tikka/Baby Corn Kothimeera Bullets",
             "estCalories": 210,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           },
           {
             "name": "Creamy Mushroom Soup",
-            "estCalories": 90
+            "estCalories": 90,
+            "isSpecial": true
           }
         ]
       }
@@ -3378,16 +3476,19 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Papaya Fresh Juice without Sugar",
-            "estCalories": 70
+            "estCalories": 70,
+            "isSpecial": true
           },
           {
             "name": "Cornflakes",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           },
           {
             "name": "Boiled Chick Peas Salad",
             "estCalories": 40,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           }
         ]
       },
@@ -3512,7 +3613,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Mix Veg Raagi Soup",
-            "estCalories": 90
+            "estCalories": 90,
+            "isSpecial": true
           }
         ]
       }
@@ -3560,20 +3662,24 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Brown Bread+Peanut Butter+Jam",
-            "estCalories": 130
+            "estCalories": 130,
+            "isSpecial": true
           },
           {
             "name": "Mosambi Fresh Juice without Sugar",
-            "estCalories": 65
+            "estCalories": 65,
+            "isSpecial": true
           },
           {
             "name": "Cornflakes",
-            "estCalories": 150
+            "estCalories": 150,
+            "isSpecial": true
           },
           {
             "name": "Boiled Soya Bean Salad",
             "estCalories": 40,
-            "diet": "veg"
+            "diet": "veg",
+            "isSpecial": true
           }
         ]
       },
@@ -3630,7 +3736,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Chocolate Cake (Egg Less)",
-            "estCalories": 120
+            "estCalories": 120,
+            "isSpecial": true
           }
         ]
       },
@@ -3700,7 +3807,8 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Veg Manchow Soup",
-            "estCalories": 90
+            "estCalories": 90,
+            "isSpecial": true
           }
         ]
       }

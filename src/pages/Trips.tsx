@@ -58,7 +58,7 @@ export default function Trips({ data, updateData }: TripsProps) {
 
   const { confirmDelete, showSavedFeedback, showEditedFeedback } = useM3Feedback();
   const trips = data.trips || [];
-  const accentText = 'var(--app-accent-text, #64D2FF)';
+  const accentText = 'var(--app-accent-text, #E28BA4)';
 
   const upcomingCount = useMemo(
     () => trips.filter((t) => !t.isCompleted).length,
@@ -313,7 +313,7 @@ export default function Trips({ data, updateData }: TripsProps) {
                       <div
                         className="h-full rounded-full"
                         style={{
-                          background: 'var(--preset-gradient, linear-gradient(90deg, #0A84FF, #38A3FF))',
+                          background: 'var(--preset-gradient, linear-gradient(90deg, #B54B6B, #C96180))',
                           transform: `scaleX(${Math.max(0.03, ratio)})`,
                           transformOrigin: 'left',
                         }}

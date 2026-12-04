@@ -18,7 +18,7 @@ export const ProgressBar = React.memo(function ProgressBar({
   const clamped = Math.min(1, Math.max(0, progress));
   const fillBg = color
     ? `linear-gradient(90deg, ${color} 0%, color-mix(in srgb, ${color} 78%, #FFFFFF) 100%)`
-    : 'linear-gradient(90deg, var(--app-accent, #0A84FF) 0%, var(--app-accent-end, #64D2FF) 100%)';
+    : 'linear-gradient(90deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)';
 
   return (
     <div

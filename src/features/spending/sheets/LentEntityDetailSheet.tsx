@@ -83,7 +83,7 @@ export default function LentEntityDetailSheet({
               </div>
               <span
                 className={`text-[15px] font-bold tabular-nums shrink-0 ${
-                  item.type !== 'borrowed' ? 'text-[#30D158]' : 'text-[#FF453A]'
+                  item.type !== 'borrowed' ? 'text-[#EDB0C2]' : 'text-[#D6708D]'
                 }`}
               >
                 {item.type !== 'borrowed' ? '+' : '-'}Rs {item.amount}
@@ -99,7 +99,7 @@ export default function LentEntityDetailSheet({
                     ? 'droplet-active'
                     : 'bg-white/[0.06] text-white/60 hover:text-white'
                 }`}
-                style={item.status === 'pending' ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
+                style={item.status === 'pending' ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
               >
                 <Clock size={14} weight="bold" />
                 <span>Pending</span>
@@ -110,8 +110,8 @@ export default function LentEntityDetailSheet({
                 onClick={() => onSetStatus(item, 'returned')}
                 className={`py-2 px-3 rounded-2xl flex items-center justify-center gap-1.5 text-[12px] font-bold transition-colors cursor-pointer touch-manipulation whitespace-nowrap ${
                   item.status === 'returned'
-                    ? 'bg-[#30D158]/20 text-[#30D158]'
-                    : 'bg-white/[0.06] text-white/75 hover:text-[#30D158] hover:bg-[#30D158]/10'
+                    ? 'bg-[#E28BA4]/20 text-[#EDB0C2]'
+                    : 'bg-white/[0.06] text-white/75 hover:text-[#EDB0C2] hover:bg-[#B54B6B]/14'
                 }`}
               >
                 <Check size={14} weight="bold" />
@@ -135,7 +135,7 @@ export default function LentEntityDetailSheet({
                   }}
                   className={`py-2 px-3 rounded-2xl flex items-center justify-center gap-1.5 text-[12px] font-bold transition-colors cursor-pointer ${
                     editType === 'given'
-                      ? 'bg-[#30D158]/20 text-[#30D158]'
+                      ? 'bg-[#E28BA4]/20 text-[#EDB0C2]'
                       : 'glass-tile text-[rgba(235,235,245,0.60)]'
                   }`}
                 >
@@ -151,7 +151,7 @@ export default function LentEntityDetailSheet({
                   }}
                   className={`py-2 px-3 rounded-2xl flex items-center justify-center gap-1.5 text-[12px] font-bold transition-colors cursor-pointer ${
                     editType === 'borrowed'
-                      ? 'bg-[#FF453A]/20 text-[#FF453A]'
+                      ? 'bg-[#B54B6B]/22 text-[#D6708D]'
                       : 'glass-tile text-[rgba(235,235,245,0.60)]'
                   }`}
                 >

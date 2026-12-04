@@ -57,10 +57,10 @@ export const PRESET_ACCENTS: ThemeAccent[] = PALETTES.map((p) => {
   };
 });
 
-export const DEFAULT_ACCENT = PRESET_ACCENTS[0]; // Liquid Crystal Blue (#0A84FF)
+export const DEFAULT_ACCENT = PRESET_ACCENTS[0]; // Light Burgundy (#B54B6B)
 
 export const THEME_ACCENT_STORAGE_KEY = 'lifeos_unified_accent';
-export const MIGRATION_VERSION_KEY = 'lifeos_color_migration_v2_crystal_done';
+export const MIGRATION_VERSION_KEY = 'lifeos_color_migration_v3_light_burgundy_done';
 
 export function hexToRgbTuple(hex: string): [number, number, number] {
   const clean = hex.replace('#', '');
@@ -93,10 +93,11 @@ if (typeof window !== 'undefined') {
     const cached = localStorage.getItem(THEME_ACCENT_STORAGE_KEY);
     if (cached) {
       const parsed = JSON.parse(cached);
-      const isBrownLegacy =
-        parsed?.id === 'warm-brown' ||
-        String(parsed?.primary || '').toUpperCase() === '#0A84FF';
-      if (parsed && parsed.primary && !isBrownLegacy) {
+      const isLegacy =
+        !parsed ||
+        parsed.id !== DEFAULT_ACCENT.id ||
+        String(parsed.primary || '').toUpperCase() !== DEFAULT_ACCENT.primary.toUpperCase();
+      if (!isLegacy) {
         activeAccent = parsed;
       } else {
         activeAccent = DEFAULT_ACCENT;
@@ -110,8 +111,8 @@ export function getActiveAccent(): ThemeAccent {
   return activeAccent;
 }
 
-export function setActiveAccent(accent: ThemeAccent): void {
-  const nextAccent = accent.id === 'warm-brown' ? DEFAULT_ACCENT : accent;
+export function setActiveAccent(_accent: ThemeAccent): void {
+  const nextAccent = DEFAULT_ACCENT;
   activeAccent = nextAccent;
   try {
     localStorage.setItem(THEME_ACCENT_STORAGE_KEY, JSON.stringify(nextAccent));

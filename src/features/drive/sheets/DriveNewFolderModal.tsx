@@ -4,14 +4,14 @@ import { FolderSimplePlus, CheckCircle, X } from '../../../ui/tokens/icons';
 import { triggerHaptic } from '../../../utils/haptics';
 
 const FOLDER_COLORS = [
-  '#9F1239',
-  '#0A84FF',
-  '#30D158',
-  '#FF9F0A',
-  '#BF5AF2',
-  '#FF453A',
-  '#14B8A6',
-  '#64D2FF',
+  '#B54B6B',
+  '#C96180',
+  '#E28BA4',
+  '#9E3E5B',
+  '#D97B97',
+  '#EDB0C2',
+  '#7D2D46',
+  '#C45676',
 ];
 
 // ── Section 1: Create New Folder Dialog ─────────────────────────────────────
@@ -47,7 +47,7 @@ export default function DriveNewFolderModal({
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="w-full max-w-sm rounded-[28px] bg-[#1C1C1E] p-5 sm:p-6 text-white space-y-4 shadow-2xl relative max-h-[90dvh] overflow-y-auto"
+            className="w-full max-w-sm rounded-[28px] glass-sheet p-5 sm:p-6 text-white space-y-4 shadow-2xl relative max-h-[90dvh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">

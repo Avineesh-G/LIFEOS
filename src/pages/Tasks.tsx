@@ -10,7 +10,6 @@ import {
   sendInstantTaskAllDoneNotification,
 } from '../utils/notifications';
 import { useM3Feedback } from '../components/m3/M3FeedbackContext';
-import { Bell, Sparkle } from '@phosphor-icons/react';
 import {
   LargeTitleHeader,
   GroupedList,
@@ -165,15 +164,10 @@ export default function Tasks({ data, updateData }: TasksProps) {
     syncTaskNotifications(updated, data.settings?.notificationLeadMinutes || 10).catch(() => {});
   };
 
-  const notifStatus = useMemo(
-    () => evaluateTodayTaskNotificationState(data.tasks || []),
-    [data.tasks]
-  );
-
   const priorityColor = (p?: string) => {
-    if (p === 'high') return 'var(--app-accent-text, #64D2FF)';
-    if (p === 'medium') return 'var(--app-accent-end, #38A3FF)';
-    return 'var(--app-accent, #0A84FF)';
+    if (p === 'high') return 'var(--app-accent-text, #E28BA4)';
+    if (p === 'medium') return 'var(--app-accent-end, #C96180)';
+    return 'var(--app-accent, #B54B6B)';
   };
 
   return (
@@ -181,11 +175,9 @@ export default function Tasks({ data, updateData }: TasksProps) {
       <LargeTitleHeader
         title="Tasks"
         subtitle={`${counts.today} due today · ${counts.pending} total pending`}
-        tint="#0A84FF"
         actions={
           <Button
             variant="glass"
-            tint="#0A84FF"
             size="sm"
             onClick={() => setIsAddOpen(true)}
             icon={<Plus size={15} weight="bold" />}
@@ -196,41 +188,6 @@ export default function Tasks({ data, updateData }: TasksProps) {
       />
 
       <div className="flex flex-col gap-3.5 pb-2">
-        {/* Fast-Track Notification Status Card */}
-        <div className="glass-card p-3.5 flex items-center gap-3">
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-            style={{
-              backgroundColor:
-                notifStatus.kind === 'all_done'
-                  ? 'rgba(48, 209, 88, 0.16)'
-                  : notifStatus.kind === 'pending'
-                  ? 'rgba(10, 132, 255, 0.16)'
-                  : 'rgba(255, 159, 10, 0.16)',
-              color:
-                notifStatus.kind === 'all_done'
-                  ? '#30D158'
-                  : notifStatus.kind === 'pending'
-                  ? '#64D2FF'
-                  : '#FF9F0A',
-            }}
-          >
-            {notifStatus.kind === 'all_done' ? (
-              <Sparkle size={18} weight="fill" />
-            ) : (
-              <Bell size={18} weight="duotone" />
-            )}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[12.5px] font-bold text-white leading-tight truncate">
-              {notifStatus.title}
-            </div>
-            <div className="text-[11px] text-white/65 leading-snug mt-0.5 line-clamp-2">
-              {notifStatus.body}
-            </div>
-          </div>
-        </div>
-
         {/* Filter Segmented Control */}
         <Segmented<TaskFilter>
           options={[
@@ -240,7 +197,6 @@ export default function Tasks({ data, updateData }: TasksProps) {
           ]}
           value={filter}
           onChange={setFilter}
-          tint="#0A84FF"
         />
 
         {/* Task List */}
@@ -255,7 +211,6 @@ export default function Tasks({ data, updateData }: TasksProps) {
             }
             actionLabel={filter !== 'done' ? 'Add Task' : undefined}
             onAction={() => setIsAddOpen(true)}
-            tint="#0A84FF"
           />
         ) : (
           <GroupedList
@@ -277,14 +232,14 @@ export default function Tasks({ data, updateData }: TasksProps) {
                           key: 'restore',
                           label: 'Restore',
                           icon: <Check size={18} weight="bold" />,
-                          color: 'var(--app-accent, #0A84FF)',
+                          color: 'var(--app-accent, #B54B6B)',
                           onClick: () => handleRestoreTaskToToday(task),
                         },
                         {
                           key: 'delete',
                           label: 'Delete',
                           icon: <Trash size={18} weight="bold" />,
-                          color: '#FF453A',
+                          color: '#D6708D',
                           onClick: () => handleDeleteTask(task.id),
                         },
                       ]
@@ -293,14 +248,14 @@ export default function Tasks({ data, updateData }: TasksProps) {
                           key: 'toggle',
                           label: 'Done',
                           icon: <Check size={18} weight="bold" />,
-                          color: 'var(--app-accent, #0A84FF)',
+                          color: 'var(--app-accent, #B54B6B)',
                           onClick: () => handleToggleTask(task),
                         },
                         {
                           key: 'delete',
                           label: 'Delete',
                           icon: <Trash size={18} weight="bold" />,
-                          color: '#FF453A',
+                          color: '#D6708D',
                           onClick: () => handleDeleteTask(task.id),
                         },
                       ]
@@ -310,11 +265,10 @@ export default function Tasks({ data, updateData }: TasksProps) {
                   icon={
                     <CheckCircle
                       weight={task.completed ? 'fill' : 'regular'}
-                      style={task.completed ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
+                      style={task.completed ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
                       className={task.completed ? '' : 'text-[rgba(235,235,245,0.40)]'}
                     />
                   }
-                  iconTint={task.completed ? '#30D158' : '#0A84FF'}
                   title={
                     <span
                       className={
@@ -390,7 +344,6 @@ export default function Tasks({ data, updateData }: TasksProps) {
           <div className="pt-3">
             <Button
               variant="prominent"
-              tint="#0A84FF"
               className="w-full"
               disabled={!title.trim()}
               onClick={handleCreateTask}

@@ -41,7 +41,7 @@ export default function LunaModelSheet({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 26, stiffness: 280 }}
-            className="fixed bottom-0 inset-x-0 z-50 max-w-lg mx-auto p-4 rounded-t-[28px] bg-[#141418] shadow-2xl text-left max-h-[85dvh] overflow-y-auto"
+            className="fixed bottom-0 inset-x-0 z-50 max-w-lg mx-auto p-4 rounded-t-[28px] glass-sheet shadow-2xl text-left max-h-[85dvh] overflow-y-auto"
             style={{
               paddingBottom: 'calc(max(var(--sab, 0px), env(safe-area-inset-bottom, 0px), 16px) + 12px)',
             }}
@@ -62,7 +62,7 @@ export default function LunaModelSheet({
             <div className="space-y-2 mt-3">
               {LUNA_MODELS.map((m) => {
                 const isSelected = selectedModel === m.id;
-                const iconColor = { color: 'var(--app-accent-text, #64D2FF)' };
+                const iconColor = { color: 'var(--app-accent-text, #E28BA4)' };
                 return (
                   <div
                     key={m.id}
@@ -96,7 +96,7 @@ export default function LunaModelSheet({
                     {isSelected && (
                       <div
                         className="w-5 h-5 rounded-full flex items-center justify-center text-white shrink-0"
-                        style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))' }}
+                        style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B 0%, #C96180 100%))' }}
                       >
                         <Check size={12} weight="bold" />
                       </div>
@@ -120,8 +120,8 @@ export default function LunaModelSheet({
                   <div
                     className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
                     style={{
-                      backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                      color: 'var(--app-accent-text, #64D2FF)',
+                      backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                      color: 'var(--app-accent-text, #E28BA4)',
                     }}
                   >
                     <Key size={14} weight="bold" />

@@ -106,7 +106,7 @@ export function ActionSheet({
                     opt.onClick();
                   }}
                   className="w-full py-3.5 px-4 flex items-center justify-center gap-2.5 font-semibold text-[14.5px] bg-white/[0.02] hover:bg-white/[0.06] active:scale-[0.99] transition-colors select-none cursor-pointer"
-                  style={{ color: opt.destructive ? '#FF453A' : 'var(--app-accent-text, #64D2FF)' }}
+                  style={{ color: opt.destructive ? '#D6708D' : 'var(--app-accent-text, #E28BA4)' }}
                 >
                   {opt.icon && <span className="flex items-center justify-center shrink-0">{opt.icon}</span>}
                   <span>{opt.label}</span>
@@ -123,7 +123,7 @@ export function ActionSheet({
                 onClose();
               }}
               className="w-full py-3.5 px-4 rounded-[24px] text-center font-bold text-[14.5px] select-none cursor-pointer shadow-xl"
-              style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+              style={{ color: 'var(--app-accent-text, #E28BA4)' }}
             >
               {cancelLabel}
             </GlassSurface>

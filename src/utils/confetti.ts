@@ -18,12 +18,12 @@ interface Particle {
 }
 
 const DEFAULT_PALETTE = [
-  '#b51a55', // LifeOS Burgundy
-  '#ff7a00', // Amber flame
-  '#00bfa5', // Teal emerald
-  '#3b82f6', // Sapphire blue
-  '#e879f9', // Orchid violet
-  '#ffd166', // Gold sparkle
+  '#9E3E5B', // Deep Light Burgundy
+  '#B54B6B', // Light Burgundy Primary
+  '#C96180', // Rose Burgundy
+  '#E28BA4', // Soft Burgundy Accent
+  '#EDB0C2', // Pale Burgundy
+  '#F5C9D6', // Pearl Burgundy
 ];
 
 /**

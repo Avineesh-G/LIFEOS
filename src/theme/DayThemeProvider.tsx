@@ -82,12 +82,12 @@ export function DayThemeProvider({ children }: { children: React.ReactNode }) {
 
       // Static surface, glass sheen, and typography tokens (written once to prevent route-switch tree relayouts)
       root.style.setProperty('--canvas', '#000000');
-      root.style.setProperty('--card-base', '#141416');
-      root.style.setProperty('--card-main', '#141416');
-      root.style.setProperty('--card-hero', '#161618');
-      root.style.setProperty('--card-sheen-a', 'rgba(255, 255, 255, 0.095)');
-      root.style.setProperty('--card-sheen-b', 'rgba(255, 255, 255, 0.025)');
-      root.style.setProperty('--hl-top', 'rgba(255, 255, 255, 0.11)');
+      root.style.setProperty('--card-base', '#141013');
+      root.style.setProperty('--card-main', '#141013');
+      root.style.setProperty('--card-hero', '#161114');
+      root.style.setProperty('--card-sheen-a', 'rgba(201, 97, 128, 0.105)');
+      root.style.setProperty('--card-sheen-b', 'rgba(181, 75, 107, 0.032)');
+      root.style.setProperty('--hl-top', 'rgba(226, 139, 164, 0.11)');
       root.style.setProperty('--hl-bottom', 'rgba(0, 0, 0, 0.60)');
       root.style.setProperty('--card-shadow', '0 20px 36px -22px rgba(0, 0, 0, 0.90)');
       root.style.setProperty('--sep', 'rgba(255, 255, 255, 0.06)');
@@ -144,10 +144,10 @@ export function DayThemeProvider({ children }: { children: React.ReactNode }) {
       const [sr, sg, sb] = hexToRgb(scheme.moduleSecondary);
       const ambientAlpha = ambientSetting === 'off' ? 0 : ambientSetting === 'low' ? 0.045 : 0.085;
 
-      root.style.setProperty('--card-sheen-c', `rgba(${r}, ${g}, ${b}, 0.045)`);
-      root.style.setProperty('--tint-glow', `rgba(${sr}, ${sg}, ${sb}, 0.075)`);
-      root.style.setProperty('--tint-glow-hero', `rgba(${sr}, ${sg}, ${sb}, 0.11)`);
-      root.style.setProperty('--tint-glow-tile', `rgba(${sr}, ${sg}, ${sb}, 0.055)`);
+      root.style.setProperty('--card-sheen-c', `rgba(${r}, ${g}, ${b}, 0.055)`);
+      root.style.setProperty('--tint-glow', `rgba(${sr}, ${sg}, ${sb}, 0.09)`);
+      root.style.setProperty('--tint-glow-hero', `rgba(${sr}, ${sg}, ${sb}, 0.125)`);
+      root.style.setProperty('--tint-glow-tile', `rgba(${sr}, ${sg}, ${sb}, 0.07)`);
       root.style.setProperty('--ambient', `rgba(${sr}, ${sg}, ${sb}, ${ambientAlpha})`);
       root.style.setProperty('--ambient-secondary', `rgba(${r}, ${g}, ${b}, ${Math.max(0, ambientAlpha - 0.02)})`);
       root.style.setProperty('--tint-fill', `rgba(${sr}, ${sg}, ${sb}, 0.14)`);

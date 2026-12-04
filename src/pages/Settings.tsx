@@ -184,15 +184,14 @@ export default function Settings({
   const currentUser = { ...auth.currentUser, photoURL: userProfile.photoURL || auth.currentUser?.photoURL, displayName: userProfile.displayName || auth.currentUser?.displayName, email: userProfile.email || auth.currentUser?.email };
 
   return (
-    <div className="w-full flex flex-col pb-2 selection:bg-[#0A84FF]/30">
+    <div className="w-full flex flex-col pb-2 selection:bg-[#B54B6B]/30">
       {/* toast/toast + header icons */}
       <LargeTitleHeader
         title="Settings"
         subtitle={`LifeOS v${CURRENT_VERSION_NAME} · Build ${CURRENT_VERSION_CODE}`}
-        tint="#64D2FF"
       />
 
-      {/* User Profile Card (Pure iOS Glass + Vibrant Liquid Crystal Accent) */}
+      {/* User Profile Card */}
       <div className="px-1 mb-3">
         <div className="w-full p-4 rounded-[26px] glass-hero flex items-center gap-3.5 shadow-sm">
           {currentUser?.photoURL ? (
@@ -204,7 +203,7 @@ export default function Settings({
           ) : (
             <div
               className="w-12 h-12 rounded-full flex items-center justify-center text-white text-lg font-bold shadow-md"
-              style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF, #38A3FF))' }}
+              style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B, #C96180))' }}
             >
               {currentUser?.displayName ? currentUser.displayName[0].toUpperCase() : <User size={22} weight="bold" />}
             </div>
@@ -239,8 +238,8 @@ export default function Settings({
                 className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
                 style={{
                   background:
-                    'linear-gradient(135deg, color-mix(in srgb, #FFD60A 16%, #1D1D22) 0%, color-mix(in srgb, #FFD60A 7%, #17171B) 100%)',
-                  color: '#FFD60A',
+                    'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #E28BA4) 16%, #1D161A) 0%, color-mix(in srgb, var(--app-accent, #B54B6B) 7%, #151013) 100%)',
+                  color: 'var(--app-accent-text, #E28BA4)',
                 }}
               >
                 <Lightning size={18} weight="duotone" />
@@ -258,11 +257,11 @@ export default function Settings({
             <div className="flex items-center gap-1.5 shrink-0">
               <span
                 className="w-2 h-2 rounded-full"
-                style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }}
+                style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }}
               />
               <span
                 className="text-[11px] font-semibold glass-flat px-2.5 py-1 rounded-full whitespace-nowrap"
-                style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+                style={{ color: 'var(--app-accent-text, #E28BA4)' }}
               >
                 Auto-Selected
               </span>
@@ -299,8 +298,8 @@ export default function Settings({
                 className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
                 style={{
                   background:
-                    'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #64D2FF) 16%, #1D1D22) 0%, color-mix(in srgb, var(--app-accent, #0A84FF) 7%, #17171B) 100%)',
-                  color: 'var(--app-accent-text, #64D2FF)',
+                    'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #E28BA4) 16%, #1D161A) 0%, color-mix(in srgb, var(--app-accent, #B54B6B) 7%, #151013) 100%)',
+                  color: 'var(--app-accent-text, #E28BA4)',
                 }}
               >
                 <SlidersHorizontal size={18} weight="duotone" />
@@ -317,7 +316,7 @@ export default function Settings({
 
             <span
               className="px-2.5 py-1 rounded-full text-[10.5px] font-bold uppercase tracking-wide droplet-active shrink-0"
-              style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+              style={{ color: 'var(--app-accent-text, #E28BA4)' }}
             >
               System Auto
             </span>
@@ -361,9 +360,9 @@ export default function Settings({
                         className="text-[11px] font-extrabold px-1.5 py-0.5 rounded-md tabular-nums"
                         style={{
                           backgroundColor: isActive
-                            ? 'var(--app-accent-soft, rgba(10, 132, 255, 0.22))'
-                            : 'rgba(255, 255, 255, 0.08)',
-                          color: isActive ? 'var(--app-accent-text, #64D2FF)' : 'rgba(255, 255, 255, 0.65)',
+                            ? 'var(--app-accent-soft, rgba(181, 75, 107, 0.20))'
+                            : 'rgba(201, 97, 128, 0.08)',
+                          color: isActive ? 'var(--app-accent-text, #E28BA4)' : 'rgba(255, 255, 255, 0.65)',
                         }}
                       >
                         {item.badge}
@@ -380,8 +379,8 @@ export default function Settings({
                     <span
                       className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 mt-0.5"
                       style={{
-                        backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.16))',
-                        color: 'var(--app-accent-text, #64D2FF)',
+                        backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                        color: 'var(--app-accent-text, #E28BA4)',
                       }}
                     >
                       Active
@@ -411,7 +410,7 @@ export default function Settings({
                       ? 'droplet-active'
                       : 'glass-flat text-white/55 hover:text-white'
                   }`}
-                  style={hapticLevel === lvl ? { color: 'var(--app-accent-text, #64D2FF)' } : undefined}
+                  style={hapticLevel === lvl ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
                 >
                   {lvl}
                 </button>
@@ -431,7 +430,6 @@ export default function Settings({
       >
         <ListRow
           icon={<Bell size={18} weight="duotone" />}
-          iconTint="#FF9F0A"
           title="Device Alerts"
           subtitle={hasNotifications ? 'Push notifications active' : 'Permissions needed'}
           trailing={
@@ -457,8 +455,8 @@ export default function Settings({
             <span
               className="font-semibold text-xs px-2.5 py-0.5 rounded-full"
               style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                color: 'var(--app-accent-text, #64D2FF)',
+                backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                color: 'var(--app-accent-text, #E28BA4)',
               }}
             >
               -20m / +1m
@@ -467,7 +465,6 @@ export default function Settings({
         />
         <ListRow
           icon={<Sparkle size={18} weight="duotone" />}
-          iconTint="#64D2FF"
           title={testAlertCooldown > 0 ? `Send Test Alert (${testAlertCooldown}s)` : 'Send Test Alert'}
           subtitle={
             testAlertCooldown > 0
@@ -510,7 +507,6 @@ export default function Settings({
       >
         <ListRow
           icon={<Fingerprint size={18} weight="duotone" />}
-          iconTint="#30D158"
           title="Biometric App Lock"
           subtitle="Hardware unlock gate"
           trailing={
@@ -530,7 +526,6 @@ export default function Settings({
       >
         <ListRow
           icon={<LunaComicBubbleIcon size={20} />}
-          iconTint="#B968FF"
           title="Groq AI Configuration"
           subtitle={groqKey ? 'API Key Configured' : 'Using default intelligence proxy'}
           showChevron
@@ -541,7 +536,6 @@ export default function Settings({
         />
         <ListRow
           icon={<Sparkle size={18} weight="duotone" />}
-          iconTint="#38BDF8"
           title="Allow AI Data Context"
           subtitle="Let Luna analyze tasks & workouts"
           trailing={
@@ -561,7 +555,6 @@ export default function Settings({
       >
         <ListRow
           icon={<DownloadSimple size={18} weight="duotone" />}
-          iconTint="#40C8E0"
           title="Export Backup File"
           subtitle="Save entire LifeOS data package"
           showChevron
@@ -569,7 +562,6 @@ export default function Settings({
         />
         <ListRow
           icon={<HardDrive size={18} weight="duotone" />}
-          iconTint="#64D2FF"
           title="Restore Backup"
           subtitle="Import from backup file"
           trailing={
@@ -591,7 +583,6 @@ export default function Settings({
       <GroupedList header="UPDATES & BUILD">
         <ListRow
           icon={<ArrowClockwise size={18} weight="bold" />}
-          iconTint="#FF375F"
           title="Check for Updates"
           subtitle={updateStatus || `Version ${CURRENT_VERSION_NAME} (Build ${CURRENT_VERSION_CODE})`}
           trailing={checkingUpdate ? <span className="text-xs text-white/50">Checking...</span> : undefined}
@@ -606,7 +597,6 @@ export default function Settings({
         {onSignOut && (
           <ListRow
             icon={<SignOut size={18} weight="bold" />}
-            iconTint="#FF453A"
             title="Sign Out"
             destructive
             onClick={() => onSignOut()}
@@ -614,7 +604,6 @@ export default function Settings({
         )}
         <ListRow
           icon={<Trash size={18} weight="bold" />}
-          iconTint="#FF453A"
           title="Reset All Local Data"
           subtitle="Erase local database & restore defaults"
           destructive
@@ -631,7 +620,7 @@ export default function Settings({
       {/* Toast Feedback */}
       {backupFeedback && (
         <div className="fixed bottom-24 inset-x-4 max-w-sm mx-auto p-3 rounded-2xl glass-card text-white font-semibold text-xs shadow-2xl flex items-center justify-center gap-2 z-50">
-          <Check size={16} weight="bold" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
+          <Check size={16} weight="bold" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
           <span>{backupFeedback}</span>
         </div>
       )}

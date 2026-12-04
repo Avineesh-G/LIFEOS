@@ -72,11 +72,11 @@ export default function AppLockOverlay() {
       {/* Ambient Single-Hue Glow */}
       <div
         className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full pointer-events-none"
-        style={{ background: 'radial-gradient(circle, var(--app-accent, #0A84FF) 0%, transparent 70%)', opacity: 0.22 }}
+        style={{ background: 'radial-gradient(circle, var(--app-accent, #B54B6B) 0%, transparent 70%)', opacity: 0.22 }}
       />
       <div
         className="absolute bottom-12 right-12 w-64 h-64 rounded-full pointer-events-none"
-        style={{ background: 'radial-gradient(circle, var(--app-accent-end, #38A3FF) 0%, transparent 70%)', opacity: 0.16 }}
+        style={{ background: 'radial-gradient(circle, var(--app-accent-end, #C96180) 0%, transparent 70%)', opacity: 0.16 }}
       />
 
       <motion.div
@@ -90,8 +90,8 @@ export default function AppLockOverlay() {
           transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }}
           className="relative w-24 h-24 rounded-[30px] glass-tile flex items-center justify-center shadow-2xl cursor-pointer active:scale-95 transition-transform"
           style={{
-            backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-            color: 'var(--app-accent-text, #64D2FF)',
+            backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+            color: 'var(--app-accent-text, #E28BA4)',
           }}
           onClick={triggerAuth}
         >
@@ -116,7 +116,7 @@ export default function AppLockOverlay() {
           <motion.div
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            className="w-full py-2.5 px-3.5 rounded-2xl bg-[#FF453A]/15 border border-[#FF453A]/30 text-[#FF453A] text-xs font-semibold flex items-center justify-center gap-2 leading-tight"
+            className="w-full py-2.5 px-3.5 rounded-2xl bg-[#B54B6B]/18 text-[#E28BA4] text-xs font-semibold flex items-center justify-center gap-2 leading-tight"
           >
             <WarningCircle size={16} weight="fill" className="shrink-0" />
             <span>{errorMessage}</span>
@@ -130,7 +130,7 @@ export default function AppLockOverlay() {
           disabled={isAuthenticating}
           className="w-full py-3.5 px-6 rounded-2xl text-white font-semibold text-sm shadow-lg active:scale-[0.98] transition-[transform,opacity,background-color,color] flex items-center justify-center gap-2.5 cursor-pointer"
           style={{
-            background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF 0%, #38A3FF 100%))',
+            background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B 0%, #C96180 100%))',
           }}
         >
           <Fingerprint size={18} weight="bold" />

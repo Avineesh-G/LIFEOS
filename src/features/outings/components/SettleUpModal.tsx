@@ -148,11 +148,11 @@ export function SettleUpModal({ isOpen, onClose, outing, summary }: SettleUpModa
 
         {/* All Settled State */}
         {isAllSettled && (
-          <div className="p-4 rounded-[24px] bg-emerald-500/10 border border-emerald-500/25 text-center space-y-1">
-            <div className="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center">
+          <div className="p-4 rounded-[24px] glass-tile text-center space-y-1">
+            <div className="w-10 h-10 rounded-full bg-[#B54B6B]/20 text-[#E28BA4] mx-auto flex items-center justify-center">
               <Sparkle weight="duotone" size={20} />
             </div>
-            <h4 className="text-sm font-heading font-bold text-emerald-700 dark:text-emerald-300">
+            <h4 className="text-sm font-heading font-bold text-[#EDB0C2]">
               All Balances Settled!
             </h4>
             <p className="text-xs text-white/70">
@@ -162,7 +162,7 @@ export function SettleUpModal({ isOpen, onClose, outing, summary }: SettleUpModa
         )}
 
         {/* 1. Net Balances Breakdown */}
-        <div className="rounded-[24px] bg-black/[0.02] dark:bg-white/[0.03] border border-white/10 p-4 space-y-2.5">
+        <div className="rounded-[24px] glass-tile p-4 space-y-2.5">
           <span className="block text-xs font-tag uppercase tracking-wider text-white/70 font-bold">
             Participant Balances
           </span>
@@ -178,7 +178,7 @@ export function SettleUpModal({ isOpen, onClose, outing, summary }: SettleUpModa
                 return (
                   <div
                     key={personId}
-                    className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.03] border border-black/[0.03] dark:border-white/[0.03]"
+                    className="flex items-center justify-between p-2.5 rounded-xl glass-flat"
                   >
                     <span className="text-xs font-medium text-white truncate flex-1">
                       {name}
@@ -187,9 +187,9 @@ export function SettleUpModal({ isOpen, onClose, outing, summary }: SettleUpModa
                     <span
                       className={`text-xs font-stat font-bold ${
                         isCreditor
-                          ? 'text-emerald-600 dark:text-emerald-400'
+                          ? 'text-[#EDB0C2]'
                           : isDebtor
-                          ? 'text-rose-600 dark:text-rose-400'
+                          ? 'text-[#D6708D]'
                           : 'text-white/40'
                       }`}
                     >
@@ -214,7 +214,7 @@ export function SettleUpModal({ isOpen, onClose, outing, summary }: SettleUpModa
               {summary.suggestedPayments.map((payment, idx) => (
                 <div
                   key={idx}
-                  className="p-3.5 rounded-[22px] bg-accent/5 border border-accent/20 flex flex-col gap-2"
+                  className="p-3.5 rounded-[22px] glass-tile flex flex-col gap-2"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 text-xs font-medium text-white truncate flex-1">
@@ -260,7 +260,7 @@ export function SettleUpModal({ isOpen, onClose, outing, summary }: SettleUpModa
 
         {/* Partial payment popover / input */}
         {partialPaymentTarget && (
-          <div className="p-3 rounded-2xl bg-white/[0.06] border border-accent/30 space-y-2">
+          <div className="p-3 rounded-2xl glass-tile space-y-2">
             <span className="block text-xs font-bold text-white">
               Record Partial Payment: {getPersonName(partialPaymentTarget.fromPersonId)} →{' '}
               {getPersonName(partialPaymentTarget.toPersonId)}
@@ -315,7 +315,7 @@ export function SettleUpModal({ isOpen, onClose, outing, summary }: SettleUpModa
               {activeSettlements.map((set) => (
                 <div
                   key={set.id}
-                  className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between text-xs"
+                  className="p-2.5 rounded-xl glass-flat flex items-center justify-between text-xs"
                 >
                   <div className="flex items-center gap-1.5 truncate flex-1">
                     <span className="font-bold text-white truncate">
@@ -325,7 +325,7 @@ export function SettleUpModal({ isOpen, onClose, outing, summary }: SettleUpModa
                     <span className="font-bold text-white truncate">
                       {getPersonName(set.toPersonId)}
                     </span>
-                    <span className="font-stat font-bold text-emerald-600 dark:text-emerald-400 shrink-0 ml-1">
+                    <span className="font-stat font-bold text-[#EDB0C2] shrink-0 ml-1">
                       {formatPaiseToRupees(set.amount)}
                     </span>
                   </div>
@@ -336,7 +336,7 @@ export function SettleUpModal({ isOpen, onClose, outing, summary }: SettleUpModa
                       triggerHaptic('selection');
                       deleteSettlement(set.id);
                     }}
-                    className="p-1 rounded-lg text-white/70 hover:text-rose-500 active:scale-90 transition-[transform,opacity,background-color,color] ml-2 shrink-0"
+                    className="p-1 rounded-lg text-white/70 hover:text-[#E28BA4] active:scale-90 transition-[transform,opacity,background-color,color] ml-2 shrink-0"
                     title="Undo settlement"
                   >
                     <ArrowUUpLeft weight="bold" size={13} />
@@ -352,9 +352,9 @@ export function SettleUpModal({ isOpen, onClose, outing, summary }: SettleUpModa
           <button
             type="button"
             onClick={handleCopyRecap}
-            className="flex-1 py-3 rounded-2xl bg-white/[0.06] border border-white/10 text-xs font-bold text-white hover:bg-black/[0.06] active:scale-95 transition-[transform,opacity,background-color,color] flex items-center justify-center gap-1.5 cursor-pointer"
+            className="flex-1 py-3 rounded-2xl glass-tile text-xs font-bold text-white active:scale-95 transition-[transform,opacity,background-color,color] flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            {copied ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
+            {copied ? <Check size={14} className="text-[#E28BA4]" /> : <Copy size={14} />}
             <span>{copied ? 'Copied to Clipboard!' : 'Copy Recap'}</span>
           </button>
 

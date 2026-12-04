@@ -247,16 +247,8 @@ export function M3FeedbackProvider({ children }: { children: React.ReactNode }) 
     [openFeedbackPopup]
   );
 
-  const deleteSectionAccent = deleteDialog.options?.section
-    ? resolveSectionColor(deleteDialog.options.section)
-    : '#FF453A';
-  const feedbackAccent = feedback
-    ? feedback.type === 'deleted'
-      ? '#FF453A'
-      : feedback.type === 'saved'
-      ? '#30D158'
-      : resolveSectionColor(feedback.section)
-    : '#64D2FF';
+  const deleteSectionAccent = '#E28BA4';
+  const feedbackAccent = '#E28BA4';
   const feedbackStatusVerb =
     feedback?.type === 'deleted' ? 'Removed' : feedback?.type === 'edited' ? 'Updated' : 'Saved';
 
@@ -299,8 +291,8 @@ export function M3FeedbackProvider({ children }: { children: React.ReactNode }) 
                     className="w-full max-w-[356px] rounded-[24px] glass-sheet shadow-2xl overflow-hidden relative select-none"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    {/* Top Semantic Red Accent Rail */}
-                    <div className="h-[2.5px] w-full bg-[#FF453A]" />
+                    {/* Top Light Burgundy Accent Rail */}
+                    <div className="h-[2.5px] w-full bg-[#B54B6B]" />
 
                     <AnimatePresence mode="popLayout" initial={false}>
                       {deleteDialog.stage === 'confirm' ? (
@@ -315,13 +307,13 @@ export function M3FeedbackProvider({ children }: { children: React.ReactNode }) 
                           {/* Structured Executive Header */}
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className="w-9 h-9 rounded-[12px] bg-[#FF453A]/14 flex items-center justify-center text-[#FF6961] shrink-0">
+                              <div className="w-9 h-9 rounded-[12px] bg-[#B54B6B]/18 flex items-center justify-center text-[#E28BA4] shrink-0">
                                 <Trash size={19} weight="bold" />
                               </div>
                               <div className="flex flex-col min-w-0">
                                 <span
                                   className="text-[9.5px] font-bold uppercase tracking-[0.12em] truncate"
-                                  style={{ color: '#FF6961' }}
+                                  style={{ color: '#E28BA4' }}
                                 >
                                   {formatSectionLabel(
                                     deleteDialog.options.section,
@@ -339,14 +331,14 @@ export function M3FeedbackProvider({ children }: { children: React.ReactNode }) 
                               type="button"
                               aria-label="Cancel delete"
                               onClick={handleCancelDelete}
-                              className="w-7 h-7 rounded-full bg-[#1D1E26] flex items-center justify-center text-white/55 hover:text-white transition-colors shrink-0 cursor-pointer outline-none focus:outline-none"
+                              className="w-7 h-7 rounded-full glass-flat flex items-center justify-center text-white/55 hover:text-white transition-colors shrink-0 cursor-pointer outline-none focus:outline-none"
                             >
                               <X size={14} weight="bold" />
                             </button>
                           </div>
 
                           {/* Target Record Detail Box (Borderless OLED Surface) */}
-                          <div className="rounded-[16px] bg-[#191A22] px-3.5 py-3 flex flex-col gap-1.5">
+                          <div className="rounded-[16px] glass-tile px-3.5 py-3 flex flex-col gap-1.5">
                             {deleteDialog.options.itemName && (
                               <div className="flex flex-col gap-0.5">
                                 <div className="flex items-center justify-between gap-2">
@@ -389,9 +381,9 @@ export function M3FeedbackProvider({ children }: { children: React.ReactNode }) 
                             <button
                               type="button"
                               onClick={handleExecuteDelete}
-                              className="h-11 px-4 rounded-[14px] bg-[#E53935] text-white font-bold text-[13px] transition-transform active:scale-[0.97] touch-manipulation cursor-pointer outline-none focus:outline-none"
+                              className="h-11 px-4 rounded-[14px] bg-[#B54B6B] text-white font-bold text-[13px] transition-transform active:scale-[0.97] touch-manipulation cursor-pointer outline-none focus:outline-none"
                               style={{
-                                boxShadow: '0 6px 18px -6px rgba(229, 57, 53, 0.55)',
+                                boxShadow: '0 6px 18px -6px rgba(181, 75, 107, 0.55)',
                               }}
                             >
                               {deleteDialog.options.confirmLabel || 'Delete'}
@@ -408,7 +400,7 @@ export function M3FeedbackProvider({ children }: { children: React.ReactNode }) 
                         >
                           <div className="flex items-center justify-between gap-3">
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className="w-9 h-9 rounded-[12px] bg-[#FF453A]/14 flex items-center justify-center text-[#FF6961] shrink-0">
+                              <div className="w-9 h-9 rounded-[12px] bg-[#B54B6B]/18 flex items-center justify-center text-[#E28BA4] shrink-0">
                                 {deleteDialog.stage === 'deleting' ? (
                                   <Trash size={18} weight="bold" />
                                 ) : (
@@ -416,7 +408,7 @@ export function M3FeedbackProvider({ children }: { children: React.ReactNode }) 
                                 )}
                               </div>
                               <div className="flex flex-col min-w-0">
-                                <span className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#FF6961]">
+                                <span className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#E28BA4]">
                                   {formatSectionLabel(
                                     deleteDialog.options.section,
                                     deleteDialog.options.moduleLabel
@@ -431,7 +423,7 @@ export function M3FeedbackProvider({ children }: { children: React.ReactNode }) 
                             </div>
                           </div>
 
-                          <div className="rounded-[14px] bg-[#191A22] px-3.5 py-2.5 flex flex-col gap-0.5">
+                          <div className="rounded-[14px] glass-tile px-3.5 py-2.5 flex flex-col gap-0.5">
                             {deleteDialog.options.itemName && (
                               <p className="text-[13px] font-semibold text-white truncate">
                                 {deleteDialog.options.itemName}
@@ -450,7 +442,7 @@ export function M3FeedbackProvider({ children }: { children: React.ReactNode }) 
                           {/* Edge-to-Edge GPU Progress Indicator */}
                           <div className="-mx-5 -mb-5 mt-1 h-[2.5px] bg-white/[0.06] overflow-hidden">
                             <motion.div
-                              className="h-full w-full bg-[#FF453A]"
+                              className="h-full w-full bg-[#B54B6B]"
                               style={{ transformOrigin: 'left' }}
                               initial={{ scaleX: 0 }}
                               animate={{ scaleX: 1 }}
@@ -522,10 +514,10 @@ export function M3FeedbackProvider({ children }: { children: React.ReactNode }) 
                         </div>
 
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="px-2 py-0.5 rounded-full bg-[#1C1D24] text-[9.5px] font-semibold text-[rgba(235,235,245,0.52)] tabular-nums">
+                          <span className="px-2 py-0.5 rounded-full glass-flat text-[9.5px] font-semibold text-[rgba(235,235,245,0.52)] tabular-nums">
                             {feedback.timestamp}
                           </span>
-                          <span className="w-6 h-6 rounded-full bg-[#1C1D24] flex items-center justify-center text-[rgba(235,235,245,0.5)]">
+                          <span className="w-6 h-6 rounded-full glass-flat flex items-center justify-center text-[rgba(235,235,245,0.5)]">
                             <X size={12} weight="bold" />
                           </span>
                         </div>
@@ -533,7 +525,7 @@ export function M3FeedbackProvider({ children }: { children: React.ReactNode }) 
 
                       {/* Structured Record Detail Card */}
                       {(feedback.itemName || feedback.message || feedback.detail) && (
-                        <div className="rounded-[14px] bg-[#191A22] px-3 py-2.5 flex flex-col gap-1">
+                        <div className="rounded-[14px] glass-tile px-3 py-2.5 flex flex-col gap-1">
                           {feedback.itemName && (
                             <div className="flex items-baseline gap-2 min-w-0">
                               <span className="text-[9px] font-bold uppercase tracking-[0.08em] text-[rgba(235,235,245,0.44)] shrink-0">

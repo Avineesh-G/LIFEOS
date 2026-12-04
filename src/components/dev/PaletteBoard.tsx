@@ -102,9 +102,9 @@ export default function PaletteBoard() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-200 dark:border-gray-800">
         <div>
           <div className="flex items-center gap-2">
-            <Layers className="text-blue-500" size={24} />
+            <Layers className="text-[#E28BA4]" size={24} />
             <h1 className="text-2xl font-black font-sans tracking-tight">LifeOS Palette Board</h1>
-            <span className="px-2 py-0.5 text-xs font-mono font-bold rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+            <span className="px-2 py-0.5 text-xs font-mono font-bold rounded-full bg-[#B54B6B]/18 text-[#E28BA4]">
               DEV ONLY
             </span>
           </div>
@@ -123,7 +123,7 @@ export default function PaletteBoard() {
               color: previewDark ? '#F9FAFB' : '#111827',
             }}
           >
-            {previewDark ? <Sun size={14} className="text-amber-400" /> : <Moon size={14} className="text-indigo-500" />}
+            {previewDark ? <Sun size={14} className="text-[#EDB0C2]" /> : <Moon size={14} className="text-[#B54B6B]" />}
             <span>Preview: {previewDark ? 'Dark Mode' : 'Light Mode'}</span>
           </button>
         </div>
@@ -131,35 +131,35 @@ export default function PaletteBoard() {
 
       {/* Verification Metrics Banner */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/5">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 block">Min Seed ΔE</span>
+        <div className="p-3 rounded-2xl glass-tile">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#E28BA4] block">Min Seed ΔE</span>
           <div className="flex items-baseline gap-1.5 mt-0.5">
             <span className="text-xl font-black">{minOverallSeed.toFixed(1)}</span>
-            <span className="text-xs text-emerald-600 font-mono">≥ 13.0 PASS</span>
+            <span className="text-xs text-[#E28BA4] font-mono">≥ 13.0 PASS</span>
           </div>
         </div>
 
-        <div className="p-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/5">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 block">Min Dark Strong ΔE</span>
+        <div className="p-3 rounded-2xl glass-tile">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#E28BA4] block">Min Dark Strong ΔE</span>
           <div className="flex items-baseline gap-1.5 mt-0.5">
             <span className="text-xl font-black">{minOverallDarkStrong.toFixed(1)}</span>
-            <span className="text-xs text-emerald-600 font-mono">≥ 10.0 PASS</span>
+            <span className="text-xs text-[#E28BA4] font-mono">≥ 10.0 PASS</span>
           </div>
         </div>
 
-        <div className="p-3 rounded-2xl border border-blue-500/30 bg-blue-500/5">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-blue-600 block">Roles Covered</span>
+        <div className="p-3 rounded-2xl glass-tile">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#E28BA4] block">Roles Covered</span>
           <div className="flex items-baseline gap-1.5 mt-0.5">
             <span className="text-xl font-black">9 / 9</span>
-            <span className="text-xs text-blue-600 font-mono">Unique Colors</span>
+            <span className="text-xs text-[#E28BA4] font-mono">Unique Colors</span>
           </div>
         </div>
 
-        <div className="p-3 rounded-2xl border border-violet-500/30 bg-violet-500/5">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-violet-600 block">WCAG Contrast</span>
+        <div className="p-3 rounded-2xl glass-tile">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#E28BA4] block">WCAG Contrast</span>
           <div className="flex items-baseline gap-1.5 mt-0.5">
             <span className="text-xl font-black">100%</span>
-            <span className="text-xs text-violet-600 font-mono">≥ 4.5:1 / 3.0:1</span>
+            <span className="text-xs text-[#E28BA4] font-mono">≥ 4.5:1 / 3.0:1</span>
           </div>
         </div>
       </div>
@@ -282,7 +282,7 @@ export default function PaletteBoard() {
                     </div>
                     <div className="min-w-0">
                       <p className="text-[11px] font-bold truncate">Active</p>
-                      <p className="text-[9px] font-mono text-emerald-500">Squircle On</p>
+                      <p className="text-[9px] font-mono text-[#E28BA4]">Squircle On</p>
                     </div>
                   </div>
 
@@ -343,8 +343,8 @@ export default function PaletteBoard() {
                     <div 
                       className="px-2.5 py-1.5 rounded-xl font-black text-xs flex items-center gap-1 shadow-sm"
                       style={{
-                        backgroundColor: '#FF6B35',
-                        color: '#1A1A1F',
+                        backgroundColor: '#C96180',
+                        color: '#FFFFFF',
                       }}
                     >
                       <Flame size={14} className="fill-current" />
@@ -358,7 +358,7 @@ export default function PaletteBoard() {
               <div className="p-2 rounded-xl bg-gray-50 dark:bg-gray-800/50 space-y-1 text-[10px] font-mono">
                 <div className="flex justify-between items-center text-gray-500 dark:text-gray-400">
                   <span>On-Accent:</span>
-                  <span className={seedOnAccentContrast >= 4.5 ? 'text-emerald-500 font-bold' : 'text-red-500 font-bold'}>
+                  <span className={seedOnAccentContrast >= 4.5 ? 'text-[#E28BA4] font-bold' : 'text-[#9E3E5B] font-bold'}>
                     {seedOnAccentContrast.toFixed(2)}:1 ({entry.onAccent === '#1A1A1F' ? 'Dark' : 'White'})
                   </span>
                 </div>

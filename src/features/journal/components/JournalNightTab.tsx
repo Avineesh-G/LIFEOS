@@ -191,7 +191,7 @@ export const JournalNightTab = React.memo(function JournalNightTab({
               </button>
             )}
           </div>
-          {aiJournalError && <p className="text-xs text-[#FF453A] pl-1">{aiJournalError}</p>}
+          {aiJournalError && <p className="text-xs text-[#E28BA4] pl-1">{aiJournalError}</p>}
           <textarea
             value={draft.brainDump || ''}
             onChange={(e) => onUpdateDraft((prev) => ({ ...prev, brainDump: e.target.value }))}

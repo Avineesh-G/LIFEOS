@@ -66,7 +66,7 @@ export function ProjectDetailSheet({
 
   if (!project) return null;
 
-  const accentText = 'var(--app-accent-text, #64D2FF)';
+  const accentText = 'var(--app-accent-text, #E28BA4)';
   const metrics = getProjectMetrics(project, studySessions);
   const linkedFiles = driveFiles.filter((f) => (project.linkedDriveFileIds || []).includes(f.id));
 
@@ -168,7 +168,7 @@ export function ProjectDetailSheet({
             <div
               className="h-full rounded-full"
               style={{
-                background: 'var(--preset-gradient, linear-gradient(90deg, #0A84FF, #38A3FF))',
+                background: 'var(--preset-gradient, linear-gradient(90deg, #B54B6B, #C96180))',
                 transform: `scaleX(${Math.max(0.03, metrics.progressRatio)})`,
                 transformOrigin: 'left',
               }}
@@ -259,7 +259,7 @@ export function ProjectDetailSheet({
               <span>{project.blockerNote?.trim() ? 'Luna Unblock' : 'Luna Suggest'}</span>
             </button>
           </div>
-          {aiError && <p className="text-xs text-[#FF453A]">{aiError}</p>}
+          {aiError && <p className="text-xs text-[#E28BA4]">{aiError}</p>}
           {aiSuggestions && (
             <div className="p-3 rounded-2xl bg-white/[0.04] space-y-2">
               {aiSuggestions.tip && <p className="text-xs text-[rgba(240,240,245,0.85)]">{aiSuggestions.tip}</p>}
@@ -346,7 +346,7 @@ export function ProjectDetailSheet({
                   <button
                     type="button"
                     onClick={() => void handleDeleteMilestone(ms.id)}
-                    className="p-1 text-[rgba(235,235,245,0.38)] hover:text-[#FF453A] shrink-0"
+                    className="p-1 text-[rgba(235,235,245,0.38)] hover:text-[#E28BA4] shrink-0"
                     aria-label="Delete milestone"
                   >
                     <Trash size={14} />
@@ -448,7 +448,7 @@ export function ProjectDetailSheet({
         {/* Delete */}
         <Button
           variant="glass"
-          className="w-full text-[#FF453A]"
+          className="w-full text-[#E28BA4]"
           icon={<Trash size={16} weight="duotone" />}
           onClick={async () => {
             await onDeleteProject(project.id);

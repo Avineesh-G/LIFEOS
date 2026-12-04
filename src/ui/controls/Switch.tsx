@@ -45,8 +45,8 @@ export function Switch({
       } ${className}`}
       style={{
         background: checked
-          ? (activeColor || 'linear-gradient(135deg, var(--app-accent, #0A84FF) 0%, var(--app-accent-end, #64D2FF) 100%)')
-          : '#323238',
+          ? (activeColor || 'linear-gradient(135deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)')
+          : '#2E262B',
       }}
     >
       <div

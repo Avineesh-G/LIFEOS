@@ -148,7 +148,7 @@ export function MoreHubSheet({
             <div className="relative shrink-0">
               <div
                 className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white text-sm overflow-hidden select-none shadow-md"
-                style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #3B82F6, #0A84FF))' }}
+                style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B, #C96180))' }}
               >
                 {userProfile.photoURL ? (
                   <img
@@ -163,7 +163,7 @@ export function MoreHubSheet({
               {/* Online Indicator Dot */}
               <span
                 className="w-2.5 h-2.5 rounded-full absolute -bottom-0.5 -right-0.5 shadow-sm"
-                style={{ backgroundColor: 'var(--app-accent-text, #64D2FF)' }}
+                style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }}
               />
             </div>
 
@@ -216,8 +216,8 @@ export function MoreHubSheet({
                   <div
                     className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[18px] shrink-0"
                     style={{
-                      backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                      color: 'var(--app-accent-text, #64D2FF)',
+                      backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                      color: 'var(--app-accent-text, #E28BA4)',
                     }}
                   >
                     {item.icon}
@@ -231,7 +231,7 @@ export function MoreHubSheet({
                     className="text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0"
                     style={{
                       backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.12))',
-                      color: 'var(--app-accent-text, #64D2FF)',
+                      color: 'var(--app-accent-text, #E28BA4)',
                     }}
                   >
                     {item.status}
@@ -246,60 +246,94 @@ export function MoreHubSheet({
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[13px] font-medium text-white/60 tracking-normal">
-                    What's new & updates
+                  <span className="text-[13px] font-semibold text-white/75 tracking-tight">
+                    What's new &amp; updates
                   </span>
                   <span
-                    className="text-[10px] px-1.5 py-0.5 rounded-full font-semibold"
+                    className="text-[10px] px-2 py-0.5 rounded-full font-semibold tabular-nums"
                     style={{
-                      backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                      color: 'var(--app-accent-text, #64D2FF)',
+                      backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                      color: 'var(--app-accent-text, #E28BA4)',
                     }}
                   >
                     v{CURRENT_VERSION_NAME}
                   </span>
                 </div>
-                <span className="text-[11px] text-white/40">
+                <span className="text-[11px] font-medium text-white/40">
                   Tap card for details
                 </span>
               </div>
 
-              {/* Horizontal Scrolling Cards */}
-              <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-0.5 px-0.5">
-                {visibleUpdates.map((card) => (
-                  <div
-                    key={card.id}
-                    onClick={() => {
-                      triggerHaptic('selection');
-                      setSelectedUpdate(card);
-                    }}
-                    className="min-w-[158px] max-w-[178px] p-3 rounded-2xl glass-tile transition-transform flex flex-col justify-between cursor-pointer select-none active:scale-[0.98] h-[94px] shrink-0"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between text-white/75 mb-1">
-                        <div className="flex items-center gap-1.5 text-[11px] font-semibold truncate" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
-                          <span>{card.icon}</span>
-                          <span className="truncate">{card.category}</span>
+              {/* Horizontal Scrolling Release Cards (2-line readable title, zero text crushing) */}
+              <div className="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory py-0.5 px-0.5">
+                {visibleUpdates.map((card, cardIdx) => {
+                  const isLatest = cardIdx === 0;
+                  const shortDateTime = card.dateTime.replace(/\s+\d{4},\s*/, ', ');
+
+                  return (
+                    <button
+                      key={card.id}
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('selection');
+                        setSelectedUpdate(card);
+                      }}
+                      className="w-[238px] min-w-[232px] max-w-[244px] min-h-[112px] p-3.5 rounded-2xl glass-tile transition-transform flex flex-col justify-between text-left cursor-pointer select-none active:scale-[0.98] shrink-0 snap-start"
+                    >
+                      <div className="w-full flex flex-col gap-2">
+                        {/* Top Meta Row: Icon + Version Tag + Compact Date/Time */}
+                        <div className="flex items-center justify-between gap-2 w-full">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span
+                              className="w-5 h-5 rounded-md flex items-center justify-center shrink-0 [&>svg]:w-3.5 [&>svg]:h-3.5"
+                              style={{
+                                backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                                color: 'var(--app-accent-text, #E28BA4)',
+                              }}
+                            >
+                              {card.icon}
+                            </span>
+                            <span
+                              className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums whitespace-nowrap shrink-0"
+                              style={{
+                                backgroundColor: isLatest
+                                  ? 'var(--app-accent-soft, rgba(10, 132, 255, 0.16))'
+                                  : 'rgba(255, 255, 255, 0.06)',
+                                color: isLatest
+                                  ? 'var(--app-accent-text, #E28BA4)'
+                                  : 'rgba(235, 235, 245, 0.72)',
+                              }}
+                            >
+                              {card.tag}
+                            </span>
+                          </div>
+
+                          <span className="text-[10px] font-medium text-white/45 tabular-nums whitespace-nowrap shrink-0">
+                            {shortDateTime}
+                          </span>
                         </div>
-                        <span className="text-[9.5px] text-white/50 shrink-0 font-medium ml-1">
-                          {card.dateTime}
+
+                        {/* Readable 2-Line Title */}
+                        <span className="text-[13px] font-semibold text-white tracking-[-0.01em] leading-[1.32] line-clamp-2">
+                          {card.title}
                         </span>
                       </div>
-                      <span className="text-[13px] font-semibold text-white tracking-tight truncate block">
-                        {card.title}
-                      </span>
-                    </div>
 
-                    {/* Primary Email displayed on each card */}
-                    <div
-                      className="flex items-center gap-1 text-[9.5px] text-white/55 truncate pt-1"
-                      style={{ borderTop: '1px solid rgba(255, 255, 255, 0.05)' }}
-                    >
-                      <EnvelopeSimple size={10} className="shrink-0" style={{ color: 'var(--app-accent-text, #64D2FF)' }} />
-                      <span className="truncate">{card.contactEmails[0]}</span>
-                    </div>
-                  </div>
-                ))}
+                      {/* Subtle Hairline + Uncluttered Category Footer */}
+                      <div className="w-full pt-2 mt-1.5 flex items-center justify-between gap-2">
+                        <span className="text-[10.5px] font-medium text-white/50 truncate">
+                          {card.category}
+                        </span>
+                        <span
+                          className="text-[10.5px] font-semibold shrink-0"
+                          style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                        >
+                          Details
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
                 {!showAllUpdates && APP_UPDATES.length > 4 && (
                   <button
                     type="button"
@@ -307,15 +341,15 @@ export function MoreHubSheet({
                       triggerHaptic('light');
                       setShowAllUpdates(true);
                     }}
-                    className="min-w-[116px] h-[94px] px-3 rounded-2xl glass-tile flex flex-col items-center justify-center gap-1 text-center cursor-pointer select-none shrink-0 active:scale-[0.98] transition-transform"
+                    className="min-w-[116px] min-h-[112px] px-3 rounded-2xl glass-tile flex flex-col items-center justify-center gap-1 text-center cursor-pointer select-none shrink-0 snap-start active:scale-[0.98] transition-transform"
                   >
                     <span
-                      className="text-[11.5px] font-bold"
-                      style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+                      className="text-[12px] font-semibold"
+                      style={{ color: 'var(--app-accent-text, #E28BA4)' }}
                     >
                       +{APP_UPDATES.length - 4} Earlier
                     </span>
-                    <span className="text-[10px] text-white/50">Show all updates</span>
+                    <span className="text-[10.5px] text-white/50">Show all updates</span>
                   </button>
                 )}
               </div>
@@ -328,7 +362,7 @@ export function MoreHubSheet({
                   {sIdx > 0 && <div className="h-[1px] bg-white/[0.05] my-1" />}
                   <span
                     className="text-[11.5px] uppercase tracking-wider font-semibold px-2.5 pt-1"
-                    style={{ color: 'color-mix(in srgb, var(--app-accent-text, #64D2FF) 42%, rgba(255,255,255,0.72))' }}
+                    style={{ color: 'color-mix(in srgb, var(--app-accent-text, #E28BA4) 42%, rgba(255,255,255,0.72))' }}
                   >
                     {section.title}
                   </span>
@@ -350,8 +384,8 @@ export function MoreHubSheet({
                           <div
                             className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[18px] shrink-0"
                             style={{
-                              backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.14))',
-                              color: 'var(--app-accent-text, #64D2FF)',
+                              backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
+                              color: 'var(--app-accent-text, #E28BA4)',
                             }}
                           >
                             {item.icon}
@@ -389,7 +423,7 @@ export function MoreHubSheet({
               <div className="flex items-center gap-2.5 min-w-0">
                 <div
                   className="w-9 h-9 rounded-xl glass-tile flex items-center justify-center shrink-0"
-                  style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+                  style={{ color: 'var(--app-accent-text, #E28BA4)' }}
                 >
                   {selectedUpdate.icon}
                 </div>
@@ -446,7 +480,7 @@ export function MoreHubSheet({
                         key={idx}
                         className="flex items-start gap-2.5 p-2.5 rounded-xl glass-flat"
                       >
-                        <div className="mt-0.5 shrink-0" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
+                        <div className="mt-0.5 shrink-0" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
                           <CheckCircle size={14} weight="fill" />
                         </div>
                         <div className="text-[12px] text-white/85 leading-snug">
@@ -465,7 +499,7 @@ export function MoreHubSheet({
 
               {/* Recommendations & Feedback Box with Contact Emails */}
               <div className="p-3 rounded-2xl glass-tile space-y-2.5">
-                <div className="flex items-center gap-1.5" style={{ color: 'var(--app-accent-text, #64D2FF)' }}>
+                <div className="flex items-center gap-1.5" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
                   <EnvelopeSimple size={15} weight="bold" />
                   <span className="text-[11.5px] font-semibold tracking-wide uppercase">
                     Recommendations & Feedback
@@ -500,13 +534,13 @@ export function MoreHubSheet({
                             }}
                             className="flex-1 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-[11px] font-medium text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                           >
-                            {isCopied ? <Check size={12} style={{ color: 'var(--app-accent-text, #64D2FF)' }} /> : <Copy size={12} />}
+                            {isCopied ? <Check size={12} style={{ color: 'var(--app-accent-text, #E28BA4)' }} /> : <Copy size={12} />}
                             <span>{isCopied ? 'Copied' : 'Copy Email'}</span>
                           </button>
                           <a
                             href={`mailto:${email}?subject=LifeOS%20Feature%20Recommendation%20-%20${encodeURIComponent(selectedUpdate.title)}`}
                             className="flex-1 py-1 rounded-lg text-[11px] font-medium text-white flex items-center justify-center gap-1.5 transition-opacity hover:opacity-90 cursor-pointer"
-                            style={{ background: 'linear-gradient(135deg, var(--app-accent, #0A84FF) 0%, var(--app-accent-end, #5AC8FA) 100%)' }}
+                            style={{ background: 'linear-gradient(135deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)' }}
                           >
                             <ArrowSquareOut size={12} weight="bold" />
                             <span>Send Mail</span>

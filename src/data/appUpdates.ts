@@ -25,13 +25,32 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-6-4-light-burgundy-unified-ui',
+    category: 'Unified Light Burgundy & UI Polish',
+    icon: React.createElement(Palette, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.6.4: Unified Light Burgundy Theme, Gradient Cards & Refined Home/Nutrition UI',
+    dateTime: '04 Dec 2026, 12:50 PM',
+    fullDateTime: 'Friday, December 4, 2026 at 12:50:00 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Unified the entire LifeOS interface onto a single Light Burgundy accent and delicate gradient card system while refining the Daily Energy Ledger circle, Home Quick Hub, quote long-press pop-up, and decluttered daily views.',
+    points: [
+      'Unified Light Burgundy Palette & Card Gradients: Replaced multi-color per-screen tints with one signature Light Burgundy palette across every page, sub-interface, pop-up sheet, chart, ring, icon, and notification, wrapped in soft borderless gradient cards.',
+      'Refined Daily Energy Ledger, Quote Pop-up & Quick Hub: Upgraded the Nutrition calorie ring and typography, arranged Home Quick Hub into 4 clean tiles, and added long-press on the Home quote pill to view full quotes inside a focused pop-up.',
+      'Decluttered Views With Special Mess Divider: Added a subtle hairline "Special mess" divider inside meal cards and removed redundant status banners across Home, Nutrition, and Tasks without altering notifications or workflows.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-6-2-kotlin-hybrid-engine-zero-jank-sync',
     category: 'Kotlin Hybrid Engine & 0% Jank',
     icon: React.createElement(Lightning, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.6.2: Kotlin Coroutines Engine, Non-Blocking Sheets & 0% Jank Navigation',
     dateTime: '03 Dec 2026, 11:00 AM',
     fullDateTime: 'Thursday, December 3, 2026 at 11:00:00 AM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.6.2',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Preserved 100% of the React Liquid Glass UI/UX while moving Android local storage, bitmap compression, and crypto hashing onto Kotlin Coroutines, eliminating sheet close blocks, and achieving 0.0% scroll jank even under 4× CPU throttling.',

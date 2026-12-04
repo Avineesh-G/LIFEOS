@@ -222,7 +222,7 @@ export default function Layout({
       route: '/',
       icon: <House size={23} weight="regular" />,
       activeIcon: <House size={23} weight="fill" />,
-      tint: '#64D2FF',
+      tint: '#E28BA4',
     },
     {
       key: 'gym',
@@ -230,7 +230,7 @@ export default function Layout({
       route: '/gym',
       icon: <Barbell size={23} weight="duotone" />,
       activeIcon: <Barbell size={23} weight="fill" />,
-      tint: '#FF453A',
+      tint: '#E28BA4',
     },
     {
       key: 'nutrition',
@@ -238,7 +238,7 @@ export default function Layout({
       route: '/nutrition',
       icon: <ForkKnife size={23} weight="duotone" />,
       activeIcon: <ForkKnife size={23} weight="fill" />,
-      tint: '#FF9F0A',
+      tint: '#E28BA4',
     },
     {
       key: 'tasks',
@@ -246,7 +246,7 @@ export default function Layout({
       route: '/tasks',
       icon: <CheckSquare size={23} weight="duotone" />,
       activeIcon: <CheckSquare size={23} weight="fill" />,
-      tint: '#30D158',
+      tint: '#E28BA4',
     },
   ], []);
 
@@ -315,7 +315,7 @@ export default function Layout({
   }, [pathname]);
 
   return (
-    <div className="relative min-h-screen bg-black text-white selection:bg-[#0A84FF]/30 font-sans">
+    <div className="relative min-h-screen bg-black text-white selection:bg-[#B54B6B]/30 font-sans">
       {/* ── Ambient Light (Top 45vh Module Glow) ── */}
       <AmbientLight />
 
@@ -352,7 +352,7 @@ export default function Layout({
                   <div
                     className="w-full h-full flex items-center justify-center text-white font-bold text-sm"
                     style={{
-                      background: 'var(--preset-gradient, linear-gradient(135deg, #0A84FF, #38A3FF))',
+                      background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B, #C96180))',
                     }}
                   >
                     {userProfile.displayName ? userProfile.displayName[0].toUpperCase() : 'U'}
@@ -378,7 +378,7 @@ export default function Layout({
                   type="button"
                   onClick={handleOpenCalendar}
                   className="w-9 h-9 rounded-full glass-tile flex items-center justify-center active:scale-90 transition-transform cursor-pointer touch-manipulation shrink-0"
-                  style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+                  style={{ color: 'var(--app-accent-text, #E28BA4)' }}
                   title="Calendar & Timeline"
                   aria-label="Calendar & Timeline"
                 >
@@ -392,7 +392,7 @@ export default function Layout({
                   className="w-9 h-9 rounded-full glass-tile flex items-center justify-center active:scale-90 transition-transform cursor-pointer touch-manipulation disabled:opacity-50 shrink-0"
                   style={{
                     color: isReloading
-                      ? 'var(--app-accent-text, #64D2FF)'
+                      ? 'var(--app-accent-text, #E28BA4)'
                       : 'rgba(255, 255, 255, 0.85)',
                   }}
                   title="Sync & Reload"
@@ -417,7 +417,7 @@ export default function Layout({
                 onClick={handleReload}
                 disabled={isReloading}
                 className="w-9 h-9 rounded-full glass-tile flex items-center justify-center active:scale-90 transition-transform cursor-pointer touch-manipulation disabled:opacity-50 shrink-0"
-                style={{ color: 'var(--app-accent-text, #64D2FF)' }}
+                style={{ color: 'var(--app-accent-text, #E28BA4)' }}
                 title="Sync & Reload"
                 aria-label="Sync & Reload"
               >
