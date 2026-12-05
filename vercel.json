@@ -2,10 +2,7 @@
   "functions": {
     "api/send-previous-report.ts": {
       "maxDuration": 30,
-      "includeFiles": [
-        "shared/monthlyReport/fonts/**",
-        "public/icon-192.png"
-      ]
+      "includeFiles": "shared/monthlyReport/**"
     }
   },
   "rewrites": [

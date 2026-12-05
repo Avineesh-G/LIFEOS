@@ -28,6 +28,7 @@ export interface SendReportMailResult {
 function loadAppLogoPngBase64(): string | null {
   const candidates = [
     path.resolve(process.cwd(), 'public/icon-192.png'),
+    path.resolve(process.cwd(), 'shared/monthlyReport/assets/icon-192.png'),
     path.resolve(process.cwd(), 'public/apple-touch-icon.png'),
   ];
   for (const p of candidates) {

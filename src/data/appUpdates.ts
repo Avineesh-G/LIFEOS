@@ -25,13 +25,32 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-6-7-vercel-deployment-runtime-fix',
+    category: 'Reliability & Email Delivery',
+    icon: React.createElement(RocketLaunch, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.6.7: Serverless Deployment & On-Demand Email Reliability Fix',
+    dateTime: '05 Dec 2026, 05:51 PM',
+    fullDateTime: 'Saturday, December 5, 2026 at 05:51:46 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Fixed Vercel production deployment validation and serverless Node ESM import resolution for the previous-month PDF email endpoint, ensuring reliable one-tap delivery alongside default automated current-month reports.',
+    points: [
+      'Vercel Schema & Runtime Compatibility: Fixed vercel.json includeFiles glob string validation and enabled TypeScript relative import rewriting (.ts to .js) with zero TypeScript or runtime module errors.',
+      'Bundled Font & App Logo Assets: Embedded Google Sans Flex font files and LifeOS icon asset cleanly inside the serverless function bundle for consistent Dark Obsidian Light Burgundy PDF generation.',
+      'Previous Month On-Demand & Auto Month-End Preserved: Request full previous-month PDFs from Settings anytime while current-month reports continue dispatching automatically on the 1st of next month.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-6-6-previous-month-on-demand-email',
     category: 'On-Demand Analytics Email',
     icon: React.createElement(RocketLaunch, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.6.6: One-Tap Previous Month Analytics PDF Email & Fast PDF Engine',
     dateTime: '05 Dec 2026, 05:32 PM',
     fullDateTime: 'Saturday, December 5, 2026 at 05:32:37 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.6.6',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Added a dedicated Previous Month Analytics Email section in Settings to send your complete previous-month LifeOS PDF report directly to your Gmail inbox immediately, while keeping automatic current-month delivery enabled by default.',

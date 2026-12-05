@@ -1,4 +1,4 @@
-import type { MealSlot, MessType } from '../../src/types';
+import type { MealSlot, MessType } from '../../src/types.ts';
 
 export interface MonthWindow {
   monthKey: string;       // e.g. '2026-11'
