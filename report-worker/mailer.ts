@@ -88,7 +88,8 @@ export async function sendMonthlyReportEmail(
 
   // Primary Path 1: Authenticated Gmail SMTP (sends directly from user's configured Gmail ID)
   if (gmailUser && gmailAppPassword) {
-    const nodemailer = (await import('nodemailer')).default;
+    const nodemailerMod = await import('nodemailer');
+    const nodemailer = nodemailerMod.default || nodemailerMod;
     const transporter = nodemailer.createTransport({
       host: 'smtp.gmail.com',
       port: 465,

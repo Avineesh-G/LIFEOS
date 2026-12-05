@@ -8,11 +8,11 @@ export interface AppVersionConfig {
 }
 
 export const APP_VERSION: AppVersionConfig = {
-  versionCode: 106,
-  versionName: '4.6.7',
+  versionCode: 108,
+  versionName: '4.6.9',
   releaseDate: '2026-12-05',
   apkSize: '8.50 MB',
-  releaseNotes: "LifeOS v4.6.7 (4.6.7 · Build 106):\n• Deployment & Serverless Runtime Fix: Fixed Vercel function configuration schema (includeFiles glob string) and TypeScript ESM import extension rewriting so /api/send-previous-report compiles and runs reliably in production.\n• On-Demand Previous Month Report & Default Auto-Dispatch: Request your full previous-month PDF report in Settings anytime while keeping automatic month-end current-month emails enabled by default.",
+  releaseNotes: "LifeOS v4.6.9 (4.6.9 · Build 108):\n• Live Gmail Delivery & Email Status UI: Activates on-demand previous-month PDF email delivery with Vercel Production Gmail credentials, hardened Firebase service-account key parsing, and clear unwrapped status feedback inside Settings.\n• Default End-of-Month Auto-Dispatch Preserved: Current-month reports remain active by default for automatic month-end delivery on the 1st of next month.",
 };
 
 export const CURRENT_VERSION_CODE = APP_VERSION.versionCode;

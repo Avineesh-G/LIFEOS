@@ -1,10 +1,10 @@
 {
-  "versionCode": 106,
-  "versionName": "4.6.7",
+  "versionCode": 108,
+  "versionName": "4.6.9",
   "releaseDate": "2026-12-05",
   "apkSize": "8.50 MB",
-  "apkSizeBytes": 8917109,
-  "releaseNotes": "LifeOS v4.6.7 (4.6.7 · Build 106):\n• Deployment & Serverless Runtime Fix: Fixed Vercel config schema (includeFiles glob string) and TypeScript ESM import rewriting for /api/send-previous-report.\n• On-Demand Previous Month Report & Default Auto-Dispatch: Send full previous-month PDFs anytime from Settings while automatic month-end emails remain enabled by default.",
+  "apkSizeBytes": 8917410,
+  "releaseNotes": "LifeOS v4.6.9 (4.6.9 · Build 108):\n• Live Gmail Delivery & Email Status UI: Activates on-demand previous-month PDF email delivery with Vercel Production Gmail credentials, hardened Firebase service-account key parsing, and clear unwrapped status feedback inside Settings.\n• Default End-of-Month Auto-Dispatch Preserved: Current-month reports remain active by default for automatic month-end delivery on the 1st of next month.",
   "apkUrl": "https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk",
-  "sha256": "4e835efee22b0a32271d6ae29cc64385b410b409b16ebf65893876c657d56422"
+  "sha256": "840ca1d3687d12630eb3bf7fa6b320f77195dda6827d34a040552c021c5d87ce"
 }

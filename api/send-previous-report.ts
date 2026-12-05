@@ -69,34 +69,52 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       return;
     }
 
-    const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON || '';
-    const gmailUser = (process.env.GMAIL_USER || '').trim();
-    const gmailAppPassword = (process.env.GMAIL_APP_PASSWORD || '').trim();
-    const resendApiKey = (process.env.RESEND_API_KEY || '').trim();
+    const readCleanEnv = (...names: string[]): string => {
+      for (const name of names) {
+        const raw = (process.env[name] || '').trim().replace(/^["']|["']$/g, '').trim();
+        if (raw) return raw;
+      }
+      return '';
+    };
+
+    const serviceAccountJson = readCleanEnv('FIREBASE_SERVICE_ACCOUNT_JSON');
+    const gmailUser = readCleanEnv('GMAIL_USER', 'MAIL_USER', 'SMTP_USER');
+    const gmailAppPassword = readCleanEnv('GMAIL_APP_PASSWORD', 'GMAIL_PASS', 'SMTP_PASS');
+    const resendApiKey = readCleanEnv('RESEND_API_KEY');
 
     if (!serviceAccountJson) {
-      sendJson(res, 503, { ok: false, error: 'Server Firebase service account is not configured yet.' });
+      sendJson(res, 503, {
+        ok: false,
+        error: 'Missing FIREBASE_SERVICE_ACCOUNT_JSON in Vercel Environment Variables (Production). Add it and redeploy.',
+      });
       return;
     }
     if (!(gmailUser && gmailAppPassword) && !resendApiKey) {
+      const missing: string[] = [];
+      if (!gmailUser) missing.push('GMAIL_USER');
+      if (!gmailAppPassword) missing.push('GMAIL_APP_PASSWORD');
       sendJson(res, 503, {
         ok: false,
-        error: 'Email sender credentials (GMAIL_USER & GMAIL_APP_PASSWORD) are not configured on Vercel yet.',
+        error: `Missing ${missing.join(' & ')} in the active Vercel Production deployment. Save both under Vercel -> Project Settings -> Environment Variables (Production) and trigger a Redeploy.`,
       });
       return;
     }
 
     const { token: fsToken, projectId } = await getGoogleAccessToken(serviceAccountJson);
-    const rawUserDoc = await readFirestoreDocument(projectId, fsToken, `users/${tokenInfo.uid}`);
+    const fetchedUserDoc = await readFirestoreDocument(projectId, fsToken, `users/${tokenInfo.uid}`);
 
-    if (!rawUserDoc) {
-      sendJson(res, 404, { ok: false, error: 'No LifeOS data synced for this account yet.' });
-      return;
-    }
-    if (rawUserDoc._ownerUid && rawUserDoc._ownerUid !== tokenInfo.uid) {
+    if (fetchedUserDoc?._ownerUid && fetchedUserDoc._ownerUid !== tokenInfo.uid) {
       sendJson(res, 403, { ok: false, error: 'Tenant ownership check failed.' });
       return;
     }
+
+    const rawUserDoc: Record<string, any> = fetchedUserDoc || {
+      account: {
+        email: tokenInfo.email,
+        displayName: tokenInfo.displayName || tokenInfo.email.split('@')[0],
+        timezone: 'Asia/Kolkata',
+      },
+    };
 
     const userTimezone = String(rawUserDoc.account?.timezone || 'Asia/Kolkata');
     const win = getPreviousCompletedMonthWindow(new Date(), userTimezone);

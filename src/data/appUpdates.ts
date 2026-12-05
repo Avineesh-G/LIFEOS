@@ -25,13 +25,32 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-6-9-email-delivery-and-status-ui',
+    category: 'Reliability & Email Delivery',
+    icon: React.createElement(RocketLaunch, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.6.9: Instant Previous Month Gmail Reports & Unwrapped Status UI',
+    dateTime: '05 Dec 2026, 07:20 PM',
+    fullDateTime: 'Saturday, December 5, 2026 at 07:20:13 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Finalized end-to-end Gmail PDF delivery from Settings with Vercel Production SMTP configuration, hardened Firebase service-account parsing, starter PDF support, and unwrapped status messaging.',
+    points: [
+      'Live On-Demand Gmail Delivery: Sends your full previous-month LifeOS analytics PDF directly to your verified Gmail when tapping Send PDF inside Settings.',
+      'Full Wrapped Delivery Feedback & Key Resilience: Shows unwrapped status notifications inside Settings and safely normalizes Production env variables and service-account private keys.',
+      'Automatic Current-Month Reports Preserved: End-of-Month PDF Report stays active by default so your ongoing month is emailed automatically on the 1st of next month.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-6-7-vercel-deployment-runtime-fix',
     category: 'Reliability & Email Delivery',
     icon: React.createElement(RocketLaunch, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.6.7: Serverless Deployment & On-Demand Email Reliability Fix',
     dateTime: '05 Dec 2026, 05:51 PM',
     fullDateTime: 'Saturday, December 5, 2026 at 05:51:46 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.6.7',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Fixed Vercel production deployment validation and serverless Node ESM import resolution for the previous-month PDF email endpoint, ensuring reliable one-tap delivery alongside default automated current-month reports.',

@@ -399,13 +399,13 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
   // Dynamic Version Manifest Hydration
   const [manifest, setManifest] = useState({
-    versionName: '4.6.7',
-    versionCode: 106,
+    versionName: '4.6.9',
+    versionCode: 108,
     releaseDate: '2026-12-05',
     apkSize: '8.50 MB',
-    apkSizeBytes: 8917109,
-    sha256: '4e835efee22b0a32271d6ae29cc64385b410b409b16ebf65893876c657d56422',
-    releaseNotes: '• Deployment & Serverless Fix: Resolved Vercel config validation and ESM compilation for /api/send-previous-report\n• On-Demand Previous Month Email & Auto Month-End: Send full previous-month PDFs anytime from Settings while current-month auto-dispatch remains ON by default',
+    apkSizeBytes: 8917410,
+    sha256: '840ca1d3687d12630eb3bf7fa6b320f77195dda6827d34a040552c021c5d87ce',
+    releaseNotes: '• Live Gmail Delivery & Email Status UI: Activates on-demand previous-month PDF emails in Settings with unwrapped delivery status feedback\n• Default Auto-Dispatch Preserved: Current-month reports remain enabled by default for automatic month-end delivery',
     apkUrl: 'https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk',
   });
 

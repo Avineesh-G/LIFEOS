@@ -102,7 +102,20 @@ export async function getGoogleAccessToken(serviceAccountJson: string): Promise<
   token: string;
   projectId: string;
 }> {
-  const sa = JSON.parse(serviceAccountJson);
+  let trimmed = String(serviceAccountJson || '').trim();
+  if (
+    (trimmed.startsWith("'") && trimmed.endsWith("'")) ||
+    (trimmed.startsWith('"') && trimmed.endsWith('"') && !trimmed.startsWith('"{'))
+  ) {
+    trimmed = trimmed.slice(1, -1).trim();
+  }
+  let parsed: unknown = JSON.parse(trimmed);
+  if (typeof parsed === 'string') {
+    parsed = JSON.parse(parsed);
+  }
+  const sa = parsed as { client_email: string; private_key: string; project_id?: string };
+  const privateKey = String(sa.private_key || '').replace(/\\n/g, '\n');
+
   const nowSec = Math.floor(Date.now() / 1000);
   const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
   const claims = Buffer.from(
@@ -117,7 +130,7 @@ export async function getGoogleAccessToken(serviceAccountJson: string): Promise<
 
   const sign = crypto.createSign('RSA-SHA256');
   sign.update(`${header}.${claims}`);
-  const signature = sign.sign(sa.private_key, 'base64url');
+  const signature = sign.sign(privateKey, 'base64url');
   const assertion = `${header}.${claims}.${signature}`;
 
   const tokenRes = await fetch('https://oauth2.googleapis.com/token', {

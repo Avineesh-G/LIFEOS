@@ -638,18 +638,30 @@ export default function Settings({
           showSeparator={Boolean(prevReportStatus)}
         />
         {prevReportStatus && (
-          <ListRow
-            icon={
-              prevReportStatus.type === 'success' ? (
+          <div className="w-full px-3.5 py-2.5 flex items-start gap-3">
+            <div
+              className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 mt-0.5"
+              style={{
+                background:
+                  'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #E28BA4) 16%, #1D161A) 0%, color-mix(in srgb, var(--app-accent-text, #E28BA4) 7%, #151013) 100%)',
+                color: 'var(--app-accent-text, #E28BA4)',
+              }}
+            >
+              {prevReportStatus.type === 'success' ? (
                 <Check size={16} weight="bold" />
               ) : (
                 <WarningCircle size={16} weight="bold" />
-              )
-            }
-            title={prevReportStatus.type === 'success' ? 'Email Dispatched' : 'Could Not Send Email'}
-            subtitle={prevReportStatus.message}
-            showSeparator={false}
-          />
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-[14px] leading-[19px] font-semibold tracking-tight text-white">
+                {prevReportStatus.type === 'success' ? 'Email Dispatched' : 'Could Not Send Email'}
+              </div>
+              <div className="text-[11.5px] leading-[16px] font-normal text-[rgba(240,240,245,0.75)] whitespace-normal break-words mt-0.5">
+                {prevReportStatus.message}
+              </div>
+            </div>
+          </div>
         )}
       </GroupedList>
 
