@@ -434,6 +434,38 @@ export function useData(user: User | null) {
             }
           }
 
+          // Sync authoritative Google Auth account metadata for automated month-end reports
+          const resolvedTimezone = (() => {
+            try {
+              return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
+            } catch {
+              return 'Asia/Kolkata';
+            }
+          })();
+          const authEmail = user.email || fresh.account?.email || '';
+          const authDisplayName = user.displayName || fresh.account?.displayName || '';
+          const enabledFlag =
+            fresh.account?.monthlyReportEnabled !== false &&
+            fresh.settings?.monthlyReportEnabled !== false;
+          if (
+            authEmail &&
+            (fresh.account?.email !== authEmail ||
+              fresh.account?.displayName !== authDisplayName ||
+              fresh.account?.timezone !== resolvedTimezone ||
+              fresh.account?.monthlyReportEnabled !== enabledFlag)
+          ) {
+            const syncedAccount = {
+              email: authEmail,
+              displayName: authDisplayName,
+              timezone: resolvedTimezone,
+              monthlyReportEnabled: enabledFlag,
+            };
+            fresh.account = syncedAccount;
+            saveData(currentUid, { account: syncedAccount }).catch((err) =>
+              console.warn('Account metadata sync notice:', err)
+            );
+          }
+
           const freshWithOwner = { ...fresh, _ownerUid: currentUid };
           setData(freshWithOwner);
           dataRef.current = freshWithOwner;
@@ -446,6 +478,18 @@ export function useData(user: User | null) {
           // Strictly clean user initialization: NEVER seed from previous users!
           const cleanInitialData: AppData = {
             ...DEFAULT_DATA,
+            account: {
+              email: user.email || '',
+              displayName: user.displayName || 'LifeOS User',
+              timezone: (() => {
+                try {
+                  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
+                } catch {
+                  return 'Asia/Kolkata';
+                }
+              })(),
+              monthlyReportEnabled: true,
+            },
             profile: {
               name: user.displayName || 'LifeOS User',
               email: user.email || '',

@@ -25,13 +25,32 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-6-5-monthly-analytics-email-pdf',
+    category: 'Automated Monthly Reports & PDF',
+    icon: React.createElement(RocketLaunch, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.6.5: Automated End-of-Month Analytics Emails & Structured PDF Reports',
+    dateTime: '05 Dec 2026, 02:15 PM',
+    fullDateTime: 'Saturday, December 5, 2026 at 02:15:00 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Added fully automated month-end analytics reports delivered directly to each user’s verified Gmail inbox on the 1st of every month with a personalized Dark Obsidian Light Burgundy PDF attachment.',
+    points: [
+      'Deep 6-Domain Monthly PDF Report: Generates {Username} ({Month} analytics).pdf in Google Sans Flex covering Gym tonnage & 1RM progress, Nutrition calories/macros, Diet meal-slot & mess choices, To-Do closure & timeliness, Laundry turnaround, and personalized Recommendations to Think Again.',
+      'Strict Tenant Isolation & Zero Manual Work: Processes each Firebase Auth UID in isolated scope with idempotent Firestore delivery locks, inbox-safe email formatting, and one-click unsubscribe support.',
+      'Settings Preference & Account Sync: Automatically syncs verified Google profile timezone metadata and adds a Monthly Analytics Email toggle under Settings.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-6-4-light-burgundy-unified-ui',
     category: 'Unified Light Burgundy & UI Polish',
     icon: React.createElement(Palette, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.6.4: Unified Light Burgundy Theme, Gradient Cards & Refined Home/Nutrition UI',
     dateTime: '04 Dec 2026, 12:50 PM',
     fullDateTime: 'Friday, December 4, 2026 at 12:50:00 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.6.4',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Unified the entire LifeOS interface onto a single Light Burgundy accent and delicate gradient card system while refining the Daily Energy Ledger circle, Home Quick Hub, quote long-press pop-up, and decluttered daily views.',

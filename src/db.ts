@@ -18,8 +18,9 @@ const DEFAULT_DATA: AppData = {
   timetable: [],
   tasks: [],
   reviews: [],
-  settings: { theme: 'system', accentColor: '#B54B6B', navPinned: ['gym', 'nutrition'], interfaceColors: {}, performanceMode: 'auto', reduceBlurEffects: false },
+  settings: { theme: 'system', accentColor: '#B54B6B', navPinned: ['gym', 'nutrition'], interfaceColors: {}, performanceMode: 'auto', reduceBlurEffects: false, monthlyReportEnabled: true },
   profile: null,
+  account: { email: '', displayName: '', timezone: 'Asia/Kolkata', monthlyReportEnabled: true },
   menuMonths: [],
   nutritionLogs: [],
   messPreference: 'nonveg',
@@ -205,10 +206,17 @@ const FIELD_SANITIZERS: Record<string, (val: any, all?: Partial<AppData>) => any
     ...(val || {}),
     performanceMode: val?.performanceMode || 'auto',
     reduceBlurEffects: Boolean(val?.reduceBlurEffects),
+    monthlyReportEnabled: val?.monthlyReportEnabled !== false,
     navPinned:
       Array.isArray(val?.navPinned) && val.navPinned.length === 2
         ? [String(val.navPinned[0]), String(val.navPinned[1])]
         : ['gym', 'nutrition'],
+  }),
+  account: (val) => ({
+    email: typeof val?.email === 'string' ? val.email : '',
+    displayName: typeof val?.displayName === 'string' ? val.displayName : '',
+    timezone: typeof val?.timezone === 'string' && val.timezone ? val.timezone : 'Asia/Kolkata',
+    monthlyReportEnabled: val?.monthlyReportEnabled !== false,
   }),
   journalEntries: (val) =>
     Array.isArray(val)
@@ -478,7 +486,7 @@ export async function exportData(uid: string): Promise<string> {
   return JSON.stringify(data, null, 2);
 }
 
-export const DATA_SCHEMA_VERSION = 4;
+export const DATA_SCHEMA_VERSION = 5;
 
 export function migrateAppData(data: any): AppData {
   if (!data || typeof data !== 'object') return DEFAULT_DATA;
@@ -505,6 +513,18 @@ export function migrateAppData(data: any): AppData {
     if (!Array.isArray(migrated.projects)) migrated.projects = [];
     if (!Array.isArray(migrated.trips)) migrated.trips = [];
     if (!Array.isArray(migrated.decisions)) migrated.decisions = [];
+  }
+
+  if (version < 5) {
+    migrated._schemaVersion = 5;
+    if (!migrated.account) {
+      migrated.account = { ...DEFAULT_DATA.account };
+    }
+    if (!migrated.settings) {
+      migrated.settings = { ...DEFAULT_DATA.settings };
+    } else if (migrated.settings.monthlyReportEnabled === undefined) {
+      migrated.settings.monthlyReportEnabled = true;
+    }
   }
 
   return sanitizeAppData(migrated);

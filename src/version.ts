@@ -8,11 +8,11 @@ export interface AppVersionConfig {
 }
 
 export const APP_VERSION: AppVersionConfig = {
-  versionCode: 103,
-  versionName: '4.6.4',
-  releaseDate: '2026-12-04',
+  versionCode: 104,
+  versionName: '4.6.5',
+  releaseDate: '2026-12-05',
   apkSize: '8.50 MB',
-  releaseNotes: "LifeOS v4.6.4 (4.6.4 · Build 103):\n• Unified Light Burgundy Design System: Applied one unified Light Burgundy accent across every interface, sub-interface, pop-up sheet, icon, chart, ring, and notification, paired with subtle Light Burgundy gradients on all borderless OLED cards.\n• Refined Nutrition & Home Cards: Upgraded the Daily Energy Ledger card and segmented progress ring, streamlined Quick Hub into 4 refined tiles, added a long-press full Quote Pop-up on Home, and separated Special Mess items with a thin divider.\n• Decluttered Views With Preserved Workflows: Removed redundant status pills and banners on Home, Nutrition, and Tasks while keeping all hydration alerts, task nudges, and native workflows unchanged.",
+  releaseNotes: "LifeOS v4.6.5 (4.6.5 · Build 104):\n• Automated Monthly Analytics Email & PDF Reports: Automatically compiles previous-month Gym, Nutrition, Diet, To-Do Lists, Laundry, and Next-Month Recommendations into {Username} ({Month} analytics).pdf with Google Sans Flex typography and delivers to your Gmail inbox on the 1st of each month.\n• Account Metadata Sync & Settings Control: Syncs verified Google account timezone/email preferences securely per UID with a dedicated Monthly Analytics Email toggle inside Settings.",
 };
 
 export const CURRENT_VERSION_CODE = APP_VERSION.versionCode;

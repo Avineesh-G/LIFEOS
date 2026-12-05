@@ -258,6 +258,14 @@ export interface AppSettings {
   performanceMode?: 'auto' | 'full' | 'lite';
   reduceBlurEffects?: boolean;
   ambientLight?: 'off' | 'low' | 'medium';
+  monthlyReportEnabled?: boolean;
+}
+
+export interface UserAccountMetadata {
+  email: string;
+  displayName: string;
+  timezone: string;
+  monthlyReportEnabled: boolean;
 }
 
 // ── Profile / Body Stats ───────────────────────────────────────────────────
@@ -383,6 +391,7 @@ export interface AppData {
   
   // Profile & Nutrition Module
   profile: UserProfile | null;
+  account?: UserAccountMetadata;
   menuMonths: MenuMonth[];
   nutritionLogs: NutritionLog[];
   messPreference: MessType;

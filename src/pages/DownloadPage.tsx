@@ -399,13 +399,13 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
   // Dynamic Version Manifest Hydration
   const [manifest, setManifest] = useState({
-    versionName: '4.6.4',
-    versionCode: 103,
-    releaseDate: '2026-12-04',
+    versionName: '4.6.5',
+    versionCode: 104,
+    releaseDate: '2026-12-05',
     apkSize: '8.50 MB',
-    apkSizeBytes: 8918026,
-    sha256: 'bd192908c660b9a1bab5090a736502afac6b4dd21fc2939ef666a47b2521f116',
-    releaseNotes: '• Unified Light Burgundy Theme: Single cohesive accent and delicate gradient surfaces across all screens, pop-ups, and cards\n• Refined Daily Energy Ledger & Quick Hub: Upgraded segmented calorie circle, 4-tile Quick Hub, long-press Quote Pop-up, and Special Mess divider\n• Decluttered Daily Views: Removed extra status banners while preserving all automated notifications and workflows',
+    apkSizeBytes: 8914066,
+    sha256: 'e461fb3f11a65dc0c09f4474dfe41188ec6032e88c8742f570536157b265305b',
+    releaseNotes: '• Automated Monthly Analytics Email & PDF Reports: Delivers your previous-month Gym, Nutrition, Diet, To-Do, Laundry, and Recommendations PDF automatically at month-end\n• Settings Toggle & Sync: Manage end-of-month analytics reports cleanly under Settings',
     apkUrl: 'https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk',
   });
 

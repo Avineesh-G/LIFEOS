@@ -15,6 +15,7 @@ import {
   User,
   Lightning,
   Clock,
+  EnvelopeSimple,
   LunaComicBubbleIcon,
 } from '../ui/tokens/icons';
 import { useDeviceTier } from '../hooks/useDeviceTier';
@@ -496,6 +497,44 @@ export default function Settings({
             }, 1000);
           }}
           showChevron={testAlertCooldown === 0}
+          showSeparator={false}
+        />
+      </GroupedList>
+
+      {/* ── Automated Monthly Email Reports ── */}
+      <GroupedList
+        header="MONTHLY ANALYTICS EMAIL"
+        footer={
+          currentUser?.email
+            ? `Delivered automatically on the 1st of each month to ${currentUser.email} with a personalized PDF covering Gym, Nutrition, Diet, To-Do Lists, Laundry, and next-month guidance.`
+            : 'Sign in with a Google account to receive automated end-of-month analytics PDFs.'
+        }
+      >
+        <ListRow
+          icon={<EnvelopeSimple size={18} weight="duotone" />}
+          title="End-of-Month PDF Report"
+          subtitle={
+            data.settings?.monthlyReportEnabled !== false && data.account?.monthlyReportEnabled !== false
+              ? currentUser?.email || 'Enabled · Sent on 1st of month'
+              : 'Disabled · No monthly report emails sent'
+          }
+          trailing={
+            <Switch
+              checked={data.settings?.monthlyReportEnabled !== false && data.account?.monthlyReportEnabled !== false}
+              onChange={(val) => {
+                triggerHaptic('selection');
+                void updateData({
+                  settings: { ...data.settings, monthlyReportEnabled: val },
+                  account: {
+                    email: currentUser?.email || data.account?.email || '',
+                    displayName: currentUser?.displayName || data.account?.displayName || '',
+                    timezone: data.account?.timezone || 'Asia/Kolkata',
+                    monthlyReportEnabled: val,
+                  },
+                });
+              }}
+            />
+          }
           showSeparator={false}
         />
       </GroupedList>
