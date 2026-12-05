@@ -1,7 +1,7 @@
 {
   "name": "lifeos",
   "private": true,
-  "version": "4.6.5",
+  "version": "4.6.6",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -45,10 +45,14 @@
     "@google/generative-ai": "^0.24.1",
     "@material/material-color-utilities": "^0.3.0",
     "@phosphor-icons/react": "^2.1.10",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pdfkit": "^0.17.7",
     "date-fns": "^3.6.0",
     "firebase": "^12.18.0",
     "framer-motion": "^11.18.2",
     "lucide-react": "^0.436.0",
+    "nodemailer": "^10.6.3",
+    "pdfkit": "^0.21.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.3",

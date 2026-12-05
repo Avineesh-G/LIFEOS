@@ -5,6 +5,7 @@ import { chromium } from '@playwright/test';
 import { computeMonthlyAnalytics } from '../shared/monthlyReport/aggregator.ts';
 import { buildMonthWindowFromKey } from '../shared/monthlyReport/dateWindow.ts';
 import { renderMonthlyAnalyticsPdfHtml } from '../shared/monthlyReport/pdfTemplate.ts';
+import { renderMonthlyReportPdfKitBuffer } from '../shared/monthlyReport/pdfKitRenderer.ts';
 import { renderMonthlyReportPdfBuffer, verifyRenderedPdfLayout } from '../report-worker/pdfRenderer.ts';
 import { DEFAULT_DATA } from '../src/db.ts';
 import type { AppData } from '../src/types.ts';
@@ -162,6 +163,13 @@ async function main() {
       assert.ok(pdfBuffer.length > 10_000, `PDF buffer unexpectedly small for ${c.label}`);
       assert.equal(pdfBuffer.subarray(0, 5).toString('utf8'), '%PDF-', 'Output is not valid PDF header');
       console.log(`  Passed [${c.label}]: ${summary.recipient.attachmentFilename} (${pdfBuffer.length} bytes, zero overflow)`);
+
+      const pdfKitRes = await renderMonthlyReportPdfKitBuffer(summary);
+      assert.equal(pdfKitRes.overflowChecksPassed, true, `PDFKit overflow check failed for ${c.label}`);
+      assert.ok(pdfKitRes.pageCount >= 6, `PDFKit pageCount unexpectedly low for ${c.label}: ${pdfKitRes.pageCount}`);
+      assert.ok(pdfKitRes.pdfBuffer.length > 5_000, `PDFKit buffer unexpectedly small for ${c.label}`);
+      assert.equal(pdfKitRes.pdfBuffer.subarray(0, 5).toString('utf8'), '%PDF-', 'PDFKit output is not valid PDF header');
+      console.log(`  Passed PDFKit [${c.label}]: ${summary.recipient.attachmentFilename} (${pdfKitRes.pdfBuffer.length} bytes, ${pdfKitRes.pageCount} pages)`);
 
       if (c.name === 'Avineesh' && process.env.SAVE_SAMPLE_PDF_DIR) {
         fs.mkdirSync(process.env.SAVE_SAMPLE_PDF_DIR, { recursive: true });

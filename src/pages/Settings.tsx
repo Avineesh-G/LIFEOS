@@ -16,6 +16,9 @@ import {
   Lightning,
   Clock,
   EnvelopeSimple,
+  PaperPlaneRight,
+  SpinnerGap,
+  WarningCircle,
   LunaComicBubbleIcon,
 } from '../ui/tokens/icons';
 import { useDeviceTier } from '../hooks/useDeviceTier';
@@ -45,6 +48,10 @@ import { exportBackupFile, restoreBackupPackage } from '../utils/backupRestore';
 import { checkForAppUpdate, CURRENT_VERSION_NAME, CURRENT_VERSION_CODE } from '../utils/updater';
 import { auth } from '../firebase';
 import { useUserProfile } from '../utils/userProfileCache';
+import {
+  getPreviousMonthLabel,
+  requestPreviousMonthReportEmail,
+} from '../services/monthlyReportApi';
 import type { AppData } from '../types';
 
 interface SettingsProps {
@@ -180,6 +187,50 @@ export default function Settings({
   // Reset Confirmation Sheet
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [hasOpenedResetSheet, setHasOpenedResetSheet] = useState(false);
+
+  // Previous Month On-Demand Email Report
+  const [sendingPrevReport, setSendingPrevReport] = useState(false);
+  const [prevReportStatus, setPrevReportStatus] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+  const prevMonthInfo = getPreviousMonthLabel(new Date(), data.account?.timezone);
+
+  const handleSendPreviousMonthReport = async () => {
+    if (sendingPrevReport) return;
+    if (!auth.currentUser?.email) {
+      triggerHaptic('error');
+      setPrevReportStatus({
+        type: 'error',
+        message: 'Sign in with a verified Google account to email your report.',
+      });
+      return;
+    }
+
+    triggerHaptic('selection');
+    setSendingPrevReport(true);
+    setPrevReportStatus(null);
+
+    const result = await requestPreviousMonthReportEmail();
+    setSendingPrevReport(false);
+
+    if (result.ok) {
+      triggerHaptic('save');
+      const monthLabel = result.monthName
+        ? `${result.monthName} ${result.year || prevMonthInfo.year}`
+        : `${prevMonthInfo.monthName} ${prevMonthInfo.year}`;
+      setPrevReportStatus({
+        type: 'success',
+        message: `${monthLabel} analytics PDF sent to ${result.recipientEmail || auth.currentUser.email}.`,
+      });
+    } else {
+      triggerHaptic('error');
+      setPrevReportStatus({
+        type: 'error',
+        message: result.error || 'Could not send previous month report.',
+      });
+    }
+  };
 
   const userProfile = useUserProfile();
   const currentUser = { ...auth.currentUser, photoURL: userProfile.photoURL || auth.currentUser?.photoURL, displayName: userProfile.displayName || auth.currentUser?.displayName, email: userProfile.email || auth.currentUser?.email };
@@ -501,13 +552,13 @@ export default function Settings({
         />
       </GroupedList>
 
-      {/* ── Automated Monthly Email Reports ── */}
+      {/* ── Automated Monthly Email Reports (Current Month Enabled by Default) ── */}
       <GroupedList
         header="MONTHLY ANALYTICS EMAIL"
         footer={
           currentUser?.email
-            ? `Delivered automatically on the 1st of each month to ${currentUser.email} with a personalized PDF covering Gym, Nutrition, Diet, To-Do Lists, Laundry, and next-month guidance.`
-            : 'Sign in with a Google account to receive automated end-of-month analytics PDFs.'
+            ? `Enabled by default: current-month analytics PDFs are automatically compiled and emailed to ${currentUser.email} on the 1st of next month without needing any manual action.`
+            : 'Sign in with a Google account to receive automated end-of-month analytics PDFs by default.'
         }
       >
         <ListRow
@@ -515,8 +566,10 @@ export default function Settings({
           title="End-of-Month PDF Report"
           subtitle={
             data.settings?.monthlyReportEnabled !== false && data.account?.monthlyReportEnabled !== false
-              ? currentUser?.email || 'Enabled · Sent on 1st of month'
-              : 'Disabled · No monthly report emails sent'
+              ? currentUser?.email
+                ? `Auto-dispatch active · ${currentUser.email}`
+                : 'Auto-dispatch active · Sent on 1st of month'
+              : 'Paused · No automatic month-end emails'
           }
           trailing={
             <Switch
@@ -537,6 +590,67 @@ export default function Settings({
           }
           showSeparator={false}
         />
+      </GroupedList>
+
+      {/* ── On-Demand Previous Month Email Report ── */}
+      <GroupedList
+        header="PREVIOUS MONTH ANALYTICS EMAIL"
+        footer={
+          currentUser?.email
+            ? `Sends all ${prevMonthInfo.monthName} ${prevMonthInfo.year} LifeOS reports (Gym, Nutrition, Diet, To-Do, Laundry, Study & recommendations) as a PDF directly to ${currentUser.email}.`
+            : 'Sign in with your Google account to request your previous month analytics PDF via email.'
+        }
+      >
+        <ListRow
+          icon={<PaperPlaneRight size={18} weight="duotone" />}
+          title={`Send Me ${prevMonthInfo.monthName} Report`}
+          subtitle={
+            sendingPrevReport
+              ? `Compiling PDF & sending to ${currentUser?.email || 'Gmail'}...`
+              : currentUser?.email
+              ? `Full ${prevMonthInfo.monthName} ${prevMonthInfo.year} PDF · ${currentUser.email}`
+              : 'Sign in with Google to send report'
+          }
+          trailing={
+            sendingPrevReport ? (
+              <span
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
+                style={{
+                  background: 'rgba(181, 75, 107, 0.22)',
+                  color: 'var(--app-accent-text, #E28BA4)',
+                }}
+              >
+                <SpinnerGap size={13} weight="bold" className="animate-spin" />
+                Sending
+              </span>
+            ) : (
+              <span
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold text-white"
+                style={{
+                  background: 'linear-gradient(135deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)',
+                }}
+              >
+                Send PDF
+              </span>
+            )
+          }
+          onClick={handleSendPreviousMonthReport}
+          showSeparator={Boolean(prevReportStatus)}
+        />
+        {prevReportStatus && (
+          <ListRow
+            icon={
+              prevReportStatus.type === 'success' ? (
+                <Check size={16} weight="bold" />
+              ) : (
+                <WarningCircle size={16} weight="bold" />
+              )
+            }
+            title={prevReportStatus.type === 'success' ? 'Email Dispatched' : 'Could Not Send Email'}
+            subtitle={prevReportStatus.message}
+            showSeparator={false}
+          />
+        )}
       </GroupedList>
 
       {/* ── Security & App Lock ── */}

@@ -399,13 +399,13 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
   // Dynamic Version Manifest Hydration
   const [manifest, setManifest] = useState({
-    versionName: '4.6.5',
-    versionCode: 104,
+    versionName: '4.6.6',
+    versionCode: 105,
     releaseDate: '2026-12-05',
     apkSize: '8.50 MB',
-    apkSizeBytes: 8914066,
-    sha256: 'e461fb3f11a65dc0c09f4474dfe41188ec6032e88c8742f570536157b265305b',
-    releaseNotes: '• Automated Monthly Analytics Email & PDF Reports: Delivers your previous-month Gym, Nutrition, Diet, To-Do, Laundry, and Recommendations PDF automatically at month-end\n• Settings Toggle & Sync: Manage end-of-month analytics reports cleanly under Settings',
+    apkSizeBytes: 8916616,
+    sha256: '96678edab4b43ac03e9df404b25b80a3675785d8238e7881eacbce0639a4ade7',
+    releaseNotes: '• On-Demand Previous Month Analytics Email: Send the full previous-month PDF directly to your Gmail anytime from Settings\n• Default Auto-Dispatch Preserved: Current-month reports stay enabled by default for automatic month-end delivery',
     apkUrl: 'https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk',
   });
 

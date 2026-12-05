@@ -1,10 +1,10 @@
 {
-  "versionCode": 104,
-  "versionName": "4.6.5",
+  "versionCode": 105,
+  "versionName": "4.6.6",
   "releaseDate": "2026-12-05",
   "apkSize": "8.50 MB",
-  "apkSizeBytes": 8915137,
-  "releaseNotes": "LifeOS v4.6.5 (4.6.5 · Build 104):\n• Automated Monthly Analytics Email & PDF Reports: Automatically compiles previous-month Gym, Nutrition, Diet, To-Do Lists, Laundry, and Next-Month Recommendations into {Username} ({Month} analytics).pdf with Google Sans Flex typography and delivers to your Gmail inbox on the 1st of each month.\n• Account Metadata Sync & Settings Control: Syncs verified Google account timezone/email preferences securely per UID with a dedicated Monthly Analytics Email toggle inside Settings.",
+  "apkSizeBytes": 8916616,
+  "releaseNotes": "LifeOS v4.6.6 (4.6.6 · Build 105):\n• On-Demand Previous Month Analytics Email: Added a dedicated Previous Month Analytics Email section in Settings so you can send the complete previous-month PDF report to your Gmail anytime with one tap.\n• Default End-of-Month Auto-Dispatch Preserved: Current and upcoming month analytics emails remain enabled by default for automatic delivery on the 1st of each month without manual steps.",
   "apkUrl": "https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk",
-  "sha256": "82c85b0be34dbba745e412507535431d52148197026d9dbc14171897d56310a8"
+  "sha256": "96678edab4b43ac03e9df404b25b80a3675785d8238e7881eacbce0639a4ade7"
 }

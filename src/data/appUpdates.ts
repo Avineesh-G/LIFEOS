@@ -25,13 +25,32 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-6-6-previous-month-on-demand-email',
+    category: 'On-Demand Analytics Email',
+    icon: React.createElement(RocketLaunch, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.6.6: One-Tap Previous Month Analytics PDF Email & Fast PDF Engine',
+    dateTime: '05 Dec 2026, 05:32 PM',
+    fullDateTime: 'Saturday, December 5, 2026 at 05:32:37 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Added a dedicated Previous Month Analytics Email section in Settings to send your complete previous-month LifeOS PDF report directly to your Gmail inbox immediately, while keeping automatic current-month delivery enabled by default.',
+    points: [
+      'One-Tap Previous Month Report in Settings: Sends the full previous-month PDF covering Gym, Nutrition, Diet, To-Do Lists, Laundry, Study, and Next-Month Recommendations straight to your verified Gmail with real-time delivery status feedback.',
+      'Zero Impact on Current Month Automation: End-of-Month PDF Report remains active by default so your ongoing month automatically arrives on the 1st of next month without needing to tap any button.',
+      'Pure-JS Google Sans Flex PDF Engine: Authenticated serverless endpoint verifies your Firebase session and builds the personalized Dark Obsidian Light Burgundy PDF cleanly per UID.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-6-5-monthly-analytics-email-pdf',
     category: 'Automated Monthly Reports & PDF',
     icon: React.createElement(RocketLaunch, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.6.5: Automated End-of-Month Analytics Emails & Structured PDF Reports',
     dateTime: '05 Dec 2026, 02:15 PM',
     fullDateTime: 'Saturday, December 5, 2026 at 02:15:00 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.6.5',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Added fully automated month-end analytics reports delivered directly to each user’s verified Gmail inbox on the 1st of every month with a personalized Dark Obsidian Light Burgundy PDF attachment.',
