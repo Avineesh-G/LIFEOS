@@ -206,3 +206,30 @@ See `AGENTS.md` Performance Rules section.
 - **R8 Shrinking & Platform Policy**: Enabled `minifyEnabled true` with hardened `proguard-rules.pro`, raised `minSdkVersion` from `24` to `29` (Android 10+), set `android:allowBackup="false"`, and removed redundant `USE_FINGERPRINT`.
 - **Automated Verification**: `tsc --noEmit`, `check:emojis`, `check:palette`, `check:squircles`, `check:borders`, `test:updater`, `test:backup`, `test:plugins`, `test:app-guide`, `test:ai-privacy` (`23/23`), `test:ai-models` (`15/15`), `test-new-ai-safety`, `test:matrix` (`910/910`), `test:scroll` (`98/98`), `audit_interfaces` (`38/38` routes, `380/380` checks), `audit_interactions` (`64/64` states), and `verify_v46` passed with `0` console/page errors.
 - **Pending On-Device Validation**: Live physical-device/emulator profiling (`adb shell dumpsys gfxinfo com.avineesh.lifeos framestats`), native `LocalDatabase` & `NativeCompute` bridge execution on Android, home screen widgets, soft keyboard insets, BiometricPrompt, Google Sign-In, WorkManager, and Outings Firebase CRUD remain to be tested on an Android device.
+
+---
+
+## v4.6.10 (Build 109) — Hardware Tier Engine, Domain-Scoped Stores & Anti-Bottleneck Rework (2026-12-09)
+
+> Status: Shipped in v4.6.10 (Build 109); production bundle & signed release APK built (`vite build` 6.65s, `assembleRelease` passed).
+
+### 4× CPU-Throttled Dev-Server Verification (`perf_bench.mjs`, `390×844`, `2×` DPR)
+Measured before vs. after against seeded large datasets (65 tasks, 50 notes, 55 expenses, 12 folders, 60 files, 24 workouts):
+
+| Route | Metric | Before (`auto`) | After (`auto`, Tier 1) | After (`tier-3`, Low-RAM) |
+|---|---|---|---|---|
+| `/` | Boot Time | `7,773 ms` | **`6,374 ms`** (-18%) | `8,303 ms` |
+| `/` | Long Tasks Total / Jank | `4,742 ms` / `33.3%` | **`3,133 ms`** (-34%) / **`16.7%`** | `4,886 ms` / **`19.4%`** (`796` DOM vs `891`) |
+| `/gym` | Long Tasks Total / p95 | `517 ms` / `16.7 ms` | **`220 ms`** (-57%) / **`16.8 ms`** (`0%` jank) | `433 ms` / **`16.8 ms`** (`0%` jank) |
+| `/nutrition` | Long Tasks Total / Jank | `187 ms` / `11.1%` | **`71 ms`** (-62%) / **`5.6%`** | `2,057 ms` (cold `messMenu` load, prefetch off) |
+| `/tasks` | DOM Nodes / Long Tasks / Jank | `1,048` / `575 ms` / `8.3%` | **`793`** (-24%) / **`258 ms`** (-55%) / **`0%`** | **`724`** (-31%) / `538 ms` / **`0%`** |
+| `/spending` | p95 / Jank | `33.4 ms` / `13.9%` | **`16.8 ms`** / **`0%`** | **`16.7 ms`** / **`0%`** |
+| `/ai` | Long Tasks Total / p95 | `594 ms` / `16.7 ms` | **`262 ms`** (-56%) / **`16.7 ms`** (`0%` jank) | **`0 ms`** / **`16.8 ms`** (`0%` jank) |
+
+- **Errors (`console.error` / `pageerror`)**: `0` across all 8 routes in both `auto` and `tier-3` modes (also hardened `WorkHistory.tsx` non-string `updatedAt` filter guard).
+
+### Architecture & Hardware Engine Changes
+- **Native Telemetry (`DeviceHardwarePlugin.kt`, `MainActivity.java`)**: Exposed `availRamBytes`, `availRamMb`, `isLowRamDevice`, `lowMemory`, `memoryClassMb`, `socModel`, `refreshRateHz`, added `getLiveMemoryState()`, and forwarded `Activity.onTrimMemory(level)` OS memory trim signals to JS via `lifeos-memory-pressure`.
+- **`PerformanceBudget` Engine (`src/utils/performanceEngine.ts`, `src/hooks/usePerformanceBudget.ts`)**: Replaced pure CSS-only tier toggles with live runtime budgets (`enableIdlePrefetch`, `idlePrefetchRouteLimit`, `motionMode`, `enableChartAnimation`, `enableAmbientMarquee`, `initialListWindow`, `localCacheDebounceMs`, `allowRichShadows`, `progressiveHydration`), skipped WebGL probe allocation on native Android APK, and wired `lifeos-trim-caches` / `lifeos-memory-pressure` eviction into `messMenuCache.ts` and `HomeStreakQuotesCard.tsx`.
+- **Domain-Scoped Subscriptions & Partitioned Bridge Persistence (`DomainRouteAdapter.tsx`, `useLifeDataStore.ts`, `App.tsx`, `useData.ts`, `LunaChatPage.tsx`)**: Added `useLifeDomains(domains)` so route pages subscribe only to relevant domains, partitioned `LocalDatabasePlugin` / IndexedDB writes into dirty domain keys (`lifeos_dom_<uid>_<domain>`) with tier-scaled debouncing (`650/1000/1500 ms`), and moved AI chat history persistence off synchronous `localStorage` into `idbStorage`.
+- **Windowed Lists & Motion/Chart Governors (`useWindowedList.ts`, `index.css`, `Tasks.tsx`, `Notes.tsx`, `Drive.tsx`, `DailySpendView.tsx`, `OutingsListPage.tsx`, `Nutrition.tsx`, `routePrefetch.ts`, `Chart.tsx`, `App.tsx`)**: Applied progressive `IntersectionObserver` list windows + `.lifeos-window-row` (`content-visibility: auto`), `O(files + folders)` folder stats precomputation in `Drive.tsx`, two-stage progressive slot mounting in `Nutrition.tsx`, `<MotionConfig reducedMotion={budget.motionMode}>`, and `isAnimationActive={budget.enableChartAnimation}`.

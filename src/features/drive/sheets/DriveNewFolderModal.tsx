@@ -4,14 +4,14 @@ import { FolderSimplePlus, CheckCircle, X } from '../../../ui/tokens/icons';
 import { triggerHaptic } from '../../../utils/haptics';
 
 const FOLDER_COLORS = [
-  '#B54B6B',
-  '#C96180',
-  '#E28BA4',
-  '#9E3E5B',
-  '#D97B97',
-  '#EDB0C2',
-  '#7D2D46',
-  '#C45676',
+  '#7AA2FF',
+  '#38BDF8',
+  '#4ADE80',
+  '#FFA94D',
+  '#A78BFA',
+  '#F472B6',
+  '#2DD4BF',
+  '#FACC15',
 ];
 
 // ── Section 1: Create New Folder Dialog ─────────────────────────────────────

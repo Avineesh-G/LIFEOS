@@ -202,7 +202,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
   const monthlyNotes = useMemo(() => {
     return (data.notes || []).filter(n => {
       const dateStr = n.updatedAt || n.createdAt;
-      return dateStr && dateStr.startsWith(selectedMonth);
+      return typeof dateStr === 'string' && dateStr.startsWith(selectedMonth);
     });
   }, [data.notes, selectedMonth]);
 
@@ -225,14 +225,14 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-black text-white pb-4 selection:bg-[#B54B6B]/30">
+    <div className="min-h-screen bg-black text-white pb-4 selection:bg-white/20">
       <div className="max-w-xl mx-auto px-1 pt-2 space-y-4">
         {/* ── Month Selector ── */}
         <div className="p-3.5 rounded-2xl glass-card flex items-center justify-between">
           <button
             onClick={handlePrevMonth}
             className="p-2 rounded-xl hover:text-white glass-flat active:scale-95 transition-transform"
-            style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+            style={{ color: 'var(--app-accent-text, #93C5FD)' }}
             title="Previous Month"
           >
             <CaretLeft size={18} weight="bold" />
@@ -248,7 +248,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
           <button
             onClick={handleNextMonth}
             className="p-2 rounded-xl hover:text-white glass-flat active:scale-95 transition-transform"
-            style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+            style={{ color: 'var(--app-accent-text, #93C5FD)' }}
             title="Next Month"
           >
             <CaretRight size={18} weight="bold" />
@@ -276,7 +276,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
               </div>
               <div className="p-3.5 rounded-2xl glass-tile space-y-1">
                 <span className="text-[10px] uppercase tracking-wider text-white/60 font-semibold block">Avg / Day</span>
-                <span className="text-xl font-bold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>{nutritionStats.avgCals} kcal</span>
+                <span className="text-xl font-bold" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>{nutritionStats.avgCals} kcal</span>
               </div>
               <div className="p-3.5 rounded-2xl glass-tile space-y-1">
                 <span className="text-[10px] uppercase tracking-wider text-white/60 font-semibold block">Target Hit</span>
@@ -289,7 +289,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
               <div className="p-4 rounded-2xl glass-card space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Sparkle size={18} weight="fill" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
+                    <Sparkle size={18} weight="fill" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
                     <span className="text-sm font-semibold text-white">Monthly Nutrition Coach</span>
                   </div>
                   <Button
@@ -325,7 +325,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
                         {log.mealsEaten?.length || 0} meals logged
                       </span>
                     </div>
-                    <span className="text-base font-bold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+                    <span className="text-base font-bold" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
                       {log.dailyTotal} kcal
                     </span>
                   </div>
@@ -333,7 +333,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
               </div>
             ) : (
               <EmptyState
-                icon={<ForkKnife size={36} weight="light" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />}
+                icon={<ForkKnife size={36} weight="light" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />}
                 title="No nutrition logs this month"
                 description="Logs will appear here once meals are recorded."
               />
@@ -351,7 +351,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
               </div>
               <div className="p-3.5 rounded-2xl glass-tile space-y-1">
                 <span className="text-[10px] uppercase tracking-wider text-white/60 font-semibold block">Total Sets</span>
-                <span className="text-xl font-bold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>{gymStats.totalSets}</span>
+                <span className="text-xl font-bold" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>{gymStats.totalSets}</span>
               </div>
               <div className="p-3.5 rounded-2xl glass-tile space-y-1">
                 <span className="text-[10px] uppercase tracking-wider text-white/60 font-semibold block">Top Split</span>
@@ -363,7 +363,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
               <div className="p-4 rounded-2xl glass-card space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Sparkle size={18} weight="fill" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
+                    <Sparkle size={18} weight="fill" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
                     <span className="text-sm font-semibold text-white">Monthly Workout Coach</span>
                   </div>
                   <Button
@@ -404,7 +404,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
               </div>
             ) : (
               <EmptyState
-                icon={<Barbell size={36} weight="light" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />}
+                icon={<Barbell size={36} weight="light" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />}
                 title="No workouts this month"
                 description="Completed workout routines will be saved here."
               />
@@ -426,7 +426,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
               </div>
               <div className="p-3.5 rounded-2xl glass-tile space-y-1">
                 <span className="text-[10px] uppercase tracking-wider text-white/60 font-semibold block">Success Rate</span>
-                <span className="text-xl font-bold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>{todoStats.rate}%</span>
+                <span className="text-xl font-bold" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>{todoStats.rate}%</span>
               </div>
             </div>
 
@@ -453,7 +453,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
               </div>
             ) : (
               <EmptyState
-                icon={<CheckSquare size={36} weight="light" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />}
+                icon={<CheckSquare size={36} weight="light" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />}
                 title="No tasks recorded this month"
                 description="Tasks for this month will appear here."
               />
@@ -467,7 +467,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
             <div className="grid grid-cols-3 gap-2.5">
               <div className="p-3.5 rounded-2xl glass-tile space-y-1">
                 <span className="text-[10px] uppercase tracking-wider text-white/60 font-semibold block">Total Spent</span>
-                <span className="text-lg font-bold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>₹{spendingStats.total}</span>
+                <span className="text-lg font-bold" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>₹{spendingStats.total}</span>
               </div>
               <div className="p-3.5 rounded-2xl glass-tile space-y-1">
                 <span className="text-[10px] uppercase tracking-wider text-white/60 font-semibold block">Daily Avg</span>
@@ -483,7 +483,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
               <div className="p-4 rounded-2xl glass-card space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Sparkle size={18} weight="fill" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
+                    <Sparkle size={18} weight="fill" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
                     <span className="text-sm font-semibold text-white">Monthly Spending Coach</span>
                   </div>
                   <Button
@@ -524,7 +524,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
               </div>
             ) : (
               <EmptyState
-                icon={<Wallet size={36} weight="light" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />}
+                icon={<Wallet size={36} weight="light" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />}
                 title="No expenses logged this month"
                 description="Recorded expenses will be archived here."
               />
@@ -555,7 +555,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
               </div>
             ) : (
               <EmptyState
-                icon={<Notebook size={36} weight="light" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />}
+                icon={<Notebook size={36} weight="light" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />}
                 title="No notes written this month"
                 description="Notes and Brain Dumps created in this month will appear here."
               />

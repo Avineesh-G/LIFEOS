@@ -1,5 +1,6 @@
 import type { NavigateFunction } from 'react-router-dom';
 import { loadMonthlyMessMenu } from './messMenuCache';
+import { getPerformanceBudget } from './performanceEngine';
 
 const prefetchedRoutes = new Set<string>();
 
@@ -147,6 +148,13 @@ export function scheduleIdleRoutePrefetch(): () => void {
     '/gym/workout',
     '/gym/split',
   ];
+  // Pre-warm primary TabBar Nutrition menu & MoreHub chunk cleanly during initial post-FCP idle
+  const budget = getPerformanceBudget();
+  if (!budget.enableIdlePrefetch || budget.idlePrefetchRouteLimit <= 0) {
+    return () => {};
+  }
+
+  const cappedRoutes = routes.slice(0, budget.idlePrefetchRouteLimit);
   let cancelled = false;
   let timerId: ReturnType<typeof setTimeout> | null = null;
   let warmupTimerId: ReturnType<typeof setTimeout> | null = null;
@@ -171,16 +179,17 @@ export function scheduleIdleRoutePrefetch(): () => void {
     }
   };
 
-  // Pre-warm primary TabBar Nutrition menu & MoreHub chunk cleanly during initial post-FCP idle
   warmupTimerId = setTimeout(() => {
     if (!cancelled) {
       prefetchRoute('/nutrition');
-      prefetchMoreHub();
+      if (budget.idlePrefetchRouteLimit >= 2) {
+        prefetchMoreHub();
+      }
     }
-  }, 450);
+  }, 900);
 
   const scheduleNext = () => {
-    if (cancelled || idx >= routes.length) {
+    if (cancelled || idx >= cappedRoutes.length) {
       cleanupListeners();
       return;
     }
@@ -192,23 +201,23 @@ export function scheduleIdleRoutePrefetch(): () => void {
         timerId = setTimeout(scheduleNext, 1800 - idleSinceActivity + 120);
         return;
       }
-      prefetchRoute(routes[idx++]);
-      if (idx < routes.length) {
-        timerId = setTimeout(scheduleNext, 650);
+      prefetchRoute(cappedRoutes[idx++]);
+      if (idx < cappedRoutes.length) {
+        timerId = setTimeout(scheduleNext, 850);
       } else {
         cleanupListeners();
       }
     };
 
     if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-      idleId = (window as any).requestIdleCallback(runStep, { timeout: 2000 });
+      idleId = (window as any).requestIdleCallback(runStep, { timeout: 2200 });
     } else {
-      timerId = setTimeout(runStep, 300);
+      timerId = setTimeout(runStep, 350);
     }
   };
 
   // Defer background secondary chunk pre-warming until initial startup & FCP/TTI settle cleanly
-  timerId = setTimeout(scheduleNext, 1600);
+  timerId = setTimeout(scheduleNext, 2000);
   return () => {
     cancelled = true;
     cleanupListeners();

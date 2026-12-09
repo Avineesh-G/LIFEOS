@@ -14,13 +14,13 @@ import {
 import { OutingCategory } from './types';
 
 export const OUTING_THEME = {
-  seed: '#B54B6B',
-  lightText: '#9E3E5B',
-  darkStrong: '#C96180',
-  darkTint: '#E28BA4',
+  seed: '#BE123C',
+  lightText: '#9F1239',
+  darkStrong: '#F43F5E',
+  darkTint: '#FB7185',
   pillContainer: {
-    light: '#FDF4F7',
-    dark: '#22141A',
+    light: '#1B1B20',
+    dark: '#1B1B20',
   },
 };
 
@@ -35,37 +35,37 @@ export const OUTING_CATEGORIES: CategoryMeta[] = [
   {
     label: 'Food',
     icon: Utensils,
-    color: 'var(--app-accent-text, #E28BA4)',
+    color: 'var(--app-accent-text, #93C5FD)',
     badgeClass: 'bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]',
   },
   {
     label: 'Transport',
     icon: Car,
-    color: 'var(--app-accent-text, #E28BA4)',
+    color: 'var(--app-accent-text, #93C5FD)',
     badgeClass: 'bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]',
   },
   {
     label: 'Tickets & fun',
     icon: Ticket,
-    color: 'var(--app-accent-text, #E28BA4)',
+    color: 'var(--app-accent-text, #93C5FD)',
     badgeClass: 'bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]',
   },
   {
     label: 'Shopping',
     icon: ShoppingBag,
-    color: 'var(--app-accent-text, #E28BA4)',
+    color: 'var(--app-accent-text, #93C5FD)',
     badgeClass: 'bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]',
   },
   {
     label: 'Stay',
     icon: Hotel,
-    color: 'var(--app-accent-text, #E28BA4)',
+    color: 'var(--app-accent-text, #93C5FD)',
     badgeClass: 'bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]',
   },
   {
     label: 'Other',
     icon: Compass,
-    color: 'var(--app-accent-text, #E28BA4)',
+    color: 'var(--app-accent-text, #93C5FD)',
     badgeClass: 'bg-[var(--app-accent-soft)] text-[var(--app-accent-text)]',
   },
 ];

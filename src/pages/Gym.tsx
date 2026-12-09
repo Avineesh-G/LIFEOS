@@ -71,7 +71,7 @@ export default function Gym({ data, updateData }: GymProps) {
   };
 
   return (
-    <div className="w-full text-white selection:bg-[#B54B6B]/30">
+    <div className="w-full text-white selection:bg-white/20">
       <LargeTitleHeader
         title="Gym"
         subtitle={
@@ -114,14 +114,14 @@ export default function Gym({ data, updateData }: GymProps) {
                     ? 'droplet-active'
                     : 'text-white/60 hover:text-white hover:bg-white/[0.04]'
                 }`}
-                style={isSelected ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
+                style={isSelected ? { color: 'var(--app-accent-text, #93C5FD)' } : undefined}
               >
                 <span className="text-[12px] font-bold tracking-tight">{d.short}</span>
                 {isToday && (
                   <span
                     className="w-1 h-1 rounded-full mt-1"
                     style={{
-                      backgroundColor: 'var(--app-accent-text, #E28BA4)',
+                      backgroundColor: 'var(--app-accent-text, #93C5FD)',
                       opacity: isSelected ? 1 : 0.48,
                     }}
                   />
@@ -150,7 +150,7 @@ export default function Gym({ data, updateData }: GymProps) {
             {isCompletedToday ? (
               <div
                 className="px-3 py-1.5 rounded-full glass-flat font-bold text-xs flex items-center gap-1"
-                style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                style={{ color: 'var(--app-accent-text, #93C5FD)' }}
               >
                 <Check size={14} weight="bold" />
                 <span>Finished</span>
@@ -259,7 +259,7 @@ export default function Gym({ data, updateData }: GymProps) {
         {/* ── 4. AI Split Suggestion (glass-card) ── */}
         <div className="glass-card p-4 flex items-center justify-between gap-3 select-none">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-[12px] glass-flat flex items-center justify-center shrink-0" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+            <div className="w-9 h-9 rounded-[12px] glass-flat flex items-center justify-center shrink-0" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
               <Sparkle size={18} weight="fill" />
             </div>
             <div className="flex flex-col min-w-0">

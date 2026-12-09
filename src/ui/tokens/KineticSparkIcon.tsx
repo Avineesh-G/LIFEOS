@@ -38,9 +38,9 @@ export function KineticSparkIcon({
           fy="50%"
         >
           <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="30%" stopColor="var(--app-accent-text, #E28BA4)" />
-          <stop offset="68%" stopColor="var(--app-accent-end, #C96180)" />
-          <stop offset="100%" stopColor="var(--app-accent, #B54B6B)" />
+          <stop offset="30%" stopColor="var(--app-accent-text, #93C5FD)" />
+          <stop offset="68%" stopColor="var(--app-accent-end, #60A5FA)" />
+          <stop offset="100%" stopColor="var(--app-accent-text, #93C5FD)" />
         </radialGradient>
 
         {/* Polished Chrome Specular Rim Gradient */}
@@ -53,8 +53,8 @@ export function KineticSparkIcon({
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="35%" stopColor="var(--app-accent-text, #E28BA4)" />
-          <stop offset="70%" stopColor="var(--app-accent-end, #C96180)" />
+          <stop offset="35%" stopColor="var(--app-accent-text, #93C5FD)" />
+          <stop offset="70%" stopColor="var(--app-accent-end, #60A5FA)" />
           <stop offset="100%" stopColor="#FFFFFF" />
         </linearGradient>
 
@@ -68,7 +68,7 @@ export function KineticSparkIcon({
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
-          <stop offset="50%" stopColor="var(--app-accent-text, #E28BA4)" stopOpacity="0.45" />
+          <stop offset="50%" stopColor="var(--app-accent-text, #93C5FD)" stopOpacity="0.45" />
           <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.9" />
         </linearGradient>
       </defs>

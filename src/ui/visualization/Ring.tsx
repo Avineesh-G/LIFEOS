@@ -15,7 +15,7 @@ export function Ring({
   progress,
   size = 64,
   strokeWidth = 6,
-  color: _color,
+  color,
   trackColor = 'rgba(255, 255, 255, 0.10)',
   children,
   className = '',
@@ -24,7 +24,7 @@ export function Ring({
   const circumference = 2 * Math.PI * radius;
   const clampedProgress = Math.min(1, Math.max(0, progress));
   const strokeDashoffset = circumference - clampedProgress * circumference;
-  const ringStroke = 'var(--app-accent-text, #E28BA4)';
+  const ringStroke = color || 'var(--app-accent-text, #93C5FD)';
 
   return (
     <div

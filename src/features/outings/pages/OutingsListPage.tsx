@@ -13,6 +13,7 @@ import { OutingCard } from '../components/OutingCard';
 import { CreateOutingSheet } from '../components/CreateOutingSheet';
 import { useOutings } from '../context/OutingsContext';
 import { triggerHaptic } from '../../../utils/haptics';
+import { useWindowedList } from '../../../hooks/useWindowedList';
 import { LargeTitleHeader } from '../../../ui/navigation/LargeTitleHeader';
 import { SearchPill } from '../../../ui/navigation/SearchPill';
 import { Segmented } from '../../../ui/controls/Segmented';
@@ -48,6 +49,12 @@ export default function OutingsListPage() {
       .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
   }, [outings, activeTab, searchQuery]);
 
+  const {
+    visibleItems: visibleOutings,
+    hasMore: hasMoreOutings,
+    sentinelRef: outingsSentinelRef,
+  } = useWindowedList(filteredOutings, `${activeTab}-${searchQuery}`);
+
   const tabs: { value: FilterTab; label: string }[] = [
     { value: 'all', label: 'All' },
     { value: 'planned', label: 'Planned' },
@@ -56,7 +63,7 @@ export default function OutingsListPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-black text-white pb-4 selection:bg-[#B54B6B]/30">
+    <div className="min-h-screen bg-black text-white pb-4 selection:bg-white/20">
       <LargeTitleHeader
         title="Outings"
         subtitle="Group trips, dinners · Expense balance splitter"
@@ -66,7 +73,7 @@ export default function OutingsListPage() {
               triggerHaptic('light');
               setIsCreateOpen(true);
             }}
-            className="p-2 rounded-full glass-flat text-[#E28BA4] active:scale-95 transition-transform"
+            className="p-2 rounded-full glass-flat text-[var(--app-accent-text,#93C5FD)] active:scale-95 transition-transform"
             title="New Outing"
           >
             <Plus size={20} weight="bold" />
@@ -115,13 +122,16 @@ export default function OutingsListPage() {
         {/* Outing Cards List */}
         {filteredOutings.length > 0 ? (
           <div className="space-y-3 pt-1">
-            {filteredOutings.map((outing) => (
-              <OutingCard key={outing.id} outing={outing} />
+            {visibleOutings.map((outing) => (
+              <div key={outing.id} className="lifeos-window-row">
+                <OutingCard outing={outing} />
+              </div>
             ))}
+            {hasMoreOutings && <div ref={outingsSentinelRef} className="h-4" aria-hidden="true" />}
           </div>
         ) : (
           <EmptyState
-            icon={<Compass size={36} weight="light" className="text-[#E28BA4]" />}
+            icon={<Compass size={36} weight="light" className="text-[var(--app-accent-text,#93C5FD)]" />}
             title={
               searchQuery
                 ? 'No matching outings'

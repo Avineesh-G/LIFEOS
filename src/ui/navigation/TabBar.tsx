@@ -160,16 +160,16 @@ export const TabBar = React.memo(function TabBar({
 
   const tabWidthPercent = 100 / Math.max(1, items.length);
   const activeTabItem = items[activeIndex];
-  const activeTint = 'var(--app-accent-text, #E28BA4)';
+  const activeTint = 'var(--app-accent-text, #93C5FD)';
 
   return (
     <nav
       aria-label="Primary navigation"
       className={`relative flex items-center justify-center pointer-events-auto select-none gap-2 min-[340px]:gap-2.5 sm:gap-3 w-full max-w-full ${className}`}
     >
-      {/* ── Icon-Only Water Liquid Glass Navigation Capsule (4 Fixed Slots) ── */}
+      {/* ── Icon-Only Apple Liquid Glass Navigation Capsule (4 Fixed Slots) ── */}
       <div
-        className="h-[52px] min-[340px]:h-[54px] sm:h-[56px] px-1.5 min-[340px]:px-2 sm:px-2.5 rounded-full glass-nav shadow-2xl flex items-center flex-1 min-w-0 max-w-[244px] min-[340px]:flex-initial min-[340px]:min-w-[238px] min-[340px]:max-w-[280px] sm:min-w-[264px] sm:max-w-[300px] touch-none cursor-pointer"
+        className="h-[52px] min-[340px]:h-[54px] px-2 min-[340px]:px-2.5 rounded-full glass-nav nav-rim-light shadow-2xl flex items-center flex-1 min-w-0 max-w-[252px] min-[340px]:flex-initial min-[340px]:min-w-[254px] min-[340px]:max-w-[288px] sm:min-w-[276px] sm:max-w-[308px] touch-none cursor-pointer"
         onMouseMove={(e) => isDraggingRef.current && handlePointerMove(e.clientX, e.clientY)}
         onMouseUp={(e) => handlePointerEnd(e.clientX)}
         onMouseLeave={() => isDraggingRef.current && handlePointerEnd()}
@@ -184,8 +184,8 @@ export const TabBar = React.memo(function TabBar({
         onTouchCancel={() => handlePointerEnd()}
       >
         {/* Navigation Track */}
-        <div ref={trackRef} className="flex-1 flex items-center relative h-[44px] sm:h-[46px]">
-          {/* Realistic Circular Water Droplet Lens (1:1 aspect circle, zero white focus rings) */}
+        <div ref={trackRef} className="flex-1 flex items-center relative h-[40px] sm:h-[42px]">
+          {/* Refined Translucent Capsule Pill Indicator (Balanced proportion, zero gray ball haze) */}
           <div
             className="absolute top-0 bottom-0 pointer-events-none z-0 flex items-center justify-center"
             style={{
@@ -193,28 +193,22 @@ export const TabBar = React.memo(function TabBar({
               opacity: hasValidActiveTab ? 1 : 0,
               willChange: isDragging ? 'transform' : 'auto',
               transform: isDragging
-                ? `translate3d(${dragOffsetPx}px, 0, 0) scale(1.06, 0.94)`
+                ? `translate3d(${dragOffsetPx}px, 0, 0) scale(1.04, 0.96)`
                 : `translate3d(${activeIndex * 100}%, 0, 0) scale(1, 1)`,
               transition: isDragging
                 ? 'none'
-                : 'transform 0.16s cubic-bezier(0.2, 0, 0, 1)',
+                : 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           >
             <div
-              className="relative w-[38px] h-[38px] min-[340px]:w-[42px] min-[340px]:h-[42px] sm:w-[44px] sm:h-[44px] rounded-full overflow-hidden"
+              className="relative w-[calc(100%-6px)] max-w-[56px] h-[36px] min-[340px]:h-[38px] sm:h-[40px] rounded-full overflow-hidden"
               style={{
-                background: `radial-gradient(ellipse 84% 52% at 50% 18%, rgba(255, 255, 255, 0.19) 0%, rgba(255, 255, 255, 0.04) 56%, transparent 86%), radial-gradient(circle at 50% 62%, color-mix(in srgb, ${activeTint} 13%, rgba(255, 255, 255, 0.05)) 0%, rgba(255, 255, 255, 0.06) 72%, rgba(255, 255, 255, 0.03) 100%)`,
-                boxShadow: '0 6px 16px rgba(0, 0, 0, 0.68), 0 2px 6px rgba(0, 0, 0, 0.45)',
+                background:
+                  'radial-gradient(ellipse 90% 55% at 50% 0%, rgba(255, 255, 255, 0.085) 0%, transparent 72%), linear-gradient(180deg, rgba(255, 255, 255, 0.068) 0%, rgba(255, 255, 255, 0.026) 100%)',
+                boxShadow:
+                  '0 3px 10px -2px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.35)',
               }}
-            >
-              <div
-                className="absolute inset-0 rounded-full pointer-events-none"
-                style={{
-                  background:
-                    'radial-gradient(ellipse 68% 36% at 50% 22%, rgba(255, 255, 255, 0.13) 0%, transparent 78%), radial-gradient(ellipse 80% 40% at 50% 90%, rgba(0, 0, 0, 0.22) 0%, transparent 75%)',
-                }}
-              />
-            </div>
+            />
           </div>
 
           {items.map((tab, idx) => {
@@ -250,16 +244,16 @@ export const TabBar = React.memo(function TabBar({
                   handlePointerEnd(t?.clientX);
                 }}
                 onClick={() => handleTabClick(tab)}
-                className="relative flex-1 min-w-0 h-[44px] sm:h-[46px] rounded-full flex items-center justify-center select-none cursor-pointer transition-colors z-10 px-1 touch-none outline-none focus:outline-none focus-visible:outline-none"
+                className="relative flex-1 min-w-0 h-[40px] sm:h-[42px] rounded-full flex items-center justify-center select-none cursor-pointer transition-colors z-10 px-1 touch-none outline-none focus:outline-none focus-visible:outline-none"
                 style={{
                   color: isSelected
                     ? iconTint
-                    : 'rgba(235, 235, 245, 0.64)',
+                    : 'rgba(235, 235, 245, 0.56)',
                 }}
               >
                 <div
-                  className="flex items-center justify-center text-[22px] sm:text-[23px] shrink-0 transition-transform duration-150"
-                  style={{ transform: isSelected ? 'scale(1.1)' : 'scale(1)' }}
+                  className="flex items-center justify-center text-[20px] sm:text-[21px] shrink-0 transition-transform duration-150"
+                  style={{ transform: isSelected ? 'scale(1.06)' : 'scale(1)' }}
                 >
                   {isSelected ? tab.activeIcon : tab.icon}
                 </div>
@@ -281,13 +275,13 @@ export const TabBar = React.memo(function TabBar({
             triggerHaptic('ai');
             onAiClick();
           }}
-          className="relative h-[52px] w-[52px] min-[340px]:h-[54px] min-[340px]:w-[54px] sm:h-[56px] sm:w-[56px] rounded-full glass-nav shadow-2xl flex items-center justify-center cursor-pointer select-none shrink-0 outline-none focus:outline-none focus-visible:outline-none hover:scale-[1.04] active:scale-[0.92] transition-transform duration-150"
+          className="relative h-[52px] w-[52px] min-[340px]:h-[54px] min-[340px]:w-[54px] rounded-full glass-nav nav-rim-light shadow-2xl flex items-center justify-center cursor-pointer select-none shrink-0 outline-none focus:outline-none focus-visible:outline-none hover:scale-[1.04] active:scale-[0.92] transition-transform duration-150"
         >
           {lunaState === 'thinking' && (
             <div
               className="absolute inset-2 rounded-full border-2 border-transparent animate-spin"
               style={{
-                borderTopColor: 'var(--app-accent-text, #E28BA4)',
+                borderTopColor: 'var(--app-accent-text, #93C5FD)',
                 borderRightColor: 'rgba(255, 255, 255, 0.35)',
               }}
             />
@@ -300,7 +294,7 @@ export const TabBar = React.memo(function TabBar({
                   key={i}
                   className="w-0.5 rounded-full h-full animate-pulse"
                   style={{
-                    backgroundColor: 'var(--app-accent-text, #E28BA4)',
+                    backgroundColor: 'var(--app-accent-text, #93C5FD)',
                     transform: `scaleY(${scale})`,
                     animationDelay: `${i * 80}ms`,
                   }}
@@ -308,15 +302,18 @@ export const TabBar = React.memo(function TabBar({
               ))}
             </div>
           ) : (
-            <div className="relative z-10 flex items-center justify-center text-white/95">
-              <LunaComicBubbleIcon size={23} />
+            <div
+              className="relative z-10 flex items-center justify-center"
+              style={{ color: '#C084FC' }}
+            >
+              <LunaComicBubbleIcon size={21} />
             </div>
           )}
 
           {lunaState === 'unread' && (
             <span
               className="absolute top-2 right-2 w-2 h-2 rounded-full"
-              style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }}
+              style={{ backgroundColor: 'var(--app-accent-text, #93C5FD)' }}
             />
           )}
         </button>

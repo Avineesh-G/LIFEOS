@@ -57,16 +57,16 @@ export const PRESET_ACCENTS: ThemeAccent[] = PALETTES.map((p) => {
   };
 });
 
-export const DEFAULT_ACCENT = PRESET_ACCENTS[0]; // Light Burgundy (#B54B6B)
+export const DEFAULT_ACCENT = PRESET_ACCENTS[0]; // Per-Interface Chromatic Ink
 
 export const THEME_ACCENT_STORAGE_KEY = 'lifeos_unified_accent';
-export const MIGRATION_VERSION_KEY = 'lifeos_color_migration_v3_light_burgundy_done';
+export const MIGRATION_VERSION_KEY = 'lifeos_color_migration_v4_chromatic_ink_done';
 
 export function hexToRgbTuple(hex: string): [number, number, number] {
   const clean = hex.replace('#', '');
-  const r = parseInt(clean.substring(0, 2), 16) || 10;
-  const g = parseInt(clean.substring(2, 4), 16) || 132;
-  const b = parseInt(clean.substring(4, 6), 16) || 255;
+  const r = parseInt(clean.substring(0, 2), 16) || 96;
+  const g = parseInt(clean.substring(2, 4), 16) || 165;
+  const b = parseInt(clean.substring(4, 6), 16) || 250;
   return [r, g, b];
 }
 
@@ -93,15 +93,8 @@ if (typeof window !== 'undefined') {
     const cached = localStorage.getItem(THEME_ACCENT_STORAGE_KEY);
     if (cached) {
       const parsed = JSON.parse(cached);
-      const isLegacy =
-        !parsed ||
-        parsed.id !== DEFAULT_ACCENT.id ||
-        String(parsed.primary || '').toUpperCase() !== DEFAULT_ACCENT.primary.toUpperCase();
-      if (!isLegacy) {
+      if (parsed && parsed.primary) {
         activeAccent = parsed;
-      } else {
-        activeAccent = DEFAULT_ACCENT;
-        localStorage.setItem(THEME_ACCENT_STORAGE_KEY, JSON.stringify(DEFAULT_ACCENT));
       }
     }
   } catch {}
@@ -111,8 +104,8 @@ export function getActiveAccent(): ThemeAccent {
   return activeAccent;
 }
 
-export function setActiveAccent(_accent: ThemeAccent): void {
-  const nextAccent = DEFAULT_ACCENT;
+export function setActiveAccent(accent: ThemeAccent): void {
+  const nextAccent = accent || DEFAULT_ACCENT;
   activeAccent = nextAccent;
   try {
     localStorage.setItem(THEME_ACCENT_STORAGE_KEY, JSON.stringify(nextAccent));
@@ -125,7 +118,8 @@ export function setActiveAccent(_accent: ThemeAccent): void {
 }
 
 /**
- * Apply crisp vibrant Liquid Glass accent CSS tokens to documentElement.
+ * Apply Obsidian Glass + Chromatic Ink tokens to documentElement:
+ * Cards/pills/surfaces stay neutral matte obsidian; only icons & fonts receive accent color.
  */
 export function applyUnifiedThemeToDocument(accent: ThemeAccent = activeAccent, _isDark = true): void {
   if (typeof document === 'undefined') return;
@@ -136,41 +130,41 @@ export function applyUnifiedThemeToDocument(accent: ThemeAccent = activeAccent, 
   const appAccentEnd = tones.endTone;
   const appAccentText = tones.textTone;
 
-  const [r, g, b] = hexToRgbTuple(appAccent);
-  const [er, eg, eb] = hexToRgbTuple(appAccentEnd);
+  const [r, g, b] = hexToRgbTuple(appAccentText);
 
   root.style.setProperty('--app-accent', appAccent);
   root.style.setProperty('--app-accent-end', appAccentEnd);
   root.style.setProperty('--app-accent-text', appAccentText);
   root.style.setProperty('--app-accent-rgb', `${r}, ${g}, ${b}`);
-  root.style.setProperty('--app-accent-soft', `rgba(${er}, ${eg}, ${eb}, 0.14)`);
-  root.style.setProperty('--app-accent-whisper', `rgba(${er}, ${eg}, ${eb}, 0.06)`);
+  // Neutral dark capsule backgrounds (no pastel/color fills on boxes or cards)
+  root.style.setProperty('--app-accent-soft', '#1B1B20');
+  root.style.setProperty('--app-accent-whisper', 'rgba(255, 255, 255, 0.04)');
 
   root.style.setProperty('--preset-primary', appAccent);
   root.style.setProperty('--preset-secondary', appAccentEnd);
   root.style.setProperty('--preset-tertiary', appAccentText);
   root.style.setProperty('--preset-rgb', `${r}, ${g}, ${b}`);
 
-  root.style.setProperty('--accent', appAccent);
+  root.style.setProperty('--accent', appAccentText);
   root.style.setProperty('--accent-2', appAccentEnd);
   root.style.setProperty('--accent-3', appAccentText);
   root.style.setProperty('--accent-dark', appAccentText);
   root.style.setProperty('--accent-rgb', `${r}, ${g}, ${b}`);
   root.style.setProperty('--primary-rgb', `${r}, ${g}, ${b}`);
   root.style.setProperty('--md-primary-rgb', `${r}, ${g}, ${b}`);
-  root.style.setProperty('--accent-primary', appAccent);
+  root.style.setProperty('--accent-primary', appAccentText);
   root.style.setProperty('--accent-secondary', appAccentEnd);
 
   root.style.setProperty('--accent-text', appAccentText);
-  root.style.setProperty('--accent-strong', appAccent);
+  root.style.setProperty('--accent-strong', appAccentText);
   root.style.setProperty('--accent-tint', appAccentText);
 
-  root.style.setProperty('--accent-soft', `rgba(${er}, ${eg}, ${eb}, 0.14)`);
-  root.style.setProperty('--accent-glow', `rgba(${er}, ${eg}, ${eb}, 0.26)`);
-  root.style.setProperty('--pill-active-bg', `rgba(${er}, ${eg}, ${eb}, 0.18)`);
+  root.style.setProperty('--accent-soft', '#1B1B20');
+  root.style.setProperty('--accent-glow', 'rgba(255, 255, 255, 0.06)');
+  root.style.setProperty('--pill-active-bg', '#212127');
   root.style.setProperty('--pill-active-text', appAccentText);
 
-  root.style.setProperty('--preset-gradient', `linear-gradient(135deg, ${appAccent} 0%, ${appAccentEnd} 100%)`);
-  root.style.setProperty('--glow-rim', `linear-gradient(180deg, transparent 0%, rgba(${er}, ${eg}, ${eb}, 0.36) 70%, rgba(${er}, ${eg}, ${eb}, 0.56) 100%)`);
-  root.style.setProperty('--headline-gradient', `linear-gradient(135deg, #FFFFFF 55%, ${appAccentText} 100%)`);
+  root.style.setProperty('--preset-gradient', 'linear-gradient(155deg, #1E1E24 0%, #141418 100%)');
+  root.style.setProperty('--glow-rim', 'linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 100%)');
+  root.style.setProperty('--headline-gradient', `linear-gradient(135deg, #FFFFFF 45%, ${appAccentText} 100%)`);
 }

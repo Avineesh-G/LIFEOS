@@ -1,58 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated automatically from src/theme/phaseSeedColors.ts (Material 3). Do NOT edit directly. -->
 <resources>
-    <!-- DAWN PHASE (M3 Seed: #B54B6B) -->
+    <!-- DAWN PHASE (M3 Seed: #059669) -->
     <color name="dawn_card_surface">#141417</color>
     <color name="dawn_card_border">#12FFFFFF</color>
     <color name="dawn_text_primary">#FFFFFF</color>
     <color name="dawn_text_secondary">#B8F0F0F5</color>
     <color name="dawn_text_muted">#1FFFFFFF</color>
-    <color name="dawn_accent">#B54B6B</color>
-    <color name="dawn_accent_contrast">#551d2e</color>
+    <color name="dawn_accent">#059669</color>
+    <color name="dawn_accent_contrast">#003825</color>
 
-    <!-- MORNING PHASE (M3 Seed: #B54B6B) -->
+    <!-- MORNING PHASE (M3 Seed: #4338CA) -->
     <color name="morning_card_surface">#141417</color>
     <color name="morning_card_border">#12FFFFFF</color>
     <color name="morning_text_primary">#FFFFFF</color>
     <color name="morning_text_secondary">#B8F0F0F5</color>
     <color name="morning_text_muted">#1FFFFFFF</color>
-    <color name="morning_accent">#B54B6B</color>
-    <color name="morning_accent_contrast">#551d2e</color>
+    <color name="morning_accent">#4338CA</color>
+    <color name="morning_accent_contrast">#2c2960</color>
 
-    <!-- AFTERNOON PHASE (M3 Seed: #B54B6B) -->
+    <!-- AFTERNOON PHASE (M3 Seed: #2563EB) -->
     <color name="afternoon_card_surface">#141417</color>
     <color name="afternoon_card_border">#12FFFFFF</color>
     <color name="afternoon_text_primary">#FFFFFF</color>
     <color name="afternoon_text_secondary">#B8F0F0F5</color>
     <color name="afternoon_text_muted">#1FFFFFFF</color>
-    <color name="afternoon_accent">#B54B6B</color>
-    <color name="afternoon_accent_contrast">#551d2e</color>
+    <color name="afternoon_accent">#2563EB</color>
+    <color name="afternoon_accent_contrast">#1a2d60</color>
 
-    <!-- DUSK PHASE (M3 Seed: #B54B6B) -->
+    <!-- DUSK PHASE (M3 Seed: #EA580C) -->
     <color name="dusk_card_surface">#141417</color>
     <color name="dusk_card_border">#12FFFFFF</color>
     <color name="dusk_text_primary">#FFFFFF</color>
     <color name="dusk_text_secondary">#B8F0F0F5</color>
     <color name="dusk_text_muted">#1FFFFFFF</color>
-    <color name="dusk_accent">#B54B6B</color>
-    <color name="dusk_accent_contrast">#551d2e</color>
+    <color name="dusk_accent">#EA580C</color>
+    <color name="dusk_accent_contrast">#552009</color>
 
-    <!-- EVENING PHASE (M3 Seed: #B54B6B) -->
+    <!-- EVENING PHASE (M3 Seed: #0284C7) -->
     <color name="evening_card_surface">#141417</color>
     <color name="evening_card_border">#12FFFFFF</color>
     <color name="evening_text_primary">#FFFFFF</color>
     <color name="evening_text_secondary">#B8F0F0F5</color>
     <color name="evening_text_muted">#1FFFFFFF</color>
-    <color name="evening_accent">#B54B6B</color>
-    <color name="evening_accent_contrast">#551d2e</color>
+    <color name="evening_accent">#0284C7</color>
+    <color name="evening_accent_contrast">#003351</color>
 
-    <!-- NIGHT PHASE (M3 Seed: #B54B6B) -->
+    <!-- NIGHT PHASE (M3 Seed: #52525B) -->
     <color name="night_card_surface">#141417</color>
     <color name="night_card_border">#12FFFFFF</color>
     <color name="night_text_primary">#FFFFFF</color>
     <color name="night_text_secondary">#B8F0F0F5</color>
     <color name="night_text_muted">#1FFFFFFF</color>
-    <color name="night_accent">#B54B6B</color>
-    <color name="night_accent_contrast">#551d2e</color>
+    <color name="night_accent">#52525B</color>
+    <color name="night_accent_contrast">#242b61</color>
 
 </resources>

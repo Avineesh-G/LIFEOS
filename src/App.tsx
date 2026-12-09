@@ -2,8 +2,10 @@ import { clearAllOutingsData } from './features/outings/storage/outingsIdb';
 import { clearUserProfileCache } from './utils/userProfileCache';
 import React, { useEffect, useState, useMemo, useCallback, startTransition, Suspense, lazy } from 'react';
 import { useRoutes, useLocation, useNavigate } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { App as CapApp } from '@capacitor/app';
 import { useTheme } from './hooks/useTheme';
+import { usePerformanceBudget } from './hooks/usePerformanceBudget';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import Gym from './pages/Gym';
@@ -14,6 +16,14 @@ import DomainRouteAdapter from './components/common/DomainRouteAdapter';
 import LifeDataSyncWorker from './components/common/LifeDataSyncWorker';
 import { LifeDataStore, LifeDataStoreContext } from './context/lifeDataStore';
 import { scheduleIdleRoutePrefetch } from './utils/routePrefetch';
+import { refreshScrollReveal } from './utils/scrollReveal';
+
+function RevealRouteEffect({ path }: { path: string }) {
+  useEffect(() => {
+    refreshScrollReveal();
+  }, [path]);
+  return null;
+}
 
 // Primary TabBar routes (Home, Gym, Nutrition, Tasks) render eagerly for 0ms tab switches;
 // Secondary interfaces code-split & warm-up immediately in background idle windows.
@@ -102,39 +112,39 @@ const MainContent = React.memo(function MainContent({
 
   const routeElements = useRoutes([
     { path: '/', element: <RouteErrorBoundary routeName="Home"><DomainRouteAdapter render={({ data, refresh, updateData }) => <Home data={data} refresh={refresh} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/gym', element: <RouteErrorBoundary routeName="Gym"><DomainRouteAdapter render={({ data, updateData }) => <Gym data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/gym/onboarding', element: <RouteErrorBoundary routeName="Gym Onboarding"><DomainRouteAdapter render={({ data, updateData }) => <GymOnboarding data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/gym/workout', element: <RouteErrorBoundary routeName="Workout"><DomainRouteAdapter render={({ data, updateData }) => <GymWorkout data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/gym/split', element: <RouteErrorBoundary routeName="Gym Split"><DomainRouteAdapter render={({ data, updateData }) => <GymSplit data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/gym/history/:exerciseName', element: <RouteErrorBoundary routeName="Exercise History"><DomainRouteAdapter render={({ data }) => <GymExerciseHistory data={data} />} /></RouteErrorBoundary> },
-    { path: '/nutrition', element: <RouteErrorBoundary routeName="Nutrition"><DomainRouteAdapter render={({ data, updateData }) => <Nutrition data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/spending', element: <RouteErrorBoundary routeName="Spending"><DomainRouteAdapter render={({ data, updateData }) => <Spending data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/shopping', element: <RouteErrorBoundary routeName="Shopping Lists"><DomainRouteAdapter render={({ data, updateData }) => <ShoppingLists data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/shopping/:listId', element: <RouteErrorBoundary routeName="Shopping List Detail"><DomainRouteAdapter render={({ data, updateData }) => <ShoppingListDetail data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/gym', element: <RouteErrorBoundary routeName="Gym"><DomainRouteAdapter domains={['workoutPlans', 'workoutLogs', 'settings', 'profile']} render={({ data, updateData }) => <Gym data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/gym/onboarding', element: <RouteErrorBoundary routeName="Gym Onboarding"><DomainRouteAdapter domains={['profile', 'workoutPlans', 'settings']} render={({ data, updateData }) => <GymOnboarding data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/gym/workout', element: <RouteErrorBoundary routeName="Workout"><DomainRouteAdapter domains={['workoutPlans', 'workoutLogs', 'settings']} render={({ data, updateData }) => <GymWorkout data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/gym/split', element: <RouteErrorBoundary routeName="Gym Split"><DomainRouteAdapter domains={['workoutPlans', 'settings']} render={({ data, updateData }) => <GymSplit data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/gym/history/:exerciseName', element: <RouteErrorBoundary routeName="Exercise History"><DomainRouteAdapter domains={['workoutLogs', 'workoutPlans']} render={({ data }) => <GymExerciseHistory data={data} />} /></RouteErrorBoundary> },
+    { path: '/nutrition', element: <RouteErrorBoundary routeName="Nutrition"><DomainRouteAdapter domains={['nutritionLogs', 'profile', 'messPreference', 'menuMonths', 'settings']} render={({ data, updateData }) => <Nutrition data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/spending', element: <RouteErrorBoundary routeName="Spending"><DomainRouteAdapter domains={['expenses', 'moneyLent', 'settings', 'profile']} render={({ data, updateData }) => <Spending data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/shopping', element: <RouteErrorBoundary routeName="Shopping Lists"><DomainRouteAdapter domains={['shoppingLists', 'settings']} render={({ data, updateData }) => <ShoppingLists data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/shopping/:listId', element: <RouteErrorBoundary routeName="Shopping List Detail"><DomainRouteAdapter domains={['shoppingLists', 'settings']} render={({ data, updateData }) => <ShoppingListDetail data={data} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/outings', element: <RouteErrorBoundary routeName="Outing Expenses"><OutingsRouteScope><OutingsListPage /></OutingsRouteScope></RouteErrorBoundary> },
     { path: '/outings/:id', element: <RouteErrorBoundary routeName="Outing Detail"><OutingsRouteScope><OutingDetailPage /></OutingsRouteScope></RouteErrorBoundary> },
     { path: '/outings/:id/add', element: <RouteErrorBoundary routeName="Add Outing Expense"><OutingsRouteScope><OutingDetailPage /></OutingsRouteScope></RouteErrorBoundary> },
     { path: '/outings/:id/expense/:expenseId', element: <RouteErrorBoundary routeName="Edit Outing Expense"><OutingsRouteScope><OutingDetailPage /></OutingsRouteScope></RouteErrorBoundary> },
     { path: '/outings/:id/settle', element: <RouteErrorBoundary routeName="Settle Outing"><OutingsRouteScope><OutingDetailPage /></OutingsRouteScope></RouteErrorBoundary> },
-    { path: '/calendar', element: <RouteErrorBoundary routeName="Calendar"><DomainRouteAdapter render={({ data, updateData }) => <CalendarPage data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/calendar', element: <RouteErrorBoundary routeName="Calendar"><DomainRouteAdapter domains={['calendarEvents', 'tasks', 'timetable', 'settings']} render={({ data, updateData }) => <CalendarPage data={data} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/ai', element: <RouteErrorBoundary routeName="Luna AI"><DomainRouteAdapter render={({ data, updateData }) => <LunaChatPage data={data} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/chat', element: <RouteErrorBoundary routeName="Luna AI"><DomainRouteAdapter render={({ data, updateData }) => <LunaChatPage data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/timetable', element: <RouteErrorBoundary routeName="Timetable"><DomainRouteAdapter render={({ data, updateData }) => <Timetable data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/tasks', element: <RouteErrorBoundary routeName="Tasks"><DomainRouteAdapter render={({ data, updateData }) => <Tasks data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/laundry', element: <RouteErrorBoundary routeName="Laundry"><DomainRouteAdapter render={({ data, updateData }) => <Laundry data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/timetable', element: <RouteErrorBoundary routeName="Timetable"><DomainRouteAdapter domains={['timetable', 'settings']} render={({ data, updateData }) => <Timetable data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/tasks', element: <RouteErrorBoundary routeName="Tasks"><DomainRouteAdapter domains={['tasks', 'settings']} render={({ data, updateData }) => <Tasks data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/laundry', element: <RouteErrorBoundary routeName="Laundry"><DomainRouteAdapter domains={['laundryBatches', 'settings']} render={({ data, updateData }) => <Laundry data={data} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/history', element: <RouteErrorBoundary routeName="History"><DomainRouteAdapter render={({ data, updateData }) => <WorkHistory data={data} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/settings', element: <RouteErrorBoundary routeName="Settings"><DomainRouteAdapter render={({ data, updateData, refresh, resetAllData }) => <SettingsPage data={data} updateData={updateData} refresh={refresh} resetAllData={resetAllData} onSignOut={onSignOut} />} /></RouteErrorBoundary> },
     { path: '/settings/appearance', element: <RouteErrorBoundary routeName="Appearance & Theme"><ThemeSettings /></RouteErrorBoundary> },
     { path: '/settings/interface-colors', element: <RouteErrorBoundary routeName="Appearance & Theme"><ThemeSettings /></RouteErrorBoundary> },
-    { path: '/notes', element: <RouteErrorBoundary routeName="Notes & Ideas"><DomainRouteAdapter render={({ data, updateData }) => <Notes data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/notes/:id', element: <RouteErrorBoundary routeName="Notes & Ideas Editor"><DomainRouteAdapter render={({ data, updateData }) => <Notes data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/focus', element: <RouteErrorBoundary routeName="Focus Studio"><DomainRouteAdapter render={({ data, updateData }) => <Focus data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/journal', element: <RouteErrorBoundary routeName="Daily Journal"><DomainRouteAdapter render={({ data, updateData }) => <Journal data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/circle', element: <RouteErrorBoundary routeName="Inner Circle"><DomainRouteAdapter render={({ data, updateData }) => <Circle data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/projects', element: <RouteErrorBoundary routeName="Projects"><DomainRouteAdapter render={({ data, updateData }) => <Projects data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/trips', element: <RouteErrorBoundary routeName="Trips & Packing"><OutingsRouteScope><DomainRouteAdapter render={({ data, updateData }) => <Trips data={data} updateData={updateData} />} /></OutingsRouteScope></RouteErrorBoundary> },
-    { path: '/decisions', element: <RouteErrorBoundary routeName="Decisions"><DomainRouteAdapter render={({ data, updateData }) => <Decisions data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/drive', element: <RouteErrorBoundary routeName="Drive & Docs"><DomainRouteAdapter render={({ data, updateData }) => <Drive data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/notes', element: <RouteErrorBoundary routeName="Notes & Ideas"><DomainRouteAdapter domains={['notes', 'settings']} render={({ data, updateData }) => <Notes data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/notes/:id', element: <RouteErrorBoundary routeName="Notes & Ideas Editor"><DomainRouteAdapter domains={['notes', 'settings']} render={({ data, updateData }) => <Notes data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/focus', element: <RouteErrorBoundary routeName="Focus Studio"><DomainRouteAdapter domains={['studySessions', 'tasks', 'settings']} render={({ data, updateData }) => <Focus data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/journal', element: <RouteErrorBoundary routeName="Daily Journal"><DomainRouteAdapter domains={['journalEntries', 'reviews', 'settings']} render={({ data, updateData }) => <Journal data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/circle', element: <RouteErrorBoundary routeName="Inner Circle"><DomainRouteAdapter domains={['circleContacts', 'settings']} render={({ data, updateData }) => <Circle data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/projects', element: <RouteErrorBoundary routeName="Projects"><DomainRouteAdapter domains={['projects', 'tasks', 'settings']} render={({ data, updateData }) => <Projects data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/trips', element: <RouteErrorBoundary routeName="Trips & Packing"><OutingsRouteScope><DomainRouteAdapter domains={['trips', 'settings']} render={({ data, updateData }) => <Trips data={data} updateData={updateData} />} /></OutingsRouteScope></RouteErrorBoundary> },
+    { path: '/decisions', element: <RouteErrorBoundary routeName="Decisions"><DomainRouteAdapter domains={['decisions', 'calendarEvents', 'settings']} render={({ data, updateData }) => <Decisions data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/drive', element: <RouteErrorBoundary routeName="Drive & Docs"><DomainRouteAdapter domains={['driveFolders', 'driveFiles', 'driveStorage', 'settings']} render={({ data, updateData }) => <Drive data={data} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/share/:shareId', element: <RouteErrorBoundary routeName="Shared Document"><PublicShareView /></RouteErrorBoundary> },
     { path: '/kit', element: <RouteErrorBoundary routeName="UI Kit Preview"><Suspense fallback={<PageLoadingFallback />}><KitPreview /></Suspense></RouteErrorBoundary> },
     { path: '/dev/shapes', element: <RouteErrorBoundary routeName="Squircle Shapes Board"><DevShapes /></RouteErrorBoundary> },
@@ -167,6 +177,7 @@ const MainContent = React.memo(function MainContent({
     <div className="w-full flex-1 flex flex-col min-h-full">
       <Suspense fallback={<PageLoadingFallback />}>
         {routeElements}
+        <RevealRouteEffect path={location.pathname} />
       </Suspense>
     </div>
   );
@@ -174,6 +185,7 @@ const MainContent = React.memo(function MainContent({
 
 function App() {
   const { transitionMode, setTransitionMode } = useTheme();
+  const budget = usePerformanceBudget();
   
   // Instantly hydrate cached user from localStorage for zero startup delay
   const [user, setUser] = useState<User | null>(() => {
@@ -416,33 +428,35 @@ function App() {
   }
 
   return (
-    <LifeDataStoreContext.Provider value={lifeDataStore}>
-      <LifeDataSyncWorker user={user} store={lifeDataStore} onForegroundWakeup={triggerCompositorWakeup} />
-      <ThemeProvider>
-        <DayThemeProvider>
-          <M3FeedbackProvider>
-            <NetworkStatusModal />
-            <AppLockOverlay />
-            <Suspense fallback={null}>
-              <InAppUpdateModal />
-            </Suspense>
-            <div
-              className="w-full min-h-screen bg-black"
-              style={{
-                opacity: isLocked ? 0.2 : 1,
-                pointerEvents: isLocked ? 'none' : 'auto',
-              }}
-            >
-              <Layout>
-                <ErrorBoundary>
-                  <MainContent onSignOut={handleSignOut} />
-                </ErrorBoundary>
-              </Layout>
-            </div>
-          </M3FeedbackProvider>
-        </DayThemeProvider>
-      </ThemeProvider>
-    </LifeDataStoreContext.Provider>
+    <MotionConfig reducedMotion={budget.motionMode}>
+      <LifeDataStoreContext.Provider value={lifeDataStore}>
+        <LifeDataSyncWorker user={user} store={lifeDataStore} onForegroundWakeup={triggerCompositorWakeup} />
+        <ThemeProvider>
+          <DayThemeProvider>
+            <M3FeedbackProvider>
+              <NetworkStatusModal />
+              <AppLockOverlay />
+              <Suspense fallback={null}>
+                <InAppUpdateModal />
+              </Suspense>
+              <div
+                className="w-full min-h-screen bg-black"
+                style={{
+                  opacity: isLocked ? 0.2 : 1,
+                  pointerEvents: isLocked ? 'none' : 'auto',
+                }}
+              >
+                <Layout>
+                  <ErrorBoundary>
+                    <MainContent onSignOut={handleSignOut} />
+                  </ErrorBoundary>
+                </Layout>
+              </div>
+            </M3FeedbackProvider>
+          </DayThemeProvider>
+        </ThemeProvider>
+      </LifeDataStoreContext.Provider>
+    </MotionConfig>
   );
 }
 

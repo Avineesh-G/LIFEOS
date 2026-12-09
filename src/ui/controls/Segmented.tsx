@@ -20,11 +20,10 @@ export function Segmented<T extends string = string>({
   options,
   value,
   onChange,
-  tint: _tint,
+  tint,
   className = '',
 }: SegmentedProps<T>) {
-  const accentText = 'var(--app-accent-text, #E28BA4)';
-  const accentPrimary = 'var(--app-accent, #B54B6B)';
+  const accentText = tint || 'var(--app-accent-text, #93C5FD)';
 
   return (
     <div className={`relative p-1 rounded-full flex items-center gap-1 select-none glass-flat ${className}`}>
@@ -60,12 +59,9 @@ export function Segmented<T extends string = string>({
             <span className="truncate">{opt.label}</span>
             {opt.badge !== undefined && (
               <span
-                className="text-[11px] font-bold px-1.5 py-0.2 rounded-full"
+                className="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-[#19191F]"
                 style={{
-                  backgroundColor: isSelected
-                    ? `color-mix(in srgb, ${accentPrimary} 22%, rgba(255,255,255,0.10))`
-                    : 'rgba(255, 255, 255, 0.08)',
-                  color: isSelected ? '#FFFFFF' : 'rgba(240,240,245,0.62)',
+                  color: isSelected ? accentText : 'rgba(240,240,245,0.62)',
                 }}
               >
                 {opt.badge}

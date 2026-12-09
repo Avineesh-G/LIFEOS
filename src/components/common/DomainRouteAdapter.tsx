@@ -1,6 +1,6 @@
 import React from 'react';
 import type { AppData } from '../../types';
-import { useFullLifeData, useLifeDataActions } from '../../hooks/useLifeDataStore';
+import { useLifeDomains, useLifeDataActions } from '../../hooks/useLifeDataStore';
 
 // ── Section 1: Active-Route Data Subscription Bridge ────────────────────────
 export interface RouteDataProps {
@@ -11,15 +11,17 @@ export interface RouteDataProps {
 }
 
 /**
- * Connects ONLY the currently active route component to AppData snapshots so
- * global chrome (Layout, TabBar, CapsuleHeader) stays zero-render during mutations.
+ * Connects ONLY the currently active route component to scoped AppData domains so
+ * unrelated domain updates never re-render the page or global chrome.
  */
 export function DomainRouteAdapter({
+  domains,
   render,
 }: {
+  domains?: readonly (keyof AppData)[];
   render: (props: RouteDataProps) => React.ReactNode;
 }) {
-  const data = useFullLifeData();
+  const data = useLifeDomains(domains);
   const actions = useLifeDataActions();
   return <>{render({ data, ...actions })}</>;
 }

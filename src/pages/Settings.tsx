@@ -13,7 +13,6 @@ import {
   Check,
   SlidersHorizontal,
   User,
-  Lightning,
   Clock,
   EnvelopeSimple,
   PaperPlaneRight,
@@ -21,7 +20,6 @@ import {
   WarningCircle,
   LunaComicBubbleIcon,
 } from '../ui/tokens/icons';
-import { useDeviceTier } from '../hooks/useDeviceTier';
 import { LargeTitleHeader } from '../ui/navigation/LargeTitleHeader';
 import { GroupedList } from '../ui/grouped/GroupedList';
 import { ListRow } from '../ui/grouped/ListRow';
@@ -70,7 +68,6 @@ export default function Settings({
   onSignOut,
 }: SettingsProps) {
   const navigate = useNavigate();
-  const deviceTier = useDeviceTier();
   const showLowerSections = true;
 
   // Notifications
@@ -236,7 +233,7 @@ export default function Settings({
   const currentUser = { ...auth.currentUser, photoURL: userProfile.photoURL || auth.currentUser?.photoURL, displayName: userProfile.displayName || auth.currentUser?.displayName, email: userProfile.email || auth.currentUser?.email };
 
   return (
-    <div className="w-full flex flex-col pb-2 selection:bg-[#B54B6B]/30">
+    <div className="w-full flex flex-col pb-2 selection:bg-white/20">
       {/* toast/toast + header icons */}
       <LargeTitleHeader
         title="Settings"
@@ -255,7 +252,7 @@ export default function Settings({
           ) : (
             <div
               className="w-12 h-12 rounded-full flex items-center justify-center text-white text-lg font-bold shadow-md"
-              style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B, #C96180))' }}
+              style={{ background: 'var(--preset-gradient, linear-gradient(155deg, #1E1E24 0%, #141418 100%))' }}
             >
               {currentUser?.displayName ? currentUser.displayName[0].toUpperCase() : <User size={22} weight="bold" />}
             </div>
@@ -270,180 +267,6 @@ export default function Settings({
           </div>
         </div>
       </div>
-
-      {/* ── Hardware Performance & Adaptive Tier ── */}
-      <GroupedList
-        header="HARDWARE PERFORMANCE & COMPATIBILITY"
-        footer={
-          deviceTier.isLowPower
-            ? 'Battery saver active (≤20%): smoothly stepped down rendering tier to preserve frame pacing.'
-            : deviceTier.isLowStorage
-            ? 'Low free storage detected: cache trimming active to prevent I/O stutter.'
-            : `All tiers run zero-blur GPU compositor transitions, startTransition route isolation, and layout/paint containment.`
-        }
-      >
-        {/* 1. Accurate Device & Hardware Profile */}
-        <div className="px-4 py-3.5 space-y-2.5">
-          <div className="flex items-center justify-between gap-2.5">
-            <div className="flex items-center gap-3 min-w-0">
-              <div
-                className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
-                style={{
-                  background:
-                    'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #E28BA4) 16%, #1D161A) 0%, color-mix(in srgb, var(--app-accent, #B54B6B) 7%, #151013) 100%)',
-                  color: 'var(--app-accent-text, #E28BA4)',
-                }}
-              >
-                <Lightning size={18} weight="duotone" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[15px] font-semibold text-white leading-tight truncate">
-                  {deviceTier.deviceModel}
-                </div>
-                <div className="text-[11.5px] text-white/55 leading-tight mt-0.5 truncate">
-                  {deviceTier.isExactHardware ? 'Verified Device Hardware' : 'Hardware Profile'}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <span
-                className="w-2 h-2 rounded-full"
-                style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }}
-              />
-              <span
-                className="text-[11px] font-semibold glass-flat px-2.5 py-1 rounded-full whitespace-nowrap"
-                style={{ color: 'var(--app-accent-text, #E28BA4)' }}
-              >
-                Auto-Selected
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-1.5 pt-0.5">
-            <div className="px-2.5 py-1.5 rounded-xl bg-white/[0.04] flex items-center justify-between gap-2">
-              <span className="text-[11px] text-white/50">RAM</span>
-              <span className="text-[11.5px] font-bold text-white tabular-nums">{deviceTier.ramDisplay}</span>
-            </div>
-            <div className="px-2.5 py-1.5 rounded-xl bg-white/[0.04] flex items-center justify-between gap-2">
-              <span className="text-[11px] text-white/50">CPU</span>
-              <span className="text-[11.5px] font-bold text-white tabular-nums">{deviceTier.cores} Cores</span>
-            </div>
-            <div className="px-2.5 py-1.5 rounded-xl bg-white/[0.04] flex items-center justify-between gap-2">
-              <span className="text-[11px] text-white/50 shrink-0">GPU</span>
-              <span className="text-[11.5px] font-semibold text-white truncate">{deviceTier.cleanGpu}</span>
-            </div>
-            <div className="px-2.5 py-1.5 rounded-xl bg-white/[0.04] flex items-center justify-between gap-2">
-              <span className="text-[11px] text-white/50 shrink-0">Storage</span>
-              <span className="text-[11.5px] font-bold text-white tabular-nums truncate">{deviceTier.storageFreeDisplay}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="h-[1px] bg-white/[0.06] mx-4" />
-
-        {/* 2. Read-Only System-Managed Performance Tier List */}
-        <div className="px-4 py-3.5 space-y-2.5 select-none">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-3 min-w-0">
-              <div
-                className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
-                style={{
-                  background:
-                    'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #E28BA4) 16%, #1D161A) 0%, color-mix(in srgb, var(--app-accent, #B54B6B) 7%, #151013) 100%)',
-                  color: 'var(--app-accent-text, #E28BA4)',
-                }}
-              >
-                <SlidersHorizontal size={18} weight="duotone" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[15px] font-semibold text-white leading-tight">
-                  Performance Tier
-                </div>
-                <div className="text-[11.5px] text-white/55 leading-tight mt-0.5">
-                  Automatically chosen from your device capability
-                </div>
-              </div>
-            </div>
-
-            <span
-              className="px-2.5 py-1 rounded-full text-[10.5px] font-bold uppercase tracking-wide droplet-active shrink-0"
-              style={{ color: 'var(--app-accent-text, #E28BA4)' }}
-            >
-              System Auto
-            </span>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            {[
-              {
-                tier: 1 as const,
-                badge: 'T1',
-                name: 'High Fidelity',
-                target: '8GB+ RAM · 8+ Cores',
-                detail: 'Dual-pass specular OLED surfaces, vibrant Liquid Glass depth & 120Hz spring physics.',
-              },
-              {
-                tier: 2 as const,
-                badge: 'T2',
-                name: 'Balanced Fluidity',
-                target: '6GB RAM · Mid-Range',
-                detail: 'Streamlined single-pass OLED gradients & low-overhead GPU fades.',
-              },
-              {
-                tier: 3 as const,
-                badge: 'T3',
-                name: 'Max Speed',
-                target: '≤4GB RAM · Battery Saver',
-                detail: 'Flat solid OLED cards, paused background marquees (perf-lite) & lowest frame time.',
-              },
-            ].map((item) => {
-              const isActive = deviceTier.tier === item.tier;
-              return (
-                <div
-                  key={item.tier}
-                  className={`w-full text-left px-3 py-2.5 rounded-2xl flex items-start justify-between gap-2.5 ${
-                    isActive ? 'droplet-active' : 'bg-white/[0.03] opacity-65'
-                  }`}
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span
-                        className="text-[11px] font-extrabold px-1.5 py-0.5 rounded-md tabular-nums"
-                        style={{
-                          backgroundColor: isActive
-                            ? 'var(--app-accent-soft, rgba(181, 75, 107, 0.20))'
-                            : 'rgba(201, 97, 128, 0.08)',
-                          color: isActive ? 'var(--app-accent-text, #E28BA4)' : 'rgba(255, 255, 255, 0.65)',
-                        }}
-                      >
-                        {item.badge}
-                      </span>
-                      <span className="text-[13px] font-bold text-white">{item.name}</span>
-                      <span className="text-[10.5px] text-white/45 font-medium">{item.target}</span>
-                    </div>
-                    <p className="text-[11px] text-white/60 leading-snug mt-1">
-                      {item.detail}
-                    </p>
-                  </div>
-
-                  {isActive && (
-                    <span
-                      className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 mt-0.5"
-                      style={{
-                        backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                        color: 'var(--app-accent-text, #E28BA4)',
-                      }}
-                    >
-                      Active
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </GroupedList>
 
       {/* ── System Preferences ── */}
       <GroupedList header="SYSTEM PREFERENCES">
@@ -462,7 +285,7 @@ export default function Settings({
                       ? 'droplet-active'
                       : 'glass-flat text-white/55 hover:text-white'
                   }`}
-                  style={hapticLevel === lvl ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
+                  style={hapticLevel === lvl ? { color: 'var(--app-accent-text, #93C5FD)' } : undefined}
                 >
                   {lvl}
                 </button>
@@ -505,11 +328,8 @@ export default function Settings({
           subtitle="Fixed: 20m before and 1m after event starts"
           trailing={
             <span
-              className="font-semibold text-xs px-2.5 py-0.5 rounded-full"
-              style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                color: 'var(--app-accent-text, #E28BA4)',
-              }}
+              className="font-semibold text-xs px-2.5 py-0.5 rounded-full bg-[#1B1B20]"
+              style={{ color: 'var(--app-accent-text, #E4E4E7)' }}
             >
               -20m / +1m
             </span>
@@ -614,21 +434,16 @@ export default function Settings({
           trailing={
             sendingPrevReport ? (
               <span
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
-                style={{
-                  background: 'rgba(181, 75, 107, 0.22)',
-                  color: 'var(--app-accent-text, #E28BA4)',
-                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#1B1B20]"
+                style={{ color: 'var(--app-accent-text, #E4E4E7)' }}
               >
                 <SpinnerGap size={13} weight="bold" className="animate-spin" />
                 Sending
               </span>
             ) : (
               <span
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold text-white"
-                style={{
-                  background: 'linear-gradient(135deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)',
-                }}
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold glass-tile"
+                style={{ color: 'var(--app-accent-text, #E4E4E7)' }}
               >
                 Send PDF
               </span>
@@ -640,12 +455,8 @@ export default function Settings({
         {prevReportStatus && (
           <div className="w-full px-3.5 py-2.5 flex items-start gap-3">
             <div
-              className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 mt-0.5"
-              style={{
-                background:
-                  'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #E28BA4) 16%, #1D161A) 0%, color-mix(in srgb, var(--app-accent-text, #E28BA4) 7%, #151013) 100%)',
-                color: 'var(--app-accent-text, #E28BA4)',
-              }}
+              className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 mt-0.5 bg-[#1B1B20]"
+              style={{ color: prevReportStatus.type === 'success' ? '#4ADE80' : '#FB7185' }}
             >
               {prevReportStatus.type === 'success' ? (
                 <Check size={16} weight="bold" />
@@ -785,7 +596,7 @@ export default function Settings({
       {/* Toast Feedback */}
       {backupFeedback && (
         <div className="fixed bottom-24 inset-x-4 max-w-sm mx-auto p-3 rounded-2xl glass-card text-white font-semibold text-xs shadow-2xl flex items-center justify-center gap-2 z-50">
-          <Check size={16} weight="bold" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
+          <Check size={16} weight="bold" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
           <span>{backupFeedback}</span>
         </div>
       )}

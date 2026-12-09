@@ -1,5 +1,5 @@
 import React from 'react';
-import { Camera, Compass, Microphone, ForkKnife, CalendarCheck, Wallet, HardDrive, ShieldCheck, Lightning, Bell, Drop, Palette, SquaresFour, Brain, RocketLaunch } from '../ui/tokens/icons';
+import { Camera, Compass, Microphone, ForkKnife, CalendarCheck, Wallet, HardDrive, ShieldCheck, Lightning, Bell, Drop, Palette, SquaresFour, Brain, RocketLaunch, Sparkle } from '../ui/tokens/icons';
 import { CURRENT_VERSION_NAME } from '../version';
 
 export interface AppUpdate {
@@ -25,13 +25,32 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-6-10-liquid-glass-smoothness-engine',
+    category: 'Design System & Performance',
+    icon: React.createElement(Sparkle, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.6.10: Apple Liquid Glass, Chromatic Ink & Anti-Bottleneck Engine',
+    dateTime: '09 Dec 2026, 10:58 PM',
+    fullDateTime: 'Wednesday, December 9, 2026 at 10:58:00 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Refines every interface with borderless Apple Liquid Glass surfaces and per-interface chromatic ink accents, eliminates runtime bottlenecks down to 2GB RAM Android devices, and adds bidirectional scroll-reveal and Recent Open Tabs.',
+    points: [
+      'Apple Liquid Glass & Chromatic Ink: Seamless borderless dark obsidian glass cards across every screen, modal, and sheet with distinct interface accent colors reserved cleanly for icons and typography.',
+      'Anti-Bottleneck Performance & Hardware Telemetry: Live Android free-RAM, SoC, and memory-pressure governors (`PerformanceBudget`), domain-scoped route subscriptions, partitioned SQLite/IDB storage, async AI chat persistence, and windowed lists.',
+      'Bidirectional 120 FPS Scroll Reveal & Refined Chrome: Symmetric top-to-bottom and bottom-to-top card scroll animations across all interfaces, refined active dock pill indicator, removed bottom nav scrim backing, balanced CapsuleHeader clearance, and Recent Open Tabs quick-resume in More Interfaces.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-6-9-email-delivery-and-status-ui',
     category: 'Reliability & Email Delivery',
     icon: React.createElement(RocketLaunch, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.6.9: Instant Previous Month Gmail Reports & Unwrapped Status UI',
     dateTime: '05 Dec 2026, 07:20 PM',
     fullDateTime: 'Saturday, December 5, 2026 at 07:20:13 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.6.9',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Finalized end-to-end Gmail PDF delivery from Settings with Vercel Production SMTP configuration, hardened Firebase service-account parsing, starter PDF support, and unwrapped status messaging.',

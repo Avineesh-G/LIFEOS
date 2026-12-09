@@ -7,6 +7,8 @@ import { MealSlotCard, type MealSlotConfig } from '../components/nutrition/MealS
 import { LargeTitleHeader, ProgressBar, Sun, Moon } from '../ui';
 import { resolveItemProteinLocal } from '../utils/aiNutrition';
 import { useMessAndProteinData } from '../features/nutrition/hooks/useMessAndProteinData';
+import { usePerformanceBudget } from '../hooks/usePerformanceBudget';
+import { refreshScrollReveal } from '../utils/scrollReveal';
 const AddCustomFoodSheet = lazy(() => import('../features/nutrition/sheets/AddCustomFoodSheet'));
 import {
   canRunAiMealRecommendations,
@@ -25,11 +27,11 @@ const EMPTY_MEAL_ITEMS: MealItemLog[] = [];
 const EMPTY_MESS_ITEMS: { name: string; estCalories: number; estProtein?: number; isSpecial?: boolean }[] = [];
 
 const MEAL_SLOTS: MealSlotConfig[] = [
-  { slot: 'breakfast', label: 'Breakfast', shortLabel: 'BRK', icon: <Sun size={18} weight="bold" />, time: '7:30–9:45 AM', color: '#B54B6B', textColor: '#E28BA4', estBudget: 500 },
-  { slot: 'lunch', label: 'Lunch', shortLabel: 'LUNCH', icon: <Sun size={18} weight="bold" />, time: '12:15–2:45 PM', color: '#C96180', textColor: '#E8A1B6', estBudget: 750 },
-  { slot: 'snacks', label: 'Snacks', shortLabel: 'SNACK', icon: <Sun size={18} weight="bold" />, time: '4:15–6:15 PM', color: '#D97B97', textColor: '#F0B6C7', estBudget: 250 },
-  { slot: 'dinner', label: 'Dinner', shortLabel: 'DINNER', icon: <Moon size={18} weight="bold" />, time: '7:15–9:30 PM', color: '#9E3E5B', textColor: '#DB839E', estBudget: 700 },
-  { slot: 'nightCanteen', label: 'Night Canteen', shortLabel: 'NIGHT', icon: <Moon size={18} weight="bold" />, time: '10:30 PM–12:30 AM', color: '#E28BA4', textColor: '#F5C9D6', estBudget: 300 },
+  { slot: 'breakfast', label: 'Breakfast', shortLabel: 'BRK', icon: <Sun size={18} weight="bold" />, time: '7:30–9:45 AM', color: '#4ADE80', textColor: '#4ADE80', estBudget: 500 },
+  { slot: 'lunch', label: 'Lunch', shortLabel: 'LUNCH', icon: <Sun size={18} weight="bold" />, time: '12:15–2:45 PM', color: '#34D399', textColor: '#6EE7B7', estBudget: 750 },
+  { slot: 'snacks', label: 'Snacks', shortLabel: 'SNACK', icon: <Sun size={18} weight="bold" />, time: '4:15–6:15 PM', color: '#FACC15', textColor: '#FDE047', estBudget: 250 },
+  { slot: 'dinner', label: 'Dinner', shortLabel: 'DINNER', icon: <Moon size={18} weight="bold" />, time: '7:15–9:30 PM', color: '#38BDF8', textColor: '#7DD3FC', estBudget: 700 },
+  { slot: 'nightCanteen', label: 'Night Canteen', shortLabel: 'NIGHT', icon: <Moon size={18} weight="bold" />, time: '10:30 PM–12:30 AM', color: '#A78BFA', textColor: '#C4B5FD', estBudget: 300 },
 ];
 
 export default function Nutrition({ data, updateData }: NutritionProps) {
@@ -37,9 +39,36 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
   const dayName = useMemo(() => format(new Date(), 'EEEE'), []);
   const dayOfMonth = useMemo(() => new Date().getDate(), []);
 
+  const { progressiveHydration } = usePerformanceBudget();
   const [selectedSlot, setSelectedSlot] = useState<MealSlot | null>(null);
+  const [hydratedSlotCount, setHydratedSlotCount] = useState<number>(() =>
+    progressiveHydration ? 2 : MEAL_SLOTS.length
+  );
   const [isAddCustomOpen, setIsAddCustomOpen] = useState(false);
   const [hasOpenedCustomSheet, setHasOpenedCustomSheet] = useState(false);
+
+  useEffect(() => {
+    if (!progressiveHydration) {
+      setHydratedSlotCount(MEAL_SLOTS.length);
+      return;
+    }
+    if (hydratedSlotCount >= MEAL_SLOTS.length) return;
+    let cancelled = false;
+    const raf = requestAnimationFrame(() => {
+      if (cancelled) return;
+      React.startTransition(() => {
+        setHydratedSlotCount(MEAL_SLOTS.length);
+      });
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+    };
+  }, [progressiveHydration, hydratedSlotCount]);
+
+  useEffect(() => {
+    refreshScrollReveal();
+  }, [hydratedSlotCount]);
   const [customSlot, setCustomSlot] = useState<MealSlot>('lunch');
   const [aiRecommendation, setAiRecommendation] = useState<NutritionAiRecommendationResult | null>(null);
 
@@ -478,24 +507,24 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
         label: 'Protein',
         grams: macroTotals.protein,
         target: proteinTarget,
-        color: '#B54B6B',
-        textColor: '#E28BA4',
+        color: '#4ADE80',
+        textColor: '#4ADE80',
       },
       {
         key: 'carbs',
         label: 'Carbs',
         grams: macroTotals.carbs,
         target: 220,
-        color: '#C96180',
-        textColor: '#E8A1B6',
+        color: '#38BDF8',
+        textColor: '#38BDF8',
       },
       {
         key: 'fats',
         label: 'Fats',
         grams: macroTotals.fats,
         target: 60,
-        color: '#D97B97',
-        textColor: '#F0B6C7',
+        color: '#FACC15',
+        textColor: '#FACC15',
       },
     ],
     [macroTotals.protein, macroTotals.carbs, macroTotals.fats, proteinTarget]
@@ -511,8 +540,8 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
           <span
             className="text-[12px] font-bold px-3 py-1.5 rounded-full tabular-nums glass-flat"
             style={{
-              backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-              color: 'var(--app-accent-text, #E28BA4)',
+              backgroundColor: 'var(--app-accent-soft, #1B1B20)',
+              color: 'var(--app-accent-text, #93C5FD)',
             }}
           >
             {caloriesRemaining} kcal left
@@ -534,16 +563,12 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
             </div>
 
             <span
-              className="text-badge px-2.5 py-0.5 rounded-full shrink-0"
+              className="text-badge px-2.5 py-0.5 rounded-full shrink-0 glass-flat"
               style={{
-                backgroundColor:
-                  caloriesEaten === 0
-                    ? 'rgba(201, 97, 128, 0.08)'
-                    : 'rgba(181, 75, 107, 0.18)',
                 color:
                   caloriesEaten === 0
                     ? 'rgba(235, 235, 245, 0.68)'
-                    : '#E28BA4',
+                    : 'var(--app-accent-text, #4ADE80)',
               }}
             >
               {caloriesEaten > calorieTarget
@@ -565,12 +590,7 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
             selectedSlot={selectedSlot}
             onSelectSlot={handleSelectSlot}
             summarySlot={
-              <div
-                className="rounded-[16px] px-3 py-2.5 flex flex-col gap-2"
-                style={{
-                  background: 'linear-gradient(155deg, rgba(201, 97, 128, 0.075) 0%, rgba(181, 75, 107, 0.024) 48%, rgba(22, 16, 20, 0.96) 100%)',
-                }}
-              >
+              <div className="glass-flat rounded-[16px] px-3 py-2.5 flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex flex-col">
                     <span className="text-[10.5px] font-medium text-[rgba(235,235,245,0.52)]">
@@ -600,7 +620,7 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
                 <ProgressBar
                   progress={Math.min(1, caloriesEaten / Math.max(1, calorieTarget))}
                   height={4}
-                  color="#C96180"
+                  color="#4ADE80"
                 />
 
                 <div className="flex items-center justify-between text-[10.5px] tabular-nums">
@@ -610,7 +630,7 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
                   <span
                     className="font-semibold"
                     style={{
-                      color: '#E28BA4',
+                      color: '#4ADE80',
                     }}
                   >
                     {calorieUtilizationPct}%
@@ -628,10 +648,7 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
               return (
                 <div
                   key={macro.key}
-                  className="rounded-[14px] flex flex-col justify-between gap-1.5 px-2.5 py-2 text-left"
-                  style={{
-                    background: 'linear-gradient(155deg, rgba(201, 97, 128, 0.075) 0%, rgba(181, 75, 107, 0.022) 48%, rgba(22, 16, 20, 0.96) 100%)',
-                  }}
+                  className="glass-flat rounded-[14px] flex flex-col justify-between gap-1.5 px-2.5 py-2 text-left"
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span
@@ -673,7 +690,7 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
             </span>
           </div>
 
-          {MEAL_SLOTS.map((slotConfig) => {
+          {MEAL_SLOTS.slice(0, hydratedSlotCount).map((slotConfig) => {
             const slotLog = (todayLog.mealsEaten || []).find((m) => m.slot === slotConfig.slot);
             const isSkipped = Boolean(slotLog?.isSkipped);
             const slotItems = isSkipped ? EMPTY_MEAL_ITEMS : slotLog?.items || EMPTY_MEAL_ITEMS;

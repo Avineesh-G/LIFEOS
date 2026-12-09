@@ -19,7 +19,7 @@ export function PullToRefresh({
   onRefresh,
   children,
   threshold = 64,
-  tint = 'var(--app-accent, #B54B6B)',
+  tint = 'var(--app-accent-text, #93C5FD)',
   className = '',
 }: PullToRefreshProps) {
   const [refreshing, setRefreshing] = useState(false);

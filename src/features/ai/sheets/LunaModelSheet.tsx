@@ -62,7 +62,7 @@ export default function LunaModelSheet({
             <div className="space-y-2 mt-3">
               {LUNA_MODELS.map((m) => {
                 const isSelected = selectedModel === m.id;
-                const iconColor = { color: 'var(--app-accent-text, #E28BA4)' };
+                const iconColor = { color: 'var(--app-accent-text, #93C5FD)' };
                 return (
                   <div
                     key={m.id}
@@ -96,7 +96,7 @@ export default function LunaModelSheet({
                     {isSelected && (
                       <div
                         className="w-5 h-5 rounded-full flex items-center justify-center text-white shrink-0"
-                        style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B 0%, #C96180 100%))' }}
+                        style={{ background: 'var(--preset-gradient, linear-gradient(155deg, #1E1E24 0%, #141418 100%))' }}
                       >
                         <Check size={12} weight="bold" />
                       </div>
@@ -120,8 +120,8 @@ export default function LunaModelSheet({
                   <div
                     className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
                     style={{
-                      backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                      color: 'var(--app-accent-text, #E28BA4)',
+                      backgroundColor: 'var(--app-accent-soft, #1B1B20)',
+                      color: 'var(--app-accent-text, #93C5FD)',
                     }}
                   >
                     <Key size={14} weight="bold" />

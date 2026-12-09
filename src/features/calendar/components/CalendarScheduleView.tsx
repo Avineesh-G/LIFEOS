@@ -33,8 +33,8 @@ export default function CalendarScheduleView({
               <span
                 className="text-[10px] font-bold px-2 py-0.5 rounded-full"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                  color: 'var(--app-accent-text, #E28BA4)',
+                  backgroundColor: 'var(--app-accent-soft, #1B1B20)',
+                  color: 'var(--app-accent-text, #93C5FD)',
                 }}
               >
                 Today
@@ -63,17 +63,17 @@ export default function CalendarScheduleView({
             onClick={() => onOpenEdit(ev)}
             className="p-3 rounded-2xl glass-tile flex items-start gap-2.5 cursor-pointer active:scale-[0.99]"
           >
-            <div className="w-1 h-8 rounded-full shrink-0" style={{ backgroundColor: 'var(--app-accent, #B54B6B)' }} />
+            <div className="w-1 h-8 rounded-full shrink-0" style={{ backgroundColor: 'var(--app-accent-text, #93C5FD)' }} />
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-xs font-bold truncate leading-tight" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+                <h4 className="text-xs font-bold truncate leading-tight" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
                   {ev.title}
                 </h4>
                 <span
                   className="text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase shrink-0"
                   style={{
-                    backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                    color: 'var(--app-accent-text, #E28BA4)',
+                    backgroundColor: 'var(--app-accent-soft, #1B1B20)',
+                    color: 'var(--app-accent-text, #93C5FD)',
                   }}
                 >
                   {ev.category}
@@ -86,7 +86,7 @@ export default function CalendarScheduleView({
                   {ev.isAllDay ? 'All-Day' : `${ev.startTime || '10:00'} – ${ev.endTime || '11:00'}`}
                 </span>
                 {ev.notificationLeadMinutes !== -1 && (
-                  <span className="flex items-center gap-1" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+                  <span className="flex items-center gap-1" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
                     <Bell size={11} weight="fill" />
                     {ev.notificationLeadMinutes}m
                   </span>
@@ -106,7 +106,7 @@ export default function CalendarScheduleView({
               <button
                 type="button"
                 className={`shrink-0 ${t.completed ? '' : 'text-white/30'}`}
-                style={t.completed ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
+                style={t.completed ? { color: 'var(--app-accent-text, #93C5FD)' } : undefined}
               >
                 {t.completed ? <CheckCircle size={18} weight="fill" /> : <Circle size={18} weight="bold" />}
               </button>
@@ -117,8 +117,8 @@ export default function CalendarScheduleView({
             <span
               className="text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 uppercase"
               style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                color: 'var(--app-accent-text, #E28BA4)',
+                backgroundColor: 'var(--app-accent-soft, #1B1B20)',
+                color: 'var(--app-accent-text, #93C5FD)',
               }}
             >
               To-Do

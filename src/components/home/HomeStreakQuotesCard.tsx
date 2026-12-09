@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Quotes, X } from '../../ui/tokens/icons';
 import { triggerHaptic } from '../../utils/haptics';
 import { registerDismissible } from '../../utils/backNavigation';
+import { usePerformanceBudget } from '../../hooks/usePerformanceBudget';
 import type { QuoteItem } from '../../data/quotes';
 
 interface HomeStreakQuotesCardProps {}
@@ -26,7 +27,17 @@ const CATEGORY_LABELS: Record<QuoteItem['category'], string> = {
 
 let cachedQuotesStream: QuoteItem[] | null = null;
 
+if (typeof window !== 'undefined' && !(window as unknown as { __lifeosQuotesEvictBound?: boolean }).__lifeosQuotesEvictBound) {
+  (window as unknown as { __lifeosQuotesEvictBound?: boolean }).__lifeosQuotesEvictBound = true;
+  const evict = () => {
+    cachedQuotesStream = null;
+  };
+  window.addEventListener('lifeos-trim-caches', evict);
+  window.addEventListener('lifeos-memory-pressure', evict);
+}
+
 const HomeStreakQuotesCard = React.memo(function HomeStreakQuotesCard(_props: HomeStreakQuotesCardProps = {}) {
+  const budget = usePerformanceBudget();
   const [quotes, setQuotes] = useState<QuoteItem[]>(() => cachedQuotesStream || [FALLBACK_QUOTE]);
   const [isPaused, setIsPaused] = useState(false);
   const [selectedQuote, setSelectedQuote] = useState<QuoteItem | null>(null);
@@ -108,7 +119,11 @@ const HomeStreakQuotesCard = React.memo(function HomeStreakQuotesCard(_props: Ho
     };
   }, [selectedQuote]);
 
-  const marqueeItems = useMemo(() => [...quotes, ...quotes], [quotes]);
+  const marqueePaused = isPaused || !budget.enableAmbientMarquee;
+  const marqueeItems = useMemo(
+    () => (budget.enableAmbientMarquee ? [...quotes, ...quotes] : quotes.slice(0, 1)),
+    [quotes, budget.enableAmbientMarquee]
+  );
 
   // Resolve the quote item visibly under the press X or occupying the visible marquee window
   const findDisplayedQuote = useCallback(
@@ -189,8 +204,8 @@ const HomeStreakQuotesCard = React.memo(function HomeStreakQuotesCard(_props: Ho
         <div
           className="shrink-0 flex items-center justify-center w-7 h-7 rounded-xl shadow-sm select-none"
           style={{
-            background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #E28BA4) 18%, #1D1519) 0%, color-mix(in srgb, var(--app-accent, #B54B6B) 8%, #140F12) 100%)',
-            color: 'var(--app-accent-text, #E28BA4)',
+            background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #93C5FD) 18%, #1D1519) 0%, color-mix(in srgb, var(--app-accent-text, #93C5FD) 8%, #140F12) 100%)',
+            color: 'var(--app-accent-text, #93C5FD)',
           }}
         >
           <Quotes size={16} weight="duotone" />
@@ -210,8 +225,8 @@ const HomeStreakQuotesCard = React.memo(function HomeStreakQuotesCard(_props: Ho
           <div className="absolute right-0 top-0 bottom-0 w-3 bg-gradient-to-l from-[#141416] to-transparent pointer-events-none z-10" />
 
           <div
-            className="animate-quote-marquee flex items-center gap-12 whitespace-nowrap"
-            style={isPaused ? { animationPlayState: 'paused' } : undefined}
+            className={budget.enableAmbientMarquee ? 'animate-quote-marquee flex items-center gap-12 whitespace-nowrap' : 'flex items-center gap-3 whitespace-nowrap overflow-hidden'}
+            style={marqueePaused && budget.enableAmbientMarquee ? { animationPlayState: 'paused' } : undefined}
           >
             {marqueeItems.map((item, idx) => (
               <div
@@ -221,7 +236,7 @@ const HomeStreakQuotesCard = React.memo(function HomeStreakQuotesCard(_props: Ho
               >
                 <span
                   className="font-semibold tracking-normal"
-                  style={{ color: 'color-mix(in srgb, var(--app-accent-text, #E28BA4) 55%, #FFFFFF)' }}
+                  style={{ color: 'color-mix(in srgb, var(--app-accent-text, #93C5FD) 55%, #FFFFFF)' }}
                 >
                   "{item.quote}"
                 </span>
@@ -236,7 +251,7 @@ const HomeStreakQuotesCard = React.memo(function HomeStreakQuotesCard(_props: Ho
                 <span
                   className="w-1.5 h-1.5 rounded-full ml-10 select-none shrink-0"
                   style={{
-                    backgroundColor: 'var(--app-accent-text, #E28BA4)',
+                    backgroundColor: 'var(--app-accent-text, #93C5FD)',
                     opacity: 0.75,
                   }}
                 />
@@ -280,15 +295,15 @@ const HomeStreakQuotesCard = React.memo(function HomeStreakQuotesCard(_props: Ho
                       <div
                         className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0"
                         style={{
-                          backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                          color: 'var(--app-accent-text, #E28BA4)',
+                          backgroundColor: 'var(--app-accent-soft, #1B1B20)',
+                          color: 'var(--app-accent-text, #93C5FD)',
                         }}
                       >
                         <Quotes size={15} weight="duotone" />
                       </div>
                       <span
                         className="text-[11px] font-semibold tracking-wide uppercase"
-                        style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                        style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                       >
                         {CATEGORY_LABELS[selectedQuote.category] || 'Daily Quote'}
                       </span>

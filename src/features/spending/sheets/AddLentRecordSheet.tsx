@@ -54,7 +54,7 @@ export default function AddLentRecordSheet({ isOpen, onClose, onSave }: AddLentR
               }}
               className={`py-2 px-3 rounded-2xl flex items-center justify-center gap-1.5 text-[12px] font-bold transition-colors cursor-pointer ${
                 lentType === 'given'
-                  ? 'bg-[#E28BA4]/20 text-[#EDB0C2] shadow-sm'
+                  ? 'bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] shadow-sm'
                   : 'glass-tile text-[rgba(235,235,245,0.65)]'
               }`}
             >
@@ -70,7 +70,7 @@ export default function AddLentRecordSheet({ isOpen, onClose, onSave }: AddLentR
               }}
               className={`py-2 px-3 rounded-2xl flex items-center justify-center gap-1.5 text-[12px] font-bold transition-colors cursor-pointer ${
                 lentType === 'borrowed'
-                  ? 'bg-[#B54B6B]/22 text-[#D6708D] shadow-sm'
+                  ? 'bg-[#1B1B20] text-[#D6708D] shadow-sm'
                   : 'glass-tile text-[rgba(235,235,245,0.65)]'
               }`}
             >

@@ -209,7 +209,7 @@ export default function Focus({ data, updateData }: FocusProps) {
     setNoteSheetOpen(true);
   }, []);
 
-  const accentText = 'var(--app-accent-text, #E28BA4)';
+  const accentText = 'var(--app-accent-text, #93C5FD)';
 
   return (
     <div className="pb-28 px-4 w-full max-w-2xl mx-auto">

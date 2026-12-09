@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -9,6 +9,7 @@ import {
 } from 'recharts';
 import { GlassSurface } from '../glass/GlassSurface';
 import { triggerHaptic } from '../../utils/haptics';
+import { usePerformanceBudget } from '../../hooks/usePerformanceBudget';
 
 export interface ChartDataPoint {
   label: string;
@@ -25,11 +26,12 @@ export interface ChartProps {
 
 export function Chart({
   data,
-  color = '#E28BA4',
+  color = 'var(--app-accent-text, #93C5FD)',
   height = 180,
   unit = '',
   className = '',
 }: ChartProps) {
+  const { enableChartAnimation } = usePerformanceBudget();
   const gradientId = `chart-grad-${color.replace(/[^a-zA-Z0-9]/g, '')}`;
 
   return (
@@ -77,7 +79,7 @@ export function Chart({
             stroke={color}
             strokeWidth={2}
             fill={`url(#${gradientId})`}
-            isAnimationActive={true}
+            isAnimationActive={enableChartAnimation}
           />
         </AreaChart>
       </ResponsiveContainer>

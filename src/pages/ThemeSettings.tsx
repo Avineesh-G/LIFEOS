@@ -47,12 +47,10 @@ export default function ThemeSettings() {
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
               <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-md"
-                style={{
-                  background: `linear-gradient(135deg, ${activePalette.seed} 0%, ${activePalette.secondarySeed} 100%)`,
-                }}
+                className="w-10 h-10 rounded-xl bg-[#1B1B20] flex items-center justify-center shrink-0 shadow-md"
+                style={{ color: activePalette.tertiarySeed }}
               >
-                <Palette size={19} weight="fill" className="text-white" />
+                <Palette size={19} weight="fill" />
               </div>
               <div className="min-w-0">
                 <div className="text-sm font-bold text-white truncate">{activePalette.name}</div>
@@ -60,11 +58,8 @@ export default function ThemeSettings() {
               </div>
             </div>
             <span
-              className="text-[10.5px] font-bold px-2.5 py-1 rounded-full shrink-0"
-              style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                color: 'var(--app-accent-text, #E28BA4)',
-              }}
+              className="text-[10.5px] font-bold px-2.5 py-1 rounded-full shrink-0 bg-[#1B1B20]"
+              style={{ color: activePalette.tertiarySeed }}
             >
               Active
             </span>
@@ -73,9 +68,7 @@ export default function ThemeSettings() {
           <div className="h-1.5 w-full rounded-full overflow-hidden bg-white/10">
             <div
               className="h-full w-full rounded-full"
-              style={{
-                background: 'linear-gradient(90deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)',
-              }}
+              style={{ backgroundColor: activePalette.tertiarySeed }}
             />
           </div>
         </div>
@@ -83,10 +76,10 @@ export default function ThemeSettings() {
         <div className="glass-card p-3.5 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-white/75">
-              Unified Theme Accent
+              Chromatic Ink Mode
             </span>
-            <span className="text-[11px] font-semibold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
-              OLED Light Burgundy
+            <span className="text-[11px] font-semibold" style={{ color: 'var(--app-accent-text, #E4E4E7)' }}>
+              Apple Liquid Glass
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -105,17 +98,20 @@ export default function ThemeSettings() {
                   }`}
                 >
                   <span
-                    className="w-6 h-6 rounded-lg shrink-0 flex items-center justify-center"
-                    style={{
-                      background: `linear-gradient(135deg, ${pal.seed} 0%, ${pal.secondarySeed} 100%)`,
-                    }}
+                    className="w-6 h-6 rounded-lg shrink-0 flex items-center justify-center bg-[#1B1B20]"
+                    style={{ color: pal.tertiarySeed }}
                   >
-                    {selected && <Check size={12} weight="bold" className="text-white" />}
+                    {selected ? <Check size={12} weight="bold" /> : <Palette size={12} weight="duotone" />}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold text-white truncate">{pal.name}</div>
+                    <div
+                      className="text-xs font-bold truncate"
+                      style={{ color: selected ? pal.tertiarySeed : '#FFFFFF' }}
+                    >
+                      {pal.name}
+                    </div>
                     <div className="text-[10px] text-white/50 truncate">
-                      {pal.isDefault ? 'Unified across all screens' : pal.seed}
+                      {pal.isDefault ? 'Distinct ink per route' : pal.seed}
                     </div>
                   </div>
                 </button>
@@ -127,12 +123,12 @@ export default function ThemeSettings() {
         <div className="glass-card p-3.5 space-y-2.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <SunHorizon size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
+              <SunHorizon size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
               <span className="text-xs font-bold uppercase tracking-wider text-white/75">
                 Ambient Glow Intensity
               </span>
             </div>
-            <span className="text-[11px] font-semibold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+            <span className="text-[11px] font-semibold" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
               {ambient === 'medium' ? 'Light Ambient' : ambient === 'low' ? 'Ultra Subtle' : 'Off'}
             </span>
           </div>
@@ -151,7 +147,7 @@ export default function ThemeSettings() {
                   className={`py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                     active ? 'droplet-active' : 'glass-flat text-white/60 hover:text-white'
                   }`}
-                  style={active ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
+                  style={active ? { color: 'var(--app-accent-text, #93C5FD)' } : undefined}
                 >
                   {opt.label}
                 </button>

@@ -26,6 +26,7 @@ import { useUserProfile } from '../utils/userProfileCache';
 import { getGroqApiKey, setGroqApiKey } from '../utils/aiSecurity';
 import { navigateBack } from '../utils/backNavigation';
 import { GROQ_CONFIG } from '../config/ai';
+import { setIdbItem, removeIdbItem } from '../utils/idbStorage';
 import { CHAT_PRIMARY, ALLOWED_CHAT_MODELS, RETIRED_MODELS } from '../config/aiModels';
 import type { AppData, AiChatSession } from '../types';
 import { LUNA_MODELS, extractMainTopicHeading } from '../features/ai/lunaUtils';
@@ -143,8 +144,8 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
     recordScreenView('Luna AI Interface');
     const stateSessionId = (location.state as any)?.sessionId;
     if (!stateSessionId) {
+      void removeIdbItem(GROQ_CONFIG.STORAGE_KEYS.CHAT_HISTORY);
       try {
-        localStorage.removeItem(GROQ_CONFIG.STORAGE_KEYS.CHAT_HISTORY);
         localStorage.removeItem('lifeos_active_session_id');
       } catch {}
     }
@@ -155,8 +156,8 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
   useEffect(() => {
     return () => {
       stopSpeaking();
+      void removeIdbItem(GROQ_CONFIG.STORAGE_KEYS.CHAT_HISTORY);
       try {
-        localStorage.removeItem(GROQ_CONFIG.STORAGE_KEYS.CHAT_HISTORY);
         localStorage.removeItem('lifeos_active_session_id');
       } catch {}
     };
@@ -209,8 +210,9 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
       const updatedHistory = [sessionObj, ...remaining];
 
       updateData({ aiChatHistory: updatedHistory });
+      void setIdbItem('lifeos_ai_history_sessions', updatedHistory);
       try {
-        localStorage.setItem('lifeos_ai_history_sessions', JSON.stringify(updatedHistory));
+        localStorage.removeItem('lifeos_ai_history_sessions');
         localStorage.setItem('lifeos_active_session_id', sessionId);
       } catch {}
 
@@ -227,8 +229,8 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
     setErrorMessage(null);
     setActiveSessionId(null);
     setIsHistoryDrawerOpen(false);
+    void removeIdbItem(GROQ_CONFIG.STORAGE_KEYS.CHAT_HISTORY);
     try {
-      localStorage.removeItem(GROQ_CONFIG.STORAGE_KEYS.CHAT_HISTORY);
       localStorage.removeItem('lifeos_active_session_id');
     } catch {}
     setTimeout(() => inputRef.current?.focus(), 150);
@@ -240,8 +242,8 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
     setActiveSessionId(session.id);
     setIsHistoryDrawerOpen(false);
     setErrorMessage(null);
+    void setIdbItem(GROQ_CONFIG.STORAGE_KEYS.CHAT_HISTORY, session.messages || []);
     try {
-      localStorage.setItem(GROQ_CONFIG.STORAGE_KEYS.CHAT_HISTORY, JSON.stringify(session.messages || []));
       localStorage.setItem('lifeos_active_session_id', session.id);
     } catch {}
     setTimeout(() => inputRef.current?.focus(), 150);
@@ -253,8 +255,9 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
       triggerHaptic('medium');
       const updated = (data?.aiChatHistory || []).filter((s) => s.id !== sessionId);
       updateData({ aiChatHistory: updated });
+      void setIdbItem('lifeos_ai_history_sessions', updated);
       try {
-        localStorage.setItem('lifeos_ai_history_sessions', JSON.stringify(updated));
+        localStorage.removeItem('lifeos_ai_history_sessions');
       } catch {}
       if (activeSessionId === sessionId) handleStartNewChat();
     },
@@ -265,6 +268,7 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
     triggerHaptic('medium');
     if (window.confirm('Delete all past conversation threads? This action cannot be undone.')) {
       updateData({ aiChatHistory: [] });
+      void removeIdbItem('lifeos_ai_history_sessions');
       try {
         localStorage.removeItem('lifeos_ai_history_sessions');
         localStorage.removeItem('lifeos_active_session_id');
@@ -613,8 +617,8 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
               <div
                 className="w-5 h-5 rounded-[6px] flex items-center justify-center shrink-0"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                  color: 'var(--app-accent-text, #E28BA4)',
+                  backgroundColor: 'var(--app-accent-soft, #1B1B20)',
+                  color: 'var(--app-accent-text, #93C5FD)',
                 }}
               >
                 <LunaComicBubbleIcon size={13} />
@@ -625,7 +629,7 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
                 </span>
                 <span
                   className="w-1.5 h-1.5 rounded-full shrink-0"
-                  style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }}
+                  style={{ backgroundColor: 'var(--app-accent-text, #93C5FD)' }}
                   title="Online & Ready"
                 />
               </div>
@@ -638,7 +642,7 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
               type="button"
               onClick={handleStartNewChat}
               className="w-9 h-9 rounded-full glass-tile flex items-center justify-center hover:text-white active:scale-90 transition-[transform,opacity,background-color,color] cursor-pointer touch-manipulation shrink-0"
-              style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+              style={{ color: 'var(--app-accent-text, #93C5FD)' }}
               aria-label="Start New Chat"
               title="Start New Chat"
             >

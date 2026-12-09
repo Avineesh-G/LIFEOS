@@ -26,7 +26,7 @@ export const CapsuleHeader = React.memo(function CapsuleHeader({
       className={`sticky top-0 left-0 right-0 z-30 w-full pointer-events-none select-none ${className}`}
       style={{
         paddingTop: 'calc(max(var(--sat, 0px), env(safe-area-inset-top, 0px), 24px) + 8px)',
-        paddingBottom: '8px',
+        paddingBottom: '12px',
         paddingLeft: 'max(var(--sal, 0px), env(safe-area-inset-left, 0px), 14px)',
         paddingRight: 'max(var(--sar, 0px), env(safe-area-inset-right, 0px), 14px)',
       }}
@@ -53,39 +53,43 @@ export const CapsuleHeader = React.memo(function CapsuleHeader({
               className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full glass-tile hover:bg-white/[0.08] active:scale-95 transition-transform cursor-pointer touch-manipulation shadow-sm max-w-full min-w-0"
             >
               <span
-                className="w-5 h-5 rounded-[6px] flex items-center justify-center shrink-0"
+                className="w-5 h-5 rounded-[6px] flex items-center justify-center shrink-0 bg-[#1B1B20]"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                  color: 'var(--app-accent-text, #E28BA4)',
+                  color: 'var(--app-accent-text, #93C5FD)',
                 }}
               >
                 {icon}
               </span>
-              <span className="text-[12.5px] sm:text-[13px] font-bold tracking-tight text-white leading-none whitespace-nowrap truncate min-w-0">
+              <span
+                className="text-[12.5px] sm:text-[13px] font-bold tracking-tight leading-none whitespace-nowrap truncate min-w-0"
+                style={{ color: 'var(--app-accent-text, #93C5FD)' }}
+              >
                 {title}
               </span>
               <span
                 className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }}
+                style={{ backgroundColor: 'var(--app-accent-text, #93C5FD)' }}
               />
             </button>
           ) : (
             <div className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full glass-tile shadow-sm max-w-full min-w-0">
               <span
-                className="w-5 h-5 rounded-[6px] flex items-center justify-center shrink-0"
+                className="w-5 h-5 rounded-[6px] flex items-center justify-center shrink-0 bg-[#1B1B20]"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                  color: 'var(--app-accent-text, #E28BA4)',
+                  color: 'var(--app-accent-text, #93C5FD)',
                 }}
               >
                 {icon}
               </span>
-              <span className="text-[12.5px] sm:text-[13px] font-bold tracking-tight text-white leading-none whitespace-nowrap truncate min-w-0">
+              <span
+                className="text-[12.5px] sm:text-[13px] font-bold tracking-tight leading-none whitespace-nowrap truncate min-w-0"
+                style={{ color: 'var(--app-accent-text, #93C5FD)' }}
+              >
                 {title}
               </span>
               <span
                 className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }}
+                style={{ backgroundColor: 'var(--app-accent-text, #93C5FD)' }}
               />
             </div>
           )}

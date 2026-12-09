@@ -149,10 +149,10 @@ export function SettleUpModal({ isOpen, onClose, outing, summary }: SettleUpModa
         {/* All Settled State */}
         {isAllSettled && (
           <div className="p-4 rounded-[24px] glass-tile text-center space-y-1">
-            <div className="w-10 h-10 rounded-full bg-[#B54B6B]/20 text-[#E28BA4] mx-auto flex items-center justify-center">
+            <div className="w-10 h-10 rounded-full bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] mx-auto flex items-center justify-center">
               <Sparkle weight="duotone" size={20} />
             </div>
-            <h4 className="text-sm font-heading font-bold text-[#EDB0C2]">
+            <h4 className="text-sm font-heading font-bold text-[var(--app-accent-text,#93C5FD)]">
               All Balances Settled!
             </h4>
             <p className="text-xs text-white/70">
@@ -187,7 +187,7 @@ export function SettleUpModal({ isOpen, onClose, outing, summary }: SettleUpModa
                     <span
                       className={`text-xs font-stat font-bold ${
                         isCreditor
-                          ? 'text-[#EDB0C2]'
+                          ? 'text-[var(--app-accent-text,#93C5FD)]'
                           : isDebtor
                           ? 'text-[#D6708D]'
                           : 'text-white/40'
@@ -325,7 +325,7 @@ export function SettleUpModal({ isOpen, onClose, outing, summary }: SettleUpModa
                     <span className="font-bold text-white truncate">
                       {getPersonName(set.toPersonId)}
                     </span>
-                    <span className="font-stat font-bold text-[#EDB0C2] shrink-0 ml-1">
+                    <span className="font-stat font-bold text-[var(--app-accent-text,#93C5FD)] shrink-0 ml-1">
                       {formatPaiseToRupees(set.amount)}
                     </span>
                   </div>
@@ -336,7 +336,7 @@ export function SettleUpModal({ isOpen, onClose, outing, summary }: SettleUpModa
                       triggerHaptic('selection');
                       deleteSettlement(set.id);
                     }}
-                    className="p-1 rounded-lg text-white/70 hover:text-[#E28BA4] active:scale-90 transition-[transform,opacity,background-color,color] ml-2 shrink-0"
+                    className="p-1 rounded-lg text-white/70 hover:text-[var(--app-accent-text,#93C5FD)] active:scale-90 transition-[transform,opacity,background-color,color] ml-2 shrink-0"
                     title="Undo settlement"
                   >
                     <ArrowUUpLeft weight="bold" size={13} />
@@ -354,7 +354,7 @@ export function SettleUpModal({ isOpen, onClose, outing, summary }: SettleUpModa
             onClick={handleCopyRecap}
             className="flex-1 py-3 rounded-2xl glass-tile text-xs font-bold text-white active:scale-95 transition-[transform,opacity,background-color,color] flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            {copied ? <Check size={14} className="text-[#E28BA4]" /> : <Copy size={14} />}
+            {copied ? <Check size={14} className="text-[var(--app-accent-text,#93C5FD)]" /> : <Copy size={14} />}
             <span>{copied ? 'Copied to Clipboard!' : 'Copy Recap'}</span>
           </button>
 

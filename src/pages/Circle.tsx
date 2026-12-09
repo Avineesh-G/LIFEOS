@@ -80,7 +80,7 @@ export default function Circle({ data, updateData }: CircleProps) {
   }, []);
 
   const contacts = data.circleContacts || [];
-  const accentText = 'var(--app-accent-text, #E28BA4)';
+  const accentText = 'var(--app-accent-text, #93C5FD)';
 
   const financeById = useMemo(() => {
     const map = new Map<string, ReturnType<typeof getPersonFinanceSummary>>();

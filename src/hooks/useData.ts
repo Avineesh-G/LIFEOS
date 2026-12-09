@@ -8,12 +8,78 @@ import { scheduleWidgetSync } from '../utils/widgetBridge';
 import { Preferences } from '@capacitor/preferences';
 import { clearAllReceiptBlobs, clearAllOutingsData } from '../features/outings/storage/outingsIdb';
 import { getIdbItem, setIdbItem } from '../utils/idbStorage';
-import { getNativeDbItem, setNativeDbItem, removeNativeDbItem } from '../utils/nativeDatabase';
+import { getNativeDbItem, setNativeDbItem, removeNativeDbItem, clearNativeDbPrefix } from '../utils/nativeDatabase';
+import { getPerformanceBudget } from '../utils/performanceEngine';
 import { registerPlugin, Capacitor } from '@capacitor/core';
 
 const SyncManager = registerPlugin<any>('SyncManager');
 
 const CACHE_KEY_PREFIX = 'lifeos_cache_';
+const DOM_CACHE_PREFIX = 'lifeos_dom_';
+const DOM_META_PREFIX = 'lifeos_dom_meta_';
+
+async function persistPartitionedDomains(
+  uid: string,
+  payload: AppData,
+  dirtyKeys: string[]
+): Promise<void> {
+  const keysToPersist =
+    dirtyKeys.length === 0 || dirtyKeys.includes('__ALL__')
+      ? Object.keys(payload).filter((k) => k !== '_ownerUid')
+      : dirtyKeys.filter((k) => k !== '_ownerUid');
+
+  if (keysToPersist.length === 0) return;
+
+  const isNative = Capacitor.isNativePlatform();
+  for (const domainKey of keysToPersist) {
+    const val = (payload as unknown as Record<string, unknown>)[domainKey];
+    const storageKey = `${DOM_CACHE_PREFIX}${uid}_${domainKey}`;
+    if (isNative) {
+      const saved = await setNativeDbItem(storageKey, val);
+      if (!saved) await setIdbItem(storageKey, val).catch(() => {});
+    } else {
+      await setIdbItem(storageKey, val).catch(() => {});
+    }
+  }
+
+  const meta = {
+    _ownerUid: uid,
+    keys: Object.keys(payload).filter((k) => k !== '_ownerUid'),
+    updatedAt: Date.now(),
+  };
+  if (isNative) {
+    await setNativeDbItem(DOM_META_PREFIX + uid, meta);
+  } else {
+    await setIdbItem(DOM_META_PREFIX + uid, meta).catch(() => {});
+  }
+}
+
+async function hydratePartitionedDomains(uid: string): Promise<AppData | null> {
+  const isNative = Capacitor.isNativePlatform();
+  const readKey = async <T,>(k: string): Promise<T | null> => {
+    if (isNative) {
+      const nativeVal = await getNativeDbItem<T>(k);
+      if (nativeVal !== null) return nativeVal;
+    }
+    return getIdbItem<T>(k);
+  };
+
+  const meta = await readKey<{ _ownerUid?: string; keys?: string[] }>(DOM_META_PREFIX + uid);
+  if (meta && (!meta._ownerUid || meta._ownerUid === uid) && Array.isArray(meta.keys) && meta.keys.length > 0) {
+    const assembled: Record<string, unknown> = { _ownerUid: uid };
+    await Promise.all(
+      meta.keys.map(async (domainKey) => {
+        const val = await readKey(`${DOM_CACHE_PREFIX}${uid}_${domainKey}`);
+        if (val !== null) {
+          assembled[domainKey] = val;
+        }
+      })
+    );
+    return migrateAppData(assembled as Partial<AppData>);
+  }
+
+  return null;
+}
 
 export function useData(user: User | null) {
   // Track the UID of the user account that current in-memory 'data' belongs to
@@ -53,30 +119,34 @@ export function useData(user: User | null) {
   const cacheWriteTimerRef = useRef<any>(null);
   const hasInitialSnapshotRef = useRef<string | null>(null);
   const lastLocalMutationAtRef = useRef<number>(0);
+  const dirtyDomainsRef = useRef<Set<string>>(new Set());
 
-  // Schedule non-blocking cache serialization so taps & navigation never stall on JSON.stringify
+  // Schedule non-blocking partitioned cache serialization so taps & navigation never stall
   const scheduleLocalCacheWrite = useCallback((uid: string, payload: AppData) => {
+    if (dirtyDomainsRef.current.size === 0) {
+      // Skip redundant re-serialization at initial mount when no mutation or server sync dirtied state
+      return;
+    }
     if (cacheWriteTimerRef.current) {
       clearTimeout(cacheWriteTimerRef.current);
     }
+    const budget = getPerformanceBudget();
+    const debounceMs = budget.localCacheDebounceMs || 650;
     cacheWriteTimerRef.current = setTimeout(() => {
       cacheWriteTimerRef.current = null;
       const write = () => {
         if (activeUidRef.current !== uid) return;
         const ownerUid = (payload as any)._ownerUid;
         if (ownerUid && ownerUid !== uid) return;
+        const dirtyKeys = Array.from(dirtyDomainsRef.current);
+        dirtyDomainsRef.current.clear();
         const dataWithOwner = { ...payload, _ownerUid: uid };
-        // Persist async in Kotlin SQLite WAL (native Android) or IndexedDB (web/fallback) off main UI thread
-        setNativeDbItem(CACHE_KEY_PREFIX + uid, dataWithOwner)
-          .then((savedNative) => {
-            if (!savedNative) {
-              setIdbItem(CACHE_KEY_PREFIX + uid, dataWithOwner).catch(() => {});
-            }
-          })
-          .catch(() => {
-            setIdbItem(CACHE_KEY_PREFIX + uid, dataWithOwner).catch(() => {});
-          });
-        if (!Capacitor.isNativePlatform()) {
+
+        // Partitioned domain writes off main UI thread (SQLite WAL on native Android, IDB on Web)
+        persistPartitionedDomains(uid, dataWithOwner, dirtyKeys).catch(() => {});
+
+        // Keep Web instant-boot localStorage fallback only on Tier 1/2 (skip blocking monolith stringify on Tier 3 low-RAM)
+        if (!Capacitor.isNativePlatform() && budget.allowRichShadows !== false) {
           try {
             localStorage.setItem(CACHE_KEY_PREFIX + uid, JSON.stringify(dataWithOwner));
           } catch {
@@ -85,11 +155,11 @@ export function useData(user: User | null) {
         }
       };
       if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-        (window as any).requestIdleCallback(write, { timeout: 1500 });
+        (window as any).requestIdleCallback(write, { timeout: 1800 });
       } else {
         write();
       }
-    }, 650);
+    }, debounceMs);
   }, []);
 
   // Flush pending cache write cleanly when backgrounding/unloading
@@ -98,18 +168,20 @@ export function useData(user: User | null) {
       if (cacheWriteTimerRef.current && user?.uid && activeUidRef.current === user.uid && dataRef.current) {
         clearTimeout(cacheWriteTimerRef.current);
         cacheWriteTimerRef.current = null;
+        const dirtyKeys = Array.from(dirtyDomainsRef.current);
+        dirtyDomainsRef.current.clear();
         const payload = { ...dataRef.current, _ownerUid: user.uid };
         if (Capacitor.isNativePlatform()) {
-          // Dispatch to Kotlin SQLite WAL (Dispatchers.IO) without synchronous localStorage blocking
-          setNativeDbItem(CACHE_KEY_PREFIX + user.uid, payload).catch(() => {});
+          // Dispatch only changed domain keys to Kotlin SQLite WAL (Dispatchers.IO) without synchronous localStorage blocking
+          persistPartitionedDomains(user.uid, payload, dirtyKeys).catch(() => {});
           return;
         }
-        try {
-          localStorage.setItem(
-            CACHE_KEY_PREFIX + user.uid,
-            JSON.stringify(payload)
-          );
-        } catch {}
+        persistPartitionedDomains(user.uid, payload, dirtyKeys).catch(() => {});
+        if (getPerformanceBudget().localCacheDebounceMs <= 1000) {
+          try {
+            localStorage.setItem(CACHE_KEY_PREFIX + user.uid, JSON.stringify(payload));
+          } catch {}
+        }
       }
     };
     const onVisChange = () => {
@@ -193,11 +265,14 @@ export function useData(user: User | null) {
           }
           return false;
         };
-        getNativeDbItem<AppData>(CACHE_KEY_PREFIX + currentUid)
-          .then((sqliteCached) => {
-            if (applyAsyncCached(sqliteCached)) return;
-            return getIdbItem<AppData>(CACHE_KEY_PREFIX + currentUid).then((idbCached) => {
-              applyAsyncCached(idbCached);
+        hydratePartitionedDomains(currentUid)
+          .then((partitioned) => {
+            if (applyAsyncCached(partitioned)) return;
+            return getNativeDbItem<AppData>(CACHE_KEY_PREFIX + currentUid).then((sqliteCached) => {
+              if (applyAsyncCached(sqliteCached)) return;
+              return getIdbItem<AppData>(CACHE_KEY_PREFIX + currentUid).then((idbCached) => {
+                applyAsyncCached(idbCached);
+              });
             });
           })
           .catch(() => {});
@@ -467,6 +542,7 @@ export function useData(user: User | null) {
           }
 
           const freshWithOwner = { ...fresh, _ownerUid: currentUid };
+          dirtyDomainsRef.current.add('__ALL__');
           setData(freshWithOwner);
           dataRef.current = freshWithOwner;
           scheduleWidgetSync(freshWithOwner, 300);
@@ -497,6 +573,7 @@ export function useData(user: User | null) {
             } as any,
           };
           (cleanInitialData as any)._ownerUid = currentUid;
+          dirtyDomainsRef.current.add('__ALL__');
 
           setData(cleanInitialData);
           dataRef.current = cleanInitialData;
@@ -562,6 +639,12 @@ export function useData(user: User | null) {
     const optimistic = sanitizePartialData(current, partial);
     (optimistic as any)._ownerUid = user.uid;
     lastLocalMutationAtRef.current = Date.now();
+    for (const key of Object.keys(partial)) {
+      dirtyDomainsRef.current.add(key);
+    }
+    if ('driveFiles' in partial || 'driveFolders' in partial) {
+      dirtyDomainsRef.current.add('driveStorage');
+    }
 
     // 1. Instantly update React state (cache persisted asynchronously via scheduleLocalCacheWrite)
     setData(optimistic);
@@ -600,6 +683,7 @@ export function useData(user: User | null) {
       const fresh = await getData(user.uid, true); // Force fetch from server
       if (activeUidRef.current !== user.uid) return dataRef.current;
       const freshWithOwner = { ...fresh, _ownerUid: user.uid };
+      dirtyDomainsRef.current.add('__ALL__');
       setData(freshWithOwner);
       dataRef.current = freshWithOwner;
       scheduleWidgetSync(freshWithOwner, 200);
@@ -624,6 +708,8 @@ export function useData(user: User | null) {
     }
     try {
       await removeNativeDbItem(CACHE_KEY_PREFIX + currentUid);
+      await removeNativeDbItem(DOM_META_PREFIX + currentUid);
+      await clearNativeDbPrefix(`${DOM_CACHE_PREFIX}${currentUid}_`);
     } catch {}
     try {
       localStorage.removeItem(CACHE_KEY_PREFIX + currentUid);

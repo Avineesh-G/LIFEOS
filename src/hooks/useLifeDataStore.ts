@@ -27,20 +27,40 @@ export function useLifeDomain<K extends keyof AppData>(key: K): AppData[K] {
 }
 
 /**
- * Subscribe to the complete AppData snapshot (use ONLY inside the currently active route
- * or inside an open popup/sheet).
+ * Subscribe ONLY to a specified list of AppData domain keys (or all domains when omitted).
+ * Unrelated domain updates never notify useSyncExternalStore, eliminating wasted route re-renders.
  */
-export function useFullLifeData(): AppData {
+export function useLifeDomains(domains?: readonly (keyof AppData)[]): AppData {
   const store = useContext(LifeDataStoreContext);
+  const domainsKey = domains && domains.length > 0 ? domains.join('|') : '';
   const subscribe = useCallback(
-    (onStoreChange: () => void) => (store ? store.subscribeAny(onStoreChange) : () => {}),
-    [store]
+    (onStoreChange: () => void) => {
+      if (!store) return () => {};
+      if (!domainsKey) {
+        return store.subscribeAny(onStoreChange);
+      }
+      const unsubs = domainsKey
+        .split('|')
+        .map((k) => store.subscribeDomain(k as keyof AppData, onStoreChange));
+      return () => {
+        for (const u of unsubs) u();
+      };
+    },
+    [store, domainsKey]
   );
   const getSnapshot = useCallback(
     () => (store ? store.getSnapshot() : DEFAULT_DATA),
     [store]
   );
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
+/**
+ * Subscribe to the complete AppData snapshot (use ONLY inside universal overview routes
+ * or inside an open popup/sheet).
+ */
+export function useFullLifeData(): AppData {
+  return useLifeDomains();
 }
 
 /** Access stable LifeOS mutation actions without subscribing to data re-renders. */

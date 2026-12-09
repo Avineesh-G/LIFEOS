@@ -128,7 +128,7 @@ export default function KitPreview() {
           {/* Glass Tiles Grid (Bento) */}
           <div className="grid grid-cols-2 gap-3">
             <div className="glass-tile p-4 flex flex-col gap-2">
-              <div className="w-7 h-7 rounded-lg flex items-center justify-center glass-flat text-[#E28BA4]">
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center glass-flat text-[var(--app-accent-text,#93C5FD)]">
                 <ForkKnife size={16} weight="fill" />
               </div>
               <div className="text-value">510 <span className="text-sub">kcal</span></div>
@@ -136,7 +136,7 @@ export default function KitPreview() {
             </div>
 
             <div className="glass-tile p-4 flex flex-col gap-2">
-              <div className="w-7 h-7 rounded-lg flex items-center justify-center glass-flat text-[#EDB0C2]">
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center glass-flat text-[var(--app-accent-text,#93C5FD)]">
                 <Wallet size={16} weight="fill" />
               </div>
               <div className="text-value">Rs 0</div>
@@ -161,7 +161,7 @@ export default function KitPreview() {
 
             <div className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center glass-flat text-[#E28BA4]">
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center glass-flat text-[var(--app-accent-text,#93C5FD)]">
                   <Flame size={16} weight="fill" />
                 </div>
                 <div>

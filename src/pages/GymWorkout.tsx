@@ -160,7 +160,7 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
   };
 
   return (
-    <div className="w-full min-h-[calc(100vh-92px)] bg-black text-white flex flex-col justify-between p-4 pt-2 selection:bg-[#B54B6B]/30">
+    <div className="w-full min-h-[calc(100vh-92px)] bg-black text-white flex flex-col justify-between p-4 pt-2 selection:bg-white/20">
       {/* Exercises Drawer Quick Row */}
       <div className="w-full flex items-center justify-between pt-1">
         <span className="text-xs font-bold uppercase tracking-wider text-[rgba(235,235,245,0.55)]">
@@ -170,7 +170,7 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
           type="button"
           onClick={() => setIsListSheetOpen(true)}
           className="px-3 py-1.5 rounded-full glass-tile text-xs font-bold text-white active:scale-95 transition-transform cursor-pointer"
-          style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+          style={{ color: 'var(--app-accent-text, #93C5FD)' }}
         >
           Exercises ({currentExIndex + 1}/{activePlan.exercises.length || 1})
         </button>
@@ -229,7 +229,7 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
             animate={{ scale: 1, opacity: 1 }}
             className="flex flex-col items-center gap-2 p-4 rounded-[28px] glass-card w-full"
           >
-            <div className="text-xs font-bold tracking-wider uppercase" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+            <div className="text-xs font-bold tracking-wider uppercase" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
               Rest Timer
             </div>
             <Ring
@@ -293,7 +293,7 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
                 subtitle={`${ex.sets} sets • ${ex.weight} kg`}
                 trailing={
                   completedCount >= ex.sets ? (
-                    <span className="font-bold text-xs" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>DONE</span>
+                    <span className="font-bold text-xs" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>DONE</span>
                   ) : (
                     `${completedCount}/${ex.sets}`
                   )

@@ -42,7 +42,7 @@ export function FocusCompleteSheet({
     }
   }, [isOpen, hasLinkedTask, initialNotes]);
 
-  const accentText = 'var(--app-accent-text, #E28BA4)';
+  const accentText = 'var(--app-accent-text, #93C5FD)';
 
   if (phase === 'break') {
     return (
@@ -57,7 +57,7 @@ export function FocusCompleteSheet({
             <div
               className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center"
               style={{
-                background: 'color-mix(in srgb, var(--app-accent-text, #E28BA4) 16%, #1C1C22)',
+                background: 'color-mix(in srgb, var(--app-accent-text, #93C5FD) 16%, #1C1C22)',
                 color: accentText,
               }}
             >

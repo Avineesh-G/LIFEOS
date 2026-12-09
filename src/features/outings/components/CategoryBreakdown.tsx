@@ -58,7 +58,7 @@ export function CategoryBreakdown({ expenses, totalCost }: CategoryBreakdownProp
               key={catName}
               style={{
                 width: `${pct}%`,
-                backgroundColor: meta?.color || '#C96180',
+                backgroundColor: meta?.color || '#FB7185',
               }}
               title={`${catName}: ${formatPaiseToRupees(amount)}`}
               className="h-full transition-[transform,opacity,background-color,color] duration-300"
@@ -82,7 +82,7 @@ export function CategoryBreakdown({ expenses, totalCost }: CategoryBreakdownProp
               <div className="flex items-center gap-2 min-w-0">
                 <span
                   className="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: meta?.color || '#C96180' }}
+                  style={{ backgroundColor: meta?.color || '#FB7185' }}
                 />
                 <span className="text-xs font-medium text-white truncate">
                   {catName}

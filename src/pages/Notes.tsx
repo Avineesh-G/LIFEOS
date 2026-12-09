@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { triggerHaptic } from '../utils/haptics';
 import { useM3Feedback } from '../components/m3/M3FeedbackContext';
+import { useWindowedList } from '../hooks/useWindowedList';
 import type { AppData, NoteItem } from '../types';
 import {
   LargeTitleHeader,
@@ -45,6 +46,12 @@ export default function Notes({ data, updateData }: NotesProps) {
       (n) => n.title.toLowerCase().includes(q) || (n.content || '').toLowerCase().includes(q)
     );
   }, [notesList, search]);
+
+  const {
+    visibleItems: windowedNotes,
+    hasMore: hasMoreNotes,
+    sentinelRef: notesSentinelRef,
+  } = useWindowedList(filteredNotes, search);
 
   const handleOpenNewNote = () => {
     triggerHaptic('light');
@@ -127,7 +134,7 @@ export default function Notes({ data, updateData }: NotesProps) {
   };
 
   return (
-    <div className="w-full text-white selection:bg-[#B54B6B]/30">
+    <div className="w-full text-white selection:bg-white/20">
       <LargeTitleHeader
         title="Notes & Ideas"
         subtitle={`${notesList.length} notes stored · Fast search & markdown`}
@@ -161,24 +168,26 @@ export default function Notes({ data, updateData }: NotesProps) {
             onAction={handleOpenNewNote}
           />
         ) : (
-          <GroupedList header="All Notes">
-            {filteredNotes.map((note) => (
-              <ListRow
-                key={note.id}
-                icon={<NotePencil weight="bold" />}
-                title={note.title}
-                subtitle={
-                  note.content
-                    ? note.content.slice(0, 45).replace(/\n/g, ' ') + '...'
-                    : 'No additional text'
-                }
-                trailing={
-                  note.updatedAt ? format(new Date(note.updatedAt), 'MMM d') : undefined
-                }
-                showChevron
-                onClick={() => handleOpenExistingNote(note)}
-              />
+          <GroupedList header={`All Notes (${filteredNotes.length})`}>
+            {windowedNotes.map((note) => (
+              <div key={note.id} className="lifeos-window-row">
+                <ListRow
+                  icon={<NotePencil weight="bold" />}
+                  title={note.title}
+                  subtitle={
+                    note.content
+                      ? note.content.slice(0, 45).replace(/\n/g, ' ') + '...'
+                      : 'No additional text'
+                  }
+                  trailing={
+                    note.updatedAt ? format(new Date(note.updatedAt), 'MMM d') : undefined
+                  }
+                  showChevron
+                  onClick={() => handleOpenExistingNote(note)}
+                />
+              </div>
             ))}
+            {hasMoreNotes && <div ref={notesSentinelRef} className="h-4" aria-hidden="true" />}
           </GroupedList>
         )}
       </div>

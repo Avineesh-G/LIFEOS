@@ -19,7 +19,7 @@ export function AppShell({
   tabs,
   activeTabKey,
   onTabChange,
-  activeModuleTint = '#B54B6B',
+  activeModuleTint = 'var(--app-accent-text, #93C5FD)',
   onQuickAddClick,
   onAiClick,
   hideNav = false,
@@ -27,9 +27,6 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <div className="relative min-h-screen bg-black text-white overflow-x-hidden">
-      {/* Bottom Scroll Edge Gradient Overlay */}
-      <div className="scroll-edge-bottom" />
-
       {/* Main Content Area */}
       <main className="relative z-10 w-full min-h-screen pb-[110px]">
         {children}

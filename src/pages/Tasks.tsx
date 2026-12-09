@@ -10,6 +10,7 @@ import {
   sendInstantTaskAllDoneNotification,
 } from '../utils/notifications';
 import { useM3Feedback } from '../components/m3/M3FeedbackContext';
+import { useWindowedList } from '../hooks/useWindowedList';
 import {
   LargeTitleHeader,
   GroupedList,
@@ -78,6 +79,12 @@ export default function Tasks({ data, updateData }: TasksProps) {
     // Today
     return all.filter((t) => !t.completed && t.date <= todayStr);
   }, [data.tasks, filter, todayStr]);
+
+  const {
+    visibleItems: windowedTasks,
+    hasMore: hasMoreTasks,
+    sentinelRef: tasksSentinelRef,
+  } = useWindowedList(filteredTasks, filter);
 
   const handleToggleTask = async (task: Task) => {
     // Completed tasks are in Seen Mode Only — clicks cannot alter or re-add them to today
@@ -165,9 +172,9 @@ export default function Tasks({ data, updateData }: TasksProps) {
   };
 
   const priorityColor = (p?: string) => {
-    if (p === 'high') return 'var(--app-accent-text, #E28BA4)';
-    if (p === 'medium') return 'var(--app-accent-end, #C96180)';
-    return 'var(--app-accent, #B54B6B)';
+    if (p === 'high') return 'var(--app-accent-text, #93C5FD)';
+    if (p === 'medium') return 'var(--app-accent-end, #60A5FA)';
+    return 'var(--app-accent-text, #93C5FD)';
   };
 
   return (
@@ -222,70 +229,72 @@ export default function Tasks({ data, updateData }: TasksProps) {
                 : 'Completed Log'
             }
           >
-            {filteredTasks.map((task) => (
-              <SwipeActions
-                key={task.id}
-                actions={
-                  task.completed
-                    ? [
-                        {
-                          key: 'restore',
-                          label: 'Restore',
-                          icon: <Check size={18} weight="bold" />,
-                          color: 'var(--app-accent, #B54B6B)',
-                          onClick: () => handleRestoreTaskToToday(task),
-                        },
-                        {
-                          key: 'delete',
-                          label: 'Delete',
-                          icon: <Trash size={18} weight="bold" />,
-                          color: '#D6708D',
-                          onClick: () => handleDeleteTask(task.id),
-                        },
-                      ]
-                    : [
-                        {
-                          key: 'toggle',
-                          label: 'Done',
-                          icon: <Check size={18} weight="bold" />,
-                          color: 'var(--app-accent, #B54B6B)',
-                          onClick: () => handleToggleTask(task),
-                        },
-                        {
-                          key: 'delete',
-                          label: 'Delete',
-                          icon: <Trash size={18} weight="bold" />,
-                          color: '#D6708D',
-                          onClick: () => handleDeleteTask(task.id),
-                        },
-                      ]
-                }
-              >
-                <ListRow
-                  icon={
-                    <CheckCircle
-                      weight={task.completed ? 'fill' : 'regular'}
-                      style={task.completed ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
-                      className={task.completed ? '' : 'text-[rgba(235,235,245,0.40)]'}
-                    />
+            {windowedTasks.map((task) => (
+              <div key={task.id} className="lifeos-window-row">
+                <SwipeActions
+                  actions={
+                    task.completed
+                      ? [
+                          {
+                            key: 'restore',
+                            label: 'Restore',
+                            icon: <Check size={18} weight="bold" />,
+                            color: 'var(--app-accent-text, #93C5FD)',
+                            onClick: () => handleRestoreTaskToToday(task),
+                          },
+                          {
+                            key: 'delete',
+                            label: 'Delete',
+                            icon: <Trash size={18} weight="bold" />,
+                            color: '#D6708D',
+                            onClick: () => handleDeleteTask(task.id),
+                          },
+                        ]
+                      : [
+                          {
+                            key: 'toggle',
+                            label: 'Done',
+                            icon: <Check size={18} weight="bold" />,
+                            color: 'var(--app-accent-text, #93C5FD)',
+                            onClick: () => handleToggleTask(task),
+                          },
+                          {
+                            key: 'delete',
+                            label: 'Delete',
+                            icon: <Trash size={18} weight="bold" />,
+                            color: '#D6708D',
+                            onClick: () => handleDeleteTask(task.id),
+                          },
+                        ]
                   }
-                  title={
-                    <span
-                      className={
-                        task.completed
-                          ? 'line-through text-[rgba(235,235,245,0.40)]'
-                          : 'text-white'
-                      }
-                    >
-                      {task.text}
-                    </span>
-                  }
-                  subtitle={task.subtask || (task.completed ? 'Completed · Seen mode' : undefined)}
-                  trailing={task.startTime || task.reminderTime || undefined}
-                  onClick={task.completed ? undefined : () => handleToggleTask(task)}
-                />
-              </SwipeActions>
+                >
+                  <ListRow
+                    icon={
+                      <CheckCircle
+                        weight={task.completed ? 'fill' : 'regular'}
+                        style={task.completed ? { color: 'var(--app-accent-text, #93C5FD)' } : undefined}
+                        className={task.completed ? '' : 'text-[rgba(235,235,245,0.40)]'}
+                      />
+                    }
+                    title={
+                      <span
+                        className={
+                          task.completed
+                            ? 'line-through text-[rgba(235,235,245,0.40)]'
+                            : 'text-white'
+                        }
+                      >
+                        {task.text}
+                      </span>
+                    }
+                    subtitle={task.subtask || (task.completed ? 'Completed · Seen mode' : undefined)}
+                    trailing={task.startTime || task.reminderTime || undefined}
+                    onClick={task.completed ? undefined : () => handleToggleTask(task)}
+                  />
+                </SwipeActions>
+              </div>
             ))}
+            {hasMoreTasks && <div ref={tasksSentinelRef} className="h-4" aria-hidden="true" />}
           </GroupedList>
         )}
       </div>

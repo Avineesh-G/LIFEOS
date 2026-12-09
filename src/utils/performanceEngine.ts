@@ -17,13 +17,81 @@ interface DeviceHardwareInfo {
   cores: number;
   storageFreeBytes: number;
   storageTotalBytes: number;
+  availRamBytes?: number;
+  availRamMb?: number;
+  isLowRamDevice?: boolean;
+  lowMemory?: boolean;
+  memoryClassMb?: number;
+  socModel?: string;
+  refreshRateHz?: number;
 }
 
-const DeviceHardware = registerPlugin< {
+interface LiveMemoryState {
+  availRamBytes: number;
+  availRamMb: number;
+  lowMemory: boolean;
+  isLowRamDevice: boolean;
+}
+
+const DeviceHardware = registerPlugin<{
   getHardwareInfo(): Promise<DeviceHardwareInfo>;
+  getLiveMemoryState(): Promise<LiveMemoryState>;
 }>('DeviceHardware');
 
 export type DeviceTier = 1 | 2 | 3;
+
+export interface PerformanceBudget {
+  enableIdlePrefetch: boolean;
+  idlePrefetchRouteLimit: number;
+  motionMode: 'user' | 'always';
+  enableChartAnimation: boolean;
+  enableAmbientMarquee: boolean;
+  initialListWindow: number;
+  localCacheDebounceMs: number;
+  allowRichShadows: boolean;
+  progressiveHydration: boolean;
+}
+
+export function computeBudget(tier: DeviceTier, lowMemoryPressure = false): PerformanceBudget {
+  const effectiveTier: DeviceTier = lowMemoryPressure ? 3 : tier;
+  if (effectiveTier === 3) {
+    return {
+      enableIdlePrefetch: false,
+      idlePrefetchRouteLimit: 0,
+      motionMode: 'always',
+      enableChartAnimation: false,
+      enableAmbientMarquee: false,
+      initialListWindow: 12,
+      localCacheDebounceMs: 1500,
+      allowRichShadows: false,
+      progressiveHydration: true,
+    };
+  }
+  if (effectiveTier === 2) {
+    return {
+      enableIdlePrefetch: true,
+      idlePrefetchRouteLimit: 2,
+      motionMode: 'user',
+      enableChartAnimation: false,
+      enableAmbientMarquee: true,
+      initialListWindow: 20,
+      localCacheDebounceMs: 1000,
+      allowRichShadows: false,
+      progressiveHydration: true,
+    };
+  }
+  return {
+    enableIdlePrefetch: true,
+    idlePrefetchRouteLimit: 5,
+    motionMode: 'user',
+    enableChartAnimation: true,
+    enableAmbientMarquee: true,
+    initialListWindow: 30,
+    localCacheDebounceMs: 650,
+    allowRichShadows: true,
+    progressiveHydration: false,
+  };
+}
 
 export interface PerformanceMetrics {
   tier: DeviceTier;
@@ -32,9 +100,14 @@ export interface PerformanceMetrics {
   isExactHardware: boolean;
   ramGb: number;
   ramDisplay: string;
+  availRamMb: number | null;
+  isLowRamDevice: boolean;
+  lowMemoryPressure: boolean;
   cores: number;
   gpuRenderer: string;
   cleanGpu: string;
+  socModel: string;
+  refreshRateHz: number;
   storageQuotaMb: number | null;
   storageUsedMb: number | null;
   storageFreeMb: number | null;
@@ -44,6 +117,7 @@ export interface PerformanceMetrics {
   isLowPower: boolean;
   canBlur: boolean;
   isLowEnd: boolean;
+  budget: PerformanceBudget;
 }
 
 let cachedMetrics: PerformanceMetrics | null = null;
@@ -184,6 +258,10 @@ export function getDeviceTierOverride(): DeviceTier | 'auto' {
     if (localStorage.getItem('lifeos_perf_tier') !== null) {
       localStorage.removeItem('lifeos_perf_tier');
     }
+    const benchTier = sessionStorage.getItem('__lifeos_bench_tier');
+    if (benchTier === '1' || benchTier === '2' || benchTier === '3') {
+      return Number(benchTier) as DeviceTier;
+    }
   } catch {}
   return 'auto';
 }
@@ -209,16 +287,27 @@ export function detectDeviceTier(): PerformanceMetrics {
   // Browsers cap navigator.deviceMemory at 8GB by privacy spec; avoid fabricating "(16GB)" on web
   const ramDisplay = !isNative && rawRam >= 8 ? '8+ GB RAM' : `${rawRam} GB RAM`;
 
+  const isMemoryConstrainedInit = Boolean(
+    typeof window !== 'undefined' &&
+      (window as unknown as { __lifeosLowMemPressure?: boolean }).__lifeosLowMemPressure
+  );
+  const initialTier: DeviceTier = isMemoryConstrainedInit ? 3 : tier;
+
   const metrics: PerformanceMetrics = {
-    tier,
+    tier: initialTier,
     deviceModel: fallbackModel.deviceModel,
     modelNumber: fallbackModel.modelNumber,
     isExactHardware: false,
     ramGb: rawRam,
     ramDisplay,
+    availRamMb: null,
+    isLowRamDevice: rawRam <= 3,
+    lowMemoryPressure: isMemoryConstrainedInit,
     cores,
     gpuRenderer: rawGpu,
     cleanGpu,
+    socModel: '',
+    refreshRateHz: 60,
     storageQuotaMb: null,
     storageUsedMb: null,
     storageFreeMb: null,
@@ -227,16 +316,35 @@ export function detectDeviceTier(): PerformanceMetrics {
     userOverride,
     isLowPower: false,
     canBlur: false,
-    isLowEnd: tier === 3,
+    isLowEnd: initialTier === 3,
+    budget: computeBudget(initialTier, isMemoryConstrainedInit),
   };
 
   cachedMetrics = metrics;
   applyTierToDom(metrics);
 
+  if (typeof window !== 'undefined' && !(window as unknown as { __lifeosMemListenerBound?: boolean }).__lifeosMemListenerBound) {
+    (window as unknown as { __lifeosMemListenerBound?: boolean }).__lifeosMemListenerBound = true;
+    window.addEventListener('lifeos-memory-pressure', (ev: Event) => {
+      const detail = (ev as CustomEvent<{ low?: boolean; level?: number }>).detail;
+      const isLow = Boolean(detail?.low ?? true);
+      if (!isLow) return;
+      (window as unknown as { __lifeosLowMemPressure?: boolean }).__lifeosLowMemPressure = true;
+      const active = cachedMetrics ?? metrics;
+      active.lowMemoryPressure = true;
+      active.tier = 3;
+      active.isLowEnd = true;
+      active.budget = computeBudget(3, true);
+      applyTierToDom(active);
+      listeners.forEach((cb) => cb({ ...active }));
+      window.dispatchEvent(new CustomEvent('lifeos-trim-caches', { detail: { reason: 'os-memory-pressure' } }));
+    });
+  }
+
   const scheduleDeferredProbes = () => {
     monitorBattery(metrics);
     probeNativeHardwareAndModel(metrics);
-    if (rawGpu === 'GPU Pending' && typeof window !== 'undefined') {
+    if (!isNative && rawGpu === 'GPU Pending' && typeof window !== 'undefined') {
       let lastInteractionAt = 0;
       const markActive = () => {
         lastInteractionAt = Date.now();
@@ -262,9 +370,11 @@ export function detectDeviceTier(): PerformanceMetrics {
         metrics.gpuRenderer = detectedGpu;
         metrics.cleanGpu = cleanGpuName(detectedGpu);
         const nextTier = computeTierFromSpecs(metrics.ramGb, metrics.cores, detectedGpu.toLowerCase(), metrics.userOverride);
-        metrics.tier = nextTier;
-        metrics.isLowEnd = nextTier === 3;
+        metrics.tier = metrics.lowMemoryPressure ? 3 : nextTier;
+        metrics.isLowEnd = metrics.tier === 3;
+        metrics.budget = computeBudget(metrics.tier, metrics.lowMemoryPressure);
         applyTierToDom(metrics);
+        listeners.forEach((cb) => cb({ ...metrics }));
       };
 
       const scheduleIdleGpuProbe = () => {
@@ -330,6 +440,28 @@ async function probeNativeHardwareAndModel(currentMetrics: PerformanceMetrics) {
             freeMb >= 1024 ? `${(freeMb / 1024).toFixed(1)} GB free` : `${freeMb} MB free`;
           currentMetrics.isLowStorage = freeMb < 500;
         }
+        if (hw.availRamMb && hw.availRamMb > 0) {
+          currentMetrics.availRamMb = hw.availRamMb;
+        }
+        if (typeof hw.isLowRamDevice === 'boolean') {
+          currentMetrics.isLowRamDevice = hw.isLowRamDevice;
+        }
+        if (hw.socModel && hw.socModel.trim()) {
+          currentMetrics.socModel = hw.socModel.trim();
+          currentMetrics.gpuRenderer = hw.socModel.trim();
+          currentMetrics.cleanGpu = cleanGpuName(hw.socModel.trim());
+        }
+        if (hw.refreshRateHz && hw.refreshRateHz > 0) {
+          currentMetrics.refreshRateHz = hw.refreshRateHz;
+        }
+        const liveMemLow = Boolean(
+          hw.lowMemory ||
+            hw.isLowRamDevice ||
+            (hw.availRamMb !== undefined && hw.availRamMb > 0 && hw.availRamMb < 450)
+        );
+        if (liveMemLow) {
+          currentMetrics.lowMemoryPressure = true;
+        }
         currentMetrics.isExactHardware = true;
 
         const nextTier = computeTierFromSpecs(
@@ -338,14 +470,19 @@ async function probeNativeHardwareAndModel(currentMetrics: PerformanceMetrics) {
           currentMetrics.gpuRenderer.toLowerCase(),
           currentMetrics.userOverride
         );
-        currentMetrics.tier =
-          currentMetrics.isLowStorage && currentMetrics.userOverride === 'auto' && nextTier === 1
-            ? 2
-            : nextTier;
+        currentMetrics.tier = currentMetrics.lowMemoryPressure
+          ? 3
+          : currentMetrics.isLowStorage && currentMetrics.userOverride === 'auto' && nextTier === 1
+          ? 2
+          : nextTier;
         currentMetrics.isLowEnd = currentMetrics.tier === 3;
+        currentMetrics.budget = computeBudget(currentMetrics.tier, currentMetrics.lowMemoryPressure);
 
         applyTierToDom(currentMetrics);
         listeners.forEach((cb) => cb({ ...currentMetrics }));
+        if (liveMemLow && typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('lifeos-trim-caches', { detail: { reason: 'native-low-ram' } }));
+        }
         return;
       }
     } catch {
@@ -457,6 +594,10 @@ export function setDeviceTierOverride(_tier: DeviceTier | 'auto') {
  * Returns true if the device is currently operating at Tier 1 (Flagship).
  * Used to gate intense visual effects, specular shaders, and complex blur layers.
  */
+export function getPerformanceBudget(): PerformanceBudget {
+  return (cachedMetrics ?? detectDeviceTier()).budget;
+}
+
 export function isTopTier(): boolean {
   return (cachedMetrics ?? detectDeviceTier()).tier === 1;
 }

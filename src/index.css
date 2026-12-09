@@ -23,18 +23,18 @@
     --more-icon: #1B1C22;
   }
 
-  /* ── Pure Black OLED + Subtle Light Burgundy Gradient Surfaces (Zero Borders) ── */
+  /* ── Pure Black OLED Apple Liquid Glass Neutral Surfaces (Zero Borders & Zero Card Tint) ── */
   .liquid-glass,
   .glass-surface {
     position: relative;
     background:
-      radial-gradient(ellipse 105% 46% at 50% -14%, rgba(201, 97, 128, 0.12) 0%, rgba(181, 75, 107, 0.03) 55%, transparent 82%),
+      radial-gradient(ellipse 105% 46% at 50% -14%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.012) 55%, transparent 82%),
       linear-gradient(158deg,
-        rgba(201, 97, 128, 0.085) 0%,
-        rgba(181, 75, 107, 0.028) 38%,
-        rgba(19, 15, 18, 0.98) 100%
+        rgba(255, 255, 255, 0.034) 0%,
+        rgba(255, 255, 255, 0.01) 38%,
+        rgba(17, 17, 20, 0.98) 100%
       ),
-      #130F12 !important;
+      #111114 !important;
     color: #FFFFFF !important;
     border: none !important;
     backdrop-filter: none !important;
@@ -48,13 +48,13 @@
   .card-tonal {
     position: relative;
     background:
-      radial-gradient(ellipse 100% 45% at 50% -14%, rgba(201, 97, 128, 0.105) 0%, transparent 80%),
+      radial-gradient(ellipse 100% 45% at 50% -14%, rgba(255, 255, 255, 0.044) 0%, transparent 80%),
       linear-gradient(158deg,
-        rgba(201, 97, 128, 0.075) 0%,
-        rgba(181, 75, 107, 0.025) 42%,
-        rgba(23, 18, 21, 0.98) 100%
+        rgba(255, 255, 255, 0.03) 0%,
+        rgba(255, 255, 255, 0.008) 42%,
+        rgba(21, 21, 25, 0.98) 100%
       ),
-      #171215 !important;
+      #151519 !important;
     color: #FFFFFF !important;
     border: none !important;
     box-shadow:
@@ -66,13 +66,13 @@
   .floating-shell {
     position: relative;
     background:
-      radial-gradient(ellipse 108% 46% at 50% -12%, rgba(201, 97, 128, 0.125) 0%, rgba(181, 75, 107, 0.03) 55%, transparent 82%),
+      radial-gradient(ellipse 108% 46% at 50% -12%, rgba(255, 255, 255, 0.052) 0%, rgba(255, 255, 255, 0.012) 55%, transparent 82%),
       linear-gradient(165deg,
-        rgba(201, 97, 128, 0.082) 0%,
-        rgba(181, 75, 107, 0.024) 36%,
-        rgba(18, 13, 16, 0.99) 100%
+        rgba(255, 255, 255, 0.038) 0%,
+        rgba(255, 255, 255, 0.01) 36%,
+        rgba(16, 16, 20, 0.99) 100%
       ),
-      #120D10 !important;
+      #101014 !important;
     color: #FFFFFF !important;
     border: none !important;
     backdrop-filter: none !important;
@@ -88,9 +88,9 @@
   html:not(.tier-1) .liquid-sheet,
   html:not(.tier-1) .floating-shell {
     background:
-      radial-gradient(ellipse 85% 45% at 50% -5%, rgba(201, 97, 128, 0.095) 0%, transparent 80%),
-      linear-gradient(160deg, rgba(201, 97, 128, 0.072) 0%, rgba(19, 15, 18, 0.98) 100%),
-      #130F12 !important;
+      radial-gradient(ellipse 85% 45% at 50% -5%, rgba(255, 255, 255, 0.04) 0%, transparent 80%),
+      linear-gradient(160deg, rgba(255, 255, 255, 0.028) 0%, rgba(17, 17, 20, 0.98) 100%),
+      #111114 !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     border: none !important;
@@ -100,8 +100,8 @@
   html:not(.tier-1) .glow-card,
   html:not(.tier-1) .card-tonal {
     background:
-      linear-gradient(160deg, rgba(201, 97, 128, 0.068) 0%, rgba(23, 18, 21, 0.98) 100%),
-      #171215 !important;
+      linear-gradient(160deg, rgba(255, 255, 255, 0.026) 0%, rgba(21, 21, 25, 0.98) 100%),
+      #151519 !important;
     border: none !important;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6) !important;
   }
@@ -119,7 +119,7 @@
     border-radius: 9999px;
   }
   .custom-table-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: var(--md-primary, #B54B6B);
+    background: var(--app-accent-text, #93C5FD);
   }
 
   *, *::before, *::after {
@@ -228,8 +228,8 @@
 
   .input-field:focus-visible {
     outline: none;
-    border-color: var(--md-primary, #B54B6B);
-    box-shadow: 0 0 0 2px rgba(var(--md-primary-rgb, 181, 75, 107), 0.25);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08);
   }
 
   .input-field::placeholder {
@@ -647,14 +647,14 @@
     text-transform: uppercase;
   }
 
-  /* Material 3 Tonal Surface Container (Unified Light Burgundy Gradient · Zero Borders) */
+  /* Apple Liquid Glass Neutral Card Container (Zero Borders & Zero Card Tint) */
   .card,
   .pixel-card,
   .liquid-glass {
     background:
-      radial-gradient(ellipse 105% 46% at 50% -14%, rgba(201, 97, 128, 0.115) 0%, rgba(181, 75, 107, 0.028) 55%, transparent 82%),
-      linear-gradient(158deg, rgba(201, 97, 128, 0.08) 0%, rgba(181, 75, 107, 0.025) 40%, rgba(19, 15, 18, 0.98) 100%),
-      #130F12;
+      radial-gradient(ellipse 105% 46% at 50% -14%, rgba(255, 255, 255, 0.048) 0%, rgba(255, 255, 255, 0.012) 55%, transparent 82%),
+      linear-gradient(158deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.008) 40%, rgba(17, 17, 20, 0.98) 100%),
+      #111114;
     border: none;
     border-radius: var(--md-shape-xl);
     box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.8);
@@ -666,9 +666,9 @@
   .dark .pixel-card,
   .dark .liquid-glass {
     background:
-      radial-gradient(ellipse 105% 46% at 50% -14%, rgba(201, 97, 128, 0.115) 0%, rgba(181, 75, 107, 0.028) 55%, transparent 82%),
-      linear-gradient(158deg, rgba(201, 97, 128, 0.08) 0%, rgba(181, 75, 107, 0.025) 40%, rgba(19, 15, 18, 0.98) 100%),
-      #130F12;
+      radial-gradient(ellipse 105% 46% at 50% -14%, rgba(255, 255, 255, 0.048) 0%, rgba(255, 255, 255, 0.012) 55%, transparent 82%),
+      linear-gradient(158deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.008) 40%, rgba(17, 17, 20, 0.98) 100%),
+      #111114;
     border: none;
     box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.8);
   }
@@ -885,8 +885,8 @@
   .fluid-card {
     border-radius: var(--md-shape-xl);
     background:
-      linear-gradient(158deg, rgba(201, 97, 128, 0.08) 0%, rgba(181, 75, 107, 0.025) 42%, rgba(19, 15, 18, 0.98) 100%),
-      #130F12;
+      linear-gradient(158deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.008) 42%, rgba(17, 17, 20, 0.98) 100%),
+      #111114;
     border: none;
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, background-color 0.2s ease;
   }
@@ -899,8 +899,8 @@
   .fluid-capsule {
     border-radius: var(--md-shape-full);
     background:
-      linear-gradient(158deg, rgba(201, 97, 128, 0.08) 0%, rgba(21, 16, 19, 0.98) 100%),
-      #151013;
+      linear-gradient(158deg, rgba(255, 255, 255, 0.034) 0%, rgba(21, 21, 25, 0.98) 100%),
+      #151519;
     border: none;
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, background-color 0.2s ease;
   }
@@ -922,18 +922,18 @@
     transform: scale(0.96);
   }
 
-  /* Unified Light Burgundy Ambient Highlight Utilities (Zero Borders) */
+  /* Pure Neutral Ambient Depth Utilities (Zero Color Washes · Zero Borders) */
   .glow-mint,
   .glow-peach,
   .glow-lavender,
   .glow-rose {
-    box-shadow: 0 6px 24px -4px rgba(181, 75, 107, 0.22);
+    box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.72);
   }
   .dark .glow-mint,
   .dark .glow-peach,
   .dark .glow-lavender,
   .dark .glow-rose {
-    box-shadow: 0 8px 26px -4px rgba(181, 75, 107, 0.28) !important;
+    box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.85) !important;
   }
 
   /* Micro Elastic Pop Animation */
@@ -1072,6 +1072,62 @@
 
 .perf-lite .animate-quote-marquee {
   animation: none !important;
+}
+
+/* Native browser layout/paint virtualization for long list rows */
+.lifeos-window-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
+}
+
+/* ── Bidirectional 120 FPS Scroll Reveal (Up-to-Down & Down-to-Up, Transform + Opacity Only) ── */
+[data-reveal] {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  backface-visibility: hidden;
+}
+
+.tier-3 [data-reveal],
+.perf-lite [data-reveal] {
+  transition:
+    transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease-out;
+}
+
+[data-reveal='below'] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.985) !important;
+}
+
+[data-reveal='above'] {
+  opacity: 0;
+  transform: translate3d(0, -18px, 0) scale(0.985) !important;
+}
+
+.tier-3 [data-reveal='below'],
+.perf-lite [data-reveal='below'] {
+  transform: translate3d(0, 10px, 0) !important;
+}
+
+.tier-3 [data-reveal='above'],
+.perf-lite [data-reveal='above'] {
+  transform: translate3d(0, -10px, 0) !important;
+}
+
+[data-reveal='visible'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    transition: opacity 150ms ease-out !important;
+  }
+  [data-reveal='below'],
+  [data-reveal='above'] {
+    transform: none !important;
+  }
 }
 
 /* Clean, instant page presentation without exit delays or blank screens */

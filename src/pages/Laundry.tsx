@@ -275,7 +275,7 @@ export default function Laundry({ data, updateData }: LaundryProps) {
             <div className="flex items-baseline gap-1.5">
               <span
                 className="text-2xl font-bold tracking-tight leading-none tabular-nums"
-                style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                style={{ color: 'var(--app-accent-text, #93C5FD)' }}
               >
                 {clothesAtLaundry}
               </span>
@@ -294,8 +294,8 @@ export default function Laundry({ data, updateData }: LaundryProps) {
               <div
                 className="w-6 h-6 rounded-lg flex items-center justify-center"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                  color: 'var(--app-accent-text, #E28BA4)',
+                  backgroundColor: 'var(--app-accent-soft, #1B1B20)',
+                  color: 'var(--app-accent-text, #93C5FD)',
                 }}
               >
                 <Package size={14} />
@@ -361,12 +361,12 @@ export default function Laundry({ data, updateData }: LaundryProps) {
 
                     <div className="flex items-center gap-3 text-xs text-[rgba(235,235,245,0.60)] font-medium flex-wrap">
                       <span className="inline-flex items-center gap-1">
-                        <CalendarBlank size={12} style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
+                        <CalendarBlank size={12} style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
                         Submitted: <strong className="text-white font-medium">{batch.submitDate}</strong>
                       </span>
 
                       <span className="inline-flex items-center gap-1">
-                        <Clock size={12} style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
+                        <Clock size={12} style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
                         Return: <strong className="text-white font-medium">{batch.returnDate || 'Pending'}</strong>
                       </span>
                     </div>
@@ -391,7 +391,7 @@ export default function Laundry({ data, updateData }: LaundryProps) {
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-medium glass-flat text-white"
                     >
                       <span className="text-[rgba(235,235,245,0.60)]">{item.category}:</span>
-                      <strong style={{ color: 'var(--app-accent-text, #E28BA4)' }}>{item.count}</strong>
+                      <strong style={{ color: 'var(--app-accent-text, #93C5FD)' }}>{item.count}</strong>
                     </span>
                   ))}
                 </div>
@@ -451,7 +451,7 @@ export default function Laundry({ data, updateData }: LaundryProps) {
 
           {batches.length === 0 && (
             <EmptyState
-              icon={<TShirt size={36} weight="light" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />}
+              icon={<TShirt size={36} weight="light" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />}
               title="No laundry batches yet"
               description="Log your clothes count when giving them to laundry to track submission and return dates accurately."
               actionLabel="Log First Batch"

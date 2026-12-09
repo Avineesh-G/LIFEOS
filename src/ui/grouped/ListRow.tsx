@@ -28,7 +28,7 @@ export function ListRow({
   className = '',
 }: ListRowProps) {
   const isClickable = Boolean(onClick);
-  const effectiveTint = 'var(--app-accent-text, #E28BA4)';
+  const effectiveTint = destructive ? '#FB7185' : (iconTint || 'var(--app-accent-text, #93C5FD)');
 
   const handleClick = () => {
     if (!isClickable) return;
@@ -52,12 +52,11 @@ export function ListRow({
           isClickable ? 'cursor-pointer active:bg-white/[0.06]' : ''
         } ${className}`}
       >
-        {/* Leading Icon Tile: 32x32 borderless iOS glass squircle with light single-hue sheen */}
+        {/* Leading Icon Tile: neutral Apple Liquid Glass well with vivid chromatic icon */}
         {icon && (
           <div
-            className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0"
+            className="w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 bg-[#1B1B20]"
             style={{
-              background: `linear-gradient(135deg, color-mix(in srgb, ${effectiveTint} 16%, #1D161A) 0%, color-mix(in srgb, ${effectiveTint} 7%, #151013) 100%)`,
               color: effectiveTint,
             }}
           >
@@ -69,7 +68,7 @@ export function ListRow({
         <div className="flex-1 flex flex-col justify-center min-w-0">
           <div
             className={`text-[14px] leading-[19px] font-semibold tracking-tight truncate ${
-              destructive ? 'text-[#E28BA4]' : 'text-white'
+              destructive ? 'text-[#FB7185]' : 'text-white'
             }`}
           >
             {title}

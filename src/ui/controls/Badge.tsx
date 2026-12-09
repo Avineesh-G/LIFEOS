@@ -12,10 +12,10 @@ export function Badge({
   count,
   label,
   points = 12,
-  color: _color,
+  color,
   className = '',
 }: BadgeProps) {
-  const resolvedColor = 'var(--app-accent-text, #E28BA4)';
+  const resolvedColor = color || 'var(--app-accent-text, #93C5FD)';
   const path =
     points === 12
       ? 'M12 2L14.5 4.5L18 4L18.5 7.5L22 9L20.5 12.5L22 16L18.5 17.5L18 21L14.5 20.5L12 23L9.5 20.5L6 21L5.5 17.5L2 16L3.5 12.5L2 9L5.5 7.5L6 4L9.5 4.5L12 2Z'
@@ -23,9 +23,8 @@ export function Badge({
 
   return (
     <div
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold select-none ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold select-none glass-flat ${className}`}
       style={{
-        backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
         color: resolvedColor,
       }}
     >

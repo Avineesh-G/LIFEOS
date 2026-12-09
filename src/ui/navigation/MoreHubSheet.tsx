@@ -40,6 +40,7 @@ import {
 } from '../tokens/icons';
 import { triggerHaptic } from '../../utils/haptics';
 import { prefetchRoute } from '../../utils/routePrefetch';
+import { getRecentOpenTabs } from '../../utils/backNavigation';
 import { getModuleTint, MODULE_TINTS, ModuleKey } from '../tokens/colors';
 import { auth } from '../../firebase';
 import { useUserProfile } from '../../utils/userProfileCache';
@@ -88,12 +89,24 @@ export function MoreHubSheet({
   const userName = userProfile.displayName || 'User Profile';
   const userInitial = (userProfile.displayName ? userProfile.displayName[0] : 'U').toUpperCase();
 
-  // Map of items by ID
-  const itemMap = useMemo(() => {
-    const map = new Map<string, HubItem>();
-    items.forEach((it) => map.set(it.id, it));
-    return map;
+  // Map of items by ID and route (for recent open tabs quick-resume)
+  const { itemMap, routeMap } = useMemo(() => {
+    const idMap = new Map<string, HubItem>();
+    const rMap = new Map<string, HubItem>();
+    items.forEach((it) => {
+      idMap.set(it.id, it);
+      if (it.route) rMap.set(it.route.toLowerCase(), it);
+    });
+    return { itemMap: idMap, routeMap: rMap };
   }, [items]);
+
+  const recentItems = useMemo(() => {
+    if (!isOpen) return [];
+    const routes = getRecentOpenTabs();
+    return routes
+      .map((route) => routeMap.get(route.toLowerCase()))
+      .filter((it): it is HubItem => Boolean(it));
+  }, [isOpen, routeMap]);
 
   // Top recent cards initially (full list expanded on demand) so first-open DOM & layout stay light
   const visibleUpdates = useMemo(
@@ -148,7 +161,7 @@ export function MoreHubSheet({
             <div className="relative shrink-0">
               <div
                 className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white text-sm overflow-hidden select-none shadow-md"
-                style={{ background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B, #C96180))' }}
+                style={{ background: 'var(--preset-gradient, linear-gradient(155deg, #1E1E24 0%, #141418 100%))' }}
               >
                 {userProfile.photoURL ? (
                   <img
@@ -163,7 +176,7 @@ export function MoreHubSheet({
               {/* Online Indicator Dot */}
               <span
                 className="w-2.5 h-2.5 rounded-full absolute -bottom-0.5 -right-0.5 shadow-sm"
-                style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }}
+                style={{ backgroundColor: 'var(--app-accent-text, #93C5FD)' }}
               />
             </div>
 
@@ -200,45 +213,45 @@ export function MoreHubSheet({
             <span className="text-[12px] font-semibold text-white/40 px-2 pb-1">
               Matching Modules ({filteredModules.length})
             </span>
-            {filteredModules.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onMouseEnter={() => item.route && prefetchRoute(item.route)}
-                onPointerDown={() => item.route && prefetchRoute(item.route)}
-                onClick={() => {
-                  triggerHaptic('selection');
-                  onSelect(item);
-                }}
-                className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-white/[0.06] active:bg-white/[0.10] transition-colors cursor-pointer select-none group"
-              >
-                <div className="flex items-center gap-3 text-white/95 group-hover:text-white min-w-0">
-                  <div
-                    className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[18px] shrink-0"
-                    style={{
-                      backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                      color: 'var(--app-accent-text, #E28BA4)',
-                    }}
-                  >
-                    {item.icon}
+            {filteredModules.map((item) => {
+              const itemColor = getModuleTint(item.tintKey);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onMouseEnter={() => item.route && prefetchRoute(item.route)}
+                  onPointerDown={() => item.route && prefetchRoute(item.route)}
+                  onClick={() => {
+                    triggerHaptic('selection');
+                    onSelect(item);
+                  }}
+                  className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-white/[0.06] active:bg-white/[0.10] transition-colors cursor-pointer select-none group"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[18px] shrink-0 bg-[#1B1B20]"
+                      style={{ color: itemColor }}
+                    >
+                      {item.icon}
+                    </div>
+                    <span
+                      className="text-[13.5px] font-semibold tracking-tight truncate"
+                      style={{ color: itemColor }}
+                    >
+                      {item.label}
+                    </span>
                   </div>
-                  <span className="text-[13.5px] font-medium tracking-tight truncate">
-                    {item.label}
-                  </span>
-                </div>
-                {item.status && (
-                  <span
-                    className="text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0"
-                    style={{
-                      backgroundColor: 'var(--app-accent-soft, rgba(10, 132, 255, 0.12))',
-                      color: 'var(--app-accent-text, #E28BA4)',
-                    }}
-                  >
-                    {item.status}
-                  </span>
-                )}
-              </button>
-            ))}
+                  {item.status && (
+                    <span
+                      className="text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 bg-[#1B1B20]"
+                      style={{ color: itemColor }}
+                    >
+                      {item.status}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         ) : (
           <>
@@ -249,15 +262,12 @@ export function MoreHubSheet({
                   <span className="text-[13px] font-semibold text-white/75 tracking-tight">
                     What's new &amp; updates
                   </span>
-                  <span
-                    className="text-[10px] px-2 py-0.5 rounded-full font-semibold tabular-nums"
-                    style={{
-                      backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                      color: 'var(--app-accent-text, #E28BA4)',
-                    }}
-                  >
-                    v{CURRENT_VERSION_NAME}
-                  </span>
+                    <span
+                      className="text-[10px] px-2 py-0.5 rounded-full font-semibold tabular-nums bg-[#1B1B20]"
+                      style={{ color: 'var(--app-accent-text, #93C5FD)' }}
+                    >
+                      v{CURRENT_VERSION_NAME}
+                    </span>
                 </div>
                 <span className="text-[11px] font-medium text-white/40">
                   Tap card for details
@@ -285,22 +295,18 @@ export function MoreHubSheet({
                         <div className="flex items-center justify-between gap-2 w-full">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <span
-                              className="w-5 h-5 rounded-md flex items-center justify-center shrink-0 [&>svg]:w-3.5 [&>svg]:h-3.5"
+                              className="w-5 h-5 rounded-md flex items-center justify-center shrink-0 [&>svg]:w-3.5 [&>svg]:h-3.5 bg-[#1B1B20]"
                               style={{
-                                backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                                color: 'var(--app-accent-text, #E28BA4)',
+                                color: 'var(--app-accent-text, #93C5FD)',
                               }}
                             >
                               {card.icon}
                             </span>
                             <span
-                              className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums whitespace-nowrap shrink-0"
+                              className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums whitespace-nowrap shrink-0 bg-[#1B1B20]"
                               style={{
-                                backgroundColor: isLatest
-                                  ? 'var(--app-accent-soft, rgba(10, 132, 255, 0.16))'
-                                  : 'rgba(255, 255, 255, 0.06)',
                                 color: isLatest
-                                  ? 'var(--app-accent-text, #E28BA4)'
+                                  ? 'var(--app-accent-text, #93C5FD)'
                                   : 'rgba(235, 235, 245, 0.72)',
                               }}
                             >
@@ -326,7 +332,7 @@ export function MoreHubSheet({
                         </span>
                         <span
                           className="text-[10.5px] font-semibold shrink-0"
-                          style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                          style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                         >
                           Details
                         </span>
@@ -345,7 +351,7 @@ export function MoreHubSheet({
                   >
                     <span
                       className="text-[12px] font-semibold"
-                      style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                      style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                     >
                       +{APP_UPDATES.length - 4} Earlier
                     </span>
@@ -355,22 +361,26 @@ export function MoreHubSheet({
               </div>
             </div>
 
-            {/* ── 2. Categorized Sleek List of All LifeOS Interfaces ── */}
-            <div className="flex flex-col gap-3.5 pt-1">
-              {sections.map((section, sIdx) => (
-                <div key={section.title} className="flex flex-col gap-1">
-                  {sIdx > 0 && <div className="h-[1px] bg-white/[0.05] my-1" />}
-                  <span
-                    className="text-[11.5px] uppercase tracking-wider font-semibold px-2.5 pt-1"
-                    style={{ color: 'color-mix(in srgb, var(--app-accent-text, #E28BA4) 42%, rgba(255,255,255,0.72))' }}
-                  >
-                    {section.title}
+            {/* ── 1b. Recent Open Tabs Quick Resume ── */}
+            {recentItems.length > 0 && (
+              <div className="flex flex-col gap-2 pt-0.5">
+                <div className="flex items-center justify-between px-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[13px] font-semibold text-white/75 tracking-tight">
+                      Recent open tabs
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-medium text-white/40">
+                    Quick resume
                   </span>
+                </div>
 
-                  <div className="flex flex-col gap-0.5">
-                    {section.items.map((item) => (
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 px-0.5">
+                  {recentItems.map((item) => {
+                    const itemColor = getModuleTint(item.tintKey);
+                    return (
                       <button
-                        key={item.id}
+                        key={`recent-${item.id}`}
                         type="button"
                         onMouseEnter={() => item.route && prefetchRoute(item.route)}
                         onPointerDown={() => item.route && prefetchRoute(item.route)}
@@ -378,30 +388,76 @@ export function MoreHubSheet({
                           triggerHaptic('selection');
                           onSelect(item);
                         }}
-                        className="flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-white/[0.06] active:bg-white/[0.09] transition-colors cursor-pointer select-none group text-left"
+                        className="flex items-center gap-2 px-3 py-2 rounded-2xl glass-tile shrink-0 cursor-pointer select-none active:scale-[0.97] transition-transform"
                       >
-                        <div className="flex items-center gap-3 text-white/95 group-hover:text-white transition-colors min-w-0">
-                          <div
-                            className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[18px] shrink-0"
-                            style={{
-                              backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                              color: 'var(--app-accent-text, #E28BA4)',
-                            }}
-                          >
-                            {item.icon}
-                          </div>
-                          <span className="text-[15px] font-medium tracking-tight truncate">
-                            {item.label}
-                          </span>
-                        </div>
-
-                        {item.status && (
-                          <span className="text-[12px] text-white/45 shrink-0 pl-2">
-                            {item.status}
-                          </span>
-                        )}
+                        <span
+                          className="w-6 h-6 rounded-lg flex items-center justify-center text-[15px] shrink-0 bg-[#1B1B20] [&>svg]:w-4 [&>svg]:h-4"
+                          style={{ color: itemColor }}
+                        >
+                          {item.icon}
+                        </span>
+                        <span
+                          className="text-[12.5px] font-semibold tracking-tight whitespace-nowrap"
+                          style={{ color: itemColor }}
+                        >
+                          {item.label}
+                        </span>
                       </button>
-                    ))}
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* ── 2. Categorized Sleek List of All LifeOS Interfaces ── */}
+            <div className="flex flex-col gap-3.5 pt-1">
+              {sections.map((section, sIdx) => (
+                <div key={section.title} className="flex flex-col gap-1">
+                  {sIdx > 0 && <div className="h-[1px] bg-white/[0.05] my-1" />}
+                  <span
+                    className="text-[11.5px] uppercase tracking-wider font-semibold px-2.5 pt-1 text-white/60"
+                  >
+                    {section.title}
+                  </span>
+
+                  <div className="flex flex-col gap-0.5">
+                    {section.items.map((item) => {
+                      const itemColor = getModuleTint(item.tintKey);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onMouseEnter={() => item.route && prefetchRoute(item.route)}
+                          onPointerDown={() => item.route && prefetchRoute(item.route)}
+                          onClick={() => {
+                            triggerHaptic('selection');
+                            onSelect(item);
+                          }}
+                          className="flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-white/[0.06] active:bg-white/[0.09] transition-colors cursor-pointer select-none group text-left"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div
+                              className="w-8 h-8 rounded-[10px] flex items-center justify-center text-[18px] shrink-0 bg-[#1B1B20]"
+                              style={{ color: itemColor }}
+                            >
+                              {item.icon}
+                            </div>
+                            <span
+                              className="text-[15px] font-semibold tracking-tight truncate"
+                              style={{ color: itemColor }}
+                            >
+                              {item.label}
+                            </span>
+                          </div>
+
+                          {item.status && (
+                            <span className="text-[12px] text-white/45 shrink-0 pl-2">
+                              {item.status}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               ))}
@@ -423,7 +479,7 @@ export function MoreHubSheet({
               <div className="flex items-center gap-2.5 min-w-0">
                 <div
                   className="w-9 h-9 rounded-xl glass-tile flex items-center justify-center shrink-0"
-                  style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                  style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                 >
                   {selectedUpdate.icon}
                 </div>
@@ -480,7 +536,7 @@ export function MoreHubSheet({
                         key={idx}
                         className="flex items-start gap-2.5 p-2.5 rounded-xl glass-flat"
                       >
-                        <div className="mt-0.5 shrink-0" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+                        <div className="mt-0.5 shrink-0" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
                           <CheckCircle size={14} weight="fill" />
                         </div>
                         <div className="text-[12px] text-white/85 leading-snug">
@@ -499,7 +555,7 @@ export function MoreHubSheet({
 
               {/* Recommendations & Feedback Box with Contact Emails */}
               <div className="p-3 rounded-2xl glass-tile space-y-2.5">
-                <div className="flex items-center gap-1.5" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+                <div className="flex items-center gap-1.5" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
                   <EnvelopeSimple size={15} weight="bold" />
                   <span className="text-[11.5px] font-semibold tracking-wide uppercase">
                     Recommendations & Feedback
@@ -534,13 +590,13 @@ export function MoreHubSheet({
                             }}
                             className="flex-1 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-[11px] font-medium text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                           >
-                            {isCopied ? <Check size={12} style={{ color: 'var(--app-accent-text, #E28BA4)' }} /> : <Copy size={12} />}
+                            {isCopied ? <Check size={12} style={{ color: 'var(--app-accent-text, #93C5FD)' }} /> : <Copy size={12} />}
                             <span>{isCopied ? 'Copied' : 'Copy Email'}</span>
                           </button>
                           <a
                             href={`mailto:${email}?subject=LifeOS%20Feature%20Recommendation%20-%20${encodeURIComponent(selectedUpdate.title)}`}
-                            className="flex-1 py-1 rounded-lg text-[11px] font-medium text-white flex items-center justify-center gap-1.5 transition-opacity hover:opacity-90 cursor-pointer"
-                            style={{ background: 'linear-gradient(135deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)' }}
+                            className="flex-1 py-1 rounded-lg bg-[#1B1B20] text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-opacity hover:opacity-90 cursor-pointer"
+                            style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                           >
                             <ArrowSquareOut size={12} weight="bold" />
                             <span>Send Mail</span>

@@ -65,6 +65,70 @@ const navPathStack: string[] = ['/'];
 let isPoppingNav = false;
 let lastNavWasBack = false;
 
+const RECENT_TABS_KEY = 'lifeos_recent_open_tabs';
+const MAX_RECENT_TABS = 5;
+let recentTabsCache: string[] | null = null;
+
+function normalizeTabRoute(rawPath: string): string | null {
+  const clean = (rawPath.startsWith('/') ? rawPath : `/${rawPath}`).split('?')[0].split('#')[0].toLowerCase() || '/';
+  if (
+    clean === '/' ||
+    clean.startsWith('/auth') ||
+    clean.startsWith('/login') ||
+    clean.startsWith('/share') ||
+    clean.startsWith('/download') ||
+    clean.startsWith('/dev')
+  ) {
+    return null;
+  }
+  if (clean.startsWith('/chat') || clean.startsWith('/ai')) return '/ai';
+  if (clean.startsWith('/gym')) return '/gym';
+  if (clean.startsWith('/notes')) return '/notes';
+  if (clean.startsWith('/shopping')) return '/shopping';
+  if (clean.startsWith('/outings')) return '/outings';
+  if (clean.startsWith('/settings')) return '/settings';
+  return clean;
+}
+
+function loadRecentTabs(): string[] {
+  if (recentTabsCache) return recentTabsCache;
+  try {
+    const raw = localStorage.getItem(RECENT_TABS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        recentTabsCache = parsed.filter((x): x is string => typeof x === 'string').slice(0, MAX_RECENT_TABS);
+        return recentTabsCache;
+      }
+    }
+  } catch {}
+  recentTabsCache = [];
+  return recentTabsCache;
+}
+
+export function getRecentOpenTabs(): string[] {
+  return [...loadRecentTabs()];
+}
+
+export function clearRecentOpenTabs(): void {
+  recentTabsCache = [];
+  try {
+    localStorage.removeItem(RECENT_TABS_KEY);
+  } catch {}
+}
+
+function recordRecentTab(rawPath: string): void {
+  const normalized = normalizeTabRoute(rawPath);
+  if (!normalized) return;
+  const current = loadRecentTabs();
+  if (current[0] === normalized) return;
+  const next = [normalized, ...current.filter((p) => p !== normalized)].slice(0, MAX_RECENT_TABS);
+  recentTabsCache = next;
+  try {
+    localStorage.setItem(RECENT_TABS_KEY, JSON.stringify(next));
+  } catch {}
+}
+
 export function wasLastNavBack(): boolean {
   return lastNavWasBack;
 }
@@ -80,6 +144,7 @@ export function clearLastNavBack(): void {
 export function recordNavigation(path: string): void {
   if (!path) return;
   const normalized = (path.startsWith('/') ? path : `/${path}`).split('?')[0].split('#')[0] || '/';
+  recordRecentTab(normalized);
 
   // If this route transition was triggered by our own back navigation, do not push
   if (isPoppingNav) {

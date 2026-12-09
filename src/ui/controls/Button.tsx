@@ -23,9 +23,7 @@ export function Button({
   onClick,
   ...props
 }: ButtonProps) {
-  const accentPrimary = 'var(--app-accent, #B54B6B)';
-  const accentEnd = 'var(--app-accent-end, #C96180)';
-  const accentText = 'var(--app-accent-text, #E28BA4)';
+  const accentText = tint || 'var(--app-accent-text, #93C5FD)';
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (disabled) return;
@@ -73,11 +71,8 @@ export function Button({
       <button
         onClick={handleClick}
         disabled={disabled}
-        className={`inline-flex items-center justify-center gap-2 rounded-full font-semibold select-none cursor-pointer text-white ${heightClass} ${tapClass} ${className}`}
-        style={{
-          background: 'linear-gradient(135deg, #B54B6B 0%, #9E3E5B 100%)',
-          boxShadow: '0 8px 22px -6px rgba(255, 69, 58, 0.45)',
-        }}
+        className={`inline-flex items-center justify-center gap-2 rounded-full font-semibold select-none cursor-pointer glass-tile ${heightClass} ${tapClass} ${className}`}
+        style={{ color: '#FB7185' }}
         {...props}
       >
         {icon && <span className="shrink-0">{icon}</span>}
@@ -86,24 +81,15 @@ export function Button({
     );
   }
 
-  // Prominent Primary Button: Single unified theme color subtle gradient + crisp white text
+  // Prominent Primary Button: Neutral Apple Liquid Glass capsule + vivid chromatic font & icon
   return (
     <button
       onClick={handleClick}
       disabled={disabled}
-      className={`relative inline-flex items-center justify-center gap-2 rounded-full font-semibold select-none cursor-pointer text-white overflow-hidden shadow-lg ${heightClass} ${tapClass} ${className}`}
-      style={{
-        background: `linear-gradient(135deg, ${accentPrimary} 0%, ${accentEnd} 100%)`,
-        boxShadow: `0 10px 24px -8px color-mix(in srgb, ${accentPrimary} 45%, rgba(0, 0, 0, 0.7))`,
-      }}
+      className={`relative inline-flex items-center justify-center gap-2 rounded-full font-semibold select-none cursor-pointer glass-tile nav-rim-light overflow-hidden ${heightClass} ${tapClass} ${className}`}
+      style={{ color: accentText }}
       {...props}
     >
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0) 60%)',
-        }}
-      />
       {icon && <span className="relative z-10 shrink-0">{icon}</span>}
       {children && <span className="relative z-10">{children}</span>}
     </button>

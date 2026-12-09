@@ -237,7 +237,7 @@ export function ManualEntrySheet({
 
         {/* Error Banner */}
         {error && (
-          <div className="p-3 rounded-2xl bg-[#B54B6B]/18 text-[#E28BA4] text-xs flex items-center gap-2">
+          <div className="p-3 rounded-2xl bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] text-xs flex items-center gap-2">
             <WarningCircle weight="fill" size={14} className="shrink-0" />
             <span>{error}</span>
           </div>
@@ -274,7 +274,7 @@ export function ManualEntrySheet({
               {mode === 'lend' ? 'Lent To' : 'Received From'}
             </label>
             {otherPeople.length === 0 ? (
-              <p className="text-xs text-[#E28BA4] py-2">
+              <p className="text-xs text-[var(--app-accent-text,#93C5FD)] py-2">
                 No other participants added to this outing yet. Add people first in the People tab.
               </p>
             ) : (
@@ -357,10 +357,10 @@ export function ManualEntrySheet({
             type="button"
             onClick={handleSave}
             disabled={amountPaise <= 0 || isSaving || ((mode === 'lend' || mode === 'received') && !selectedPersonId)}
-            className={`w-full py-3.5 rounded-2xl font-bold text-sm shadow-md active:scale-95 disabled:opacity-50 transition-[transform,opacity,background-color,color] cursor-pointer flex items-center justify-center gap-2 text-white ${
+            className={`w-full py-3.5 rounded-2xl font-bold text-sm glass-tile shadow-md active:scale-95 disabled:opacity-50 transition-[transform,opacity,background-color,color] cursor-pointer flex items-center justify-center gap-2 ${
               mode === 'lend'
-                ? 'bg-[#B54B6B]'
-                : 'bg-accent'
+                ? 'text-[#FFA94D]'
+                : 'text-[var(--app-accent-text,#FB7185)]'
             }`}
           >
             <ModeIcon size={16} strokeWidth={2.4} />

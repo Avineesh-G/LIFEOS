@@ -111,11 +111,11 @@ export default function Home({ data, updateData }: HomeProps) {
         <div className="min-w-0">
           <p
             className="text-[12.5px] font-semibold tracking-tight flex items-center gap-1.5"
-            style={{ color: 'color-mix(in srgb, var(--app-accent-text, #E28BA4) 65%, rgba(242, 242, 247, 0.88))' }}
+            style={{ color: 'var(--app-accent-text, #93C5FD)' }}
           >
             <span
               className="w-1.5 h-1.5 rounded-full shrink-0"
-              style={{ backgroundColor: 'var(--app-accent-text, #E28BA4)' }}
+              style={{ backgroundColor: 'var(--app-accent-text, #93C5FD)' }}
             />
             <span>{greeting} &middot; {todayDisplay}</span>
           </p>
@@ -149,15 +149,15 @@ export default function Home({ data, updateData }: HomeProps) {
           >
             <div className="flex items-center justify-between gap-2 w-full">
               <div className="min-w-0 flex items-baseline gap-1">
-                <span className="text-[20px] font-semibold text-white tabular-nums tracking-[-0.02em] leading-none truncate">
+                <span className="text-[20px] font-semibold tabular-nums tracking-[-0.02em] leading-none truncate" style={{ color: '#4ADE80' }}>
                   {nutritionToday.calories.toLocaleString()}
                 </span>
                 <span className="text-[11px] font-normal text-[rgba(235,235,245,0.52)] shrink-0">
                   kcal
                 </span>
               </div>
-              <Ring progress={nutritionToday.percent} size={34} strokeWidth={3.5}>
-                <ForkKnife size={14} style={{ color: 'var(--app-accent-text, #E28BA4)' }} weight="bold" />
+              <Ring progress={nutritionToday.percent} size={34} strokeWidth={3.5} color="#4ADE80">
+                <ForkKnife size={14} style={{ color: '#4ADE80' }} weight="bold" />
               </Ring>
             </div>
             <div className="min-w-0">
@@ -184,16 +184,13 @@ export default function Home({ data, updateData }: HomeProps) {
             <div className="flex items-center justify-between gap-2 w-full">
               <span
                 className="text-[20px] font-semibold tabular-nums tracking-[-0.02em] leading-none truncate"
-                style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                style={{ color: '#38BDF8' }}
               >
                 Rs {totalSpentToday.toLocaleString()}
               </span>
               <div
-                className="w-[34px] h-[34px] rounded-[11px] flex items-center justify-center shrink-0"
-                style={{
-                  background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #E28BA4) 16%, #1D161A) 0%, color-mix(in srgb, var(--app-accent, #B54B6B) 8%, #151013) 100%)',
-                  color: 'var(--app-accent-text, #E28BA4)',
-                }}
+                className="w-[34px] h-[34px] rounded-[11px] flex items-center justify-center shrink-0 bg-[#1B1B20]"
+                style={{ color: '#38BDF8' }}
               >
                 <Wallet size={16} weight="bold" />
               </div>
@@ -221,11 +218,8 @@ export default function Home({ data, updateData }: HomeProps) {
           >
             <div className="flex items-center gap-3 min-w-0 flex-1">
               <div
-                className="w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0"
-                style={{
-                  background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #E28BA4) 16%, #1D161A) 0%, color-mix(in srgb, var(--app-accent, #B54B6B) 8%, #151013) 100%)',
-                  color: 'var(--app-accent-text, #E28BA4)',
-                }}
+                className="w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0 bg-[#1B1B20]"
+                style={{ color: '#FFA94D' }}
               >
                 <Barbell size={17} weight="bold" />
               </div>
@@ -241,11 +235,8 @@ export default function Home({ data, updateData }: HomeProps) {
             </div>
 
             <span
-              className="text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0"
-              style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                color: 'var(--app-accent-text, #E28BA4)',
-              }}
+              className="text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0 bg-[#1B1B20]"
+              style={{ color: '#FFA94D' }}
             >
               {workoutToday.done ? 'Done' : workoutToday.name === 'Rest Day' ? 'Rest' : 'Active'}
             </span>
@@ -261,6 +252,7 @@ export default function Home({ data, updateData }: HomeProps) {
             <ListRow
               key={t.id}
               icon={<CheckCircle weight={t.completed ? 'fill' : 'regular'} />}
+              iconTint="#60A5FA"
               title={
                 <span className={t.completed ? 'line-through text-[rgba(235,235,245,0.45)]' : 'text-white'}>
                   {t.text}
@@ -273,8 +265,9 @@ export default function Home({ data, updateData }: HomeProps) {
 
           <ListRow
             icon={<Plus weight="bold" />}
+            iconTint="#60A5FA"
             title={
-              <span className="font-semibold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+              <span className="font-semibold" style={{ color: '#60A5FA' }}>
                 Add new task
               </span>
             }

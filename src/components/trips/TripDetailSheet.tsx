@@ -54,7 +54,7 @@ export function TripDetailSheet({
 
   if (!trip) return null;
 
-  const accentText = 'var(--app-accent-text, #E28BA4)';
+  const accentText = 'var(--app-accent-text, #93C5FD)';
   const totalCount = trip.packingItems.length;
   const packedCount = trip.packingItems.filter((i) => i.packed).length;
   const ratio = totalCount > 0 ? packedCount / totalCount : 0;
@@ -168,7 +168,7 @@ export function TripDetailSheet({
             <div
               className="h-full rounded-full"
               style={{
-                background: 'var(--preset-gradient, linear-gradient(90deg, #B54B6B, #C96180))',
+                background: 'var(--preset-gradient, linear-gradient(155deg, #1E1E24 0%, #141418 100%))',
                 transform: `scaleX(${Math.max(0.03, ratio)})`,
                 transformOrigin: 'left',
               }}
@@ -247,7 +247,7 @@ export function TripDetailSheet({
               <span>AI Packing Audit</span>
             </button>
           </div>
-          {aiError && <p className="text-xs text-[#E28BA4]">{aiError}</p>}
+          {aiError && <p className="text-xs text-[var(--app-accent-text,#93C5FD)]">{aiError}</p>}
           {aiAudit && (
             <div className="p-3 rounded-2xl bg-white/[0.04] space-y-2">
               {aiAudit.note && <p className="text-xs text-[rgba(240,240,245,0.85)]">{aiAudit.note}</p>}
@@ -368,7 +368,7 @@ export function TripDetailSheet({
                     <button
                       type="button"
                       onClick={() => void handleDeleteItem(item.id)}
-                      className="p-1 text-[rgba(235,235,245,0.38)] hover:text-[#E28BA4]"
+                      className="p-1 text-[rgba(235,235,245,0.38)] hover:text-[var(--app-accent-text,#93C5FD)]"
                       aria-label="Remove item"
                     >
                       <Trash size={14} />
@@ -408,7 +408,7 @@ export function TripDetailSheet({
 
         <Button
           variant="glass"
-          className="w-full text-[#E28BA4]"
+          className="w-full text-[var(--app-accent-text,#93C5FD)]"
           icon={<Trash size={16} weight="duotone" />}
           onClick={async () => {
             await onDeleteTrip(trip.id);

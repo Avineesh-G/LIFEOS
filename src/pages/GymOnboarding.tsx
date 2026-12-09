@@ -246,10 +246,10 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
               <div className="pt-4 border-t border-border-light dark:border-border-dark space-y-2 text-left">
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-semibold text-primary-light dark:text-primary-dark">Current BMI</span>
-                  <span className="label-mono px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#B54B6B]/18 text-[#E28BA4]">{bmi} · {bmiStatus}</span>
+                  <span className="label-mono px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)]">{bmi} · {bmiStatus}</span>
                 </div>
                 {/* Gradient bar with marker */}
-                <div className="relative h-2 w-full rounded-full overflow-hidden" style={{ background: 'linear-gradient(to right, #9E3E5B, #B54B6B, #C96180, #E28BA4)' }}>
+                <div className="relative h-2 w-full rounded-full overflow-hidden" style={{ background: 'linear-gradient(to right, #38BDF8, #4ADE80, #FACC15, #FB7185)' }}>
                   <div className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white border-2 border-gray-800 shadow" style={{ left: `calc(${bmiBarPos}% - 6px)` }} />
                 </div>
                 <div className="flex justify-between label-mono text-muted-light dark:text-muted-dark" style={{ fontSize: 9 }}>
@@ -310,7 +310,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
               <div className="p-4 bg-bg-light dark:bg-bg-dark rounded-xl border border-border-light dark:border-border-dark text-left">
                 <p className="flex items-center gap-1.5 font-semibold text-primary-light dark:text-primary-dark">
                   <AnimatedDumbbell size={16} /> Challenge target — you'll lose{' '}
-                  <span className="text-[#E28BA4] font-mono">{weightLossPct}%</span> of your weight
+                  <span className="text-[var(--app-accent-text,#93C5FD)] font-mono">{weightLossPct}%</span> of your weight
                 </p>
                 <p className="text-xs text-muted-light dark:text-muted-dark mt-1">
                   Persist in structured workouts to achieve a healthier figure.
@@ -480,7 +480,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
                       <DynamicAnimatedIcon iconKey={bodyFat < 18 ? 'dumbbell' : bodyFat < 25 ? 'activity' : 'user'} size={48} />
                     </div>
                   </div>
-                  <span className="label-mono text-[#E28BA4]">Target</span>
+                  <span className="label-mono text-[var(--app-accent-text,#93C5FD)]">Target</span>
                 </div>
               </div>
 
@@ -566,7 +566,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
               <p className="label-mono text-secondary-light dark:text-secondary-dark mb-1">Almost there!</p>
               <h1 className="text-3xl font-bold tracking-tight text-primary-light dark:text-primary-dark leading-tight">
                 We predict you'll reach{' '}
-                <span className="font-mono text-[#E28BA4]">{targetWeight}kg</span>{' '}
+                <span className="font-mono text-[var(--app-accent-text,#93C5FD)]">{targetWeight}kg</span>{' '}
                 by {goalDateStr}
               </h1>
             </div>
@@ -574,7 +574,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
             <div className="card p-5 space-y-4">
               <div className="flex items-center justify-between label-mono text-muted-light dark:text-muted-dark">
                 <span>Today · {currentWeight}kg</span>
-                <span className="text-[#E28BA4] font-bold">Goal · {targetWeight}kg</span>
+                <span className="text-[var(--app-accent-text,#93C5FD)] font-bold">Goal · {targetWeight}kg</span>
               </div>
 
               {/* SVG Curve */}
@@ -583,24 +583,24 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
                   {/* Filled area */}
                   <defs>
                     <linearGradient id="curveGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#C96180" stopOpacity="0.22" />
-                      <stop offset="100%" stopColor="#C96180" stopOpacity="0" />
+                      <stop offset="0%" stopColor="#FFA94D" stopOpacity="0.22" />
+                      <stop offset="100%" stopColor="#FFA94D" stopOpacity="0" />
                     </linearGradient>
                   </defs>
                   <path d="M 10 15 C 80 15 140 65 290 60 L 290 80 L 10 80 Z" fill="url(#curveGrad)" />
                   {/* Curve line */}
-                  <path d="M 10 15 C 80 15 140 65 290 60" fill="none" stroke="#C96180" strokeWidth="2.5" strokeLinecap="round" />
+                  <path d="M 10 15 C 80 15 140 65 290 60" fill="none" stroke="#FFA94D" strokeWidth="2.5" strokeLinecap="round" />
                   {/* Start dot */}
-                  <circle cx="10" cy="15" r="5" fill="#9E3E5B" />
+                  <circle cx="10" cy="15" r="5" fill="#F97316" />
                   {/* End dot + trophy */}
-                  <circle cx="290" cy="60" r="5" fill="#E28BA4" />
+                  <circle cx="290" cy="60" r="5" fill="#FFA94D" />
                   {/* Vertical dashed lines */}
-                  <line x1="10" y1="15" x2="10" y2="80" stroke="#9E3E5B" strokeWidth="1" strokeDasharray="3,3" opacity="0.4" />
-                  <line x1="290" y1="60" x2="290" y2="80" stroke="#E28BA4" strokeWidth="1" strokeDasharray="3,3" opacity="0.4" />
+                  <line x1="10" y1="15" x2="10" y2="80" stroke="#F97316" strokeWidth="1" strokeDasharray="3,3" opacity="0.4" />
+                  <line x1="290" y1="60" x2="290" y2="80" stroke="#FFA94D" strokeWidth="1" strokeDasharray="3,3" opacity="0.4" />
                 </svg>
                 {/* Date labels */}
                 <div className="absolute bottom-2 left-4 label-mono text-muted-light dark:text-muted-dark" style={{ fontSize: 9 }}>Today</div>
-                <div className="absolute bottom-2 right-4 label-mono text-[#E28BA4] font-bold" style={{ fontSize: 9 }}>{goalDateStr}</div>
+                <div className="absolute bottom-2 right-4 label-mono text-[var(--app-accent-text,#93C5FD)] font-bold" style={{ fontSize: 9 }}>{goalDateStr}</div>
               </div>
 
               <div className="p-3 bg-bg-light dark:bg-bg-dark rounded-xl text-center">
@@ -617,7 +617,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
         {step === 10 && (
           <motion.div key="s10" {...stepVariant} className="space-y-5">
             <div>
-              <p className="label-mono text-[#E28BA4] mb-1 flex items-center gap-1">
+              <p className="label-mono text-[var(--app-accent-text,#93C5FD)] mb-1 flex items-center gap-1">
                 <Sparkles size={12} /> Your plan is ready
               </p>
               <h1 className="text-3xl font-bold tracking-tight text-primary-light dark:text-primary-dark leading-tight">
@@ -646,9 +646,9 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-primary-light dark:text-primary-dark flex items-center gap-1.5"><AnimatedActivity size={16}/> BMI data</span>
-                  <span className="label-mono px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#B54B6B]/18 text-[#E28BA4]">{bmi} · {bmiStatus}</span>
+                  <span className="label-mono px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)]">{bmi} · {bmiStatus}</span>
                 </div>
-                <div className="relative h-1.5 w-full rounded-full overflow-hidden" style={{ background: 'linear-gradient(to right, #9E3E5B, #B54B6B, #C96180, #E28BA4)' }}>
+                <div className="relative h-1.5 w-full rounded-full overflow-hidden" style={{ background: 'linear-gradient(to right, #38BDF8, #4ADE80, #FACC15, #FB7185)' }}>
                   <div className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white border-2 border-gray-800 shadow" style={{ left: `calc(${bmiBarPos}% - 5px)` }} />
                 </div>
                 <p className="label-mono text-muted-light dark:text-muted-dark text-[9px]">

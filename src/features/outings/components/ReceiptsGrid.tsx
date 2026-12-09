@@ -202,7 +202,7 @@ export function ReceiptViewerModal({
                 },
               });
             }}
-            className="p-2 rounded-full bg-[#B54B6B]/22 text-[#E28BA4] hover:bg-[#B54B6B]/32 active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer"
+            className="p-2 rounded-full bg-[#1B1B20] text-[#FB7185] hover:bg-white/[0.10] active:scale-95 transition-[transform,opacity,background-color,color] cursor-pointer"
             title="Delete receipt"
           >
             <Trash weight="duotone" size={18} />

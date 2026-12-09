@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Expense } from '../../../types';
 import { triggerHaptic } from '../../../utils/haptics';
+import { useWindowedList } from '../../../hooks/useWindowedList';
 import {
   GroupedList,
   ListRow,
@@ -35,6 +36,12 @@ export const DailySpendView = React.memo(function DailySpendView({
   onOpenAddExpense,
   onDeleteExpense,
 }: DailySpendViewProps) {
+  const {
+    visibleItems: visibleExpenses,
+    hasMore: hasMoreExpenses,
+    sentinelRef: expensesSentinelRef,
+  } = useWindowedList(expenses, expenses.length);
+
   return (
     <>
       {/* Hero Monthly Ledger Card */}
@@ -46,7 +53,7 @@ export const DailySpendView = React.memo(function DailySpendView({
             </span>
             <div
               className="text-[26px] leading-tight font-bold tabular-nums tracking-tight mt-1"
-              style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+              style={{ color: 'var(--app-accent-text, #93C5FD)' }}
             >
               Rs {monthTotal}{' '}
               <span className="text-[12.5px] font-normal text-[rgba(235,235,245,0.50)]">
@@ -83,7 +90,7 @@ export const DailySpendView = React.memo(function DailySpendView({
               <div key={cat}>
                 <div className="flex justify-between text-[12px] font-medium mb-1">
                   <span className="text-white font-semibold">{cat}</span>
-                  <span className="tabular-nums font-semibold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+                  <span className="tabular-nums font-semibold" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
                     Rs {amt}{' '}
                     <span className="text-white/55 font-normal">
                       ({Math.round((amt / (monthTotal || 1)) * 100)}%)
@@ -112,32 +119,34 @@ export const DailySpendView = React.memo(function DailySpendView({
           />
         ) : (
           <GroupedList header="Recent Transactions">
-            {expenses.slice(0, 20).map((exp, idx) => (
-              <SwipeActions
-                key={exp.id}
-                actions={[
-                  {
-                    key: 'delete',
-                    label: 'Delete',
-                    icon: <Trash size={16} weight="bold" />,
-                    color: '#D6708D',
-                    onClick: () => onDeleteExpense(exp.id),
-                  },
-                ]}
-              >
-                <ListRow
-                  icon={<Wallet size={17} weight="bold" />}
-                  title={exp.note || exp.category}
-                  subtitle={`${exp.category} · ${exp.date}`}
-                  showSeparator={idx < Math.min(20, expenses.length) - 1}
-                  trailing={
-                    <span className="text-white font-bold tabular-nums text-[13px]">
-                      Rs {exp.amount}
-                    </span>
-                  }
-                />
-              </SwipeActions>
+            {visibleExpenses.map((exp, idx) => (
+              <div key={exp.id} className="lifeos-window-row">
+                <SwipeActions
+                  actions={[
+                    {
+                      key: 'delete',
+                      label: 'Delete',
+                      icon: <Trash size={16} weight="bold" />,
+                      color: '#D6708D',
+                      onClick: () => onDeleteExpense(exp.id),
+                    },
+                  ]}
+                >
+                  <ListRow
+                    icon={<Wallet size={17} weight="bold" />}
+                    title={exp.note || exp.category}
+                    subtitle={`${exp.category} · ${exp.date}`}
+                    showSeparator={idx < visibleExpenses.length - 1}
+                    trailing={
+                      <span className="text-white font-bold tabular-nums text-[13px]">
+                        Rs {exp.amount}
+                      </span>
+                    }
+                  />
+                </SwipeActions>
+              </div>
             ))}
+            {hasMoreExpenses && <div ref={expensesSentinelRef} className="h-4" aria-hidden="true" />}
           </GroupedList>
         ))}
     </>

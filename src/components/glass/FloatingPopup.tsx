@@ -266,7 +266,10 @@ export default function FloatingPopup({
               <div className="px-4 pb-3 flex items-center justify-between gap-3 shrink-0 select-none">
                 <div className="flex items-center gap-2.5 min-w-0">
                   {icon && (
-                    <div className="w-8 h-8 rounded-xl bg-white/10 text-white flex items-center justify-center shrink-0">
+                    <div
+                      className="w-8 h-8 rounded-xl bg-[#1A1A20] flex items-center justify-center shrink-0"
+                      style={{ color: 'var(--app-accent-text, #93C5FD)' }}
+                    >
                       {icon}
                     </div>
                   )}
@@ -280,7 +283,10 @@ export default function FloatingPopup({
                       </h2>
                     )}
                     {subtitle && (
-                      <p className="text-[11px] text-white/60 font-mono truncate">
+                      <p
+                        className="text-[11px] font-mono truncate"
+                        style={{ color: 'var(--app-accent-text, #93C5FD)' }}
+                      >
                         {subtitle}
                       </p>
                     )}
@@ -309,31 +315,31 @@ export default function FloatingPopup({
               {children}
             </div>
 
-            {/* Footer Actions (for form variant if onSave or cancel provided) */}
+            {/* Footer Actions (Neutral Apple Liquid Glass Footer, Chromatic Ink on Action Label/Icon ONLY) */}
             {variant === 'form' && onSave && (
-              <div className="p-3.5 sm:p-4 bg-[#141416] flex items-center justify-end gap-2.5 shrink-0 shadow-inner">
+              <div className="p-3.5 sm:p-4 bg-[#121216] flex items-center justify-end gap-2.5 shrink-0 shadow-inner">
                 <button
                   type="button"
                   onClick={handleAttemptClose}
-                  className="px-4 py-2.5 rounded-2xl bg-white/10 text-xs font-bold text-white/80 hover:text-white hover:opacity-90 active:scale-95 transition-[transform,opacity,background-color,color]"
+                  className="px-4 py-2.5 rounded-2xl bg-[#1B1B20] text-xs font-bold text-white/75 hover:text-white active:scale-95 transition-[transform,opacity,color]"
                 >
                   {cancelLabel}
                 </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic('medium');
-                      onSave();
-                    }}
-                    disabled={saveDisabled || saveLoading}
-                    className="px-5 py-2.5 rounded-2xl text-white text-xs font-bold shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition-transform disabled:opacity-40"
-                    style={{ background: 'linear-gradient(135deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)' }}
-                  >
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('medium');
+                    onSave();
+                  }}
+                  disabled={saveDisabled || saveLoading}
+                  className="px-5 py-2.5 rounded-2xl glass-tile text-xs font-bold shadow-md flex items-center justify-center gap-1.5 active:scale-95 transition-transform disabled:opacity-40"
+                  style={{ color: 'var(--app-accent-text, #93C5FD)' }}
+                >
                   {saveLoading ? (
                     <span>Saving...</span>
                   ) : (
                     <>
-                      <Check size={14} />
+                      <Check size={14} weight="bold" />
                       <span>{saveLabel}</span>
                     </>
                   )}
@@ -352,7 +358,7 @@ export default function FloatingPopup({
                   exit={{ scale: 0.92, opacity: 0 }}
                   className="w-full max-w-xs glass-card rounded-3xl p-4 space-y-3 text-white shadow-2xl"
                 >
-                  <div className="flex items-center gap-2.5" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+                  <div className="flex items-center gap-2.5" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
                     <Warning size={20} weight="duotone" />
                     <h3 className="text-sm font-bold text-white">Discard Unsaved Changes?</h3>
                   </div>
@@ -363,18 +369,14 @@ export default function FloatingPopup({
                     <button
                       type="button"
                       onClick={() => setShowDiscardConfirm(false)}
-                      className="py-2.5 rounded-xl bg-white/[0.08] text-xs font-bold text-white hover:bg-white/[0.14] transition-colors"
+                      className="py-2.5 rounded-xl bg-[#1A1A20] text-xs font-bold text-white/80 hover:text-white transition-colors"
                     >
                       Keep Editing
                     </button>
                     <button
                       type="button"
                       onClick={handleConfirmDiscard}
-                      className="py-2.5 rounded-xl text-white text-xs font-bold shadow-md transition-opacity hover:opacity-90"
-                      style={{
-                        backgroundImage:
-                          'linear-gradient(135deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)',
-                      }}
+                      className="py-2.5 rounded-xl glass-tile text-xs font-bold shadow-md text-[#FB7185] active:scale-95 transition-transform"
                     >
                       Discard
                     </button>

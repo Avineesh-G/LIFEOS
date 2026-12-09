@@ -147,7 +147,7 @@ export default function OutingDetailPage() {
       : startDateStr;
 
   const statusLabel = activeOuting.status ? activeOuting.status.charAt(0).toUpperCase() + activeOuting.status.slice(1) : 'Planned';
-  const statusColor = activeOuting.status === 'completed' ? '#8E8E93' : 'var(--app-accent-text, #E28BA4)';
+  const statusColor = activeOuting.status === 'completed' ? '#8E8E93' : 'var(--app-accent-text, #93C5FD)';
 
   const budgetPaise = activeOuting.budget || 0;
   const budgetProgress = budgetPaise > 0 ? Math.min(1, (activeSummary?.totalCost || 0) / budgetPaise) : 0;
@@ -203,7 +203,7 @@ export default function OutingDetailPage() {
                     },
                   });
                 }}
-                className="w-8 h-8 rounded-full glass-tile text-[#D6708D] hover:bg-[#B54B6B]/14 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full glass-tile text-[#D6708D] hover:bg-[#1B1B20] flex items-center justify-center transition-colors cursor-pointer"
                 title="Delete"
                 aria-label="Delete Outing"
               >
@@ -221,7 +221,7 @@ export default function OutingDetailPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => triggerHaptic('selection')}
-                className="inline-flex items-center gap-1 text-[#E28BA4] hover:underline font-semibold"
+                className="inline-flex items-center gap-1 text-[var(--app-accent-text,#93C5FD)] hover:underline font-semibold"
               >
                 <MapPin size={14} weight="fill" className="shrink-0" />
                 <span>{activeOuting.place}</span>
@@ -262,7 +262,7 @@ export default function OutingDetailPage() {
             <span className="text-[11px] uppercase tracking-wider text-[#8E8E93] font-medium">
               My Share
             </span>
-            <p className="text-xl font-bold text-[#E28BA4] tracking-tight">
+            <p className="text-xl font-bold text-[var(--app-accent-text,#93C5FD)] tracking-tight">
               {activeSummary ? formatPaiseToRupees(activeSummary.myShare) : '₹0'}
             </p>
           </div>
@@ -285,7 +285,7 @@ export default function OutingDetailPage() {
             <p
               className={`text-lg font-bold ${
                 (activeSummary?.myNetBalance || 0) > 0
-                  ? 'text-[#EDB0C2]'
+                  ? 'text-[var(--app-accent-text,#93C5FD)]'
                   : (activeSummary?.myNetBalance || 0) < 0
                   ? 'text-[#D6708D]'
                   : 'text-[#8E8E93]'
@@ -316,7 +316,7 @@ export default function OutingDetailPage() {
                   className={`font-semibold flex items-center gap-1 ${
                     activeSummary.isOverBudget
                       ? 'text-[#D6708D]'
-                      : 'text-[#EDB0C2]'
+                      : 'text-[var(--app-accent-text,#93C5FD)]'
                   }`}
                 >
                   {activeSummary.isOverBudget ? (
@@ -336,7 +336,7 @@ export default function OutingDetailPage() {
 
             <ProgressBar
               progress={budgetProgress}
-              color={activeSummary?.isOverBudget ? '#B54B6B' : '#E28BA4'}
+              color={activeSummary?.isOverBudget ? '#FB7185' : '#4ADE80'}
               height={6}
             />
           </div>
@@ -430,7 +430,7 @@ export default function OutingDetailPage() {
                     <span
                       className={`text-xs font-semibold ${
                         isCreditor
-                          ? 'text-[#EDB0C2]'
+                          ? 'text-[var(--app-accent-text,#93C5FD)]'
                           : isDebtor
                           ? 'text-[#D6708D]'
                           : 'text-[#8E8E93]'
@@ -465,7 +465,7 @@ export default function OutingDetailPage() {
               <div className="flex items-center justify-between text-xs text-[#8E8E93] font-medium">
                 <span className="uppercase tracking-wider">Outing Notes</span>
                 {isSavingNotes && (
-                  <span className="text-[11px] text-[#E28BA4] font-semibold animate-pulse">
+                  <span className="text-[11px] text-[var(--app-accent-text,#93C5FD)] font-semibold animate-pulse">
                     Saving...
                   </span>
                 )}

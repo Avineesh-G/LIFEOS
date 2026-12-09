@@ -54,7 +54,7 @@ export default function Projects({ data, updateData }: ProjectsProps) {
   const [firstMilestoneInput, setFirstMilestoneInput] = useState('');
 
   const projects = data.projects || [];
-  const accentText = 'var(--app-accent-text, #E28BA4)';
+  const accentText = 'var(--app-accent-text, #93C5FD)';
 
   const activeCount = useMemo(
     () => projects.filter((p) => p.status === 'active').length,
@@ -337,7 +337,7 @@ export default function Projects({ data, updateData }: ProjectsProps) {
                       <div
                         className="h-full rounded-full"
                         style={{
-                          background: 'var(--preset-gradient, linear-gradient(90deg, #B54B6B, #C96180))',
+                          background: 'var(--preset-gradient, linear-gradient(155deg, #1E1E24 0%, #141418 100%))',
                           transform: `scaleX(${Math.max(0.03, metrics.progressRatio)})`,
                           transformOrigin: 'left',
                         }}

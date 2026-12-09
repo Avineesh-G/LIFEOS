@@ -51,11 +51,11 @@ export default function CalendarTimelineView({
                 className={`text-xs mt-0.5 tabular-nums ${
                   isTodayDay ? 'font-black' : isSelected ? 'text-white font-bold' : 'text-white/80 font-medium'
                 }`}
-                style={isTodayDay ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
+                style={isTodayDay ? { color: 'var(--app-accent-text, #93C5FD)' } : undefined}
               >
                 {format(day, 'd')}
               </span>
-              {hasItems && <span className="w-1.5 h-1.5 rounded-full bg-[#E28BA4] mt-0.5" />}
+              {hasItems && <span className="w-1.5 h-1.5 rounded-full bg-[#818CF8] mt-0.5" />}
             </button>
           );
         })}
@@ -69,8 +69,8 @@ export default function CalendarTimelineView({
               <span
                 className="text-[10px] font-bold px-2 py-0.5 rounded-full"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                  color: 'var(--app-accent-text, #E28BA4)',
+                  backgroundColor: 'var(--app-accent-soft, #1B1B20)',
+                  color: 'var(--app-accent-text, #93C5FD)',
                 }}
               >
                 Today
@@ -124,7 +124,7 @@ export default function CalendarTimelineView({
                       className="p-2 rounded-xl glass-tile flex items-center justify-between gap-2 shadow-sm"
                     >
                       <div className="min-w-0">
-                        <h4 className="text-xs font-bold truncate leading-tight" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+                        <h4 className="text-xs font-bold truncate leading-tight" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
                           {ev.title}
                         </h4>
                         <p className="text-[10px] text-white/50 font-mono">
@@ -134,8 +134,8 @@ export default function CalendarTimelineView({
                       <span
                         className="text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase shrink-0"
                         style={{
-                          backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                          color: 'var(--app-accent-text, #E28BA4)',
+                          backgroundColor: 'var(--app-accent-soft, #1B1B20)',
+                          color: 'var(--app-accent-text, #93C5FD)',
                         }}
                       >
                         {ev.category}
@@ -150,7 +150,7 @@ export default function CalendarTimelineView({
                       className="p-2 rounded-xl glass-tile flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <h4 className="text-xs font-bold truncate" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+                        <h4 className="text-xs font-bold truncate" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
                           {cls.subject}
                         </h4>
                         <p className="text-[10px] text-white/50 font-mono">
@@ -160,8 +160,8 @@ export default function CalendarTimelineView({
                       <span
                         className="text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase"
                         style={{
-                          backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                          color: 'var(--app-accent-text, #E28BA4)',
+                          backgroundColor: 'var(--app-accent-soft, #1B1B20)',
+                          color: 'var(--app-accent-text, #93C5FD)',
                         }}
                       >
                         Class

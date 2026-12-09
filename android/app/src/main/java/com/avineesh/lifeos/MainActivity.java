@@ -188,5 +188,17 @@ public class MainActivity extends BridgeActivity {
             }
         }
     }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            WebView webView = getBridge().getWebView();
+            final boolean isLow = level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW;
+            final String js = "window.dispatchEvent(new CustomEvent('lifeos-memory-pressure',{detail:{level:"
+                + level + ",low:" + isLow + "}}));";
+            webView.post(() -> webView.evaluateJavascript(js, null));
+        }
+    }
 }
 

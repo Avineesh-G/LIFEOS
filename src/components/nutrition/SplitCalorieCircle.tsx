@@ -176,7 +176,7 @@ export const SplitCalorieCircle: React.FC<SplitCalorieCircleProps> = React.memo(
                   <path
                     d={trackPath}
                     fill="none"
-                    stroke={slot.isSkipped ? 'rgba(181, 75, 107, 0.16)' : 'rgba(226, 139, 164, 0.08)'}
+                    stroke={slot.isSkipped ? 'rgba(251, 113, 133, 0.16)' : 'rgba(255, 255, 255, 0.08)'}
                     strokeWidth={isSelected ? STROKE_WIDTH + 1.5 : STROKE_WIDTH}
                     strokeLinecap="round"
                   />
@@ -225,7 +225,7 @@ export const SplitCalorieCircle: React.FC<SplitCalorieCircleProps> = React.memo(
             <span
               className="text-[10.5px] font-medium leading-none"
               style={{
-                color: isOverTarget ? '#E28BA4' : 'rgba(235, 235, 245, 0.56)',
+                color: isOverTarget ? '#FB7185' : 'rgba(235, 235, 245, 0.56)',
               }}
             >
               {isOverTarget ? 'Over' : 'Remaining'}
@@ -249,18 +249,17 @@ export const SplitCalorieCircle: React.FC<SplitCalorieCircleProps> = React.memo(
         {slotsData.map((slot) => {
           const isSelected = selectedSlot === slot.slot;
           const hasCalories = slot.calories > 0;
-          const dotColor = slot.isSkipped ? '#B54B6B' : slot.color;
+          const dotColor = slot.isSkipped ? '#FB7185' : slot.color;
 
           return (
             <button
               key={`ledger-${slot.slot}`}
               type="button"
               onClick={() => handleSlotClick(slot.slot)}
-              className="flex flex-col items-start justify-center px-2 py-1.5 rounded-[12px] text-left transition-transform duration-150 active:scale-[0.97] cursor-pointer"
+              className={`flex flex-col items-start justify-center px-2 py-1.5 rounded-[12px] text-left transition-transform duration-150 active:scale-[0.97] cursor-pointer ${
+                isSelected ? 'droplet-active' : 'glass-flat'
+              }`}
               style={{
-                background: isSelected
-                  ? 'linear-gradient(155deg, rgba(201, 97, 128, 0.22) 0%, rgba(181, 75, 107, 0.12) 100%)'
-                  : 'linear-gradient(155deg, rgba(201, 97, 128, 0.07) 0%, rgba(22, 16, 20, 0.96) 100%)',
                 opacity: selectedSlot && !isSelected ? 0.65 : 1,
               }}
             >
@@ -276,9 +275,9 @@ export const SplitCalorieCircle: React.FC<SplitCalorieCircleProps> = React.memo(
                   className="text-[10px] font-medium truncate leading-none"
                   style={{
                     color: slot.isSkipped
-                      ? '#D6708D'
+                      ? '#FB7185'
                       : isSelected
-                        ? '#FFFFFF'
+                        ? dotColor
                         : 'rgba(235, 235, 245, 0.68)',
                   }}
                 >

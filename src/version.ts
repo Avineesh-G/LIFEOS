@@ -8,11 +8,12 @@ export interface AppVersionConfig {
 }
 
 export const APP_VERSION: AppVersionConfig = {
-  versionCode: 108,
-  versionName: '4.6.9',
-  releaseDate: '2026-12-05',
+  versionCode: 109,
+  versionName: '4.6.10',
+  releaseDate: '2026-12-09',
   apkSize: '8.50 MB',
-  releaseNotes: "LifeOS v4.6.9 (4.6.9 · Build 108):\n• Live Gmail Delivery & Email Status UI: Activates on-demand previous-month PDF email delivery with Vercel Production Gmail credentials, hardened Firebase service-account key parsing, and clear unwrapped status feedback inside Settings.\n• Default End-of-Month Auto-Dispatch Preserved: Current-month reports remain active by default for automatic month-end delivery on the 1st of next month.",
+  releaseNotes:
+    'LifeOS v4.6.10 (4.6.10 · Build 109):\n• Apple Liquid Glass & Per-Interface Chromatic Ink: Unified borderless dark obsidian Liquid Glass surfaces with unique vibrant chromatic accents strictly on icons and typography.\n• Anti-Bottleneck Performance Engine: Live Android free-RAM/SoC/onTrimMemory hardware telemetry, domain-scoped stores, partitioned SQLite/IDB writes, async AI history, windowed lists, and tier-governed motion budgets.\n• Refined Navigation, Spacing & Bidirectional Scroll Reveal: Removed bottom nav dark backing, refined active pill indicator, balanced header clearance across all interfaces, added 120 FPS up/down symmetric card scroll-reveal, and added Recent Open Tabs in More Interfaces.',
 };
 
 export const CURRENT_VERSION_CODE = APP_VERSION.versionCode;

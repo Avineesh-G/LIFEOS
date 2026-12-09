@@ -399,13 +399,14 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
   // Dynamic Version Manifest Hydration
   const [manifest, setManifest] = useState({
-    versionName: '4.6.9',
-    versionCode: 108,
-    releaseDate: '2026-12-05',
+    versionName: '4.6.10',
+    versionCode: 109,
+    releaseDate: '2026-12-09',
     apkSize: '8.50 MB',
     apkSizeBytes: 8917410,
     sha256: '840ca1d3687d12630eb3bf7fa6b320f77195dda6827d34a040552c021c5d87ce',
-    releaseNotes: '• Live Gmail Delivery & Email Status UI: Activates on-demand previous-month PDF emails in Settings with unwrapped delivery status feedback\n• Default Auto-Dispatch Preserved: Current-month reports remain enabled by default for automatic month-end delivery',
+    releaseNotes:
+      '• Apple Liquid Glass & Chromatic Ink: Borderless dark obsidian glass surfaces with per-interface chromatic icon/text accents\n• Anti-Bottleneck Smoothness Engine: Live Android RAM/SoC telemetry, domain-scoped stores, windowed lists, bidirectional scroll-reveal, refined TabBar pill & Recent Open Tabs',
     apkUrl: 'https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk',
   });
 
@@ -566,7 +567,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
   return (
     <div 
-      className={`min-h-screen w-full max-w-full overflow-x-hidden font-sans selection:bg-[#B54B6B]/30 transition-colors duration-300 ${
+      className={`min-h-screen w-full max-w-full overflow-x-hidden font-sans selection:bg-white/20 transition-colors duration-300 ${
         isDarkLocal ? 'bg-[#000000] text-[#F3F4F8]' : 'bg-[#F8F9FA] text-[#131418]'
       }`}
       style={{
@@ -775,19 +776,19 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
         {/* Feature Pills */}
         <div className="pt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">
           <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-200/60 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
-            <CheckCircle2 size={14} className="text-[#E28BA4]" /> 100% Offline-First
+            <CheckCircle2 size={14} className="text-[var(--app-accent-text,#93C5FD)]" /> 100% Offline-First
           </span>
           <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-200/60 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
-            <ShieldCheck size={14} className="text-[#E28BA4]" /> SHA-256 Verified
+            <ShieldCheck size={14} className="text-[var(--app-accent-text,#93C5FD)]" /> SHA-256 Verified
           </span>
           <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-200/60 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
-            <Zap size={14} className="text-[#E28BA4]" /> 120 FPS Fluid Motion
+            <Zap size={14} className="text-[var(--app-accent-text,#93C5FD)]" /> 120 FPS Fluid Motion
           </span>
           <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-200/60 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
             <Bot size={14} style={{ color: selectedAccent.secondary }} /> Luna AI Core
           </span>
           <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-200/60 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
-            <Lock size={14} className="text-[#E28BA4]" /> Hardware Biometrics
+            <Lock size={14} className="text-[var(--app-accent-text,#93C5FD)]" /> Hardware Biometrics
           </span>
         </div>
 
@@ -1058,8 +1059,8 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
                   
                   {/* STUDY INTERACTIVE PREVIEW */}
                   {activeModule === 'study' && (
-                    <div className="p-4 rounded-2xl bg-[#140D11] text-center space-y-2">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#E28BA4]">
+                    <div className="p-4 rounded-2xl bg-[#16161B] text-center space-y-2">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-accent-text,#93C5FD)]">
                         {isTimerRunning ? 'FOCUS SESSION ACTIVE' : 'POMODORO TIMER'}
                       </div>
                       <div className="text-4xl font-black font-mono tracking-tight text-white">
@@ -1088,16 +1089,16 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
                   {/* FLOW ROOM AUDIO PREVIEW */}
                   {activeModule === 'flow' && (
-                    <div className="p-4 rounded-2xl bg-[#140D11] text-center space-y-2.5">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#E28BA4] flex items-center justify-center gap-1">
+                    <div className="p-4 rounded-2xl bg-[#16161B] text-center space-y-2.5">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-accent-text,#93C5FD)] flex items-center justify-center gap-1">
                         <Zap size={12} /> Flow Room Active
                       </div>
                       <div className="text-2xl font-black font-mono text-white">Binaural Beats (Alpha 10Hz)</div>
                       <p className="text-[10px] text-zinc-400">Zero-download client Web Audio synthesis</p>
                       <div className="flex justify-center gap-1.5 pt-1">
-                        <span className="px-2.5 py-1 rounded-full bg-[#B54B6B]/25 text-[#EDB0C2] text-[10px] font-bold">Rain</span>
+                        <span className="px-2.5 py-1 rounded-full bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] text-[10px] font-bold">Rain</span>
                         <span className="px-2.5 py-1 rounded-full bg-[#B54B6B] text-white text-[10px] font-bold">Alpha Wave</span>
-                        <span className="px-2.5 py-1 rounded-full bg-[#B54B6B]/25 text-[#EDB0C2] text-[10px] font-bold">Brown Noise</span>
+                        <span className="px-2.5 py-1 rounded-full bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] text-[10px] font-bold">Brown Noise</span>
                       </div>
                     </div>
                   )}
@@ -1105,7 +1106,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
                   {/* GYM INTERACTIVE PREVIEW */}
                   {activeModule === 'gym' && (
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between text-[11px] font-bold text-[#E28BA4]">
+                      <div className="flex items-center justify-between text-[11px] font-bold text-[var(--app-accent-text,#93C5FD)]">
                         <span>PUSH HYPERTROPHY</span>
                         <span>Rest: 90s</span>
                       </div>
@@ -1115,7 +1116,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
                             key={set.id}
                             onClick={() => toggleGymSet(set.id)}
                             className={`p-2 rounded-xl flex items-center justify-between text-[11px] cursor-pointer transition-[transform,opacity,background-color,color] ${
-                              set.done ? 'bg-[#B54B6B]/18 text-white' : 'bg-[#140D11] text-zinc-400'
+                              set.done ? 'bg-[#1B1B20] text-white' : 'bg-[#16161B] text-zinc-400'
                             }`}
                           >
                             <div>
@@ -1134,12 +1135,12 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
                   {/* NUTRITION PREVIEW */}
                   {activeModule === 'nutrition' && (
-                    <div className="p-3.5 rounded-2xl bg-[#140D11] space-y-3 text-center">
-                      <div className="text-[10px] font-bold text-[#E28BA4]">DAILY CALORIE BUDGET</div>
+                    <div className="p-3.5 rounded-2xl bg-[#16161B] space-y-3 text-center">
+                      <div className="text-[10px] font-bold text-[var(--app-accent-text,#93C5FD)]">DAILY CALORIE BUDGET</div>
                       <div className="text-3xl font-black font-mono">1,840 <span className="text-xs text-zinc-500 font-sans">/ 2,200 kcal</span></div>
                       <div className="grid grid-cols-3 gap-1.5 text-[10px] pt-1">
                         <div className="p-1.5 rounded-xl bg-zinc-800/80">
-                          <div className="text-[#E28BA4] font-bold">142g</div>
+                          <div className="text-[var(--app-accent-text,#93C5FD)] font-bold">142g</div>
                           <div className="text-zinc-500">Protein</div>
                         </div>
                         <div className="p-1.5 rounded-xl bg-zinc-800/80">
@@ -1147,11 +1148,11 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
                           <div className="text-zinc-500">Carbs</div>
                         </div>
                         <div className="p-1.5 rounded-xl bg-zinc-800/80">
-                          <div className="text-[#EDB0C2] font-bold">54g</div>
+                          <div className="text-[var(--app-accent-text,#93C5FD)] font-bold">54g</div>
                           <div className="text-zinc-500">Fats</div>
                         </div>
                       </div>
-                      <div className="text-[10px] text-[#E28BA4] font-semibold flex items-center justify-center gap-1">
+                      <div className="text-[10px] text-[var(--app-accent-text,#93C5FD)] font-semibold flex items-center justify-center gap-1">
                         <span>Water: 2.8L / 3.5L Target</span>
                       </div>
                     </div>
@@ -1160,18 +1161,18 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
                   {/* TASKS INTERACTIVE PREVIEW */}
                   {activeModule === 'tasks' && (
                     <div className="space-y-2">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#E28BA4]">Priority Matrix</div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-accent-text,#93C5FD)]">Priority Matrix</div>
                       <div className="space-y-1.5">
                         {interactiveTasks.map(task => (
                           <div 
                             key={task.id}
                             onClick={() => toggleTask(task.id)}
                             className={`p-2.5 rounded-xl flex items-center justify-between text-[11px] cursor-pointer transition-[transform,opacity,background-color,color] ${
-                              task.done ? 'bg-[#B54B6B]/18 opacity-60 line-through' : 'bg-[#140D11]'
+                              task.done ? 'bg-[#1B1B20] opacity-60 line-through' : 'bg-[#16161B]'
                             }`}
                           >
                             <span className="font-medium text-white">{task.text}</span>
-                            <span className="text-[9px] px-2 py-0.5 rounded-full bg-[#B54B6B]/22 text-[#EDB0C2] font-bold">
+                            <span className="text-[9px] px-2 py-0.5 rounded-full bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] font-bold">
                               {task.priority}
                             </span>
                           </div>
@@ -1252,7 +1253,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-left">
           
           <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-3 shadow-sm hover:border-zinc-700 transition-[transform,opacity,background-color,color]">
-            <div className="w-10 h-10 rounded-2xl bg-[#B54B6B]/14 text-[#E28BA4] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] flex items-center justify-center">
               <Compass size={20} />
             </div>
             <h4 className="text-base font-black">Home Intelligence HUD</h4>
@@ -1262,7 +1263,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
           </div>
 
           <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-3 shadow-sm hover:border-zinc-700 transition-[transform,opacity,background-color,color]">
-            <div className="w-10 h-10 rounded-2xl bg-[#B54B6B]/14 text-[#E28BA4] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] flex items-center justify-center">
               <Dumbbell size={20} />
             </div>
             <h4 className="text-base font-black">Hypertrophy Fitness Tracker</h4>
@@ -1272,7 +1273,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
           </div>
 
           <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-3 shadow-sm hover:border-zinc-700 transition-[transform,opacity,background-color,color]">
-            <div className="w-10 h-10 rounded-2xl bg-[#B54B6B]/14 text-[#E28BA4] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] flex items-center justify-center">
               <Utensils size={20} />
             </div>
             <h4 className="text-base font-black">Nutrition & Mess Meal Plans</h4>
@@ -1282,7 +1283,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
           </div>
 
           <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-3 shadow-sm hover:border-zinc-700 transition-[transform,opacity,background-color,color]">
-            <div className="w-10 h-10 rounded-2xl bg-[#B54B6B]/14 text-[#E28BA4] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] flex items-center justify-center">
               <BookOpen size={20} />
             </div>
             <h4 className="text-base font-black">Pomodoro & 365-Day Heatmap</h4>
@@ -1292,7 +1293,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
           </div>
 
           <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-3 shadow-sm hover:border-zinc-700 transition-[transform,opacity,background-color,color]">
-            <div className="w-10 h-10 rounded-2xl bg-[#B54B6B]/14 text-[#E28BA4] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] flex items-center justify-center">
               <Lock size={20} />
             </div>
             <h4 className="text-base font-black">Biometric Hardware Vault</h4>
@@ -1302,7 +1303,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
           </div>
 
           <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-3 shadow-sm hover:border-zinc-700 transition-[transform,opacity,background-color,color]">
-            <div className="w-10 h-10 rounded-2xl bg-[#B54B6B]/14 text-[#E28BA4] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] flex items-center justify-center">
               <Wallet size={20} />
             </div>
             <h4 className="text-base font-black">Finance & Trip Bill Splitter</h4>
@@ -1319,7 +1320,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
         <div className="p-8 sm:p-12 rounded-[36px] bg-gradient-to-b from-zinc-900 to-[#000000] border border-zinc-800 shadow-2xl text-left space-y-8">
           
           <div className="space-y-2">
-            <span className="text-xs font-black uppercase tracking-widest text-[#E28BA4] px-3 py-1 rounded-full bg-[#B54B6B]/18">
+            <span className="text-xs font-black uppercase tracking-widest text-[var(--app-accent-text,#93C5FD)] px-3 py-1 rounded-full bg-[#1B1B20]">
               Zero Subscription Fatigue
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-white font-heading">
@@ -1339,7 +1340,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
                   key={key}
                   onClick={() => toggleSub(key)}
                   className={`p-3.5 rounded-2xl flex items-center justify-between cursor-pointer transition-[transform,opacity,background-color,color] ${
-                    s.checked ? 'bg-[#1D1218] text-white' : 'bg-[#110C0E] text-zinc-500'
+                    s.checked ? 'bg-[#1C1C22] text-white' : 'bg-[#121216] text-zinc-500'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -1354,11 +1355,11 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
             </div>
 
             {/* Total Savings Card */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-[#1A1015] text-center space-y-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#E28BA4]">Total Money Saved</span>
+            <div className="p-6 sm:p-8 rounded-3xl bg-[#151519] text-center space-y-4">
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--app-accent-text,#93C5FD)]">Total Money Saved</span>
               <div className="text-5xl sm:text-6xl font-black text-white font-mono">
                 ${yearlySavings}
-                <span className="text-lg text-[#E28BA4] font-sans block">/ year</span>
+                <span className="text-lg text-[var(--app-accent-text,#93C5FD)] font-sans block">/ year</span>
               </div>
               <p className="text-xs text-zinc-400 leading-relaxed">
                 By sideloading LifeOS directly onto your Android device, you gain a lifetime personal operating system without monthly paywalls or forced accounts.
@@ -1448,7 +1449,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
         {/* SHA-256 Checksum Card */}
         <div className="p-5 rounded-2xl bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5 text-zinc-600 dark:text-zinc-300">
-            <ShieldCheck size={18} className="text-[#E28BA4] shrink-0" />
+            <ShieldCheck size={18} className="text-[var(--app-accent-text,#93C5FD)] shrink-0" />
             <div>
               <span className="font-bold">Cryptographic Integrity Checksum (SHA-256):</span>
               <div className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400 break-all select-all pt-0.5">

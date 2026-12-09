@@ -126,7 +126,7 @@ export default function ShoppingLists({ data, updateData }: ShoppingListsProps) 
               setShowNewModal(true);
             }}
             className="p-2 rounded-full glass-flat active:scale-95 transition-transform"
-            style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+            style={{ color: 'var(--app-accent-text, #93C5FD)' }}
             title="New List"
           >
             <Plus size={20} weight="bold" />
@@ -139,7 +139,7 @@ export default function ShoppingLists({ data, updateData }: ShoppingListsProps) 
         {allLists.length === 0 && (
           <div className="space-y-6">
             <EmptyState
-              icon={<ShoppingBag size={36} weight="light" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />}
+              icon={<ShoppingBag size={36} weight="light" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />}
               title="No Shopping Lists Yet"
               description="Create a checklist for your next store run or weekend outing, or tap a starter template below."
               actionLabel="Create List"
@@ -178,7 +178,7 @@ export default function ShoppingLists({ data, updateData }: ShoppingListsProps) 
         {activeLists.length > 0 && (
           <div className="space-y-3">
             <div className="flex items-center gap-2 px-1">
-              <ListChecks size={18} weight="bold" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
+              <ListChecks size={18} weight="bold" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
               <h2 className="text-xs font-semibold uppercase tracking-wider text-[#8E8E93]">
                 Active Lists · {activeLists.length}
               </h2>
@@ -214,7 +214,7 @@ export default function ShoppingLists({ data, updateData }: ShoppingListsProps) 
                           triggerHaptic('light');
                           handleDeleteList(list);
                         }}
-                        className="p-2 rounded-xl text-[#8E8E93] hover:text-[#E28BA4] hover:bg-[#B54B6B]/15 transition-colors"
+                        className="p-2 rounded-xl text-[#8E8E93] hover:text-[var(--app-accent-text,#93C5FD)] hover:bg-[#1B1B20] transition-colors"
                         title="Delete List"
                       >
                         <Trash size={15} />
@@ -227,7 +227,7 @@ export default function ShoppingLists({ data, updateData }: ShoppingListsProps) 
                         <span className="text-[#8E8E93]">
                           {totalCount === 0 ? 'No items yet' : `${checkedCount}/${totalCount} checked`}
                         </span>
-                        <span className="font-semibold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+                        <span className="font-semibold" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
                           {percent}%
                         </span>
                       </div>
@@ -248,7 +248,7 @@ export default function ShoppingLists({ data, updateData }: ShoppingListsProps) 
         {templates.length > 0 && (
           <div className="space-y-3 pt-2">
             <div className="flex items-center gap-2 px-1">
-              <Stack size={18} weight="bold" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
+              <Stack size={18} weight="bold" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
               <h2 className="text-xs font-semibold uppercase tracking-wider text-[#8E8E93]">
                 Saved Templates · {templates.length}
               </h2>
@@ -283,7 +283,7 @@ export default function ShoppingLists({ data, updateData }: ShoppingListsProps) 
                           triggerHaptic('light');
                           handleDeleteList(tmpl);
                         }}
-                        className="p-2 rounded-xl text-[#8E8E93] hover:text-[#E28BA4] hover:bg-[#B54B6B]/15 transition-colors"
+                        className="p-2 rounded-xl text-[#8E8E93] hover:text-[var(--app-accent-text,#93C5FD)] hover:bg-[#1B1B20] transition-colors"
                         title="Delete Template"
                       >
                         <Trash size={15} />
@@ -358,7 +358,7 @@ export default function ShoppingLists({ data, updateData }: ShoppingListsProps) 
                       onClick={() => setSelectedTemplateId(tmpl.id)}
                       className={`w-full p-3 rounded-xl glass-flat text-left flex items-center justify-between transition-[transform,opacity,background-color,color] ${
                         selectedTemplateId === tmpl.id
-                          ? 'bg-[#B54B6B]/22 text-white'
+                          ? 'bg-[#1B1B20] text-white'
                           : 'text-[rgba(235,235,245,0.70)] hover:text-white'
                       }`}
                     >

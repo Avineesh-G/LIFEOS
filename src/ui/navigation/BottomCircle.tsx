@@ -13,7 +13,7 @@ export interface BottomCircleProps {
 }
 
 export function BottomCircle({
-  tint = '#B54B6B',
+  tint = 'var(--app-accent-text, #93C5FD)',
   isCompact = false,
   onClick,
   icon,
@@ -37,7 +37,8 @@ export function BottomCircle({
         height: isCompact ? 48 : 64,
       }}
       transition={{ type: 'spring', stiffness: 400, damping: 35 }}
-      className="rounded-full flex items-center justify-center text-white shadow-2xl cursor-pointer pointer-events-auto shrink-0 nav-rim-light"
+      className="rounded-full flex items-center justify-center shadow-2xl cursor-pointer pointer-events-auto shrink-0 nav-rim-light"
+      style={{ color: tint }}
     >
       <motion.div
         animate={{ scale: isCompact ? 0.85 : 1 }}

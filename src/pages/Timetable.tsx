@@ -121,7 +121,7 @@ export default function Timetable({ data, updateData }: TimetableProps) {
   };
 
   return (
-    <div className="w-full text-white selection:bg-[#B54B6B]/30">
+    <div className="w-full text-white selection:bg-white/20">
       <LargeTitleHeader
         title="Timetable"
         subtitle={`${activeDayName}, ${format(weekDates[activeDayIndex], 'd MMM')} · ${dayBlocks.length} classes`}
@@ -157,14 +157,14 @@ export default function Timetable({ data, updateData }: TimetableProps) {
                 }`}
                 style={
                   isSelected
-                    ? { background: 'linear-gradient(135deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)' }
+                    ? { background: 'var(--preset-gradient, linear-gradient(155deg, #1E1E24 0%, #141418 100%))' }
                     : undefined
                 }
               >
                 <span className="text-[10px] font-bold uppercase">{SHORT_DAYS[idx]}</span>
                 <span
                   className="text-xs font-bold mt-0.5"
-                  style={isCur && !isSelected ? { color: 'var(--app-accent-text, #E28BA4)' } : undefined}
+                  style={isCur && !isSelected ? { color: 'var(--app-accent-text, #93C5FD)' } : undefined}
                 >
                   {format(weekDates[idx], 'd')}
                 </span>
@@ -191,19 +191,16 @@ export default function Timetable({ data, updateData }: TimetableProps) {
                 <motion.div
                   key={block.id}
                   whileTap={{ scale: 0.985 }}
-                  className="w-full rounded-[24px] p-4 flex items-center justify-between gap-3 transition-colors glass-card"
-                  style={
-                    active
-                      ? {
-                          background: 'linear-gradient(155deg, rgba(201, 97, 128, 0.22) 0%, rgba(181, 75, 107, 0.08) 55%, rgba(20, 15, 18, 0.98) 100%)',
-                          boxShadow: '0 8px 24px -4px rgba(0, 0, 0, 0.55)',
-                        }
-                      : undefined
-                  }
+                  className={`w-full rounded-[24px] p-4 flex items-center justify-between gap-3 transition-colors ${
+                    active ? 'glass-hero droplet-active' : 'glass-card'
+                  }`}
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <div className="flex flex-col items-center justify-center min-w-[50px] pr-3 border-r border-white/[0.08]">
-                      <span className="text-sm font-bold text-white tabular-nums">
+                      <span
+                        className="text-sm font-bold tabular-nums"
+                        style={{ color: active ? 'var(--app-accent-text, #A78BFA)' : '#FFFFFF' }}
+                      >
                         {block.startTime}
                       </span>
                       <span className="text-[11px] text-[rgba(235,235,245,0.45)] tabular-nums">
@@ -212,18 +209,18 @@ export default function Timetable({ data, updateData }: TimetableProps) {
                     </div>
 
                     <div className="flex flex-col min-w-0">
-                      <div className="text-[16px] font-bold text-white truncate">
+                      <div
+                        className="text-[16px] font-bold truncate"
+                        style={{ color: active ? 'var(--app-accent-text, #A78BFA)' : '#FFFFFF' }}
+                      >
                         {block.subject}
                       </div>
                       <div className="text-[12px] text-[rgba(235,235,245,0.60)] truncate flex items-center gap-2 mt-0.5">
                         {block.room && <span>Room {block.room}</span>}
                         {active && (
                           <span
-                            className="px-1.5 py-0.5 rounded-full text-[10px] font-bold text-white"
-                            style={{
-                              backgroundImage:
-                                'linear-gradient(135deg, var(--app-accent, #B54B6B) 0%, var(--app-accent-end, #C96180) 100%)',
-                            }}
+                            className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#1B1B20]"
+                            style={{ color: 'var(--app-accent-text, #A78BFA)' }}
                           >
                             LIVE NOW
                           </span>
@@ -244,7 +241,7 @@ export default function Timetable({ data, updateData }: TimetableProps) {
                     <button
                       type="button"
                       onClick={() => handleDeleteBlock(block.id)}
-                      className="p-2 rounded-full text-[rgba(235,235,245,0.35)] hover:text-[#E28BA4] transition-colors cursor-pointer"
+                      className="p-2 rounded-full text-[rgba(235,235,245,0.35)] hover:text-[var(--app-accent-text,#93C5FD)] transition-colors cursor-pointer"
                     >
                       <Trash size={15} weight="bold" />
                     </button>

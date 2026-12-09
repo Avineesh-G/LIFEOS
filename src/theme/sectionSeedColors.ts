@@ -160,38 +160,32 @@ export interface SectionAccentDef {
   tertiary: string;
 }
 
-const UNIFIED_BURGUNDY_ACCENT: SectionAccentDef = {
-  primary: '#B54B6B',
-  secondary: '#C96180',
-  tertiary: '#E28BA4',
-};
-
 export const SECTION_ACCENTS: Record<AppSection, SectionAccentDef> = {
-  home: UNIFIED_BURGUNDY_ACCENT,
-  calendar: UNIFIED_BURGUNDY_ACCENT,
-  gym: UNIFIED_BURGUNDY_ACCENT,
-  nutrition: UNIFIED_BURGUNDY_ACCENT,
-  finance: UNIFIED_BURGUNDY_ACCENT,
-  study: UNIFIED_BURGUNDY_ACCENT,
-  timetable: UNIFIED_BURGUNDY_ACCENT,
-  tasks: UNIFIED_BURGUNDY_ACCENT,
-  laundry: UNIFIED_BURGUNDY_ACCENT,
-  settings: UNIFIED_BURGUNDY_ACCENT,
-  history: UNIFIED_BURGUNDY_ACCENT,
-  outing: UNIFIED_BURGUNDY_ACCENT,
-  shopping: UNIFIED_BURGUNDY_ACCENT,
-  notes: UNIFIED_BURGUNDY_ACCENT,
-  focus: UNIFIED_BURGUNDY_ACCENT,
-  journal: UNIFIED_BURGUNDY_ACCENT,
-  circle: UNIFIED_BURGUNDY_ACCENT,
-  projects: UNIFIED_BURGUNDY_ACCENT,
-  trips: UNIFIED_BURGUNDY_ACCENT,
-  decisions: UNIFIED_BURGUNDY_ACCENT,
-  ai: UNIFIED_BURGUNDY_ACCENT,
+  home: { primary: '#2563EB', secondary: '#60A5FA', tertiary: '#93C5FD' },       // Ice Cobalt Ink
+  calendar: { primary: '#4F46E5', secondary: '#6366F1', tertiary: '#818CF8' },   // Periwinkle Indigo Ink
+  gym: { primary: '#EA580C', secondary: '#F97316', tertiary: '#FFA94D' },        // Kinetic Amber Ink
+  nutrition: { primary: '#059669', secondary: '#10B981', tertiary: '#4ADE80' },  // Botanical Mint Ink
+  finance: { primary: '#0284C7', secondary: '#0EA5E9', tertiary: '#38BDF8' },    // Electric Sky Ink
+  study: { primary: '#4338CA', secondary: '#6366F1', tertiary: '#A5B4FC' },      // Sapphire Ink
+  timetable: { primary: '#7C3AED', secondary: '#8B5CF6', tertiary: '#A78BFA' },  // Lavender Violet Ink
+  tasks: { primary: '#1D4ED8', secondary: '#3B82F6', tertiary: '#60A5FA' },      // True Azure Ink
+  laundry: { primary: '#0369A1', secondary: '#38BDF8', tertiary: '#7DD3FC' },    // Powder Ice Sky Ink
+  settings: { primary: '#52525B', secondary: '#A1A1AA', tertiary: '#E4E4E7' },   // Warm Pearl Ink
+  history: { primary: '#475569', secondary: '#94A3B8', tertiary: '#CBD5E1' },    // Titanium Slate Ink
+  outing: { primary: '#E11D48', secondary: '#F43F5E', tertiary: '#FB7185' },     // Coral Rose Ink
+  shopping: { primary: '#65A30D', secondary: '#84CC16', tertiary: '#A3E635' },   // Crisp Lime Ink
+  notes: { primary: '#DB2777', secondary: '#EC4899', tertiary: '#F472B6' },      // Flamingo Pink Ink
+  focus: { primary: '#D97706', secondary: '#F59E0B', tertiary: '#FACC15' },      // Solar Gold Ink
+  journal: { primary: '#C2410C', secondary: '#FB923C', tertiary: '#FDBA74' },    // Warm Apricot Ink
+  circle: { primary: '#C026D3', secondary: '#D946EF', tertiary: '#E879F9' },     // Orchid Violet Ink
+  projects: { primary: '#0D9488', secondary: '#14B8A6', tertiary: '#2DD4BF' },   // Jade Teal Ink
+  trips: { primary: '#0F766E', secondary: '#2DD4BF', tertiary: '#5EEAD4' },      // Seafoam Aqua Ink
+  decisions: { primary: '#0891B2', secondary: '#06B6D4', tertiary: '#22D3EE' },  // Cool Cyan Ink
+  ai: { primary: '#9333EA', secondary: '#A855F7', tertiary: '#C084FC' },         // Holographic Violet Ink
 };
 
 /**
- * Resolves the vibrant iOS module seed for the active interface.
+ * Resolves the vibrant chromatic ink seed for the active interface.
  */
 export function getHarmonizedModuleSeed(section: AppSection, presetSeedHex: string): string {
   return SECTION_ACCENTS[section]?.primary || presetSeedHex;
@@ -200,22 +194,14 @@ export function getHarmonizedModuleSeed(section: AppSection, presetSeedHex: stri
 export function getM3ThemeForSection(
   section: AppSection,
   _isDark: boolean,
-  accentOverride?: ThemeAccent
+  _accentOverride?: ThemeAccent
 ): SectionM3Theme {
-  const active = accentOverride || getActiveAccent();
-  const usePerInterface = false;
-  const _unusedActiveId = active.id;
   const sectionDef = SECTION_ACCENTS[section] || SECTION_ACCENTS.home;
-
-  const moduleAccent = usePerInterface ? sectionDef.primary : active.primary;
+  const moduleAccent = sectionDef.primary;
   const presetScheme = new SchemeTonalSpot(Hct.fromInt(argbFromHex(moduleAccent)), true, 0.0);
 
-  const moduleSecondary = usePerInterface
-    ? sectionDef.secondary
-    : (active.secondary || hexFromArgb(MaterialDynamicColors.secondary.getArgb(presetScheme)));
-  const moduleTertiary = usePerInterface
-    ? sectionDef.tertiary
-    : (active.tertiary || active.secondary || hexFromArgb(MaterialDynamicColors.tertiary.getArgb(presetScheme)));
+  const moduleSecondary = sectionDef.secondary;
+  const moduleTertiary = sectionDef.tertiary;
 
   // Pure black #000000 OLED canvas with crisp neutral charcoal-obsidian card surfaces
   const sceneBg = '#000000';
@@ -244,10 +230,10 @@ export function getM3ThemeForSection(
     onTertiary: hexFromArgb(MaterialDynamicColors.onTertiary.getArgb(presetScheme)),
     tertiaryContainer: hexFromArgb(MaterialDynamicColors.tertiaryContainer.getArgb(presetScheme)),
     onTertiaryContainer: hexFromArgb(MaterialDynamicColors.onTertiaryContainer.getArgb(presetScheme)),
-    error: '#D6708D',
+    error: '#FB7185',
     onError: '#FFFFFF',
-    errorContainer: 'rgba(181, 75, 107, 0.16)',
-    onErrorContainer: '#F5C9D6',
+    errorContainer: 'rgba(255, 255, 255, 0.06)',
+    onErrorContainer: '#FDA4AF',
     surface,
     onSurface,
     surfaceVariant: surfaceContainerHigh,
@@ -336,14 +322,11 @@ export function applyM3ThemeToDocument(scheme: M3ColorScheme): void {
 }
 
 export function getNavPillBg(_section: AppSection, isDark: boolean, _pathname?: string): string {
-  const active = getActiveAccent();
-  const [r, g, b] = hexToRgb(active.primary);
-  return isDark
-    ? `rgba(${Math.round(r * 0.05 + 16)}, ${Math.round(g * 0.05 + 16)}, ${Math.round(b * 0.05 + 20)}, 0.92)`
-    : `rgba(255, 255, 255, 0.88)`;
+  return isDark ? 'rgba(22, 22, 26, 0.96)' : 'rgba(255, 255, 255, 0.92)';
 }
 
-export function getNavSquircleBg(_section: AppSection, isDark: boolean, _pathname?: string): string {
-  const accent = getActiveAccent();
-  return isDark ? (accent.tertiary || accent.secondary || accent.primary) : accent.darkText;
+export function getNavSquircleBg(section: AppSection, isDark: boolean, pathname?: string): string {
+  const resolved = pathname ? (section || 'home') : section;
+  const def = SECTION_ACCENTS[resolved] || SECTION_ACCENTS.home;
+  return isDark ? def.tertiary : def.primary;
 }

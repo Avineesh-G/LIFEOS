@@ -59,7 +59,7 @@ export default function GymExerciseHistory({ data }: GymExerciseHistoryProps) {
   return (
     <div className="w-full flex flex-col pb-4 pt-1">
       <div className="px-1 pt-1 pb-2 flex items-center gap-2">
-        <Barbell size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
+        <Barbell size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
         <h2 className="text-lg font-extrabold text-white tracking-tight truncate">
           {decodedName}
         </h2>
@@ -72,7 +72,7 @@ export default function GymExerciseHistory({ data }: GymExerciseHistoryProps) {
           <div className="text-[10px] font-bold text-white/50 uppercase tracking-wider mt-0.5">Sessions</div>
         </div>
         <div className="p-4 rounded-[22px] glass-tile text-center">
-          <div className="text-2xl font-black font-mono" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+          <div className="text-2xl font-black font-mono" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
             {bestWeight}
             <span className="text-xs ml-0.5 text-white/60">kg</span>
           </div>

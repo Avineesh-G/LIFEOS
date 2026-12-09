@@ -80,8 +80,8 @@ export default function DriveUploadSheet({
               <div
                 className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                  color: 'var(--app-accent-text, #E28BA4)',
+                  backgroundColor: 'var(--app-accent-soft, #1B1B20)',
+                  color: 'var(--app-accent-text, #93C5FD)',
                 }}
               >
                 <Camera size={22} weight="duotone" />
@@ -104,8 +104,8 @@ export default function DriveUploadSheet({
               <div
                 className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                  color: 'var(--app-accent-text, #E28BA4)',
+                  backgroundColor: 'var(--app-accent-soft, #1B1B20)',
+                  color: 'var(--app-accent-text, #93C5FD)',
                 }}
               >
                 <ImageIcon size={22} weight="duotone" />
@@ -128,8 +128,8 @@ export default function DriveUploadSheet({
               <div
                 className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
                 style={{
-                  backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                  color: 'var(--app-accent-text, #E28BA4)',
+                  backgroundColor: 'var(--app-accent-soft, #1B1B20)',
+                  color: 'var(--app-accent-text, #93C5FD)',
                 }}
               >
                 <FileText size={22} weight="duotone" />

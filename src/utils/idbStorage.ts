@@ -224,6 +224,24 @@ export async function getDriveBlob(id: string): Promise<Blob | null> {
   }
 }
 
+export async function removeIdbItem(key: string): Promise<void> {
+  try {
+    localStorage.removeItem(key);
+  } catch {}
+  try {
+    const db = await getIndexedDB();
+    if (!db) return;
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+      tx.objectStore(STORE_NAME).delete(key);
+    });
+  } catch {
+    // non-fatal
+  }
+}
+
 export async function deleteDriveBlob(id: string): Promise<void> {
   try {
     const db = await getIndexedDB();

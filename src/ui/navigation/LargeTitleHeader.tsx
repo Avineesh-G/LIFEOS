@@ -41,8 +41,7 @@ export function LargeTitleHeader({
     return () => window.removeEventListener('lifeos-header-back', handleGlobalBack);
   }, [Boolean(onBack)]);
 
-  const accentText = 'var(--app-accent-text, #E28BA4)';
-  const accentPrimary = 'var(--app-accent, #B54B6B)';
+  const accentText = tint || 'var(--app-accent-text, #93C5FD)';
 
   return (
     <div className={`w-full select-none ${className}`}>
@@ -52,13 +51,11 @@ export function LargeTitleHeader({
             <div className="flex items-center gap-2 mb-1">
               <span
                 className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{
-                  background: `linear-gradient(135deg, ${accentPrimary}, ${accentText})`,
-                }}
+                style={{ backgroundColor: accentText }}
               />
               <div
                 className="text-sub font-medium truncate"
-                style={{ color: `color-mix(in srgb, ${accentText} 55%, rgba(242, 242, 247, 0.85))` }}
+                style={{ color: accentText }}
               >
                 {subtitle}
               </div>

@@ -307,7 +307,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
             <div className="flex items-center gap-3.5">
               <div
                 className="w-12 h-12 rounded-2xl glass-tile flex items-center justify-center shrink-0"
-                style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                style={{ color: 'var(--app-accent-text, #93C5FD)' }}
               >
                 {hasUpdate ? (
                   <DownloadSimple size={24} weight="duotone" />
@@ -323,7 +323,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
                   </h3>
                   <span
                     className="text-[11px] font-semibold px-2 py-0.5 rounded-full glass-flat"
-                    style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                    style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                   >
                     v{hasUpdate ? (remoteVersion?.versionName || 'New') : CURRENT_VERSION_NAME}
                   </span>
@@ -362,7 +362,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
 
                   <div
                     className="w-7 h-7 rounded-full glass-flat flex items-center justify-center"
-                    style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                    style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                   >
                     <ArrowRight size={14} weight="bold" />
                   </div>
@@ -370,13 +370,13 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
                   <div className="flex flex-col items-end gap-0.5">
                     <span
                       className="text-[11px] font-medium uppercase tracking-wider"
-                      style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                      style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                     >
                       Latest
                     </span>
                     <span
                       className="text-sm font-bold"
-                      style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                      style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                     >
                       v{remoteVersion?.versionName || CURRENT_VERSION_NAME}
                     </span>
@@ -385,7 +385,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
 
                 <div className="pt-2 border-t border-white/5 flex items-center justify-between text-xs text-white/50">
                   <span className="flex items-center gap-1.5 font-medium">
-                    <DownloadSimple size={14} className="shrink-0" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
+                    <DownloadSimple size={14} className="shrink-0" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
                     Download Size
                   </span>
                   <span className="font-semibold text-white/80">
@@ -395,7 +395,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
               </div>
             ) : (
               <div className="p-4 rounded-2xl glass-tile flex items-center justify-between">
-                <div className="flex items-center gap-2.5" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+                <div className="flex items-center gap-2.5" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
                   <ShieldCheck size={20} weight="fill" className="shrink-0" />
                   <span className="text-xs font-semibold text-white/90">
                     Version {CURRENT_VERSION_NAME} (Build {CURRENT_VERSION_CODE})
@@ -403,7 +403,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
                 </div>
                 <span
                   className="text-[10px] font-bold px-2 py-0.5 rounded-full glass-flat uppercase tracking-wider"
-                  style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                  style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                 >
                   Latest
                 </span>
@@ -413,7 +413,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
             {/* Status Views */}
             {status === 'checking' ? (
               <div className="py-6 text-center space-y-3">
-                <CircleNotch size={32} weight="bold" className="animate-spin mx-auto" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
+                <CircleNotch size={32} weight="bold" className="animate-spin mx-auto" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
                 <div>
                   <h4 className="text-sm font-semibold text-white">Checking for Updates...</h4>
                   <p className="text-xs text-white/50 mt-0.5">Connecting to LifeOS release server</p>
@@ -424,12 +424,12 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
                 <div className="flex items-start gap-3">
                   <div
                     className="w-8 h-8 rounded-xl glass-flat flex items-center justify-center shrink-0"
-                    style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                    style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                   >
                     <DeviceMobile size={18} weight="bold" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>Permission Required</h4>
+                    <h4 className="text-xs font-bold" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>Permission Required</h4>
                     <p className="text-xs text-white/70 mt-1 leading-relaxed">
                       LifeOS needs permission to install its own updates. You'll only need to grant this once.
                     </p>
@@ -439,7 +439,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
                 <button
                   onClick={handleGrantPermission}
                   className="w-full py-3 px-4 rounded-2xl glass-tile hover:bg-white/[0.12] active:bg-white/[0.18] font-bold text-xs flex items-center justify-center gap-2 active:scale-98 transition-[transform,opacity,background-color,color] cursor-pointer"
-                  style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                  style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                 >
                   <ShieldCheck size={16} weight="bold" />
                   <span>Grant Permission</span>
@@ -450,7 +450,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
                 {statusNotice && (
                   <div
                     className="p-2.5 rounded-2xl glass-tile text-xs flex items-center gap-2"
-                    style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                    style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                   >
                     <ArrowClockwise size={14} className="animate-spin shrink-0" />
                     <span>{statusNotice}</span>
@@ -459,10 +459,10 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
 
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <DownloadSimple size={16} className="animate-bounce" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
+                    <DownloadSimple size={16} className="animate-bounce" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
                     <span className="text-xs font-medium text-white/90">Downloading LifeOS.apk</span>
                   </div>
-                  <span className="text-xs font-bold tabular-nums" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>
+                  <span className="text-xs font-bold tabular-nums" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
                     {progress >= 0 ? `${progress}%` : 'Connecting...'}
                   </span>
                 </div>
@@ -473,7 +473,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
                     className="h-full w-full rounded-full transition-transform duration-300 origin-left"
                     style={{
                       transform: `scaleX(${Math.max(0, Math.min(1, progress / 100))})`,
-                      background: 'var(--preset-gradient, linear-gradient(90deg, #B54B6B 0%, #C96180 100%))',
+                      backgroundColor: 'var(--app-accent-text, #93C5FD)',
                     }}
                   />
                 </div>
@@ -487,16 +487,16 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
               </div>
             ) : status === 'installing' ? (
               <div className="p-5 rounded-2xl glass-tile text-center space-y-2 py-5">
-                <CircleNotch size={32} weight="bold" className="animate-spin mx-auto" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
-                <h4 className="text-sm font-semibold" style={{ color: 'var(--app-accent-text, #E28BA4)' }}>Launching Package Installer...</h4>
+                <CircleNotch size={32} weight="bold" className="animate-spin mx-auto" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
+                <h4 className="text-sm font-semibold" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>Launching Package Installer...</h4>
                 <p className="text-xs text-white/50">Tap "Update" on the system prompt appearing on your screen.</p>
               </div>
             ) : status === 'error' ? (
               <div className="p-4 rounded-2xl glass-tile space-y-3">
-                <div className="flex items-start gap-2.5 text-[#E28BA4]">
+                <div className="flex items-start gap-2.5 text-[var(--app-accent-text,#93C5FD)]">
                   <WarningCircle size={18} weight="bold" className="shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-xs font-bold text-[#E28BA4]">Update Interrupted</h4>
+                    <h4 className="text-xs font-bold text-[var(--app-accent-text,#93C5FD)]">Update Interrupted</h4>
                     <p className="text-xs text-white/70 mt-0.5 leading-relaxed">
                       {errorMessage || 'Download failed. Please check connection and try again.'}
                     </p>
@@ -505,7 +505,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
 
                 <button
                   onClick={handleStartUpdate}
-                  className="w-full py-2.5 rounded-2xl glass-tile hover:bg-white/[0.12] active:bg-white/[0.18] text-[#E28BA4] text-xs font-bold active:scale-98 transition-[transform,opacity,background-color,color] flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full py-2.5 rounded-2xl glass-tile hover:bg-white/[0.12] active:bg-white/[0.18] text-[var(--app-accent-text,#93C5FD)] text-xs font-bold active:scale-98 transition-[transform,opacity,background-color,color] flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <ArrowClockwise size={14} weight="bold" />
                   <span>Retry Download</span>
@@ -515,7 +515,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
               <div className="space-y-3">
                 <div className="text-xs text-white/70 leading-relaxed max-h-32 overflow-y-auto pr-1 space-y-1">
                   <div className="text-white font-semibold flex items-center gap-1.5">
-                    <CheckCircle size={14} weight="fill" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
+                    <CheckCircle size={14} weight="fill" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
                     <span>What's New in this Build:</span>
                   </div>
                   <p className="text-[11px] text-white/50 leading-relaxed pl-5">
@@ -529,7 +529,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
                   className="flex items-center justify-between p-2.5 rounded-xl glass-flat hover:bg-white/[0.08] text-xs text-white/80 hover:text-white transition-[transform,opacity,background-color,color] cursor-pointer"
                 >
                   <div className="flex items-center gap-2">
-                    <GithubLogo size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
+                    <GithubLogo size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
                     <span className="font-medium text-[11.5px]">GitHub: Avineesh-G/LIFEOS</span>
                   </div>
                   <ArrowRight size={12} weight="bold" className="text-white/40" />
@@ -546,7 +546,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl glass-flat hover:bg-white/[0.08] text-xs text-white/70 hover:text-white transition-[transform,opacity,background-color,color] cursor-pointer"
                 >
-                  <GithubLogo size={15} weight="duotone" style={{ color: 'var(--app-accent-text, #E28BA4)' }} />
+                  <GithubLogo size={15} weight="duotone" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
                   <span className="text-[11px]">View on GitHub</span>
                 </a>
               </div>
@@ -569,7 +569,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
                       onClick={handleStartUpdate}
                       className="flex-[2] py-3 px-4 rounded-2xl text-white text-xs font-bold active:scale-98 transition-[transform,opacity,background-color,color] flex items-center justify-center gap-2 cursor-pointer shadow-lg"
                       style={{
-                        background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B 0%, #C96180 100%))',
+                        background: 'var(--preset-gradient, linear-gradient(155deg, #1E1E24 0%, #141418 100%))',
                       }}
                     >
                       <DownloadSimple size={16} weight="bold" />
@@ -590,7 +590,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
                       type="button"
                       onClick={handleDismiss}
                       className="flex-[2] py-3 px-4 rounded-2xl glass-tile hover:bg-white/[0.14] text-xs font-bold active:scale-98 transition-[transform,opacity,background-color,color] flex items-center justify-center gap-2 cursor-pointer"
-                      style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                      style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                     >
                       <CheckCircle size={16} weight="bold" />
                       <span>Got It</span>

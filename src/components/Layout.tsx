@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { attachScrollReveal, refreshScrollReveal } from '../utils/scrollReveal';
 import {
   House,
   Barbell,
@@ -220,33 +221,33 @@ export default function Layout({
       key: 'home',
       label: 'Home',
       route: '/',
-      icon: <House size={23} weight="regular" />,
-      activeIcon: <House size={23} weight="fill" />,
-      tint: '#E28BA4',
+      icon: <House size={21} weight="regular" />,
+      activeIcon: <House size={21} weight="fill" />,
+      tint: '#93C5FD',
     },
     {
       key: 'gym',
       label: 'Gym',
       route: '/gym',
-      icon: <Barbell size={23} weight="duotone" />,
-      activeIcon: <Barbell size={23} weight="fill" />,
-      tint: '#E28BA4',
+      icon: <Barbell size={21} weight="duotone" />,
+      activeIcon: <Barbell size={21} weight="fill" />,
+      tint: '#FFA94D',
     },
     {
       key: 'nutrition',
       label: 'Nutrition',
       route: '/nutrition',
-      icon: <ForkKnife size={23} weight="duotone" />,
-      activeIcon: <ForkKnife size={23} weight="fill" />,
-      tint: '#E28BA4',
+      icon: <ForkKnife size={21} weight="duotone" />,
+      activeIcon: <ForkKnife size={21} weight="fill" />,
+      tint: '#4ADE80',
     },
     {
       key: 'tasks',
       label: 'Tasks',
       route: '/tasks',
-      icon: <CheckSquare size={23} weight="duotone" />,
-      activeIcon: <CheckSquare size={23} weight="fill" />,
-      tint: '#E28BA4',
+      icon: <CheckSquare size={21} weight="duotone" />,
+      activeIcon: <CheckSquare size={21} weight="fill" />,
+      tint: '#60A5FA',
     },
   ], []);
 
@@ -304,6 +305,17 @@ export default function Layout({
   const handleCloseCalendar = useCallback(() => setCalendarPopupOpen(false), []);
   const handleCloseAi = useCallback(() => setAiSheetOpen(false), []);
 
+  const mainRef = useRef<HTMLElement>(null);
+
+  // Bidirectional symmetric card scroll reveal across all interfaces
+  useEffect(() => {
+    return attachScrollReveal(mainRef.current);
+  }, []);
+
+  useEffect(() => {
+    refreshScrollReveal();
+  }, [pathname]);
+
   // Hide nav on sub-routes that manage their own full-screen flow
   const isSubRoute = useMemo(() => {
     return (
@@ -315,7 +327,7 @@ export default function Layout({
   }, [pathname]);
 
   return (
-    <div className="relative min-h-screen bg-black text-white selection:bg-[#B54B6B]/30 font-sans">
+    <div className="relative min-h-screen bg-black text-white selection:bg-white/20 font-sans">
       {/* ── Ambient Light (Top 45vh Module Glow) ── */}
       <AmbientLight />
 
@@ -352,7 +364,7 @@ export default function Layout({
                   <div
                     className="w-full h-full flex items-center justify-center text-white font-bold text-sm"
                     style={{
-                      background: 'var(--preset-gradient, linear-gradient(135deg, #B54B6B, #C96180))',
+                      background: 'var(--preset-gradient, linear-gradient(155deg, #1E1E24 0%, #141418 100%))',
                     }}
                   >
                     {userProfile.displayName ? userProfile.displayName[0].toUpperCase() : 'U'}
@@ -378,7 +390,7 @@ export default function Layout({
                   type="button"
                   onClick={handleOpenCalendar}
                   className="w-9 h-9 rounded-full glass-tile flex items-center justify-center active:scale-90 transition-transform cursor-pointer touch-manipulation shrink-0"
-                  style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                  style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                   title="Calendar & Timeline"
                   aria-label="Calendar & Timeline"
                 >
@@ -392,7 +404,7 @@ export default function Layout({
                   className="w-9 h-9 rounded-full glass-tile flex items-center justify-center active:scale-90 transition-transform cursor-pointer touch-manipulation disabled:opacity-50 shrink-0"
                   style={{
                     color: isReloading
-                      ? 'var(--app-accent-text, #E28BA4)'
+                      ? 'var(--app-accent-text, #93C5FD)'
                       : 'rgba(255, 255, 255, 0.85)',
                   }}
                   title="Sync & Reload"
@@ -417,7 +429,7 @@ export default function Layout({
                 onClick={handleReload}
                 disabled={isReloading}
                 className="w-9 h-9 rounded-full glass-tile flex items-center justify-center active:scale-90 transition-transform cursor-pointer touch-manipulation disabled:opacity-50 shrink-0"
-                style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                 title="Sync & Reload"
                 aria-label="Sync & Reload"
               >
@@ -440,9 +452,10 @@ export default function Layout({
 
       {/* ── Main Content Area ── */}
       <main
+        ref={mainRef}
         className="relative w-full"
       >
-        <div className={`w-full max-w-lg mx-auto ${isSubRoute ? 'px-0 pt-0' : 'px-3.5 pt-0.5'}`}>
+        <div className={`w-full max-w-lg mx-auto ${isSubRoute ? 'px-0 pt-1' : 'px-3.5 pt-1.5'}`}>
 
           {children}
           {!isSubRoute && !isSubInterfaceOpen && (
@@ -459,30 +472,25 @@ export default function Layout({
 
       {/* ── Floating Liquid Glass Navigation Bar (unmounts while Sheet / Modal sub-interfaces are open) ── */}
       {!isSubRoute && !isSubInterfaceOpen && (
-        <>
-          {/* Natural edge fade gradient behind navigation bar */}
-          <div className="scroll-edge-bottom" />
-
-          <div
-            className="fixed bottom-[max(env(safe-area-inset-bottom,0px),12px)] inset-x-0 z-40 px-2.5 min-[340px]:px-4 flex items-center justify-center max-w-lg mx-auto pointer-events-none"
-          >
-            <div className="w-full pointer-events-auto flex justify-center">
-              <TabBar
-                items={navTabs}
-                activeKey={activeTabKey}
-                onChange={handleTabChange}
-                onAiClick={() => {
-                  triggerHaptic('medium');
-                  if (pathname === '/ai' || pathname === '/chat') {
-                    navigate('/');
-                  } else {
-                    navigate('/ai');
-                  }
-                }}
-              />
-            </div>
+        <div
+          className="fixed bottom-[max(env(safe-area-inset-bottom,0px),12px)] inset-x-0 z-40 px-2.5 min-[340px]:px-4 flex items-center justify-center max-w-lg mx-auto pointer-events-none"
+        >
+          <div className="w-full pointer-events-auto flex justify-center">
+            <TabBar
+              items={navTabs}
+              activeKey={activeTabKey}
+              onChange={handleTabChange}
+              onAiClick={() => {
+                triggerHaptic('medium');
+                if (pathname === '/ai' || pathname === '/chat') {
+                  navigate('/');
+                } else {
+                  navigate('/ai');
+                }
+              }}
+            />
           </div>
-        </>
+        </div>
       )}
 
       {/* ── More Interfaces Hub Sheet (isolated from AppData subscription) ── */}

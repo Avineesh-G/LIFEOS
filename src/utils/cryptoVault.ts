@@ -212,13 +212,13 @@ export function evaluatePasswordStrength(password: string): PasswordStrength {
   if (/[^A-Za-z0-9]/.test(password)) score++;
 
   if (score <= 1) {
-    return { score: 1, label: 'Weak', color: 'text-[#B54B6B] bg-[#B54B6B]', percentage: 25 };
+    return { score: 1, label: 'Weak', color: 'text-[#FB7185] bg-[#FB7185]', percentage: 25 };
   }
   if (score === 2 || score === 3) {
-    return { score: 2, label: 'Medium', color: 'text-[#C96180] bg-[#C96180]', percentage: 50 };
+    return { score: 2, label: 'Medium', color: 'text-[#FACC15] bg-[#FACC15]', percentage: 50 };
   }
   if (score === 4) {
-    return { score: 3, label: 'Strong', color: 'text-[#E28BA4] bg-[#E28BA4]', percentage: 75 };
+    return { score: 3, label: 'Strong', color: 'text-[#38BDF8] bg-[#38BDF8]', percentage: 75 };
   }
-  return { score: 4, label: 'Bulletproof', color: 'text-[#EDB0C2] bg-[#EDB0C2]', percentage: 100 };
+  return { score: 4, label: 'Bulletproof', color: 'text-[#4ADE80] bg-[#4ADE80]', percentage: 100 };
 }

@@ -43,7 +43,7 @@ export function TextField({
           </button>
         )}
       </div>
-      {error && <span className="text-xs text-[#E28BA4] pl-1 font-medium">{error}</span>}
+      {error && <span className="text-xs text-[var(--app-accent-text,#93C5FD)] pl-1 font-medium">{error}</span>}
     </div>
   );
 }

@@ -23,7 +23,7 @@ export function Slider({
   max = 100,
   step = 1,
   onChange,
-  tint = 'var(--app-accent, #B54B6B)',
+  tint = 'var(--app-accent-text, #93C5FD)',
   className = '',
   disabled = false,
 }: SliderProps) {

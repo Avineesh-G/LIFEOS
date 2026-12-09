@@ -125,8 +125,8 @@ export function ExpenseList({
                     <div
                       className="w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0 shadow-xs"
                       style={{
-                        backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                        color: 'var(--app-accent-text, #E28BA4)',
+                        backgroundColor: 'var(--app-accent-soft, #1B1B20)',
+                        color: 'var(--app-accent-text, #93C5FD)',
                       }}
                     >
                       <Icon size={18} strokeWidth={2.2} />
@@ -175,7 +175,7 @@ export function ExpenseList({
                         triggerHaptic('selection');
                         onDeleteExpense(exp.id);
                       }}
-                      className="p-1.5 rounded-full text-white/70 hover:text-[#E28BA4] active:scale-90 transition-[transform,opacity,background-color,color] opacity-0 group-hover:opacity-100 focus:opacity-100"
+                      className="p-1.5 rounded-full text-white/70 hover:text-[var(--app-accent-text,#93C5FD)] active:scale-90 transition-[transform,opacity,background-color,color] opacity-0 group-hover:opacity-100 focus:opacity-100"
                       title="Delete expense"
                     >
                       <Trash weight="duotone" size={14} />

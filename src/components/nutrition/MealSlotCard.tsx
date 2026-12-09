@@ -176,27 +176,19 @@ export const MealSlotCard = React.memo(function MealSlotCard({
         }
         className={`px-3 py-1.5 rounded-full text-[12px] font-medium flex items-center gap-1.5 text-left transition-transform select-none cursor-pointer active:scale-95 ${
           isItemSelected
-            ? 'text-white font-semibold shadow-md'
+            ? 'droplet-active text-[var(--app-accent-text,#4ADE80)] font-semibold shadow-md'
             : item.verdict === 'eat'
-            ? 'bg-[#E28BA4]/[0.13] text-white/95 hover:bg-[#E28BA4]/[0.19]'
+            ? 'bg-[#17171B] text-white/95 hover:bg-white/[0.08]'
             : item.verdict === 'avoid'
-            ? 'bg-[#B54B6B]/[0.10] text-white/75 hover:bg-[#B54B6B]/[0.16]'
+            ? 'bg-[#151519] text-white/75 hover:bg-white/[0.08]'
             : 'bg-white/[0.055] text-white/80 hover:text-white hover:bg-white/[0.09]'
         }`}
-        style={
-          isItemSelected
-            ? {
-                background: 'linear-gradient(135deg, #B54B6B 0%, #C96180 100%)',
-              }
-            : undefined
-        }
       >
         {item.verdict === 'eat' && (
           <span
             className="w-2 h-2 rounded-full shrink-0"
             style={{
-              backgroundColor: isItemSelected ? '#FFFFFF' : '#EDB0C2',
-              boxShadow: isItemSelected ? undefined : '0 0 6px rgba(226, 139, 164, 0.65)',
+              backgroundColor: '#4ADE80',
             }}
             aria-label="Eat with protein"
           />
@@ -205,8 +197,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
           <span
             className="w-2 h-2 rounded-full shrink-0"
             style={{
-              backgroundColor: isItemSelected ? '#FFFFFF' : '#9E3E5B',
-              boxShadow: isItemSelected ? undefined : '0 0 6px rgba(158, 62, 91, 0.65)',
+              backgroundColor: '#FB7185',
             }}
             aria-label="Avoid"
           />
@@ -232,30 +223,19 @@ export const MealSlotCard = React.memo(function MealSlotCard({
     <div
       id={`meal-slot-${slotConfig.slot}`}
       className={`p-4 flex flex-col gap-3 transition-opacity duration-200 lifeos-slot-contain ${
-        isSkipped ? 'droplet-card opacity-65' : 'glass-card'
+        isSelected ? 'glass-card droplet-active' : isSkipped ? 'glass-card opacity-65' : 'glass-card'
       }`}
-      style={
-        isSelected
-          ? {
-              background:
-                'linear-gradient(155deg, rgba(201, 97, 128, 0.16) 0%, rgba(181, 75, 107, 0.05) 45%, rgba(20, 15, 18, 0.98) 100%)',
-            }
-          : undefined
-      }
     >
       {/* Header Row — balanced two-tier layout so full meal name & actions never collide or truncate on 360px phones */}
       <div className="flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <div
-              className="w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0 transition-colors"
+              className="w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0 transition-colors bg-[#1B1B20]"
               style={{
-                backgroundColor: isSkipped
-                  ? 'rgba(181, 75, 107, 0.08)'
-                  : 'rgba(181, 75, 107, 0.18)',
                 color: isSkipped
-                  ? 'rgba(226, 139, 164, 0.5)'
-                  : '#E28BA4',
+                  ? 'rgba(235, 235, 245, 0.45)'
+                  : slotConfig.textColor || '#4ADE80',
               }}
             >
               {slotConfig.icon}
@@ -270,7 +250,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
                   {slotConfig.label}
                 </h3>
                 {isSkipped && (
-                  <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#B54B6B]/18 text-[#E28BA4] uppercase tracking-wider shrink-0">
+                  <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] uppercase tracking-wider shrink-0">
                     Skipped
                   </span>
                 )}
@@ -284,7 +264,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
           <div className="shrink-0">
             {isSkipped ? (
               <div
-                className="px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 bg-[#B54B6B]/18 text-[#E28BA4] select-none cursor-default"
+                className="px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] select-none cursor-default"
                 title="Meal recorded as skipped"
               >
                 <Prohibit size={12} weight="bold" />
@@ -322,12 +302,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
 
         {/* Clean Summary + AI Log Action Bar */}
         {!isSkipped && (
-          <div
-            className="flex items-center justify-between gap-2 px-3 py-2 rounded-[14px]"
-            style={{
-              background: 'linear-gradient(155deg, rgba(201, 97, 128, 0.068) 0%, rgba(22, 16, 20, 0.94) 100%)',
-            }}
-          >
+          <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-[14px] glass-flat">
             <div className="flex items-center gap-1.5 min-w-0 text-[12px] tabular-nums">
               {slotCalories > 0 ? (
                 <>
@@ -335,7 +310,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
                   <span className="text-white/35">·</span>
                   <span
                     className="font-bold"
-                    style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                    style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                   >
                     {slotProtein}g P
                   </span>
@@ -355,8 +330,8 @@ export const MealSlotCard = React.memo(function MealSlotCard({
               }}
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-bold shrink-0 active:scale-[0.97] transition-transform cursor-pointer touch-manipulation select-none"
               style={{
-                backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                color: 'var(--app-accent-text, #E28BA4)',
+                backgroundColor: 'var(--app-accent-soft, #1B1B20)',
+                color: 'var(--app-accent-text, #93C5FD)',
               }}
               title="Log Outside / Custom Food with AI"
             >
@@ -412,10 +387,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
               return (
                 <div
                   key={item.id}
-                  className="flex flex-col gap-2 px-3 py-2.5 rounded-[14px] text-xs"
-                  style={{
-                    background: 'linear-gradient(155deg, rgba(201, 97, 128, 0.068) 0%, rgba(22, 16, 20, 0.94) 100%)',
-                  }}
+                  className="flex flex-col gap-2 px-3 py-2.5 rounded-[14px] text-xs glass-flat"
                 >
                   {/* Top row: full item title + total kcal & protein + delete */}
                   <div className="flex items-start justify-between gap-2.5">
@@ -427,8 +399,8 @@ export const MealSlotCard = React.memo(function MealSlotCard({
                         <span
                           className="ml-1.5 inline-flex align-middle px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider"
                           style={{
-                            backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
-                            color: 'var(--app-accent-text, #E28BA4)',
+                            backgroundColor: 'var(--app-accent-soft, #1B1B20)',
+                            color: 'var(--app-accent-text, #93C5FD)',
                           }}
                         >
                           Outside
@@ -443,7 +415,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
                         </span>
                         <span
                           className="text-[10.5px] font-bold tabular-nums leading-tight whitespace-nowrap"
-                          style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+                          style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                         >
                           {totalProtein}g P
                         </span>
@@ -452,7 +424,7 @@ export const MealSlotCard = React.memo(function MealSlotCard({
                       <button
                         type="button"
                         onClick={() => onRemoveItem(slotConfig.slot, item.id)}
-                        className="w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.05] text-white/45 hover:text-[#E28BA4] hover:bg-[#B54B6B]/14 transition-colors cursor-pointer touch-manipulation"
+                        className="w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.05] text-white/45 hover:text-[var(--app-accent-text,#93C5FD)] hover:bg-[#1B1B20] transition-colors cursor-pointer touch-manipulation"
                         title="Delete food"
                         aria-label={`Delete ${item.name}`}
                       >
@@ -500,8 +472,8 @@ export const MealSlotCard = React.memo(function MealSlotCard({
 
       {/* Skipped Message State (Permanently Locked) */}
       {isSkipped && (
-        <div className="py-2.5 px-3 rounded-[16px] bg-[#B54B6B]/14 flex items-center gap-2 text-xs select-none">
-          <Prohibit size={14} className="text-[#E28BA4] shrink-0" weight="bold" />
+        <div className="py-2.5 px-3 rounded-[16px] bg-[#1B1B20] flex items-center gap-2 text-xs select-none">
+          <Prohibit size={14} className="text-[var(--app-accent-text,#93C5FD)] shrink-0" weight="bold" />
           <span className="text-white/80 font-medium">
             Meal recorded as skipped (0 kcal). This entry is permanently locked.
           </span>
@@ -510,20 +482,15 @@ export const MealSlotCard = React.memo(function MealSlotCard({
 
       {/* In-Card Color Legend & Gym-Aware Eat with Protein vs Avoid Guide */}
       {!isSkipped && messItems.length > 0 && (
-        <div
-          className="pt-2.5 mt-0.5 flex flex-col gap-1.5 rounded-[14px] px-3 py-2.5 select-none"
-          style={{
-            background: 'linear-gradient(155deg, rgba(201, 97, 128, 0.055) 0%, rgba(20, 15, 18, 0.94) 100%)',
-          }}
-        >
+        <div className="pt-2.5 mt-0.5 flex flex-col gap-1.5 rounded-[14px] px-3 py-2.5 select-none glass-flat">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-3 text-[10.5px] font-bold">
-              <span className="inline-flex items-center gap-1.5 text-[#EDB0C2]">
-                <span className="w-2 h-2 rounded-full bg-[#EDB0C2] shrink-0" />
+              <span className="inline-flex items-center gap-1.5 text-[#4ADE80]">
+                <span className="w-2 h-2 rounded-full bg-[#4ADE80] shrink-0" />
                 Eat with Protein
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[#C97B92]">
-                <span className="w-2 h-2 rounded-full bg-[#9E3E5B] shrink-0" />
+              <span className="inline-flex items-center gap-1.5 text-[#FB7185]">
+                <span className="w-2 h-2 rounded-full bg-[#FB7185] shrink-0" />
                 Avoid
               </span>
             </div>
@@ -536,14 +503,14 @@ export const MealSlotCard = React.memo(function MealSlotCard({
 
           {topEatList.length > 0 && (
             <div className="text-[11px] leading-snug text-white/75">
-              <span className="font-semibold text-[#EDB0C2]">Eat (Protein): </span>
+              <span className="font-semibold text-[#4ADE80]">Eat (Protein): </span>
               <span>{topEatList.map((e) => `${e.name} (${e.protein}g P)`).join(', ')}</span>
             </div>
           )}
 
           {topAvoidList.length > 0 && (
             <div className="text-[11px] leading-snug text-white/65">
-              <span className="font-semibold text-[#C97B92]">Avoid: </span>
+              <span className="font-semibold text-[#FB7185]">Avoid: </span>
               <span>{topAvoidList.join(', ')}</span>
             </div>
           )}

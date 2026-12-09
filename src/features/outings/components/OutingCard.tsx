@@ -40,7 +40,7 @@ export function OutingCard({ outing, summary }: OutingCardProps) {
   const participantCount = outing.participantIds?.length || 1;
 
   const statusLabel = outing.status ? outing.status.charAt(0).toUpperCase() + outing.status.slice(1) : 'Planned';
-  const statusColor = outing.status === 'completed' ? '#8E8E93' : outing.status === 'ongoing' ? '#EDB0C2' : '#E28BA4';
+  const statusColor = outing.status === 'completed' ? '#8E8E93' : outing.status === 'ongoing' ? '#4ADE80' : '#FB7185';
 
   const budgetPaise = outing.budget || 0;
   const totalCost = summary?.totalCost || 0;
@@ -55,12 +55,12 @@ export function OutingCard({ outing, summary }: OutingCardProps) {
       {/* Top row: Name & Status Chip */}
       <div className="flex items-start justify-between gap-3 mb-2">
         <div className="min-w-0 flex-1">
-          <h3 className="text-base font-semibold text-white truncate group-hover:text-[#E28BA4] transition-colors">
+          <h3 className="text-base font-semibold text-white truncate group-hover:text-[var(--app-accent-text,#93C5FD)] transition-colors">
             {outing.name}
           </h3>
           {outing.place && (
             <p className="text-xs text-[#8E8E93] flex items-center gap-1.5 mt-0.5 truncate">
-              <MapPin size={13} weight="fill" className="text-[#E28BA4] shrink-0" />
+              <MapPin size={13} weight="fill" className="text-[var(--app-accent-text,#93C5FD)] shrink-0" />
               <span className="truncate">{outing.place}</span>
             </p>
           )}
@@ -110,13 +110,13 @@ export function OutingCard({ outing, summary }: OutingCardProps) {
         <div className="space-y-1.5 pt-1">
           <div className="flex items-center justify-between text-[11px]">
             <span className="text-[#8E8E93]">Budget ({Math.round(budgetProgress * 100)}%)</span>
-            <span className={isOverBudget ? 'text-[#D6708D] font-semibold' : 'text-[#8E8E93]'}>
+            <span className={isOverBudget ? 'text-[#FB7185] font-semibold' : 'text-[#8E8E93]'}>
               {formatPaiseToRupees(totalCost)} / {formatPaiseToRupees(budgetPaise)}
             </span>
           </div>
           <ProgressBar
             progress={budgetProgress}
-            color={isOverBudget ? '#B54B6B' : '#E28BA4'}
+            color={isOverBudget ? '#FB7185' : '#4ADE80'}
             height={6}
           />
         </div>

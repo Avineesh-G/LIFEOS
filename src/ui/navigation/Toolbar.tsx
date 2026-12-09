@@ -76,7 +76,7 @@ export function ToolbarButton({
       type="button"
       onClick={onClick}
       className={`w-9 h-9 rounded-full flex items-center justify-center active:scale-92 transition-transform cursor-pointer ${className}`}
-      style={{ color: 'var(--app-accent-text, #E28BA4)' }}
+      style={{ color: 'var(--app-accent-text, #93C5FD)' }}
       aria-label={label}
       title={label}
     >

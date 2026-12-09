@@ -16,12 +16,12 @@ export function Chip({
   label,
   selected = false,
   onSelect,
-  tint: _tint,
+  tint,
   icon,
   className = '',
   size = 'md',
 }: ChipProps) {
-  const accentText = 'var(--app-accent-text, #E28BA4)';
+  const accentText = tint || 'var(--app-accent-text, #93C5FD)';
 
   const handleClick = () => {
     triggerHaptic('selection');
@@ -35,12 +35,11 @@ export function Chip({
       type="button"
       onClick={handleClick}
       className={`inline-flex items-center gap-1.5 rounded-full font-medium select-none cursor-pointer active:scale-[0.96] transition-[transform,colors] duration-100 ${heightClass} ${
-        selected ? 'text-white' : 'glass-flat text-[rgba(240,240,245,0.78)] hover:text-white'
+        selected ? 'droplet-active' : 'glass-flat text-[rgba(240,240,245,0.78)] hover:text-white'
       } ${className}`}
       style={
         selected
           ? {
-              backgroundColor: 'var(--app-accent-soft, rgba(181, 75, 107, 0.16))',
               color: accentText,
             }
           : undefined

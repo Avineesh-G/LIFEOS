@@ -344,7 +344,7 @@ export function AddExpenseSheet({
         </div>
 
         {error && (
-          <div className="p-3 rounded-2xl bg-[#B54B6B]/18 text-[#E28BA4] text-xs flex items-center gap-2">
+          <div className="p-3 rounded-2xl bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] text-xs flex items-center gap-2">
             <WarningCircle weight="fill" size={14} className="shrink-0" />
             <span>{error}</span>
           </div>
@@ -518,7 +518,7 @@ export function AddExpenseSheet({
                       }}
                       className={`px-3 py-1 rounded-full text-xs font-medium transition-[transform,opacity,background-color,color] ${
                         included
-                          ? 'bg-accent/18 text-[#E28BA4] font-bold'
+                          ? 'bg-accent/18 text-[var(--app-accent-text,#93C5FD)] font-bold'
                           : 'glass-flat text-white/40 opacity-60'
                       }`}
                     >
@@ -548,7 +548,7 @@ export function AddExpenseSheet({
                 <span
                   className={`font-bold ${
                     customSplitSummary.isValid
-                      ? 'text-[#EDB0C2]'
+                      ? 'text-[var(--app-accent-text,#93C5FD)]'
                       : 'text-[#D6708D]'
                   }`}
                 >
@@ -597,7 +597,7 @@ export function AddExpenseSheet({
               Spent At
             </label>
             {isDateOutsideOuting && (
-              <span className="text-[10px] font-bold text-[#E28BA4] flex items-center gap-1">
+              <span className="text-[10px] font-bold text-[var(--app-accent-text,#93C5FD)] flex items-center gap-1">
                 <WarningCircle weight="fill" size={11} /> Outside outing dates
               </span>
             )}
