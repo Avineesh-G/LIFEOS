@@ -78,6 +78,7 @@ export interface AIRequest {
   stream?: boolean;
   responseFormat?: 'text' | 'json';
   timeoutMs?: number;
+  ttftTimeoutMs?: number;
   signal?: AbortSignal;
   apiKey?: string;
   proxyUrl?: string;
@@ -95,6 +96,7 @@ export interface AIResponse {
 
 export type AIStreamEvent =
   | { type: 'start'; model: string; provider: AIProviderId }
+  | { type: 'status'; phase: 'reasoning' | 'failover'; model: string }
   | { type: 'token'; delta: string; accumulated: string; model: string }
   | { type: 'usage'; usage: AIUsage }
   | { type: 'complete'; response: AIResponse }

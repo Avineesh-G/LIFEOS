@@ -2,7 +2,8 @@ import { GROQ_CONFIG } from '../config/ai.ts';
 import { STT_PRIMARY, STT_FALLBACKS, GROQ_STORAGE_KEYS } from '../config/aiModels.ts';
 import { getGroqApiKey, getAiProxyUrl, getLetAiReadData } from '../utils/aiSecurity.ts';
 import { getLayeredSystemPrompt, getSystemPromptForContext } from '../ai/appGuide.ts';
-import { classifyDomain, type LunaDomain } from '../ai/prompts/domains.ts';
+import type { LunaDomain } from '../ai/prompts/domains.ts';
+import { routeQuery } from './ai/queryRouter.ts';
 import { streamAIRequest } from './ai/aiGateway.ts';
 import { buildBoundedConversationWindow } from './ai/contextBudget.ts';
 import { formatEnabledMemoriesForPrompt } from './ai/memoryService.ts';
@@ -84,7 +85,9 @@ export async function streamChatCompletion(
 
   const latestUserMsg = [...messages].reverse().find((m) => m.role === 'user');
   const latestQueryText = latestUserMsg?.content || '';
-  const domain: LunaDomain = options?.domain ?? classifyDomain(latestQueryText, currentPathname);
+  const hasAnyImages = messages.some((m) => Array.isArray(m.images) && m.images.length > 0);
+  const routePlan = routeQuery(latestQueryText, currentPathname, hasAnyImages, options?.preferredModel);
+  const domain: LunaDomain = options?.domain ?? routePlan.domain;
   const v2Enabled = isLunaV2PipelineEnabled();
 
   const rawAiMessages: AIMessage[] = messages.map((m) => ({
@@ -94,40 +97,46 @@ export async function streamChatCompletion(
   }));
 
   const bounded = v2Enabled
-    ? buildBoundedConversationWindow(rawAiMessages, 3200, 4)
+    ? buildBoundedConversationWindow(rawAiMessages, routePlan.historyTokenBudget, routePlan.minRecentTurns)
     : { summaryBlock: '', recentMessages: rawAiMessages, droppedCount: 0, estimatedTokens: 0 };
 
   const memoryContext =
-    v2Enabled && options?.userId ? formatEnabledMemoriesForPrompt(options.userId) : '';
+    v2Enabled && options?.userId && routePlan.intent !== 'greeting_or_chitchat'
+      ? formatEnabledMemoriesForPrompt(options.userId)
+      : '';
 
   const shouldRunRag =
     v2Enabled &&
+    routePlan.needsRag &&
     getLetAiReadData() &&
-    Boolean(options?.appData) &&
-    (domain === 'study' || domain === 'general') &&
-    latestQueryText.trim().length > 4;
+    Boolean(options?.appData);
 
   const ragResult = shouldRunRag
     ? retrieveRelevantKnowledge(latestQueryText, options!.appData!, 3, 0.25)
     : { chunks: [], citations: [], contextBlock: '' };
 
+  const scopedDataContext = routePlan.needsUserData ? userDataContext : '';
+
   const fullSystemPrompt = options?.systemPromptOverride
-    ? userDataContext
-      ? `${options.systemPromptOverride}\n\nUSER DATA CONTEXT:\n${userDataContext}`
+    ? scopedDataContext
+      ? `${options.systemPromptOverride}\n\nUSER DATA CONTEXT:\n${scopedDataContext}`
       : options.systemPromptOverride
     : v2Enabled
     ? getLayeredSystemPrompt({
         pathname: currentPathname,
         domain,
         userQuery: latestQueryText,
-        userDataContext,
+        userDataContext: scopedDataContext,
         memoryContext,
         ragContext: ragResult.contextBlock,
         summaryContext: bounded.summaryBlock,
+        isConversational: routePlan.intent === 'greeting_or_chitchat',
+        includeActionProtocol: routePlan.needsActionProtocol,
+        includeUiGuide: routePlan.needsUiGuide,
       })
     : (() => {
         const base = getSystemPromptForContext(currentPathname, latestQueryText);
-        return userDataContext ? `${base}\n\nUSER DATA CONTEXT:\n${userDataContext}` : base;
+        return scopedDataContext ? `${base}\n\nUSER DATA CONTEXT:\n${scopedDataContext}` : base;
       })();
 
   const hasImages = bounded.recentMessages.some((m) => Array.isArray(m.images) && m.images.length > 0);
@@ -140,9 +149,10 @@ export async function streamChatCompletion(
     const response = await streamAIRequest(
       {
         messages: aiMessages,
-        temperature: hasImages ? 0.2 : 0.3,
-        maxTokens: hasImages ? 2048 : 1536,
+        temperature: hasImages ? 0.2 : routePlan.intent === 'greeting_or_chitchat' ? 0.5 : 0.3,
+        maxTokens: hasImages ? 1536 : routePlan.maxTokens,
         timeoutMs: options?.timeoutMs,
+        ttftTimeoutMs: routePlan.preferFastModel ? 6500 : 10500,
         signal,
       },
       (event) => {
@@ -158,6 +168,7 @@ export async function streamChatCompletion(
       {
         hasVision: hasImages,
         preferredModel: options?.preferredModel,
+        preferFast: routePlan.preferFastModel,
       }
     );
 

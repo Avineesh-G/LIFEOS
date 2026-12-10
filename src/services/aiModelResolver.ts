@@ -42,47 +42,11 @@ export function migrateAiSettings(): void {
   }
 }
 
-/**
- * Resolves the best active chat model dynamically from Groq's live models API
- */
-export async function resolveActiveChatModel(
-  customApiKey?: string,
-  forceRefresh = false
-): Promise<ModelResolutionResult> {
-  // 1. Run migration if needed
-  migrateAiSettings();
+let bgRefreshInFlight = false;
 
-  const apiKey = (customApiKey && customApiKey.trim()) || getGroqApiKey();
-  const proxyUrl = getAiProxyUrl();
-
-  // If offline or no credentials, return cached or primary
-  if ((typeof navigator !== 'undefined' && !navigator.onLine) || (!apiKey && !proxyUrl)) {
-    const cached = localStorage.getItem(GROQ_STORAGE_KEYS.ACTIVE_CHAT_MODEL) || CHAT_PRIMARY;
-    return {
-      activeModel: (RETIRED_MODELS as readonly string[]).includes(cached) ? CHAT_PRIMARY : cached,
-      source: 'fallback',
-      availableAllowedModels: [CHAT_PRIMARY, ...CHAT_FALLBACKS].filter(m => !sessionBadModels.has(m)),
-    };
-  }
-
-  // 2. Check 24-hour cache
-  if (!forceRefresh) {
-    try {
-      const lastCheck = parseInt(localStorage.getItem(GROQ_STORAGE_KEYS.LAST_MODELS_CHECK) || '0', 10);
-      const cachedActive = localStorage.getItem(GROQ_STORAGE_KEYS.ACTIVE_CHAT_MODEL);
-      const isCacheValid = Date.now() - lastCheck < 24 * 60 * 60 * 1000;
-
-      if (isCacheValid && cachedActive && !sessionBadModels.has(cachedActive) && !(RETIRED_MODELS as readonly string[]).includes(cachedActive)) {
-        return {
-          activeModel: cachedActive,
-          source: 'cache',
-          availableAllowedModels: [CHAT_PRIMARY, ...CHAT_FALLBACKS].filter(m => !sessionBadModels.has(m)),
-        };
-      }
-    } catch {}
-  }
-
-  // 3. Query GET https://api.groq.com/openai/v1/models
+async function fetchLiveModelsFromGroq(apiKey: string, proxyUrl: string): Promise<ModelResolutionResult | null> {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeout = controller ? setTimeout(() => controller.abort(), 4500) : null;
   try {
     const endpoint = proxyUrl ? `${proxyUrl.replace(/\/$/, '')}/v1/models` : 'https://api.groq.com/openai/v1/models';
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -90,14 +54,12 @@ export async function resolveActiveChatModel(
       headers['Authorization'] = `Bearer ${apiKey}`;
     }
 
-    const res = await fetch(endpoint, { method: 'GET', headers });
+    const res = await fetch(endpoint, { method: 'GET', headers, signal: controller?.signal });
     if (res.ok) {
       const data = await res.json();
       const liveModelIds: string[] = (data?.data || []).map((m: any) => m.id);
-
-      // Intersect live models with our ALLOWED_CHAT_MODELS (preserving priority order)
       const matchedAllowed = (ALLOWED_CHAT_MODELS as readonly string[]).filter(
-        id => liveModelIds.includes(id) && !sessionBadModels.has(id) && !(RETIRED_MODELS as readonly string[]).includes(id)
+        (id) => liveModelIds.includes(id) && !sessionBadModels.has(id) && !(RETIRED_MODELS as readonly string[]).includes(id)
       );
 
       if (matchedAllowed.length > 0) {
@@ -105,30 +67,86 @@ export async function resolveActiveChatModel(
         localStorage.setItem(GROQ_STORAGE_KEYS.ACTIVE_CHAT_MODEL, bestModel);
         localStorage.setItem(GROQ_STORAGE_KEYS.CACHED_MODELS_LIST, JSON.stringify(liveModelIds));
         localStorage.setItem(GROQ_STORAGE_KEYS.LAST_MODELS_CHECK, Date.now().toString());
-
         return {
           activeModel: bestModel,
           source: 'live',
           availableAllowedModels: matchedAllowed,
           rawLiveModels: liveModelIds,
         };
-      } else {
-        console.warn('[AI Resolver] No allowed models matched live list:', liveModelIds);
       }
     }
-  } catch (err) {
-    console.warn('[AI Resolver] Failed to fetch live models from Groq:', err);
+  } catch {
+    // Non-fatal background check
+  } finally {
+    if (timeout) clearTimeout(timeout);
+  }
+  return null;
+}
+
+/**
+ * Resolves the best active chat model without blocking chat requests on /v1/models network RTT.
+ * When `forceRefresh` is false (default), returns synchronously from cache/fallback and refreshes
+ * stale (>24h) model lists silently in the background.
+ */
+export async function resolveActiveChatModel(
+  customApiKey?: string,
+  forceRefresh = false
+): Promise<ModelResolutionResult> {
+  migrateAiSettings();
+
+  const apiKey = (customApiKey && customApiKey.trim()) || getGroqApiKey();
+  const proxyUrl = getAiProxyUrl();
+  const availableAllowedModels = [CHAT_PRIMARY, ...CHAT_FALLBACKS].filter((m) => !sessionBadModels.has(m));
+
+  if ((typeof navigator !== 'undefined' && !navigator.onLine) || (!apiKey && !proxyUrl)) {
+    const cached = localStorage.getItem(GROQ_STORAGE_KEYS.ACTIVE_CHAT_MODEL) || CHAT_PRIMARY;
+    return {
+      activeModel: (RETIRED_MODELS as readonly string[]).includes(cached) ? CHAT_PRIMARY : cached,
+      source: 'fallback',
+      availableAllowedModels,
+    };
   }
 
-  // Fallback to first available allowed model not marked bad
-  const fallbackCandidates = [CHAT_PRIMARY, ...CHAT_FALLBACKS].filter(m => !sessionBadModels.has(m));
-  const chosenFallback = fallbackCandidates[0] || CHAT_PRIMARY;
-  localStorage.setItem(GROQ_STORAGE_KEYS.ACTIVE_CHAT_MODEL, chosenFallback);
+  let cachedActive = '';
+  let isCacheValid = false;
+  try {
+    const lastCheck = parseInt(localStorage.getItem(GROQ_STORAGE_KEYS.LAST_MODELS_CHECK) || '0', 10);
+    cachedActive = localStorage.getItem(GROQ_STORAGE_KEYS.ACTIVE_CHAT_MODEL) || '';
+    isCacheValid = Date.now() - lastCheck < 24 * 60 * 60 * 1000;
+  } catch {}
+
+  if (!forceRefresh) {
+    if (!isCacheValid && !bgRefreshInFlight) {
+      bgRefreshInFlight = true;
+      void fetchLiveModelsFromGroq(apiKey, proxyUrl).finally(() => {
+        bgRefreshInFlight = false;
+      });
+    }
+    const chosen =
+      cachedActive && !sessionBadModels.has(cachedActive) && !(RETIRED_MODELS as readonly string[]).includes(cachedActive)
+        ? cachedActive
+        : availableAllowedModels[0] || CHAT_PRIMARY;
+    return {
+      activeModel: chosen,
+      source: isCacheValid ? 'cache' : 'fallback',
+      availableAllowedModels,
+    };
+  }
+
+  const liveResult = await fetchLiveModelsFromGroq(apiKey, proxyUrl);
+  if (liveResult) {
+    return liveResult;
+  }
+
+  const chosenFallback = availableAllowedModels[0] || CHAT_PRIMARY;
+  try {
+    localStorage.setItem(GROQ_STORAGE_KEYS.ACTIVE_CHAT_MODEL, chosenFallback);
+  } catch {}
 
   return {
     activeModel: chosenFallback,
     source: 'fallback',
-    availableAllowedModels: fallbackCandidates,
+    availableAllowedModels,
   };
 }
 

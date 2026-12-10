@@ -399,14 +399,14 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
   // Dynamic Version Manifest Hydration
   const [manifest, setManifest] = useState({
-    versionName: '4.6.10',
-    versionCode: 109,
-    releaseDate: '2026-12-09',
-    apkSize: '8.50 MB',
-    apkSizeBytes: 8917410,
-    sha256: '840ca1d3687d12630eb3bf7fa6b320f77195dda6827d34a040552c021c5d87ce',
+    versionName: '4.6.11',
+    versionCode: 110,
+    releaseDate: '2026-12-10',
+    apkSize: '8.51 MB',
+    apkSizeBytes: 8920051,
+    sha256: '2a658345adcf18bb2afe469e4390c9ba915221846a9f7008b1f171d20a7e883a',
     releaseNotes:
-      '• Apple Liquid Glass & Chromatic Ink: Borderless dark obsidian glass surfaces with per-interface chromatic icon/text accents\n• Anti-Bottleneck Smoothness Engine: Live Android RAM/SoC telemetry, domain-scoped stores, windowed lists, bidirectional scroll-reveal, refined TabBar pill & Recent Open Tabs',
+      '• Luna Auto Smart Speed: Fast-first 20B replies with lean intent-scoped prompts & 0ms cached model resolution\n• Instant Failover & Smooth Streaming: Dual TTFT watchdog, safe technical URL sanitization, memoized RAG, and async Ask LifeOS persistence',
     apkUrl: 'https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk',
   });
 

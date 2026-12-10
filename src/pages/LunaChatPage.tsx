@@ -27,9 +27,9 @@ import { getGroqApiKey, setGroqApiKey } from '../utils/aiSecurity';
 import { navigateBack } from '../utils/backNavigation';
 import { GROQ_CONFIG } from '../config/ai';
 import { setIdbItem, removeIdbItem } from '../utils/idbStorage';
-import { CHAT_PRIMARY, ALLOWED_CHAT_MODELS, RETIRED_MODELS } from '../config/aiModels';
+import { ALLOWED_CHAT_MODELS, RETIRED_MODELS } from '../config/aiModels';
 import type { AppData, AiChatSession } from '../types';
-import { LUNA_MODELS, extractMainTopicHeading } from '../features/ai/lunaUtils';
+import { LUNA_AUTO_MODEL_ID, LUNA_MODELS, extractMainTopicHeading } from '../features/ai/lunaUtils';
 import LunaMessageStream from '../features/ai/components/LunaMessageStream';
 import LunaComposerBar from '../features/ai/components/LunaComposerBar';
 import LunaHistoryDrawer from '../features/ai/sheets/LunaHistoryDrawer';
@@ -69,7 +69,14 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
   const [hasOpenedApiKeyModal, setHasOpenedApiKeyModal] = useState(false);
   const [selectedModel, setSelectedModel] = useState<string>(() => {
     try {
+      const autoMigrated = localStorage.getItem('lifeos_luna_auto_v1');
+      if (!autoMigrated) {
+        localStorage.setItem('lifeos_luna_auto_v1', '1');
+        localStorage.setItem('lifeos_active_luna_model', LUNA_AUTO_MODEL_ID);
+        return LUNA_AUTO_MODEL_ID;
+      }
       const saved = localStorage.getItem('lifeos_active_luna_model');
+      if (saved === LUNA_AUTO_MODEL_ID) return LUNA_AUTO_MODEL_ID;
       if (
         saved &&
         (ALLOWED_CHAT_MODELS as readonly string[]).includes(saved) &&
@@ -77,10 +84,10 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
       ) {
         return saved;
       }
-      localStorage.setItem('lifeos_active_luna_model', CHAT_PRIMARY);
-      return CHAT_PRIMARY;
+      localStorage.setItem('lifeos_active_luna_model', LUNA_AUTO_MODEL_ID);
+      return LUNA_AUTO_MODEL_ID;
     } catch {
-      return CHAT_PRIMARY;
+      return LUNA_AUTO_MODEL_ID;
     }
   });
 
@@ -126,6 +133,7 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
   const [actionProposals, setActionProposals] = useState<Record<string, AiActionProposal[]>>({});
@@ -167,7 +175,7 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
     if (chatContainerRef.current) {
       chatContainerRef.current.scrollTo({
         top: chatContainerRef.current.scrollHeight,
-        behavior: 'smooth',
+        behavior: isGenerating ? 'auto' : 'smooth',
       });
     }
   }, [messages, isGenerating]);
@@ -279,7 +287,7 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
 
   // ── Section 4: Streaming Query & Multimodal / Voice Controls ──────────────
   const handleSendQuery = useCallback(
-    async (queryText: string, baseHistory?: ChatMessage[]) => {
+    async (queryText: string, baseHistory?: ChatMessage[], modelOverride?: string) => {
       const historyBase = baseHistory ?? messages;
       const trimmed = queryText.trim();
       const imagesToSend = attachedImages.map((i) => i.dataUrl);
@@ -290,6 +298,7 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
       setAttachedImages([]);
       setIsAttachMenuOpen(false);
       setErrorMessage(null);
+      setErrorCode(null);
 
       const userMessageId = `msg_${Date.now()}_u`;
       const assistantMessageId = `msg_${Date.now()}_a`;
@@ -317,28 +326,44 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
       try {
         let accumulatedResponse = '';
         let pendingToken = '';
-        let rafId: number | null = null;
+        let flushTimer: ReturnType<typeof setTimeout> | null = null;
+        let lastFlushAt = 0;
+
+        const commitStreamedText = (textToRender: string) => {
+          accumulatedResponse = textToRender;
+          setMessages((prev) =>
+            prev.some((m) => m.id === assistantMessageId)
+              ? prev.map((msg) => (msg.id === assistantMessageId ? { ...msg, content: accumulatedResponse } : msg))
+              : [
+                  ...prev,
+                  {
+                    id: assistantMessageId,
+                    role: 'assistant',
+                    content: accumulatedResponse,
+                    timestamp: new Date().toISOString(),
+                  },
+                ]
+          );
+        };
 
         const scheduleTokenUpdate = (token: string) => {
           pendingToken = token;
-          if (rafId === null) {
-            rafId = requestAnimationFrame(() => {
-              accumulatedResponse = pendingToken;
-              setMessages((prev) =>
-                prev.some((m) => m.id === assistantMessageId)
-                  ? prev.map((msg) => (msg.id === assistantMessageId ? { ...msg, content: accumulatedResponse } : msg))
-                  : [
-                      ...prev,
-                      {
-                        id: assistantMessageId,
-                        role: 'assistant',
-                        content: accumulatedResponse,
-                        timestamp: new Date().toISOString(),
-                      },
-                    ]
-              );
-              rafId = null;
-            });
+          const now = Date.now();
+          if (now - lastFlushAt >= 55) {
+            if (flushTimer) {
+              clearTimeout(flushTimer);
+              flushTimer = null;
+            }
+            lastFlushAt = now;
+            commitStreamedText(pendingToken);
+            return;
+          }
+          if (!flushTimer) {
+            flushTimer = setTimeout(() => {
+              flushTimer = null;
+              lastFlushAt = Date.now();
+              commitStreamedText(pendingToken);
+            }, 55);
           }
         };
 
@@ -348,9 +373,9 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
           targetedContext,
           scheduleTokenUpdate,
           (fullText: string) => {
-            if (rafId !== null) {
-              cancelAnimationFrame(rafId);
-              rafId = null;
+            if (flushTimer) {
+              clearTimeout(flushTimer);
+              flushTimer = null;
             }
             accumulatedResponse = fullText;
             const { proposals } = extractAiActionProposals(accumulatedResponse);
@@ -373,13 +398,14 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
             setIsGenerating(false);
             triggerHaptic('light');
           },
-          (err: Error) => {
-            if (rafId !== null) {
-              cancelAnimationFrame(rafId);
-              rafId = null;
+          (err: Error, payload) => {
+            if (flushTimer) {
+              clearTimeout(flushTimer);
+              flushTimer = null;
             }
             setIsGenerating(false);
             setErrorMessage(err?.message || 'Luna response encountered an issue.');
+            setErrorCode(payload?.code || null);
             if (!accumulatedResponse.trim()) {
               setMessages(newMessages);
             } else {
@@ -397,7 +423,7 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
             }
           },
           abortControllerRef.current.signal,
-          { preferredModel: selectedModel, userId: auth.currentUser?.uid, appData: data }
+          { preferredModel: modelOverride || selectedModel, userId: auth.currentUser?.uid, appData: data }
         );
       } catch (err: any) {
         if (err?.name === 'AbortError') {
@@ -707,6 +733,7 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
         messages={messages}
         isGenerating={isGenerating}
         errorMessage={errorMessage}
+        errorCode={errorCode}
         copiedId={copiedId}
         speakingMsgId={speakingMsgId}
         actionProposals={actionProposals}
@@ -716,7 +743,26 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
         onToggleSpeak={handleToggleSpeak}
         onRegenerate={handleRegenerate}
         onSendRetry={(q, h) => handleSendQuery(q, h)}
-        onDismissError={() => setErrorMessage(null)}
+        onDismissError={() => {
+          setErrorMessage(null);
+          setErrorCode(null);
+        }}
+        onSwitchFast={() => {
+          const fastId = 'openai/gpt-oss-20b';
+          setSelectedModel(fastId);
+          try {
+            localStorage.setItem('lifeos_active_luna_model', fastId);
+          } catch {}
+          const lastUserIdx = [...messages].reverse().findIndex((m) => m.role === 'user');
+          if (lastUserIdx !== -1) {
+            const realIdx = messages.length - 1 - lastUserIdx;
+            void handleSendQuery(messages[realIdx].content, messages.slice(0, realIdx), fastId);
+          }
+        }}
+        onOpenApiKey={() => {
+          setHasOpenedApiKeyModal(true);
+          setIsApiKeyModalOpen(true);
+        }}
       />
 
       <LunaComposerBar

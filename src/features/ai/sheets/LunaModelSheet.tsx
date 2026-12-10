@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Check, Key, CaretRight, Brain, Lightning } from '@phosphor-icons/react';
+import { X, Check, Key, CaretRight, Brain, Lightning, Sparkle } from '@phosphor-icons/react';
 import { triggerHaptic } from '../../../utils/haptics';
 import { LUNA_MODELS } from '../lunaUtils';
 
@@ -77,7 +77,9 @@ export default function LunaModelSheet({
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-9 h-9 rounded-xl glass-flat flex items-center justify-center shrink-0">
-                        {m.kind === 'brain' ? (
+                        {m.kind === 'auto' ? (
+                          <Sparkle size={18} weight="duotone" style={iconColor} />
+                        ) : m.kind === 'brain' ? (
                           <Brain size={18} weight="duotone" style={iconColor} />
                         ) : (
                           <Lightning size={18} weight="duotone" style={iconColor} />

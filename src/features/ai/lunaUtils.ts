@@ -3,28 +3,37 @@ import { CHAT_PRIMARY, CHAT_FALLBACKS } from '../../config/aiModels';
 import type { AiChatSession } from '../../types';
 
 // ── Section 1: Model Registry Metadata ──────────────────────────────────────
+export const LUNA_AUTO_MODEL_ID = 'auto';
+
 export interface LunaModelOption {
   id: string;
   name: string;
   desc: string;
   tag: string;
-  kind: 'brain' | 'lightning';
+  kind: 'auto' | 'brain' | 'lightning';
 }
 
 export const LUNA_MODELS: LunaModelOption[] = [
   {
-    id: CHAT_PRIMARY,
-    name: 'Luna 2.0 Pro',
-    desc: 'GPT-OSS 120B • High-reasoning intelligence for deep analysis & planning',
-    tag: 'Primary',
-    kind: 'brain',
+    id: LUNA_AUTO_MODEL_ID,
+    name: 'Luna Auto',
+    desc: 'Fast 20B for instant replies & lookups with automatic Pro 120B failover',
+    tag: 'Recommended',
+    kind: 'auto',
   },
   {
     id: CHAT_FALLBACKS[0],
     name: 'Luna 2.0 Fast',
-    desc: 'GPT-OSS 20B • Instant speed for daily tasks & summaries',
+    desc: 'GPT-OSS 20B • Instant speed for daily tasks, greetings & summaries',
     tag: 'Fast',
     kind: 'lightning',
+  },
+  {
+    id: CHAT_PRIMARY,
+    name: 'Luna 2.0 Pro',
+    desc: 'GPT-OSS 120B • Deep reasoning for complex planning & analysis',
+    tag: 'Pro',
+    kind: 'brain',
   },
 ];
 

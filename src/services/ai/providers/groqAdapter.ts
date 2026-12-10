@@ -128,28 +128,50 @@ export class GroqProviderAdapter implements AIProvider {
         : [request.model || CHAT_PRIMARY];
 
     const formattedMessages = buildGroqMessages(request);
-    const timeoutMs = request.timeoutMs ?? GROQ_CONFIG.RATE_LIMITS.TIMEOUT_MS;
-    const maxRetries = Math.min(request.maxRetries ?? 2, 3);
+    const totalTimeoutMs = request.timeoutMs ?? 22000;
+    const defaultTtftMs = (request.maxTokens ?? 1536) <= 960 ? 6500 : 10500;
+    const ttftTimeoutMs = request.ttftTimeoutMs ?? defaultTtftMs;
+    const maxLastModelRetries = Math.min(request.maxRetries ?? 1, 1);
     let lastError: AIProviderError | null = null;
 
-    for (const modelId of candidates) {
+    for (let modelIdx = 0; modelIdx < candidates.length; modelIdx++) {
+      const modelId = candidates[modelIdx];
+      const hasBackupModel = modelIdx < candidates.length - 1;
       const config = getModelConfig(modelId);
       const shouldStream = Boolean(request.stream && (config ? config.supportsStreaming : true));
+      const attemptsAllowed = hasBackupModel ? 0 : maxLastModelRetries;
 
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      for (let attempt = 0; attempt <= attemptsAllowed; attempt++) {
         const startedAt = Date.now();
         const attemptController = new AbortController();
-        let timedOut = false;
+        const abortState: { reason: 'none' | 'timeout' | 'ttft' | 'external' } = { reason: 'none' };
+        let receivedAnyChunk = false;
+        let notifiedReasoning = false;
 
-        const timeoutId = setTimeout(() => {
-          timedOut = true;
+        const totalTimer = setTimeout(() => {
+          abortState.reason = 'timeout';
           attemptController.abort();
-        }, timeoutMs);
+        }, totalTimeoutMs);
 
-        const onExternalAbort = () => attemptController.abort();
+        const ttftTimer = setTimeout(() => {
+          if (!receivedAnyChunk) {
+            abortState.reason = 'ttft';
+            attemptController.abort();
+          }
+        }, ttftTimeoutMs);
+
+        const clearTimers = () => {
+          clearTimeout(totalTimer);
+          clearTimeout(ttftTimer);
+        };
+
+        const onExternalAbort = () => {
+          abortState.reason = 'external';
+          attemptController.abort();
+        };
         if (request.signal) {
           if (request.signal.aborted) {
-            clearTimeout(timeoutId);
+            clearTimers();
             throw new AIProviderError(formatAiError(Object.assign(new Error('Aborted'), { name: 'AbortError' })));
           }
           request.signal.addEventListener('abort', onExternalAbort, { once: true });
@@ -161,7 +183,7 @@ export class GroqProviderAdapter implements AIProvider {
             messages: formattedMessages,
             temperature: request.temperature ?? 0.3,
             max_completion_tokens: Math.min(
-              request.maxTokens ?? 1536,
+              request.maxTokens ?? 1280,
               config?.maxOutputTokens ?? 4096
             ),
             stream: shouldStream,
@@ -196,20 +218,27 @@ export class GroqProviderAdapter implements AIProvider {
             const providerErr = new AIProviderError(errPayload);
             lastError = providerErr;
 
-            // Model issue: try next candidate immediately
             if (isModelError(res.status, cleanErr)) {
               markModelFailedInSession(modelId);
+              if (hasBackupModel) {
+                onEvent?.({ type: 'status', phase: 'failover', model: candidates[modelIdx + 1] });
+              }
               break;
             }
 
-            // Never retry 400 / 401 / 403 / 404
             if (!isRetryableStatus(res.status)) {
               throw providerErr;
             }
 
-            if (attempt < maxRetries) {
+            // Immediate failover to backup candidate on 429 / 5xx instead of sleeping on saturated model
+            if (hasBackupModel) {
+              onEvent?.({ type: 'status', phase: 'failover', model: candidates[modelIdx + 1] });
+              break;
+            }
+
+            if (attempt < attemptsAllowed) {
               const delayMs = errPayload.retryAfterSeconds
-                ? Math.min(errPayload.retryAfterSeconds * 1000, 4500)
+                ? Math.min(errPayload.retryAfterSeconds * 1000, 1500)
                 : computeBackoffMs(attempt);
               await sleepWithAbort(delayMs, request.signal);
               continue;
@@ -218,15 +247,23 @@ export class GroqProviderAdapter implements AIProvider {
           }
 
           if (!shouldStream) {
+            receivedAnyChunk = true;
+            clearTimeout(ttftTimer);
             const data = await res.json();
             let text = data?.choices?.[0]?.message?.content || data?.choices?.[0]?.message?.reasoning || '';
             text = stripUrls(text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim());
             if (!text) {
-              throw new AIProviderError({
+              const emptyErr = new AIProviderError({
                 code: 'empty_response',
                 friendlyMessage: 'The AI returned an empty answer. Try again.',
                 statusCode: 200,
               });
+              lastError = emptyErr;
+              if (hasBackupModel) {
+                onEvent?.({ type: 'status', phase: 'failover', model: candidates[modelIdx + 1] });
+                break;
+              }
+              throw emptyErr;
             }
             const usage = data?.usage
               ? {
@@ -263,18 +300,26 @@ export class GroqProviderAdapter implements AIProvider {
           while (true) {
             const { done, value } = await reader.read();
             if (done) break;
+            if (!receivedAnyChunk) {
+              receivedAnyChunk = true;
+              clearTimeout(ttftTimer);
+            }
             buffer += decoder.decode(value, { stream: true });
             const parsedBatch = parseSseChunkBuffer(buffer);
             buffer = parsedBatch.remainder;
 
+            if (parsedBatch.hasReasoning && !accumulatedVisible && !notifiedReasoning) {
+              notifiedReasoning = true;
+              onEvent?.({ type: 'status', phase: 'reasoning', model: modelId });
+            }
+
             if (parsedBatch.deltas.length > 0) {
-              const delta = parsedBatch.deltas.join('');
+              const delta = stripUrls(parsedBatch.deltas.join(''));
               accumulatedVisible += delta;
-              const cleanAccumulated = stripUrls(accumulatedVisible);
               onEvent?.({
                 type: 'token',
                 delta,
-                accumulated: cleanAccumulated,
+                accumulated: accumulatedVisible,
                 model: modelId,
               });
             }
@@ -286,43 +331,26 @@ export class GroqProviderAdapter implements AIProvider {
           if (buffer.trim()) {
             const tailBatch = parseSseChunkBuffer(buffer + '\n');
             if (tailBatch.deltas.length > 0) {
-              accumulatedVisible += tailBatch.deltas.join('');
+              accumulatedVisible += stripUrls(tailBatch.deltas.join(''));
             }
           }
 
-          // Fallback once to non-streaming if stream produced 0 visible characters
-          if (!accumulatedVisible.trim()) {
-            const nonStreamRes = await fetch(targetUrl, {
-              method: 'POST',
-              headers,
-              body: JSON.stringify({ ...payload, stream: false }),
-              signal: attemptController.signal,
-            });
-            if (nonStreamRes.ok) {
-              const retryData = await nonStreamRes.json();
-              const rawFallback = (retryData?.choices?.[0]?.message?.content || '')
-                .replace(/<think>[\s\S]*?<\/think>/gi, '')
-                .trim();
-              if (rawFallback) {
-                const cleanFallback = stripUrls(rawFallback);
-                const aiResp: AIResponse = {
-                  text: cleanFallback,
-                  model: modelId,
-                  provider: this.id,
-                  latencyMs: Date.now() - startedAt,
-                };
-                onEvent?.({ type: 'complete', response: aiResp });
-                return aiResp;
-              }
-            }
-            throw new AIProviderError({
+          const cleanFinal = stripUrls(accumulatedVisible.replace(/<think>[\s\S]*?<\/think>/gi, '').trim());
+          if (!cleanFinal) {
+            const emptyErr = new AIProviderError({
               code: 'empty_response',
               friendlyMessage: 'The AI returned an empty answer. Try again.',
               statusCode: 200,
+              retryable: true,
             });
+            lastError = emptyErr;
+            if (hasBackupModel) {
+              onEvent?.({ type: 'status', phase: 'failover', model: candidates[modelIdx + 1] });
+              break;
+            }
+            throw emptyErr;
           }
 
-          const cleanFinal = stripUrls(accumulatedVisible);
           const aiResp: AIResponse = {
             text: cleanFinal,
             model: modelId,
@@ -333,10 +361,14 @@ export class GroqProviderAdapter implements AIProvider {
           return aiResp;
         } catch (err: any) {
           if (err?.name === 'AbortError') {
-            if (timedOut) {
+            if (abortState.reason === 'timeout' || abortState.reason === 'ttft') {
               const timeoutErr = new AIProviderError(formatAiError('Request timeout', 408));
               lastError = timeoutErr;
-              if (attempt < maxRetries) {
+              if (hasBackupModel) {
+                onEvent?.({ type: 'status', phase: 'failover', model: candidates[modelIdx + 1] });
+                break;
+              }
+              if (attempt < attemptsAllowed) {
                 await sleepWithAbort(computeBackoffMs(attempt), request.signal);
                 continue;
               }
@@ -346,7 +378,11 @@ export class GroqProviderAdapter implements AIProvider {
           }
           if (err instanceof AIProviderError) {
             lastError = err;
-            if (!err.retryable || attempt >= maxRetries) {
+            if (hasBackupModel && err.retryable) {
+              onEvent?.({ type: 'status', phase: 'failover', model: candidates[modelIdx + 1] });
+              break;
+            }
+            if (!err.retryable || attempt >= attemptsAllowed) {
               throw err;
             }
             await sleepWithAbort(computeBackoffMs(attempt), request.signal);
@@ -354,12 +390,16 @@ export class GroqProviderAdapter implements AIProvider {
           }
           const wrapped = new AIProviderError(formatAiError(err));
           lastError = wrapped;
-          if (!wrapped.retryable || attempt >= maxRetries) {
+          if (hasBackupModel && wrapped.retryable) {
+            onEvent?.({ type: 'status', phase: 'failover', model: candidates[modelIdx + 1] });
+            break;
+          }
+          if (!wrapped.retryable || attempt >= attemptsAllowed) {
             throw wrapped;
           }
           await sleepWithAbort(computeBackoffMs(attempt), request.signal);
         } finally {
-          clearTimeout(timeoutId);
+          clearTimers();
           if (request.signal) {
             request.signal.removeEventListener('abort', onExternalAbort);
           }

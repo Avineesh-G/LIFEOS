@@ -18,6 +18,7 @@ export interface LunaMessageStreamProps {
   messages: ChatMessage[];
   isGenerating: boolean;
   errorMessage: string | null;
+  errorCode?: string | null;
   copiedId: string | null;
   speakingMsgId: string | null;
   actionProposals: Record<string, AiActionProposal[]>;
@@ -28,6 +29,8 @@ export interface LunaMessageStreamProps {
   onRegenerate: () => void;
   onSendRetry: (query: string, history: ChatMessage[]) => void;
   onDismissError: () => void;
+  onSwitchFast?: () => void;
+  onOpenApiKey?: () => void;
 }
 
 export const LunaMessageStream = React.memo(function LunaMessageStream({
@@ -36,6 +39,7 @@ export const LunaMessageStream = React.memo(function LunaMessageStream({
   messages,
   isGenerating,
   errorMessage,
+  errorCode,
   copiedId,
   speakingMsgId,
   actionProposals,
@@ -46,6 +50,8 @@ export const LunaMessageStream = React.memo(function LunaMessageStream({
   onRegenerate,
   onSendRetry,
   onDismissError,
+  onSwitchFast,
+  onOpenApiKey,
 }: LunaMessageStreamProps) {
   useEffect(() => {
     return attachScrollReveal(chatContainerRef.current, chatContainerRef.current);
@@ -242,7 +248,7 @@ export const LunaMessageStream = React.memo(function LunaMessageStream({
                 >
                   <LunaComicBubbleIcon size={14} />
                 </motion.div>
-                <span className="tracking-tight">Luna is thinking and generating points...</span>
+                <span className="tracking-tight">Luna is answering...</span>
               </motion.div>
             ) : (
               messages.length > 0 &&
@@ -272,11 +278,50 @@ export const LunaMessageStream = React.memo(function LunaMessageStream({
           </AnimatePresence>
 
           {errorMessage && (
-            <div className="p-3 rounded-2xl bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] text-xs flex items-center justify-between gap-2 mt-2">
-              <span>{errorMessage}</span>
-              <button type="button" onClick={onDismissError} className="p-1 text-[var(--app-accent-text,#93C5FD)] hover:text-white">
-                <X size={14} weight="bold" />
-              </button>
+            <div className="p-3 rounded-2xl bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] text-xs flex flex-col gap-2 mt-2">
+              <div className="flex items-center justify-between gap-2">
+                <span>{errorMessage}</span>
+                <button type="button" onClick={onDismissError} className="p-1 text-[var(--app-accent-text,#93C5FD)] hover:text-white shrink-0">
+                  <X size={14} weight="bold" />
+                </button>
+              </div>
+              {(onOpenApiKey || onSwitchFast || messages.some((m) => m.role === 'user')) && (
+                <div className="flex items-center gap-2 flex-wrap">
+                  {errorCode === 'auth_invalid' && onOpenApiKey && (
+                    <button
+                      type="button"
+                      onClick={onOpenApiKey}
+                      className="px-2.5 py-1 rounded-full glass-tile text-[11px] font-semibold text-white cursor-pointer"
+                    >
+                      Configure API Key
+                    </button>
+                  )}
+                  {(errorCode === 'rate_limited' || errorCode === 'timeout') && onSwitchFast && (
+                    <button
+                      type="button"
+                      onClick={onSwitchFast}
+                      className="px-2.5 py-1 rounded-full glass-tile text-[11px] font-semibold text-white cursor-pointer"
+                    >
+                      Use Fast 20B &amp; Retry
+                    </button>
+                  )}
+                  {messages.some((m) => m.role === 'user') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const lastUserIdx = [...messages].reverse().findIndex((m) => m.role === 'user');
+                        if (lastUserIdx !== -1) {
+                          const realIdx = messages.length - 1 - lastUserIdx;
+                          onSendRetry(messages[realIdx].content, messages.slice(0, realIdx));
+                        }
+                      }}
+                      className="px-2.5 py-1 rounded-full glass-tile text-[11px] font-semibold text-white cursor-pointer"
+                    >
+                      Retry
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>

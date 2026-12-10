@@ -59,6 +59,8 @@ import ActionConfirmationCard from './ActionConfirmationCard';
 import type { AiChatSession } from '../../types';
 import { auth } from '../../firebase';
 import { getCachedUserName } from '../../utils/dailyBriefEngine';
+import { getIdbItem, setIdbItem, removeIdbItem } from '../../utils/idbStorage';
+import { LUNA_AUTO_MODEL_ID } from '../../features/ai/lunaUtils';
 
 interface AskLifeOSModalProps {
   isOpen: boolean;
@@ -135,14 +137,19 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [searchHistoryQuery, setSearchHistoryQuery] = useState('');
 
-  const [messages, setMessages] = useState<ChatMessage[]>(() => {
-    try {
-      const saved = localStorage.getItem('lifeos_modal_chat_history');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void getIdbItem<ChatMessage[]>('lifeos_modal_chat_history').then((saved) => {
+      if (!cancelled && Array.isArray(saved) && saved.length > 0) {
+        setMessages((prev) => (prev.length === 0 ? saved : prev));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const [inputQuery, setInputQuery] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
@@ -208,12 +215,17 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
     }
   }, [isOpen, activeTab]);
 
-  // Persist modal messages to isolated LocalStorage key
+  // Persist modal messages asynchronously to IndexedDB only after generation settles
   useEffect(() => {
-    try {
-      localStorage.setItem('lifeos_modal_chat_history', JSON.stringify(messages));
-    } catch {}
-  }, [messages]);
+    if (isGenerating) return;
+    const timer = setTimeout(() => {
+      void setIdbItem('lifeos_modal_chat_history', messages);
+      try {
+        localStorage.removeItem('lifeos_modal_chat_history');
+      } catch {}
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [messages, isGenerating]);
 
   // Auto-scroll chat to bottom
   useEffect(() => {
@@ -262,8 +274,9 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
     }
 
     updateData({ aiChatHistory: updatedHistory });
+    void setIdbItem('lifeos_ai_history_sessions', updatedHistory);
     try {
-      localStorage.setItem('lifeos_ai_history_sessions', JSON.stringify(updatedHistory));
+      localStorage.removeItem('lifeos_ai_history_sessions');
     } catch {}
 
     return sessionId;
@@ -278,9 +291,7 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
     setErrorMessage(null);
     setActiveSessionId(null);
     setActiveTab('chat');
-    try {
-      localStorage.removeItem('lifeos_modal_chat_history');
-    } catch {}
+    void removeIdbItem('lifeos_modal_chat_history');
     setTimeout(() => inputRef.current?.focus(), 100);
   };
 
@@ -456,22 +467,38 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
     try {
       let accumulatedResponse = '';
       let pendingToken = '';
-      let rafId: number | null = null;
+      let flushTimer: ReturnType<typeof setTimeout> | null = null;
+      let lastFlushAt = 0;
+
+      const commitModalText = (textToRender: string) => {
+        accumulatedResponse = textToRender;
+        setMessages((prev) =>
+          prev.map((msg) =>
+            msg.id === assistantMessageId
+              ? { ...msg, content: accumulatedResponse }
+              : msg
+          )
+        );
+      };
 
       const scheduleTokenUpdate = (token: string) => {
         pendingToken = token;
-        if (rafId === null) {
-          rafId = requestAnimationFrame(() => {
-            accumulatedResponse = pendingToken;
-            setMessages((prev) =>
-              prev.map((msg) =>
-                msg.id === assistantMessageId
-                  ? { ...msg, content: accumulatedResponse }
-                  : msg
-              )
-            );
-            rafId = null;
-          });
+        const now = Date.now();
+        if (now - lastFlushAt >= 55) {
+          if (flushTimer) {
+            clearTimeout(flushTimer);
+            flushTimer = null;
+          }
+          lastFlushAt = now;
+          commitModalText(pendingToken);
+          return;
+        }
+        if (!flushTimer) {
+          flushTimer = setTimeout(() => {
+            flushTimer = null;
+            lastFlushAt = Date.now();
+            commitModalText(pendingToken);
+          }, 55);
         }
       };
 
@@ -483,9 +510,9 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
           scheduleTokenUpdate(token);
         },
         (fullText: string) => {
-          if (rafId !== null) {
-            cancelAnimationFrame(rafId);
-            rafId = null;
+          if (flushTimer) {
+            clearTimeout(flushTimer);
+            flushTimer = null;
           }
           accumulatedResponse = fullText;
           const { proposals } = extractAiActionProposals(accumulatedResponse);
@@ -509,22 +536,24 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
           setActiveSessionId(updatedSessionId);
         },
         (err: Error) => {
-          if (rafId !== null) {
-            cancelAnimationFrame(rafId);
-            rafId = null;
+          if (flushTimer) {
+            clearTimeout(flushTimer);
+            flushTimer = null;
           }
           setErrorMessage(err.message || 'Unable to generate response.');
+          if (!accumulatedResponse.trim()) {
+            setMessages(newMessages);
+          }
         },
         abortControllerRef.current.signal,
         {
+          preferredModel: LUNA_AUTO_MODEL_ID,
           userId: auth.currentUser?.uid,
           appData: data,
         }
       );
     } catch (err: any) {
-      if (err.name === 'AbortError') {
-        setErrorMessage('Query cancelled.');
-      } else {
+      if (err.name !== 'AbortError') {
         setErrorMessage(err.message || 'Unable to generate response.');
       }
     } finally {
@@ -946,7 +975,7 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
                             {msg.content === '' && isGenerating && (
                               <div className="flex items-center gap-2 py-1.5 px-3 rounded-full glass-flat text-white/80 text-xs w-fit animate-pulse">
                                 <SpinnerGap size={14} className="animate-spin text-[var(--app-accent-text,#93C5FD)] shrink-0" />
-                                <span className="font-sans-flex font-medium text-white/90">Choosing the best model for your question...</span>
+                                <span className="font-sans-flex font-medium text-white/90">Luna is answering...</span>
                               </div>
                             )}
                           </div>

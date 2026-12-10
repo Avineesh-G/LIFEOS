@@ -12,21 +12,26 @@ import { format } from 'date-fns';
 import { getProjectMetrics } from '../utils/projectHelpers.ts';
 import { computeOptionScores } from '../utils/decisionMath.ts';
 import { getCatchUpStatus, getDaysUntilBirthday, getPersonFinanceSummary } from '../utils/circleHelpers.ts';
+import { isConversationalGreeting } from './ai/queryRouter.ts';
 
 /**
  * Builds a compact, targeted context summary of the user's LifeOS data.
- * Sent to Groq ONLY if "Let AI read my data" is enabled and the section is permitted.
+ * Sent ONLY if "Let AI read my data" is enabled and the section is permitted.
  * Vault data is STRICTLY hard-excluded under all circumstances.
- * All outgoing context passes through the redaction layer before transmission.
  */
 export function buildTargetedAiContext(query: string, data: AppData): string {
   if (!getLetAiReadData()) {
     return 'User privacy setting: AI data reading is currently DISABLED by user.';
   }
 
+  if (isConversationalGreeting(query)) {
+    return '';
+  }
+
   const perms = getSectionPermissions();
   const lowerQuery = query.toLowerCase();
-  const isGeneralQuery = lowerQuery.length < 5 || lowerQuery.includes('overview') || lowerQuery.includes('summary') || lowerQuery.includes('today');
+  const isGeneralQuery =
+    /\b(overview|summary|briefing|summarize|status|daily report|how am i doing)\b/.test(lowerQuery);
 
   const contextBlocks: string[] = [];
 
@@ -242,6 +247,10 @@ export function buildTargetedAiContext(query: string, data: AppData): string {
       });
       contextBlocks.push(`Decisions (${activeDecisions.length}): ${lines.join('; ')}`);
     }
+  }
+
+  if (contextBlocks.length <= 1) {
+    return '';
   }
 
   const rawSummary = contextBlocks.join('\n');

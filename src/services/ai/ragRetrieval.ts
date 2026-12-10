@@ -20,8 +20,15 @@ export interface RetrievedChunk extends DocumentChunk {
   score: number;
 }
 
+const documentChunkCache = new Map<string, { sig: string; chunks: DocumentChunk[] }>();
+
+export function clearRagChunkCache(): void {
+  documentChunkCache.clear();
+}
+
 /**
- * Splits note or document content into bounded semantic chunks (~400 chars with overlap).
+ * Splits note or document content into bounded semantic chunks (~420 chars),
+ * memoized per document revision so repeat queries skip redundant splitting & redaction.
  */
 export function chunkTextDocument(
   docId: string,
@@ -31,8 +38,17 @@ export function chunkTextDocument(
   updatedAt?: string,
   chunkSize: number = 420
 ): DocumentChunk[] {
+  const sig = `${sourceType}:${sourceName}:${updatedAt || ''}:${(rawText || '').length}:${chunkSize}`;
+  const cached = documentChunkCache.get(docId);
+  if (cached && cached.sig === sig) {
+    return cached.chunks;
+  }
+
   const cleaned = redactSensitiveInformation((rawText || '').trim());
-  if (!cleaned) return [];
+  if (!cleaned) {
+    documentChunkCache.set(docId, { sig, chunks: [] });
+    return [];
+  }
 
   const paragraphs = cleaned.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   const chunks: DocumentChunk[] = [];
@@ -70,6 +86,11 @@ export function chunkTextDocument(
     });
   }
 
+  if (documentChunkCache.size >= 250) {
+    const firstKey = documentChunkCache.keys().next().value;
+    if (firstKey) documentChunkCache.delete(firstKey);
+  }
+  documentChunkCache.set(docId, { sig, chunks });
   return chunks;
 }
 

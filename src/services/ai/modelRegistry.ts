@@ -69,17 +69,31 @@ export function isSupportedModel(modelId: string): boolean {
   return Boolean(modelId && !isRetiredModel(modelId) && MODEL_REGISTRY[modelId]);
 }
 
+export const AUTO_MODEL_ID = 'auto';
+
 export function resolveCandidateModels(options: {
   preferredModel?: string;
   resolvedModel?: string;
   hasVision?: boolean;
+  preferFast?: boolean;
 }): string[] {
   if (options.hasVision) {
     return [VISION_PRIMARY];
   }
 
+  const explicitModel =
+    options.preferredModel && options.preferredModel !== AUTO_MODEL_ID && isSupportedModel(options.preferredModel)
+      ? options.preferredModel
+      : undefined;
+
+  if (!explicitModel && options.preferFast) {
+    return Array.from(
+      new Set([CHAT_FALLBACKS[0], CHAT_PRIMARY, ...CHAT_FALLBACKS].filter((m) => isSupportedModel(m)))
+    );
+  }
+
   const rawList = [
-    options.preferredModel,
+    explicitModel,
     options.resolvedModel,
     CHAT_PRIMARY,
     ...CHAT_FALLBACKS,

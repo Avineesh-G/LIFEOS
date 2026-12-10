@@ -1,7 +1,8 @@
 import {
-  ACTION_AND_FORMATTING_PROTOCOL,
   classifyDomain,
+  CONVERSATIONAL_FAST_PROMPT,
   DOMAIN_CONFIGS,
+  getActionProtocolForDomain,
   GLOBAL_IDENTITY_AND_RULES,
   PROMPT_LAYERS_VERSION,
   SAFETY_AND_PRIVACY_RULES,
@@ -391,14 +392,14 @@ export const APP_GUIDE_DATA: Record<string, InterfaceGuide> = {
   interfaceColors: {
     id: 'interface-colors',
     name: 'Liquid Glass Theme Status',
-    routes: ['/settings/interface-colors'],
-    purpose: 'Pure Black OLED Liquid Glass design system with vibrant per-interface colors across cards, icons, headers, and navigation pills.',
+    routes: ['/settings/interface-colors', '/settings/appearance'],
+    purpose: 'Pure Black OLED Apple Liquid Glass surfaces paired with unique vibrant chromatic accents strictly on icons and typography.',
     mainFeatures: [
-      'Per-interface Liquid Glass color accents & presets (Crystal Blue, Emerald Mint, Indigo Violet, Coral Energy, Solar Amber, Rose Magenta)',
-      'Seamless dark OLED card surfaces with water meniscus optics and zero hard white borders',
+      'Per-interface chromatic accent palettes & presets (Crystal Blue, Emerald Mint, Indigo Violet, Coral Energy, Solar Amber, Rose Magenta)',
+      'Seamless borderless dark OLED Liquid Glass surfaces with clean radial ambient light glow',
     ],
     commonActions: [
-      { action: 'Adjust accent preset or ambient glow', steps: 'Navigate to Settings or Appearance > Select a Liquid Glass preset or Ambient glow intensity.' },
+      { action: 'Adjust accent preset or ambient glow', steps: 'Navigate to Settings or Appearance > Select a chromatic preset or adjust Ambient glow.' },
     ],
   },
 };
@@ -445,46 +446,54 @@ export interface LayeredPromptOptions {
   memoryContext?: string;
   ragContext?: string;
   summaryContext?: string;
+  isConversational?: boolean;
+  includeActionProtocol?: boolean;
+  includeUiGuide?: boolean;
 }
 
 /**
- * Builds a layered, token-bounded system prompt (Phase 4):
- * 1. Global identity & behavioral rules
- * 2. Safety & prompt-injection guardrails
- * 3. Selected specialized domain instructions (1 of 6)
- * 4. Scoped LifeOS module guide (active screen + domain modules only)
- * 5. Approved memory, retrieved passive documents, conversation summary & live data context
+ * Builds a lean, token-bounded system prompt tailored to the query intent:
+ * conversational fast-path (~95 tokens) vs focused domain lookup (~250 tokens) vs full action/UI workflow.
  */
 export function getLayeredSystemPrompt(options: LayeredPromptOptions): string {
+  if (options.isConversational) {
+    return CONVERSATIONAL_FAST_PROMPT;
+  }
+
   const activeId = getInterfaceIdFromPath(options.pathname);
   const activeGuide = APP_GUIDE_DATA[activeId] || APP_GUIDE_DATA.home;
   const domain = options.domain ?? classifyDomain(options.userQuery || '', options.pathname);
   const domainCfg = DOMAIN_CONFIGS[domain] || DOMAIN_CONFIGS.general;
 
-  const relevantIds = Array.from(new Set([activeId, ...domainCfg.relevantModules]));
-  const scopedModulesSummary = relevantIds
-    .map((id) => APP_GUIDE_DATA[id])
-    .filter((g): g is InterfaceGuide => Boolean(g && g.id !== activeId))
-    .map((g) => `- ${g.name} (route ${g.routes[0]}): ${g.purpose}`)
-    .join('\n');
-
   const sections: string[] = [
-    `[Luna Prompt Architecture v${PROMPT_LAYERS_VERSION} | Domain: ${domainCfg.id}@${domainCfg.version}]`,
+    `[Luna v${PROMPT_LAYERS_VERSION} | ${domainCfg.id} | Screen: ${activeGuide.name} (${options.pathname})]`,
     GLOBAL_IDENTITY_AND_RULES,
     SAFETY_AND_PRIVACY_RULES,
     domainCfg.instructions,
-    ACTION_AND_FORMATTING_PROTOCOL,
-    `CURRENTLY OPEN SCREEN:
-User is viewing "${activeGuide.name}" (route: ${options.pathname}).
-Purpose: ${activeGuide.purpose}
-Main Features: ${activeGuide.mainFeatures.join('; ')}
-Common actions:
-${activeGuide.commonActions.map((a) => `- ${a.action}: ${a.steps}`).join('\n')}`,
   ];
 
-  if (scopedModulesSummary) {
-    sections.push(`RELATED LIFEOS MODULES:\n${scopedModulesSummary}`);
+  if (options.includeActionProtocol) {
+    sections.push(getActionProtocolForDomain(domain));
   }
+
+  if (options.includeUiGuide) {
+    const relevantIds = Array.from(new Set([activeId, ...domainCfg.relevantModules]));
+    const scopedModulesSummary = relevantIds
+      .map((id) => APP_GUIDE_DATA[id])
+      .filter((g): g is InterfaceGuide => Boolean(g && g.id !== activeId))
+      .map((g) => `- ${g.name} (${g.routes[0]}): ${g.purpose}`)
+      .join('\n');
+
+    sections.push(
+      `OPEN SCREEN UI:\nFeatures: ${activeGuide.mainFeatures.join('; ')}\nActions:\n${activeGuide.commonActions
+        .map((a) => `- ${a.action}: ${a.steps}`)
+        .join('\n')}`
+    );
+    if (scopedModulesSummary) {
+      sections.push(`RELATED SCREENS:\n${scopedModulesSummary}`);
+    }
+  }
+
   if (options.memoryContext) {
     sections.push(options.memoryContext);
   }
@@ -495,7 +504,7 @@ ${activeGuide.commonActions.map((a) => `- ${a.action}: ${a.steps}`).join('\n')}`
     sections.push(options.summaryContext);
   }
   if (options.userDataContext) {
-    sections.push(`USER DATA CONTEXT:\n${options.userDataContext}`);
+    sections.push(options.userDataContext);
   }
 
   return sections.join('\n\n');

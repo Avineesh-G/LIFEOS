@@ -1,13 +1,15 @@
 import { AIProviderError, type AiErrorPayload } from './types.ts';
 
 /**
- * Strips web URLs and external domain links from assistant output before UI rendering.
+ * Strips web URLs, markdown external hyperlinks, and public site domains cleanly without corrupting
+ * coding/technical identifiers like Socket.io, ASP.NET, React.dev, or source files (app.ts).
  */
 export function stripUrls(text: string): string {
   if (!text) return '';
   let cleaned = text.replace(/\[([^\]]+)\]\((https?:\/\/|www\.)[^\)]+\)/gi, '$1');
   cleaned = cleaned.replace(/(https?:\/\/|www\.)[^\s<>\)\]}]+/gi, '');
-  cleaned = cleaned.replace(/\b[a-zA-Z0-9-]+\.(com|org|net|io|co|dev|ai|app|gov|edu)(\/[^\s<>\)\]}]*)?/gi, '');
+  cleaned = cleaned.replace(/\b[a-z0-9-]+\.(?:com|org|net|edu|gov|co)(?:\/[^\s<>\)\]}]*)?/g, '');
+  cleaned = cleaned.replace(/\b[a-zA-Z0-9-]+\.(?:io|dev|ai|app)\/[^\s<>\)\]}]*/gi, '');
   return cleaned;
 }
 
@@ -127,6 +129,7 @@ export function toAIProviderError(err: unknown): AIProviderError {
  */
 export function parseSseChunkBuffer(buffer: string): {
   deltas: string[];
+  hasReasoning: boolean;
   remainder: string;
   done: boolean;
   malformedCount: number;
@@ -134,6 +137,7 @@ export function parseSseChunkBuffer(buffer: string): {
   const lines = buffer.split(/\r?\n/);
   const remainder = lines.pop() ?? '';
   const deltas: string[] = [];
+  let hasReasoning = false;
   let done = false;
   let malformedCount = 0;
 
@@ -147,22 +151,25 @@ export function parseSseChunkBuffer(buffer: string): {
     }
     try {
       const parsed = JSON.parse(dataStr);
-      const deltaContent = parsed.choices?.[0]?.delta?.content;
+      const deltaObj = parsed.choices?.[0]?.delta;
+      const deltaContent = deltaObj?.content;
       if (deltaContent && typeof deltaContent === 'string') {
         deltas.push(deltaContent);
+      } else if (deltaObj?.reasoning && typeof deltaObj.reasoning === 'string') {
+        hasReasoning = true;
       }
     } catch {
       malformedCount++;
     }
   }
 
-  return { deltas, remainder, done, malformedCount };
+  return { deltas, hasReasoning, remainder, done, malformedCount };
 }
 
 /**
  * Computes bounded exponential backoff with full jitter for retryable failures.
  */
-export function computeBackoffMs(attempt: number, baseMs = 450, maxMs = 4000): number {
+export function computeBackoffMs(attempt: number, baseMs = 350, maxMs = 1500): number {
   const exp = Math.min(maxMs, baseMs * Math.pow(2, attempt));
   return Math.round(exp * (0.65 + Math.random() * 0.35));
 }

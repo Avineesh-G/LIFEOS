@@ -25,13 +25,32 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-6-11-luna-ai-speed-reliability',
+    category: 'Luna AI Performance',
+    icon: React.createElement(Brain, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.6.11: Sub-Second Luna AI, Smart Auto Routing & Instant Failover',
+    dateTime: '10 Dec 2026, 06:56 PM',
+    fullDateTime: 'Thursday, December 10, 2026 at 06:56:09 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Rebuilt the Luna AI execution pipeline for dramatically faster answers across greetings, personal lookups, and deep analysis, with TTFT stall detection, instant failover, and non-blocking stream rendering.',
+    points: [
+      'Luna Auto (Smart Speed): Automatically sends greetings, quick lookups, and standard questions fast-first through GPT-OSS 20B with lean intent-scoped prompts and 0ms cached model lookup, while keeping Pro 120B available anytime.',
+      'TTFT Watchdog & Instant Model Failover: Cuts 3x same-model retry delays cleanly—switching between 20B and 120B immediately on 429 rate limits, stalls, or empty streams—with safe URL filtering that keeps coding terms intact.',
+      'Coalesced Stream Rendering & Async Chat Saving: Memoized Notes/Drive RAG chunks, eliminated smooth-scroll jank and per-token localStorage stalls in Ask LifeOS, and added inline Retry and Use Fast 20B buttons.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-6-10-liquid-glass-smoothness-engine',
     category: 'Design System & Performance',
     icon: React.createElement(Sparkle, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.6.10: Apple Liquid Glass, Chromatic Ink & Anti-Bottleneck Engine',
     dateTime: '09 Dec 2026, 10:58 PM',
     fullDateTime: 'Wednesday, December 9, 2026 at 10:58:00 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.6.10',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Refines every interface with borderless Apple Liquid Glass surfaces and per-interface chromatic ink accents, eliminates runtime bottlenecks down to 2GB RAM Android devices, and adds bidirectional scroll-reveal and Recent Open Tabs.',

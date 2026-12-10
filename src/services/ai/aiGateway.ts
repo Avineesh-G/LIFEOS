@@ -35,7 +35,7 @@ export function detectProviderFromCredentials(apiKey?: string, explicit?: AIProv
 
 export async function executeAIRequest(
   request: AIRequest,
-  options?: { provider?: AIProviderId; hasVision?: boolean; preferredModel?: string }
+  options?: { provider?: AIProviderId; hasVision?: boolean; preferredModel?: string; preferFast?: boolean }
 ): Promise<AIResponse> {
   const apiKey = request.apiKey ?? getGroqApiKey();
   const proxyUrl = request.proxyUrl ?? getAiProxyUrl();
@@ -52,6 +52,7 @@ export async function executeAIRequest(
         preferredModel: options?.preferredModel ?? request.model,
         resolvedModel: resolution?.activeModel,
         hasVision: options?.hasVision,
+        preferFast: options?.preferFast,
       });
     }
   }
@@ -70,7 +71,7 @@ export async function executeAIRequest(
 export async function streamAIRequest(
   request: AIRequest,
   onEvent: (event: AIStreamEvent) => void,
-  options?: { provider?: AIProviderId; hasVision?: boolean; preferredModel?: string }
+  options?: { provider?: AIProviderId; hasVision?: boolean; preferredModel?: string; preferFast?: boolean }
 ): Promise<AIResponse> {
   const apiKey = request.apiKey ?? getGroqApiKey();
   const proxyUrl = request.proxyUrl ?? getAiProxyUrl();
@@ -87,6 +88,7 @@ export async function streamAIRequest(
         preferredModel: options?.preferredModel ?? request.model,
         resolvedModel: resolution?.activeModel,
         hasVision: options?.hasVision,
+        preferFast: options?.preferFast,
       });
     }
   }

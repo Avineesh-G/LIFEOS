@@ -8,12 +8,12 @@ export interface AppVersionConfig {
 }
 
 export const APP_VERSION: AppVersionConfig = {
-  versionCode: 109,
-  versionName: '4.6.10',
-  releaseDate: '2026-12-09',
-  apkSize: '8.50 MB',
+  versionCode: 110,
+  versionName: '4.6.11',
+  releaseDate: '2026-12-10',
+  apkSize: '8.51 MB',
   releaseNotes:
-    'LifeOS v4.6.10 (4.6.10 · Build 109):\n• Apple Liquid Glass & Per-Interface Chromatic Ink: Unified borderless dark obsidian Liquid Glass surfaces with unique vibrant chromatic accents strictly on icons and typography.\n• Anti-Bottleneck Performance Engine: Live Android free-RAM/SoC/onTrimMemory hardware telemetry, domain-scoped stores, partitioned SQLite/IDB writes, async AI history, windowed lists, and tier-governed motion budgets.\n• Refined Navigation, Spacing & Bidirectional Scroll Reveal: Removed bottom nav dark backing, refined active pill indicator, balanced header clearance across all interfaces, added 120 FPS up/down symmetric card scroll-reveal, and added Recent Open Tabs in More Interfaces.',
+    'LifeOS v4.6.11 (4.6.11 · Build 110):\n• Luna Auto Smart Speed & Instant Responses: Routes greetings, lookups, and standard queries fast-first via GPT-OSS 20B with compact intent-scoped prompts (~90% fewer tokens on conversational turns) and 0ms non-blocking model resolution.\n• Zero-Stall Failover & TTFT Watchdog: Dual first-token/stream watchdogs fail over cleanly between 20B and 120B on rate limits or stalls without multi-attempt delays, plus safe URL sanitization preserving coding identifiers.\n• Smooth Streaming UI & Async Modal Persistence: Coalesced stream updates across Luna AI and Ask LifeOS, memoized document RAG chunking, async IndexedDB chat saving, and 1-tap Retry/Fast recovery controls.',
 };
 
 export const CURRENT_VERSION_CODE = APP_VERSION.versionCode;
