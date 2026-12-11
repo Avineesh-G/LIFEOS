@@ -206,6 +206,7 @@ const widgetData = sanitizeAppData({
   tasks: [
     { id: 'wt1', text: 'Finish OS Lab 4', startTime: '17:00', completed: false, date: localToday },
     { id: 'wt2', text: 'Review Notes', completed: true, date: localToday },
+    { id: 'wt3', text: 'Prepare DBMS Slides', startTime: '20:00', completed: false, date: localToday },
   ],
   studySessions: [{ id: 'ws1', subject: 'OS', duration: 90, date: localToday }],
   projects: [
@@ -230,7 +231,7 @@ const parsedFuel = JSON.parse(snap.nutritionFuelJson);
 const parsedLaundry = JSON.parse(snap.laundryStateJson);
 check(snap.spentToday === '$42' && snap.currencySymbol === '$', 'Widget formats spentToday using active USD currency');
 check(snap.dailyBudgetTarget === 30 && snap.spentTodayNum === 42 && snap.dailyBudgetRemaining.includes('over'), 'Widget derives dailyBudgetTarget and remaining allowance cleanly');
-check(snap.tasksDone === 1 && snap.tasksTotal === 2 && snap.nextTaskTitle === '17:00 · Finish OS Lab 4', 'Widget surfaces tasks ratio and time-prefixed next pending task');
+check(snap.tasksDone === 1 && snap.tasksTotal === 3 && snap.nextTaskTitle === '17:00 · Finish OS Lab 4' && snap.secondTaskTitle === '20:00 · Prepare DBMS Slides', 'Widget surfaces tasks ratio and top 2 time-prefixed pending tasks');
 check(snap.streakHistory.length === 7 && snap.streakHistory.endsWith('1') && snap.dayLabelsCsv.split(',').length === 7, 'Widget builds 7-day momentum strip ending today');
 check(snap.pinnedExamLabel.includes('D-4') && snap.pinnedExamLabel.includes('OS ENDSEM'), 'Widget formats pinned exam countdown badge');
 check(parsedMess.breakfast.items[0].n === 'Masala Dosa & Sambar' && Boolean(parsedMess.dinner.items.length), 'Widget prioritizes main mess dish over condiments per slot');

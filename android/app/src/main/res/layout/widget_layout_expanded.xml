@@ -4,7 +4,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Borderless Pure Dark Obsidian Liquid Glass Shell -->
     <ImageView
         android:id="@+id/widget_bg"
         android:layout_width="match_parent"
@@ -18,31 +17,29 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingStart="11dp"
-        android:paddingEnd="11dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp">
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="11dp"
+        android:paddingBottom="11dp">
 
-        <!-- TOP HEADER: Brand + Date + Pinned Exam Countdown + Balance Tag -->
+        <!-- TOP HEADER -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingStart="3dp"
-            android:paddingEnd="3dp"
-            android:layout_marginBottom="7dp">
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:layout_marginBottom="8dp">
 
             <ImageView
                 android:id="@+id/widget_top_date_img"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:scaleType="fitStart"
-                android:adjustViewBounds="true"
-                android:layout_marginEnd="6dp"
+                android:scaleType="center"
+                android:layout_marginEnd="7dp"
                 android:contentDescription="@null" />
 
-            <!-- Pinned Exam / Deadline Countdown Chip -->
             <LinearLayout
                 android:id="@+id/widget_exam_chip"
                 android:layout_width="0dp"
@@ -58,27 +55,26 @@
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:background="@drawable/widget_pill_bg"
-                    android:paddingStart="7dp"
-                    android:paddingEnd="7dp"
-                    android:paddingTop="3dp"
-                    android:paddingBottom="3dp"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
                     android:clickable="true"
                     android:focusable="true">
 
                     <ImageView
                         android:id="@+id/widget_exam_icon"
-                        android:layout_width="11dp"
-                        android:layout_height="11dp"
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
                         android:src="@drawable/ic_widget_cap"
-                        android:layout_marginEnd="4dp"
+                        android:layout_marginEnd="5dp"
                         android:contentDescription="@null" />
 
                     <ImageView
                         android:id="@+id/widget_exam_text_img"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:scaleType="fitStart"
-                        android:adjustViewBounds="true"
+                        android:scaleType="center"
                         android:contentDescription="@null" />
                 </LinearLayout>
             </LinearLayout>
@@ -94,8 +90,7 @@
                 android:id="@+id/widget_status_img"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:scaleType="fitEnd"
-                android:adjustViewBounds="true"
+                android:scaleType="center"
                 android:contentDescription="@null" />
         </LinearLayout>
 
@@ -105,21 +100,20 @@
             android:layout_height="0dp"
             android:layout_weight="1.35"
             android:orientation="horizontal"
-            android:layout_marginBottom="7dp">
+            android:layout_marginBottom="8dp">
 
-            <!-- LEFT HERO BENTO CARD -->
             <LinearLayout
                 android:id="@+id/widget_hero_card"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1.05"
+                android:layout_weight="1.02"
                 android:orientation="vertical"
                 android:background="@drawable/widget_tile_bg"
-                android:paddingStart="11dp"
-                android:paddingEnd="11dp"
-                android:paddingTop="9dp"
-                android:paddingBottom="9dp"
-                android:layout_marginEnd="7dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
+                android:layout_marginEnd="8dp"
                 android:clickable="true"
                 android:focusable="true">
 
@@ -130,21 +124,25 @@
                     android:gravity="center_vertical"
                     android:layout_marginBottom="4dp">
 
-                    <ImageView
-                        android:id="@+id/widget_hero_title_img"
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1.0"
-                        android:scaleType="fitStart"
-                        android:adjustViewBounds="true"
-                        android:contentDescription="@null" />
+                        android:gravity="start|center_vertical">
+
+                        <ImageView
+                            android:id="@+id/widget_hero_title_img"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:scaleType="center"
+                            android:contentDescription="@null" />
+                    </LinearLayout>
 
                     <ImageView
                         android:id="@+id/widget_hero_right_tag_img"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:scaleType="fitEnd"
-                        android:adjustViewBounds="true"
+                        android:scaleType="center"
                         android:contentDescription="@null" />
                 </LinearLayout>
 
@@ -157,10 +155,10 @@
 
                     <ImageView
                         android:id="@+id/widget_hero_ring_img"
-                        android:layout_width="52dp"
-                        android:layout_height="52dp"
-                        android:scaleType="fitCenter"
-                        android:layout_marginEnd="9dp"
+                        android:layout_width="58dp"
+                        android:layout_height="58dp"
+                        android:scaleType="center"
+                        android:layout_marginEnd="10dp"
                         android:contentDescription="@null" />
 
                     <LinearLayout
@@ -174,8 +172,7 @@
                             android:id="@+id/widget_hero_headline_img"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:scaleType="fitStart"
-                            android:adjustViewBounds="true"
+                            android:scaleType="center"
                             android:layout_marginBottom="2dp"
                             android:contentDescription="@null" />
 
@@ -183,8 +180,7 @@
                             android:id="@+id/widget_hero_sub_img"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:scaleType="fitStart"
-                            android:adjustViewBounds="true"
+                            android:scaleType="center"
                             android:contentDescription="@null" />
                     </LinearLayout>
                 </LinearLayout>
@@ -196,36 +192,33 @@
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:background="@drawable/widget_inner_pill_bg"
-                    android:paddingStart="7dp"
-                    android:paddingEnd="7dp"
-                    android:paddingTop="5dp"
-                    android:paddingBottom="5dp"
-                    android:layout_marginTop="4dp">
+                    android:paddingStart="9dp"
+                    android:paddingEnd="9dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp"
+                    android:layout_marginTop="5dp">
 
                     <ImageView
                         android:id="@+id/widget_hero_task_dot"
-                        android:layout_width="6dp"
-                        android:layout_height="6dp"
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
                         android:src="@drawable/widget_icon_badge"
-                        android:layout_marginEnd="6dp"
+                        android:layout_marginEnd="7dp"
                         android:contentDescription="@null" />
 
                     <ImageView
                         android:id="@+id/widget_hero_task_img"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1.0"
-                        android:scaleType="fitStart"
-                        android:adjustViewBounds="true"
+                        android:scaleType="center"
                         android:contentDescription="@null" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- RIGHT STACK -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1.25"
+                android:layout_weight="1.15"
                 android:orientation="vertical">
 
                 <LinearLayout
@@ -236,67 +229,11 @@
                     android:orientation="vertical"
                     android:gravity="center_vertical"
                     android:background="@drawable/widget_tile_bg"
-                    android:paddingStart="11dp"
-                    android:paddingEnd="11dp"
-                    android:paddingTop="8dp"
-                    android:paddingBottom="8dp"
-                    android:layout_marginBottom="7dp"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:layout_marginBottom="5dp">
-
-                        <ImageView
-                            android:id="@+id/widget_rhythm_icon"
-                            android:layout_width="13dp"
-                            android:layout_height="13dp"
-                            android:src="@drawable/ic_widget_flame"
-                            android:layout_marginEnd="5dp"
-                            android:contentDescription="@null" />
-
-                        <ImageView
-                            android:id="@+id/widget_rhythm_val_img"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1.0"
-                            android:scaleType="fitStart"
-                            android:adjustViewBounds="true"
-                            android:contentDescription="@null" />
-
-                        <ImageView
-                            android:id="@+id/widget_rhythm_tag_img"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:scaleType="fitEnd"
-                            android:adjustViewBounds="true"
-                            android:contentDescription="@null" />
-                    </LinearLayout>
-
-                    <ImageView
-                        android:id="@+id/widget_rhythm_bars_img"
-                        android:layout_width="match_parent"
-                        android:layout_height="18dp"
-                        android:scaleType="fitXY"
-                        android:contentDescription="@null" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/widget_pace_card"
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="0.95"
-                    android:orientation="vertical"
-                    android:gravity="center_vertical"
-                    android:background="@drawable/widget_tile_bg"
-                    android:paddingStart="11dp"
-                    android:paddingEnd="11dp"
-                    android:paddingTop="8dp"
-                    android:paddingBottom="8dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:paddingTop="9dp"
+                    android:paddingBottom="9dp"
+                    android:layout_marginBottom="8dp"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -308,35 +245,113 @@
                         android:layout_marginBottom="6dp">
 
                         <ImageView
-                            android:id="@+id/widget_pace_icon"
-                            android:layout_width="13dp"
-                            android:layout_height="13dp"
-                            android:src="@drawable/ic_widget_wallet"
-                            android:layout_marginEnd="5dp"
+                            android:id="@+id/widget_rhythm_icon"
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_widget_flame"
+                            android:layout_marginEnd="6dp"
                             android:contentDescription="@null" />
 
-                        <ImageView
-                            android:id="@+id/widget_pace_val_img"
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1.0"
-                            android:scaleType="fitStart"
-                            android:adjustViewBounds="true"
+                            android:gravity="start|center_vertical">
+
+                            <ImageView
+                                android:id="@+id/widget_rhythm_val_img"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:scaleType="center"
+                                android:contentDescription="@null" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:id="@+id/widget_rhythm_tag_img"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:scaleType="center"
                             android:contentDescription="@null" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/widget_rhythm_bars_img"
+                        android:layout_width="match_parent"
+                        android:layout_height="6dp"
+                        android:scaleType="fitXY"
+                        android:layout_marginBottom="4dp"
+                        android:contentDescription="@null" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+                        <ImageView android:id="@+id/widget_rhythm_day_0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:scaleType="center" android:contentDescription="@null" />
+                        <ImageView android:id="@+id/widget_rhythm_day_1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:scaleType="center" android:contentDescription="@null" />
+                        <ImageView android:id="@+id/widget_rhythm_day_2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:scaleType="center" android:contentDescription="@null" />
+                        <ImageView android:id="@+id/widget_rhythm_day_3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:scaleType="center" android:contentDescription="@null" />
+                        <ImageView android:id="@+id/widget_rhythm_day_4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:scaleType="center" android:contentDescription="@null" />
+                        <ImageView android:id="@+id/widget_rhythm_day_5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:scaleType="center" android:contentDescription="@null" />
+                        <ImageView android:id="@+id/widget_rhythm_day_6" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:scaleType="center" android:contentDescription="@null" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/widget_pace_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="0.95"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/widget_tile_bg"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:paddingTop="9dp"
+                    android:paddingBottom="9dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="7dp">
+
+                        <ImageView
+                            android:id="@+id/widget_pace_icon"
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_widget_wallet"
+                            android:layout_marginEnd="6dp"
+                            android:contentDescription="@null" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            android:gravity="start|center_vertical">
+
+                            <ImageView
+                                android:id="@+id/widget_pace_val_img"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:scaleType="center"
+                                android:contentDescription="@null" />
+                        </LinearLayout>
 
                         <ImageView
                             android:id="@+id/widget_pace_tag_img"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:scaleType="fitEnd"
-                            android:adjustViewBounds="true"
+                            android:scaleType="center"
                             android:contentDescription="@null" />
                     </LinearLayout>
 
                     <ImageView
                         android:id="@+id/widget_pace_bar_img"
                         android:layout_width="match_parent"
-                        android:layout_height="6dp"
+                        android:layout_height="7dp"
                         android:scaleType="fitXY"
                         android:contentDescription="@null" />
                 </LinearLayout>
@@ -348,7 +363,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="7dp">
+            android:layout_marginBottom="8dp">
 
             <LinearLayout
                 android:id="@+id/widget_schedule_row_card"
@@ -360,22 +375,22 @@
                 android:background="@drawable/widget_tile_bg"
                 android:paddingStart="10dp"
                 android:paddingEnd="10dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp"
-                android:layout_marginEnd="6dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
+                android:layout_marginEnd="7dp"
                 android:clickable="true"
                 android:focusable="true">
 
                 <FrameLayout
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
                     android:background="@drawable/widget_icon_badge"
-                    android:layout_marginEnd="8dp">
+                    android:layout_marginEnd="9dp">
 
                     <ImageView
                         android:id="@+id/widget_schedule_icon"
-                        android:layout_width="13dp"
-                        android:layout_height="13dp"
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_widget_calendar"
                         android:contentDescription="@null" />
@@ -392,17 +407,15 @@
                         android:id="@+id/widget_schedule_title_img"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:scaleType="fitStart"
-                        android:adjustViewBounds="true"
-                        android:layout_marginBottom="1dp"
+                        android:scaleType="center"
+                        android:layout_marginBottom="2dp"
                         android:contentDescription="@null" />
 
                     <ImageView
                         android:id="@+id/widget_schedule_sub_img"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:scaleType="fitStart"
-                        android:adjustViewBounds="true"
+                        android:scaleType="center"
                         android:contentDescription="@null" />
                 </LinearLayout>
             </LinearLayout>
@@ -417,21 +430,21 @@
                 android:background="@drawable/widget_tile_bg"
                 android:paddingStart="10dp"
                 android:paddingEnd="10dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
                 android:clickable="true"
                 android:focusable="true">
 
                 <FrameLayout
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
                     android:background="@drawable/widget_icon_badge"
-                    android:layout_marginEnd="8dp">
+                    android:layout_marginEnd="9dp">
 
                     <ImageView
                         android:id="@+id/widget_mess_mini_icon"
-                        android:layout_width="13dp"
-                        android:layout_height="13dp"
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_widget_fork"
                         android:contentDescription="@null" />
@@ -448,17 +461,15 @@
                         android:id="@+id/widget_mess_mini_title_img"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:scaleType="fitStart"
-                        android:adjustViewBounds="true"
-                        android:layout_marginBottom="1dp"
+                        android:scaleType="center"
+                        android:layout_marginBottom="2dp"
                         android:contentDescription="@null" />
 
                     <ImageView
                         android:id="@+id/widget_mess_mini_sub_img"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:scaleType="fitStart"
-                        android:adjustViewBounds="true"
+                        android:scaleType="center"
                         android:contentDescription="@null" />
                 </LinearLayout>
             </LinearLayout>
@@ -470,7 +481,6 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <!-- Dock 1: Add Task -->
             <LinearLayout
                 android:id="@+id/widget_dock_task"
                 android:layout_width="0dp"
@@ -479,22 +489,22 @@
                 android:orientation="vertical"
                 android:gravity="center"
                 android:background="@drawable/widget_dock_btn_bg"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp"
-                android:layout_marginEnd="6dp"
+                android:paddingTop="9dp"
+                android:paddingBottom="9dp"
+                android:layout_marginEnd="7dp"
                 android:clickable="true"
                 android:focusable="true">
 
                 <FrameLayout
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
                     android:background="@drawable/widget_icon_badge"
-                    android:layout_marginBottom="4dp">
+                    android:layout_marginBottom="5dp">
 
                     <ImageView
                         android:id="@+id/widget_dock_task_icon"
-                        android:layout_width="13dp"
-                        android:layout_height="13dp"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_widget_plus"
                         android:contentDescription="@null" />
@@ -504,12 +514,10 @@
                     android:id="@+id/widget_dock_task_img"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:scaleType="fitCenter"
-                    android:adjustViewBounds="true"
+                    android:scaleType="center"
                     android:contentDescription="@null" />
             </LinearLayout>
 
-            <!-- Dock 2: Start Focus -->
             <LinearLayout
                 android:id="@+id/widget_dock_focus"
                 android:layout_width="0dp"
@@ -518,22 +526,22 @@
                 android:orientation="vertical"
                 android:gravity="center"
                 android:background="@drawable/widget_dock_btn_bg"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp"
-                android:layout_marginEnd="6dp"
+                android:paddingTop="9dp"
+                android:paddingBottom="9dp"
+                android:layout_marginEnd="7dp"
                 android:clickable="true"
                 android:focusable="true">
 
                 <FrameLayout
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
                     android:background="@drawable/widget_icon_badge"
-                    android:layout_marginBottom="4dp">
+                    android:layout_marginBottom="5dp">
 
                     <ImageView
                         android:id="@+id/widget_dock_focus_icon"
-                        android:layout_width="13dp"
-                        android:layout_height="13dp"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_widget_play"
                         android:contentDescription="@null" />
@@ -543,12 +551,10 @@
                     android:id="@+id/widget_dock_focus_img"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:scaleType="fitCenter"
-                    android:adjustViewBounds="true"
+                    android:scaleType="center"
                     android:contentDescription="@null" />
             </LinearLayout>
 
-            <!-- Dock 3: Log Spend -->
             <LinearLayout
                 android:id="@+id/widget_dock_spend"
                 android:layout_width="0dp"
@@ -557,22 +563,22 @@
                 android:orientation="vertical"
                 android:gravity="center"
                 android:background="@drawable/widget_dock_btn_bg"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp"
-                android:layout_marginEnd="6dp"
+                android:paddingTop="9dp"
+                android:paddingBottom="9dp"
+                android:layout_marginEnd="7dp"
                 android:clickable="true"
                 android:focusable="true">
 
                 <FrameLayout
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
                     android:background="@drawable/widget_icon_badge"
-                    android:layout_marginBottom="4dp">
+                    android:layout_marginBottom="5dp">
 
                     <ImageView
                         android:id="@+id/widget_dock_spend_icon"
-                        android:layout_width="13dp"
-                        android:layout_height="13dp"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_widget_wallet"
                         android:contentDescription="@null" />
@@ -582,12 +588,10 @@
                     android:id="@+id/widget_dock_spend_img"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:scaleType="fitCenter"
-                    android:adjustViewBounds="true"
+                    android:scaleType="center"
                     android:contentDescription="@null" />
             </LinearLayout>
 
-            <!-- Dock 4: Ask Luna -->
             <LinearLayout
                 android:id="@+id/widget_dock_luna"
                 android:layout_width="0dp"
@@ -596,21 +600,21 @@
                 android:orientation="vertical"
                 android:gravity="center"
                 android:background="@drawable/widget_dock_btn_bg"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp"
+                android:paddingTop="9dp"
+                android:paddingBottom="9dp"
                 android:clickable="true"
                 android:focusable="true">
 
                 <FrameLayout
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
                     android:background="@drawable/widget_icon_badge"
-                    android:layout_marginBottom="4dp">
+                    android:layout_marginBottom="5dp">
 
                     <ImageView
                         android:id="@+id/widget_dock_luna_icon"
-                        android:layout_width="13dp"
-                        android:layout_height="13dp"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_widget_spark"
                         android:contentDescription="@null" />
@@ -620,12 +624,10 @@
                     android:id="@+id/widget_dock_luna_img"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:scaleType="fitCenter"
-                    android:adjustViewBounds="true"
+                    android:scaleType="center"
                     android:contentDescription="@null" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 
 </FrameLayout>
-

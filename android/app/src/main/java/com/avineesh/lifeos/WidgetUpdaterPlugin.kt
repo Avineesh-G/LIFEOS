@@ -79,6 +79,7 @@ class WidgetUpdaterPlugin : Plugin() {
         val tasksDone = call.getInt("tasksDone", 0) ?: 0
         val tasksTotal = call.getInt("tasksTotal", 0) ?: 0
         val nextTaskTitle = call.getString("nextTaskTitle", "") ?: ""
+        val secondTaskTitle = call.getString("secondTaskTitle", "") ?: ""
         val studyMinutes = call.getInt("studyMinutes", 0) ?: 0
         val focusGoalMinutes = call.getInt("focusGoalMinutes", 120) ?: 120
         val nextScheduleTime = call.getString("nextScheduleTime", "") ?: ""
@@ -115,6 +116,7 @@ class WidgetUpdaterPlugin : Plugin() {
                     .putString("widget_tasks_done", tasksDone.toString())
                     .putString("widget_tasks_total", tasksTotal.toString())
                     .putString("widget_next_task_title", nextTaskTitle)
+                    .putString("widget_second_task_title", secondTaskTitle)
                     .putString("widget_study_minutes_today", studyMinutes.toString())
                     .putString("widget_focus_goal_minutes", focusGoalMinutes.toString())
                     .putString("widget_next_schedule_time", nextScheduleTime)

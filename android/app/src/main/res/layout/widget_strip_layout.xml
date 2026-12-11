@@ -16,21 +16,21 @@
         android:layout_height="match_parent"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingStart="11dp"
-        android:paddingEnd="11dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp">
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
 
         <FrameLayout
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:background="@drawable/widget_icon_badge"
-            android:layout_marginEnd="9dp">
+            android:layout_marginEnd="10dp">
 
             <ImageView
                 android:id="@+id/strip_icon"
-                android:layout_width="15dp"
-                android:layout_height="15dp"
+                android:layout_width="19dp"
+                android:layout_height="19dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_widget_bolt"
                 android:contentDescription="@null" />
@@ -42,7 +42,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1.0"
             android:orientation="vertical"
-            android:gravity="center_vertical"
+            android:gravity="start|center_vertical"
             android:clickable="true"
             android:focusable="true">
 
@@ -50,8 +50,7 @@
                 android:id="@+id/strip_title_img"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:scaleType="fitStart"
-                android:adjustViewBounds="true"
+                android:scaleType="center"
                 android:layout_marginBottom="2dp"
                 android:contentDescription="@null" />
 
@@ -59,8 +58,40 @@
                 android:id="@+id/strip_sub_img"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:scaleType="fitStart"
-                android:adjustViewBounds="true"
+                android:scaleType="center"
+                android:contentDescription="@null" />
+        </LinearLayout>
+
+        <!-- Wide-Only Quick Task Pill -->
+        <LinearLayout
+            android:id="@+id/strip_btn_task"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/widget_pill_bg"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp"
+            android:layout_marginStart="6dp"
+            android:visibility="gone"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:id="@+id/strip_btn_task_icon"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:src="@drawable/ic_widget_plus"
+                android:layout_marginEnd="4dp"
+                android:contentDescription="@null" />
+
+            <ImageView
+                android:id="@+id/strip_btn_task_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:scaleType="center"
                 android:contentDescription="@null" />
         </LinearLayout>
 
@@ -72,19 +103,19 @@
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:background="@drawable/widget_pill_bg"
-            android:paddingStart="9dp"
-            android:paddingEnd="9dp"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp"
             android:layout_marginStart="6dp"
-            android:layout_marginEnd="5dp"
+            android:layout_marginEnd="6dp"
             android:clickable="true"
             android:focusable="true">
 
             <ImageView
                 android:id="@+id/strip_btn_focus_icon"
-                android:layout_width="10dp"
-                android:layout_height="10dp"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
                 android:src="@drawable/ic_widget_play"
                 android:layout_marginEnd="4dp"
                 android:contentDescription="@null" />
@@ -93,8 +124,7 @@
                 android:id="@+id/strip_btn_focus_img"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:scaleType="fitStart"
-                android:adjustViewBounds="true"
+                android:scaleType="center"
                 android:contentDescription="@null" />
         </LinearLayout>
 
@@ -106,31 +136,29 @@
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:background="@drawable/widget_pill_bg"
-            android:paddingStart="9dp"
-            android:paddingEnd="9dp"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp"
             android:clickable="true"
             android:focusable="true">
 
             <ImageView
                 android:id="@+id/strip_btn_spend_icon"
-                android:layout_width="10dp"
-                android:layout_height="10dp"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
                 android:src="@drawable/ic_widget_plus"
-                android:layout_marginEnd="3dp"
+                android:layout_marginEnd="4dp"
                 android:contentDescription="@null" />
 
             <ImageView
                 android:id="@+id/strip_btn_spend_img"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:scaleType="fitStart"
-                android:adjustViewBounds="true"
+                android:scaleType="center"
                 android:contentDescription="@null" />
         </LinearLayout>
 
     </LinearLayout>
 
 </FrameLayout>
-

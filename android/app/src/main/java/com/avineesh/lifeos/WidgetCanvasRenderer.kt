@@ -1,6 +1,7 @@
 package com.avineesh.lifeos
 
 import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -23,7 +24,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Shared borderless Obsidian Liquid Glass graphics, Google Sans Flex Canvas renderer,
+ * Shared borderless Obsidian Liquid Glass graphics, exact-DPI Google Sans Flex Canvas renderer,
  * Interface Color resolver, and time-window Mess/Laundry evaluator across all LifeOS widgets.
  */
 object WidgetCanvasRenderer {
@@ -32,9 +33,9 @@ object WidgetCanvasRenderer {
     const val PREFS_NAME = "CapacitorStorage"
 
     const val COLOR_TEXT_PRIMARY = 0xFFFFFFFF.toInt()
-    const val COLOR_TEXT_MUTED = 0x9CEBEBF5.toInt()
-    const val COLOR_TEXT_SUBTLE = 0x78EBEBF5.toInt()
-    const val COLOR_TRACK_DARK = 0xFF232633.toInt()
+    const val COLOR_TEXT_MUTED = 0xA8EBEBF5.toInt()
+    const val COLOR_TEXT_SUBTLE = 0x85EBEBF5.toInt()
+    const val COLOR_TRACK_DARK = 0xFF232634.toInt()
 
     @Volatile
     private var cachedBoldTypeface: Typeface? = null
@@ -56,6 +57,27 @@ object WidgetCanvasRenderer {
         val headerTitle: String,
         val windowBadge: String
     )
+
+    data class WidgetBoundsDp(val widthDp: Float, val heightDp: Float)
+
+    fun resolveWidgetBoundsDp(
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        defaultWidthDp: Float = 330f,
+        defaultHeightDp: Float = 150f
+    ): WidgetBoundsDp {
+        return try {
+            val opts = appWidgetManager.getAppWidgetOptions(appWidgetId)
+            val minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0).toFloat()
+            val minH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0).toFloat()
+            WidgetBoundsDp(
+                widthDp = if (minW >= 120f) minW else defaultWidthDp,
+                heightDp = if (minH >= 44f) minH else defaultHeightDp
+            )
+        } catch (_: Exception) {
+            WidgetBoundsDp(defaultWidthDp, defaultHeightDp)
+        }
+    }
 
     fun getFont(context: Context, weight: String): Typeface {
         return try {
@@ -84,6 +106,14 @@ object WidgetCanvasRenderer {
 
     fun sp(context: Context, value: Float): Float =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, context.resources.displayMetrics)
+
+    private fun newExactDpiBitmap(context: Context, widthPx: Int, heightPx: Int): Bitmap {
+        val w = max(2, widthPx)
+        val h = max(2, heightPx)
+        return Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply {
+            density = context.resources.displayMetrics.densityDpi
+        }
+    }
 
     private fun parseHexColor(raw: String?, fallback: Int): Int {
         if (raw.isNullOrBlank()) return fallback
@@ -155,7 +185,7 @@ object WidgetCanvasRenderer {
                     if (tStr.isNotBlank()) timeRange = tStr
                     val arr = slotObj.optJSONArray("items")
                     if (arr != null) {
-                        for (i in 0 until min(3, arr.length())) {
+                        for (i in 0 until min(5, arr.length())) {
                             val item = arr.optJSONObject(i) ?: continue
                             parsedDishes.add(
                                 MessDish(
@@ -190,18 +220,21 @@ object WidgetCanvasRenderer {
         val minuteOfDay = calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE)
         if (status == "clean") {
             return when {
-                minuteOfDay < 12 * 60 + 30 -> LaundryTimeWindow("MORNING DROP WINDOW", "DROP BEFORE 12 PM")
-                minuteOfDay < 18 * 60 + 30 -> LaundryTimeWindow("EVENING LAUNDRY DESK", "5:30 PM WINDOW")
-                else -> LaundryTimeWindow("WARDROBE READY", "NEXT DROP 8:00 AM")
+                minuteOfDay < 12 * 60 + 30 -> LaundryTimeWindow("MORNING DROP WINDOW", "BEFORE 12 PM")
+                minuteOfDay < 18 * 60 + 30 -> LaundryTimeWindow("EVENING LAUNDRY DESK", "5:30 PM CHECK")
+                else -> LaundryTimeWindow("WARDROBE READY", "NEXT DROP 8 AM")
             }
         }
         return when {
-            minuteOfDay < 12 * 60 + 30 -> LaundryTimeWindow("MORNING PICKUP CHECK", "11:30 AM WINDOW")
-            minuteOfDay < 18 * 60 + 30 -> LaundryTimeWindow("EVENING PICKUP CHECK", "5:30 PM WINDOW")
-            else -> LaundryTimeWindow("AT DHOBI · OVERNIGHT", "NEXT CHECK 11:30 AM")
+            minuteOfDay < 12 * 60 + 30 -> LaundryTimeWindow("MORNING PICKUP CHECK", "11:30 AM")
+            minuteOfDay < 18 * 60 + 30 -> LaundryTimeWindow("EVENING PICKUP CHECK", "5:30 PM")
+            else -> LaundryTimeWindow("AT DHOBI · OVERNIGHT", "NEXT 11:30 AM")
         }
     }
 
+    /**
+     * Renders razor-sharp Google Sans Flex typography at exact physical device DPI without clamping distortion.
+     */
     fun renderGoogleSansBitmap(
         context: Context,
         text: String,
@@ -212,7 +245,8 @@ object WidgetCanvasRenderer {
         letterSpacingEm: Float = 0f
     ): Bitmap {
         val textPx = sp(context, textSizeSp)
-        val maxWidthPx = dp(context, maxWidthDp).toInt().coerceIn(24, 540)
+        val hardMaxPx = dp(context, 420f).toInt()
+        val maxWidthPx = dp(context, maxWidthDp).toInt().coerceIn(24, max(48, hardMaxPx))
 
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
             typeface = getFont(context, weight)
@@ -226,26 +260,30 @@ object WidgetCanvasRenderer {
         val ellipsized = TextUtils.ellipsize(text, paint, maxWidthPx.toFloat(), TextUtils.TruncateAt.END).toString()
         val measuredW = ceil(paint.measureText(ellipsized).toDouble()).toInt().coerceIn(2, maxWidthPx)
         val fm = paint.fontMetrics
-        val heightPx = ceil((fm.descent - fm.ascent).toDouble()).toInt().coerceIn(4, 130)
+        val heightPx = ceil((fm.descent - fm.ascent).toDouble()).toInt().coerceIn(4, dp(context, 64f).toInt().coerceAtLeast(16))
 
-        val bitmap = Bitmap.createBitmap(measuredW, heightPx, Bitmap.Config.ARGB_8888)
+        val bitmap = newExactDpiBitmap(context, measuredW, heightPx)
         val canvas = Canvas(bitmap)
         canvas.drawText(ellipsized, 0f, -fm.ascent, paint)
         return bitmap
     }
 
+    /**
+     * Renders spacious 58dp–64dp circular Interface-Colored progress ring with safe inner chord fit.
+     */
     fun renderRingBitmap(
         context: Context,
         ratio: Float,
         accentColor: Int,
         centerPrimary: String,
-        centerSub: String
+        centerSub: String,
+        ringSizeDp: Float = 58f
     ): Bitmap {
-        val sizePx = dp(context, 52f).toInt().coerceIn(104, 180)
-        val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val sizePx = dp(context, ringSizeDp).toInt().coerceAtLeast(96)
+        val bitmap = newExactDpiBitmap(context, sizePx, sizePx)
         val canvas = Canvas(bitmap)
 
-        val strokePx = sizePx * 0.082f
+        val strokePx = sizePx * 0.084f
         val inset = strokePx * 0.65f
         val rect = RectF(inset, inset, sizePx - inset, sizePx - inset)
 
@@ -268,87 +306,81 @@ object WidgetCanvasRenderer {
             canvas.drawArc(rect, -90f, clampedRatio * 360f, false, arcPaint)
         }
 
-        // Strict inner chord clear-width fit so text never touches or clashes with the ring stroke
         val safeInnerChord = (sizePx - 2f * inset - strokePx) * 0.78f
-        val primarySizeSp = if (centerPrimary.length >= 5) 9.5f else if (centerPrimary.length >= 4) 11.2f else 12.6f
+        val primarySizeSp = if (centerPrimary.length >= 5) 11.0f else if (centerPrimary.length >= 4) 13.0f else 15.0f
         val primaryPaint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
             typeface = getFont(context, "bold")
             textSize = sp(context, primarySizeSp)
             color = COLOR_TEXT_PRIMARY
             textAlign = Paint.Align.CENTER
         }
-        while (primaryPaint.measureText(centerPrimary) > safeInnerChord && primaryPaint.textSize > sp(context, 7.5f)) {
+        while (primaryPaint.measureText(centerPrimary) > safeInnerChord && primaryPaint.textSize > sp(context, 8.5f)) {
             primaryPaint.textSize -= 1f
         }
 
         val subPaint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
             typeface = getFont(context, "semibold")
-            textSize = sp(context, 6.8f)
+            textSize = sp(context, 8.2f)
             color = accentColor
             textAlign = Paint.Align.CENTER
         }
-        while (subPaint.measureText(centerSub) > safeInnerChord * 0.85f && subPaint.textSize > sp(context, 5.5f)) {
+        while (subPaint.measureText(centerSub) > safeInnerChord * 0.85f && subPaint.textSize > sp(context, 6.5f)) {
             subPaint.textSize -= 0.75f
         }
 
         val cx = sizePx / 2f
         val centerY = sizePx / 2f
-        canvas.drawText(centerPrimary, cx, centerY + primaryPaint.textSize * 0.12f, primaryPaint)
-        canvas.drawText(centerSub, cx, centerY + primaryPaint.textSize * 0.12f + subPaint.textSize * 1.15f, subPaint)
+        canvas.drawText(centerPrimary, cx, centerY + primaryPaint.textSize * 0.10f, primaryPaint)
+        canvas.drawText(centerSub, cx, centerY + primaryPaint.textSize * 0.10f + subPaint.textSize * 1.22f, subPaint)
 
         return bitmap
     }
 
-    fun renderSevenDayRhythmBitmap(
+    /**
+     * Pure-geometry 7-day momentum pill tracks (no text baked into fitXY ImageView!).
+     */
+    fun renderSevenDayRhythmBarsBitmap(
         context: Context,
         historyBits: String,
-        dayLabelsCsv: String,
-        accentColor: Int
+        accentColor: Int,
+        widthDp: Float = 156f,
+        heightDp: Float = 6f
     ): Bitmap {
-        val wPx = dp(context, 168f).toInt().coerceIn(220, 460)
-        val hPx = dp(context, 18f).toInt().coerceIn(28, 64)
-        val bitmap = Bitmap.createBitmap(wPx, hPx, Bitmap.Config.ARGB_8888)
+        val wPx = dp(context, widthDp).toInt().coerceAtLeast(120)
+        val hPx = dp(context, heightDp).toInt().coerceAtLeast(8)
+        val bitmap = newExactDpiBitmap(context, wPx, hPx)
         val canvas = Canvas(bitmap)
 
-        val labels = dayLabelsCsv.split(",").map { it.trim().ifEmpty { "·" } }
         val cols = 7
-        val gap = wPx * 0.025f
+        val gap = wPx * 0.032f
         val cellW = (wPx - gap * (cols - 1)) / cols
-        val pillH = hPx * 0.28f
-        val radius = pillH / 2f
+        val radius = hPx / 2f
 
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = getFont(context, "semibold")
-            textSize = sp(context, 7.2f)
-            color = COLOR_TEXT_SUBTLE
-            textAlign = Paint.Align.CENTER
-        }
-
         for (i in 0 until cols) {
             val left = i * (cellW + gap)
             val right = left + cellW
             val active = i < historyBits.length && historyBits[i] == '1'
             paint.color = if (active) accentColor else COLOR_TRACK_DARK
-            canvas.drawRoundRect(RectF(left, 0f, right, pillH), radius, radius, paint)
-
-            val ch = labels.getOrElse(i) { listOf("M", "T", "W", "T", "F", "S", "S")[i] }
-            canvas.drawText(ch, left + cellW / 2f, hPx * 0.90f, textPaint)
+            canvas.drawRoundRect(RectF(left, 0f, right, hPx.toFloat()), radius, radius, paint)
         }
 
         return bitmap
     }
 
+    /**
+     * Sleek rounded horizontal progress bar (pure geometry).
+     */
     fun renderPaceBarBitmap(
         context: Context,
         ratio: Float,
         accentColor: Int,
-        widthDp: Float = 168f,
-        heightDp: Float = 6f
+        widthDp: Float = 160f,
+        heightDp: Float = 7f
     ): Bitmap {
-        val wPx = dp(context, widthDp).toInt().coerceIn(140, 440)
-        val hPx = dp(context, heightDp).toInt().coerceIn(8, 22)
-        val bitmap = Bitmap.createBitmap(wPx, hPx, Bitmap.Config.ARGB_8888)
+        val wPx = dp(context, widthDp).toInt().coerceAtLeast(120)
+        val hPx = dp(context, heightDp).toInt().coerceAtLeast(8)
+        val bitmap = newExactDpiBitmap(context, wPx, hPx)
         val canvas = Canvas(bitmap)
 
         val radius = hPx / 2f
@@ -367,27 +399,27 @@ object WidgetCanvasRenderer {
     }
 
     /**
-     * Renders 3-stage dhobi process timeline (Sent -> Washing/Pickup -> Returned) with Interface Color nodes.
+     * Pure-geometry 3-stage dhobi process bar with glowing active node (labels sit separately in XML).
      */
-    fun renderLaundryStepperBitmap(
+    fun renderLaundryStepperTrackBitmap(
         context: Context,
         activeStage: Int, // 0 = queued, 1 = washing, 2 = clean
-        sentLabel: String,
-        midLabel: String,
-        endLabel: String,
-        accentColor: Int
+        accentColor: Int,
+        widthDp: Float = 280f,
+        heightDp: Float = 14f
     ): Bitmap {
-        val wPx = dp(context, 310f).toInt().coerceIn(300, 560)
-        val hPx = dp(context, 28f).toInt().coerceIn(48, 96)
-        val bitmap = Bitmap.createBitmap(wPx, hPx, Bitmap.Config.ARGB_8888)
+        val wPx = dp(context, widthDp).toInt().coerceAtLeast(220)
+        val hPx = dp(context, heightDp).toInt().coerceAtLeast(24)
+        val bitmap = newExactDpiBitmap(context, wPx, hPx)
         val canvas = Canvas(bitmap)
 
-        val cy = hPx * 0.28f
-        val rNode = hPx * 0.14f
-        val x0 = rNode + dp(context, 6f)
-        val x2 = wPx - rNode - dp(context, 6f)
+        val cy = hPx / 2f
+        val rNode = hPx * 0.30f
+        val haloR = hPx * 0.46f
+        val x0 = haloR + dp(context, 2f)
+        val x2 = wPx - haloR - dp(context, 2f)
         val x1 = (x0 + x2) / 2f
-        val trackStroke = dp(context, 2.5f)
+        val trackStroke = max(dp(context, 3f), hPx * 0.22f)
 
         val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             strokeWidth = trackStroke
@@ -395,43 +427,22 @@ object WidgetCanvasRenderer {
         }
         val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-        // Segment 0 -> 1
         linePaint.color = if (activeStage >= 1) accentColor else COLOR_TRACK_DARK
         canvas.drawLine(x0, cy, x1, cy, linePaint)
 
-        // Segment 1 -> 2
         linePaint.color = if (activeStage >= 2) accentColor else COLOR_TRACK_DARK
         canvas.drawLine(x1, cy, x2, cy, linePaint)
 
-        // Draw 3 stage nodes
         val xs = listOf(x0, x1, x2)
         for (i in xs.indices) {
             val reached = i <= activeStage
             if (i == activeStage && activeStage == 1) {
-                dotPaint.color = Color.argb(72, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor))
-                canvas.drawCircle(xs[i], cy, rNode * 1.65f, dotPaint)
+                dotPaint.color = Color.argb(78, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor))
+                canvas.drawCircle(xs[i], cy, haloR, dotPaint)
             }
             dotPaint.color = if (reached) accentColor else COLOR_TRACK_DARK
             canvas.drawCircle(xs[i], cy, rNode, dotPaint)
         }
-
-        // Labels below dots
-        val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
-            typeface = getFont(context, "semibold")
-            textSize = sp(context, 8.2f)
-        }
-
-        textPaint.textAlign = Paint.Align.LEFT
-        textPaint.color = if (activeStage >= 0) COLOR_TEXT_PRIMARY else COLOR_TEXT_SUBTLE
-        canvas.drawText(sentLabel, x0 - rNode, hPx * 0.88f, textPaint)
-
-        textPaint.textAlign = Paint.Align.CENTER
-        textPaint.color = if (activeStage == 1) accentColor else if (activeStage >= 2) COLOR_TEXT_PRIMARY else COLOR_TEXT_SUBTLE
-        canvas.drawText(midLabel, x1, hPx * 0.88f, textPaint)
-
-        textPaint.textAlign = Paint.Align.RIGHT
-        textPaint.color = if (activeStage >= 2) accentColor else COLOR_TEXT_SUBTLE
-        canvas.drawText(endLabel, x2 + rNode, hPx * 0.88f, textPaint)
 
         return bitmap
     }
@@ -475,4 +486,3 @@ object WidgetCanvasRenderer {
         return PendingIntent.getActivity(context, requestCode, intent, flags)
     }
 }
-

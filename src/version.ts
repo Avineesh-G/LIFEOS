@@ -8,13 +8,13 @@ export interface AppVersionConfig {
 }
 
 export const APP_VERSION: AppVersionConfig = {
-  versionCode: 111,
-  versionName: '4.6.12',
+  versionCode: 112,
+  versionName: '4.6.13',
   releaseDate: '2026-12-11',
-  apkSize: '11.89 MB',
-  apkSizeBytes: 12467534,
+  apkSize: '11.90 MB',
+  apkSizeBytes: 12475883,
   releaseNotes:
-    'LifeOS v4.6.12 (4.6.12 · Build 111):\n• 5-Widget Obsidian Bento Suite: Added time-window Nutrition & Mess (only Breakfast/Lunch/Snacks/Dinner for the current clock time), Laundry Cycle (11:30 AM/5:30 PM dhobi checks + 3-stage bag stepper), 4×1 Quick Strip, and upgraded 4×2 Bento & 4×3 Command Center widgets using Google Sans Flex and Interface Colors.\n• Cross-Domain Automations & Finance: Post-Workout Nutrition Boost, Free Timetable Study Windows → Focus, Shopping → Spending sync, Fixed Bills vs. Discretionary Spend (INR default & USD), Exam Countdown pacing, and Ctrl+K Quick Capture & Weekly Balance Radar.\n• Offline AI Memory & Hybrid Search: Sample-gated Personal Pattern Insights, Luna Saved Memory viewer in Settings & Luna AI, BM25 + 1-typo fuzzy local search, repaired Android app shortcuts, and zero-border Liquid Glass polish.',
+    'LifeOS v4.6.13 (4.6.13 · Build 112):\n• Ergonomic Widget Scale & Crisp Icons: Rebuilt all 5 Android Home Screen Widgets with exact physical DPI rendering (`displayMetrics.densityDpi`), larger 15dp–19dp icons in 30dp–36dp squircles, 58dp–60dp circular hero rings, and sharp 10.6sp–23sp Google Sans Flex typography.\n• Zero Stretch Distortion on Resize: Separated pure geometric 7-day momentum tracks and 3-node laundry steppers from text labels so fonts never deform or bloat when enlarged.\n• Responsive Enlarged Tiers (`4×1` to `4×4`): Resizing Bento/Command Center unlocks a 2nd pending task and live Laundry strip; enlarging Nutrition & Mess unlocks up to 5 time-window dishes and remaining macros; enlarging Laundry unlocks 6 garment categories and batch notes.',
 };
 
 export const CURRENT_VERSION_CODE = APP_VERSION.versionCode;

@@ -399,14 +399,14 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
   // Dynamic Version Manifest Hydration
   const [manifest, setManifest] = useState({
-    versionName: '4.6.12',
-    versionCode: 111,
+    versionName: '4.6.13',
+    versionCode: 112,
     releaseDate: '2026-12-11',
-    apkSize: '11.89 MB',
-    apkSizeBytes: 12467534,
-    sha256: 'e5e7c8f72335da877779c5dc43b215b681fff644c52f6d4589eee7a2ddf3ec72',
+    apkSize: '11.90 MB',
+    apkSizeBytes: 12475883,
+    sha256: 'f79576c63f1660c432243e87c993c5be8bdb1ae3c472d6cd24b22156b6783a35',
     releaseNotes:
-      '• 5-Widget Obsidian Suite: Time-window Nutrition & Mess, Laundry Cycle stepper, 4×1 Quick Strip & upgraded 4×2 Bento / 4×3 Command Center\n• Cross-Domain Finance & Study: Fixed Bills (INR/USD), Exam Countdown pacing, Weekly Balance Radar, Ctrl+K Capture, Luna Memory & BM25 Fuzzy Search',
+      '• Ergonomic Widget Rework: Rebuilt all 5 Android widgets with larger 15dp–19dp icons, 58dp–60dp progress rings & exact-DPI Google Sans Flex typography\n• Responsive Enlarged Tiers: Zero glyph stretching when resized, plus 4×3–4×4 expanded layouts across Mess, Laundry & Command Center',
     apkUrl: 'https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk',
   });
 

@@ -15,6 +15,7 @@ export interface WidgetSnapshotData {
   tasksDone: number;
   tasksTotal: number;
   nextTaskTitle: string;
+  secondTaskTitle: string;
   studyMinutes: number;
   focusGoalMinutes: number;
   nextScheduleTime: string;
@@ -174,7 +175,7 @@ function buildMessSlotsJson(data: AppData, now: Date): string {
       });
       out[slot] = {
         t: MESS_SLOT_TIMES[slot],
-        items: sorted.slice(0, 3).map(it => ({
+        items: sorted.slice(0, 5).map(it => ({
           n: it.name,
           c: Math.round(it.estCalories || 0),
           p: Math.round(it.estProtein || Math.max(2, Math.round((it.estCalories || 100) * 0.035))),
@@ -267,7 +268,7 @@ function buildLaundryStateJson(data: AppData, now: Date): string {
 
   const itemsCsv = (current.items || [])
     .filter(i => (i.count || 0) > 0)
-    .slice(0, 4)
+    .slice(0, 6)
     .map(i => `${i.category} ×${i.count}`)
     .join(',');
 
@@ -281,6 +282,7 @@ function buildLaundryStateJson(data: AppData, now: Date): string {
     returnShort,
     returnTag,
     itemsCsv,
+    notes: (current.notes || '').trim(),
   });
 }
 
@@ -297,6 +299,7 @@ export function getWidgetSnapshot(data: AppData | null | undefined): WidgetSnaps
       tasksDone: 0,
       tasksTotal: 0,
       nextTaskTitle: 'No pending tasks',
+      secondTaskTitle: '',
       studyMinutes: 0,
       focusGoalMinutes: 120,
       nextScheduleTime: 'Free',
@@ -364,10 +367,10 @@ export function getWidgetSnapshot(data: AppData | null | undefined): WidgetSnaps
     lastStudySessionsForMinutesRef = data.studySessions;
   }
 
-  // 3. Tasks done today, total, and highest-priority next pending task (with time prefix if set)
+  // 3. Tasks done today, total, and next 2 pending tasks (with time prefix if set)
   let tasksDone = 0;
   let tasksTotal = 0;
-  let nextTaskTitle = '';
+  const pendingLabels: string[] = [];
   for (let i = 0; i < tasks.length; i++) {
     const t = tasks[i];
     const taskDate = t?.dueDate || t?.date;
@@ -375,19 +378,22 @@ export function getWidgetSnapshot(data: AppData | null | undefined): WidgetSnaps
       tasksTotal++;
       if (t.completed) {
         tasksDone++;
-      } else if (!nextTaskTitle) {
+      } else if (pendingLabels.length < 2) {
         const timeTag = t.reminderTime || t.startTime;
-        nextTaskTitle = timeTag ? `${timeTag} · ${t.text || 'Pending task'}` : (t.text || 'Pending task');
+        pendingLabels.push(timeTag ? `${timeTag} · ${t.text || 'Pending task'}` : (t.text || 'Pending task'));
       }
     }
   }
-  if (!nextTaskTitle) {
-    const fallbackPending = tasks.find(t => !t.completed && t.text);
-    const timeTag = fallbackPending?.reminderTime || fallbackPending?.startTime;
-    nextTaskTitle = fallbackPending?.text
-      ? (timeTag ? `${timeTag} · ${fallbackPending.text}` : fallbackPending.text)
-      : (tasksTotal > 0 ? 'All tasks done!' : 'Add a focus task');
+  for (const t of tasks) {
+    if (pendingLabels.length >= 2) break;
+    if (!t.completed && t.text) {
+      const timeTag = t.reminderTime || t.startTime;
+      const lbl = timeTag ? `${timeTag} · ${t.text}` : t.text;
+      if (!pendingLabels.includes(lbl)) pendingLabels.push(lbl);
+    }
   }
+  const nextTaskTitle = pendingLabels[0] || (tasksTotal > 0 ? 'All tasks done!' : 'Add a focus task');
+  const secondTaskTitle = pendingLabels[1] || '';
 
   // 4. Next scheduled timetable block
   const dayOfWeek = format(now, 'EEEE');
@@ -486,6 +492,7 @@ export function getWidgetSnapshot(data: AppData | null | undefined): WidgetSnaps
     tasksDone,
     tasksTotal,
     nextTaskTitle,
+    secondTaskTitle,
     studyMinutes: cachedStudyMinutesToday,
     focusGoalMinutes,
     nextScheduleTime,
@@ -535,6 +542,7 @@ export async function syncWidgetData(data: AppData | null | undefined): Promise<
       Preferences.set({ key: 'widget_tasks_done', value: String(snapshot.tasksDone) }),
       Preferences.set({ key: 'widget_tasks_total', value: String(snapshot.tasksTotal) }),
       Preferences.set({ key: 'widget_next_task_title', value: snapshot.nextTaskTitle }),
+      Preferences.set({ key: 'widget_second_task_title', value: snapshot.secondTaskTitle }),
       Preferences.set({ key: 'widget_study_minutes_today', value: String(snapshot.studyMinutes) }),
       Preferences.set({ key: 'widget_focus_goal_minutes', value: String(snapshot.focusGoalMinutes) }),
       Preferences.set({ key: 'widget_next_schedule_time', value: snapshot.nextScheduleTime }),

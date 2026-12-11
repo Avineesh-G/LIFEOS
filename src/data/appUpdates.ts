@@ -25,13 +25,32 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-6-13-widget-ergonomic-rework',
+    category: 'Android Widgets',
+    icon: React.createElement(SquaresFour, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.6.13: Reworked Widget Scale, Crisp Icons & Responsive Enlarged Layouts',
+    dateTime: '11 Dec 2026, 10:33 PM',
+    fullDateTime: 'Friday, December 11, 2026 at 10:33:00 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Overhauled all 5 Android Home Screen Widgets with native phone proportions, exact-DPI Google Sans Flex rendering without resize stretching, larger icons and rings, and adaptive 4×1 to 4×4 data tiers.',
+    points: [
+      'Ergonomic Proportions & Exact-DPI Typography: Eliminated undersized widget text and icon pinheads—raising fonts cleanly to 10.6sp–23sp Google Sans Flex, icons to 15dp–19dp inside 30dp–36dp squircles, and Bento progress rings to 58dp–60dp.',
+      'Zero Glyph Stretch When Enlarged: Split pure geometric progress tracks and timeline nodes from separate unstretched text labels and removed tight bitmap pixel clamps across all 5 providers.',
+      'Adaptive Multi-Tier Resize Support: Enlarging Mess unlocks 5 time-window dishes and remaining daily macros; enlarging Laundry unlocks 6 garment chips and batch notes; enlarging Command Center to 4×4 adds a 2nd pending task and live Laundry summary strip.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-6-12-widgets-cross-domain-roadmap',
     category: 'Widgets & Productivity',
     icon: React.createElement(SquaresFour, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.6.12: 5-Widget Obsidian Suite, Mess & Laundry Widgets & Cross-Domain Workflows',
     dateTime: '11 Dec 2026, 07:35 PM',
     fullDateTime: 'Friday, December 11, 2026 at 07:35:00 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.6.12',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Brings a complete 5-widget Android Home Screen suite with time-window Nutrition & Mess and Laundry trackers, cross-domain habit links, Recurring Fixed Bills (INR/USD), Exam Countdown pacing, Luna Saved Memory, and hybrid fuzzy search.',

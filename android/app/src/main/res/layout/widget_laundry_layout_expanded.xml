@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/laundry_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_bg_card"
+        android:contentDescription="@null" />
+
+    <!-- Expanded 4x3+ Laundry Layout: Unlocks 6 Garment Chips & Batch Metadata -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="11dp"
+        android:paddingBottom="11dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:layout_marginBottom="8dp">
+
+            <ImageView
+                android:id="@+id/laundry_header_icon"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:src="@drawable/ic_widget_shirt"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@null" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.0"
+                android:gravity="start|center_vertical">
+
+                <ImageView
+                    android:id="@+id/laundry_window_header_img"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:scaleType="center"
+                    android:contentDescription="@null" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/widget_pill_bg"
+                android:paddingStart="9dp"
+                android:paddingEnd="9dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:layout_marginStart="6dp">
+
+                <ImageView
+                    android:id="@+id/laundry_clock_icon"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:src="@drawable/ic_widget_clock"
+                    android:layout_marginEnd="5dp"
+                    android:contentDescription="@null" />
+
+                <ImageView
+                    android:id="@+id/laundry_window_pill_img"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:scaleType="center"
+                    android:contentDescription="@null" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/laundry_main_card"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1.0"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:background="@drawable/widget_tile_bg"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="11dp"
+            android:paddingBottom="11dp"
+            android:layout_marginBottom="8dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="10dp">
+
+                <ImageView
+                    android:id="@+id/laundry_count_img"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:scaleType="center"
+                    android:layout_marginEnd="7dp"
+                    android:contentDescription="@null" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.0"
+                    android:gravity="start|center_vertical">
+
+                    <ImageView
+                        android:id="@+id/laundry_sub_img"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:scaleType="center"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/laundry_action_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/widget_icon_badge"
+                    android:paddingStart="11dp"
+                    android:paddingEnd="11dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp"
+                    android:layout_marginStart="6dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:id="@+id/laundry_action_img"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:scaleType="center"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/laundry_stepper_img"
+                android:layout_width="match_parent"
+                android:layout_height="14dp"
+                android:scaleType="fitXY"
+                android:layout_marginBottom="5dp"
+                android:contentDescription="@null" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="10dp">
+
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.0" android:gravity="start|center_vertical">
+                    <ImageView android:id="@+id/laundry_stage_left_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="center" android:contentDescription="@null" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.0" android:gravity="center">
+                    <ImageView android:id="@+id/laundry_stage_mid_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="center" android:contentDescription="@null" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.0" android:gravity="end|center_vertical">
+                    <ImageView android:id="@+id/laundry_stage_right_img" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="center" android:contentDescription="@null" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Row 1 of Garment Chips -->
+            <LinearLayout
+                android:id="@+id/laundry_chips_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="6dp">
+
+                <LinearLayout android:id="@+id/laundry_chip_wrap_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/widget_inner_pill_bg" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:layout_marginEnd="6dp">
+                    <ImageView android:id="@+id/laundry_chip_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="center" android:contentDescription="@null" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/laundry_chip_wrap_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/widget_inner_pill_bg" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:layout_marginEnd="6dp">
+                    <ImageView android:id="@+id/laundry_chip_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="center" android:contentDescription="@null" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/laundry_chip_wrap_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/widget_inner_pill_bg" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="5dp" android:paddingBottom="5dp">
+                    <ImageView android:id="@+id/laundry_chip_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="center" android:contentDescription="@null" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Row 2 of Garment Chips -->
+            <LinearLayout
+                android:id="@+id/laundry_chips_row_2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <LinearLayout android:id="@+id/laundry_chip_wrap_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/widget_inner_pill_bg" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:layout_marginEnd="6dp">
+                    <ImageView android:id="@+id/laundry_chip_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="center" android:contentDescription="@null" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/laundry_chip_wrap_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/widget_inner_pill_bg" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:layout_marginEnd="6dp">
+                    <ImageView android:id="@+id/laundry_chip_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="center" android:contentDescription="@null" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/laundry_chip_wrap_6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/widget_inner_pill_bg" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="5dp" android:paddingBottom="5dp">
+                    <ImageView android:id="@+id/laundry_chip_6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="center" android:contentDescription="@null" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- EXPANDED SUMMARY / BATCHES FOOTER CARD -->
+        <LinearLayout
+            android:id="@+id/laundry_footer_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/widget_tile_bg"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.0"
+                android:gravity="start|center_vertical">
+
+                <ImageView
+                    android:id="@+id/laundry_footer_meta_img"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:scaleType="center"
+                    android:contentDescription="@null" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/laundry_footer_cta_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:scaleType="center"
+                android:contentDescription="@null" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+</FrameLayout>
+
