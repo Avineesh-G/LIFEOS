@@ -107,16 +107,106 @@ function tokenize(text: string): string[] {
     .filter((w) => w.length >= 2 && !STOPWORDS.has(w));
 }
 
-function scoreChunkAgainstQuery(queryTokens: string[], chunkText: string, sourceName: string): number {
-  if (queryTokens.length === 0) return 0;
-  const hay = `${sourceName} ${chunkText}`.toLowerCase();
-  let hits = 0;
-  for (const tok of queryTokens) {
-    if (hay.includes(tok)) {
-      hits += sourceName.toLowerCase().includes(tok) ? 1.5 : 1;
+function isWithinOneEdit(a: string, b: string): boolean {
+  if (a === b) return true;
+  const la = a.length;
+  const lb = b.length;
+  if (Math.abs(la - lb) > 1 || Math.min(la, lb) < 4) return false;
+  if (la === lb) {
+    let diff = 0;
+    for (let i = 0; i < la; i++) {
+      if (a[i] !== b[i]) {
+        diff += 1;
+        if (diff > 1) return false;
+      }
+    }
+    return diff === 1;
+  }
+  const shorter = la < lb ? a : b;
+  const longer = la < lb ? b : a;
+  let i = 0;
+  let j = 0;
+  let skipped = false;
+  while (i < shorter.length && j < longer.length) {
+    if (shorter[i] === longer[j]) {
+      i += 1;
+      j += 1;
+    } else if (skipped) {
+      return false;
+    } else {
+      skipped = true;
+      j += 1;
     }
   }
-  return hits / queryTokens.length;
+  return true;
+}
+
+/**
+ * Hybrid BM25 (k1=1.2, b=0.65) + bounded 1-edit typo scoring across chunk tokens.
+ * Normalized cleanly to [0..1+] compatible with existing minScore filters.
+ */
+function scoreChunksBm25(queryTokens: string[], chunks: DocumentChunk[]): RetrievedChunk[] {
+  if (queryTokens.length === 0 || chunks.length === 0) return [];
+  const N = chunks.length;
+  const df = new Map<string, number>();
+  const tokenizedDocs: Array<{ titleToks: string[]; bodyToks: string[]; totalLen: number }> = [];
+  let sumLen = 0;
+
+  for (const c of chunks) {
+    const titleToks = tokenize(c.sourceName);
+    const bodyToks = tokenize(c.text);
+    const seen = new Set<string>();
+    for (const t of titleToks) seen.add(t);
+    for (const t of bodyToks) seen.add(t);
+    seen.forEach((t) => df.set(t, (df.get(t) || 0) + 1));
+    const len = Math.max(1, bodyToks.length + titleToks.length);
+    sumLen += len;
+    tokenizedDocs.push({ titleToks, bodyToks, totalLen: len });
+  }
+
+  const avgdl = Math.max(1, sumLen / N);
+  const k1 = 1.2;
+  const b = 0.65;
+
+  const out: RetrievedChunk[] = [];
+  for (let i = 0; i < N; i++) {
+    const chunk = chunks[i];
+    const doc = tokenizedDocs[i];
+    let rawBm25 = 0;
+    let coverageHits = 0;
+
+    for (const qTok of queryTokens) {
+      let tf = 0;
+      let fuzzyWeight = 0;
+      for (const dt of doc.titleToks) {
+        if (dt === qTok || dt.startsWith(qTok)) tf += 2.2;
+        else if (isWithinOneEdit(qTok, dt)) fuzzyWeight = Math.max(fuzzyWeight, 1.3);
+      }
+      for (const dt of doc.bodyToks) {
+        if (dt === qTok) tf += 1.0;
+        else if (dt.startsWith(qTok)) tf += 0.85;
+        else if (isWithinOneEdit(qTok, dt)) fuzzyWeight = Math.max(fuzzyWeight, 0.65);
+      }
+      const effTf = tf > 0 ? tf : fuzzyWeight;
+      if (effTf > 0) {
+        coverageHits += tf > 0 ? 1 : 0.7;
+        const docFreq = df.get(qTok) || 1;
+        const idf = Math.log(1 + (N - docFreq + 0.5) / (docFreq + 0.5));
+        const denom = effTf + k1 * (1 - b + b * (doc.totalLen / avgdl));
+        rawBm25 += idf * ((effTf * (k1 + 1)) / denom);
+      }
+    }
+
+    const normalized =
+      coverageHits === 0
+        ? 0
+        : (coverageHits / queryTokens.length) * 0.65 + Math.min(1, rawBm25 / (queryTokens.length * 1.4)) * 0.65;
+
+    if (normalized > 0) {
+      out.push({ ...chunk, score: normalized });
+    }
+  }
+  return out;
 }
 
 /**
@@ -219,11 +309,7 @@ export function retrieveRelevantKnowledge(
     );
   }
 
-  const scored: RetrievedChunk[] = allChunks
-    .map((chunk) => ({
-      ...chunk,
-      score: scoreChunkAgainstQuery(queryTokens, chunk.text, chunk.sourceName),
-    }))
+  const scored: RetrievedChunk[] = scoreChunksBm25(queryTokens, allChunks)
     .filter((c) => c.score >= minScore)
     .sort((a, b) => b.score - a.score)
     .slice(0, topK);

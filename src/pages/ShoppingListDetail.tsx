@@ -20,6 +20,8 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { triggerHaptic } from '../utils/haptics';
 import { useM3Feedback } from '../components/m3/M3FeedbackContext';
+import { ShoppingCheckoutBar } from '../components/shopping/ShoppingCheckoutBar';
+import { formatMoney, getCurrencySymbol, resolveCurrency } from '../utils/currency';
 import {
   generateShoppingId,
   duplicateAsTemplate,
@@ -52,9 +54,12 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
   // Quick-Add Input State
   const [itemName, setItemName] = useState('');
   const [itemQuantity, setItemQuantity] = useState('');
+  const [itemPrice, setItemPrice] = useState('');
   const itemInputRef = useRef<HTMLInputElement | null>(null);
 
   const ITEM_DRAFT_KEY = `lifeos_shopping_item_draft_${listId}`;
+  const currency = resolveCurrency(data?.settings);
+  const currencySymbol = getCurrencySymbol(currency);
 
   // Restore drafted item
   useEffect(() => {
@@ -64,18 +69,19 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
         const parsed = JSON.parse(saved);
         if (parsed.itemName) setItemName(parsed.itemName);
         if (parsed.itemQuantity) setItemQuantity(parsed.itemQuantity);
+        if (parsed.itemPrice) setItemPrice(parsed.itemPrice);
       }
     } catch {}
   }, [ITEM_DRAFT_KEY]);
 
   // Persist draft on typing
   useEffect(() => {
-    if (itemName.trim() || itemQuantity.trim()) {
+    if (itemName.trim() || itemQuantity.trim() || itemPrice.trim()) {
       try {
-        localStorage.setItem(ITEM_DRAFT_KEY, JSON.stringify({ itemName, itemQuantity }));
+        localStorage.setItem(ITEM_DRAFT_KEY, JSON.stringify({ itemName, itemQuantity, itemPrice }));
       } catch {}
     }
-  }, [itemName, itemQuantity, ITEM_DRAFT_KEY]);
+  }, [itemName, itemQuantity, itemPrice, ITEM_DRAFT_KEY]);
 
   // Template Save Modal
   const [showSaveTemplateModal, setShowSaveTemplateModal] = useState(false);
@@ -83,6 +89,16 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
 
   // Completed items collapsible
   const [showCompletedSection, setShowCompletedSection] = useState(true);
+
+  const activeItems = useMemo(
+    () => (currentList ? currentList.items.filter((it) => !it.checked) : []),
+    [currentList]
+  );
+
+  const completedItems = useMemo(
+    () => (currentList ? currentList.items.filter((it) => it.checked) : []),
+    [currentList]
+  );
 
   if (!currentList) {
     return (
@@ -97,16 +113,6 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
   }
 
   const { checkedCount, totalCount, percent } = calculateListProgress(currentList);
-
-  const activeItems = useMemo(
-    () => currentList.items.filter(it => !it.checked),
-    [currentList.items]
-  );
-
-  const completedItems = useMemo(
-    () => currentList.items.filter(it => it.checked),
-    [currentList.items]
-  );
 
   // Helper: update current list in AppData
   const updateCurrentList = async (updatedFields: Partial<ShoppingList>) => {
@@ -124,11 +130,16 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
     const trimmed = itemName.trim();
     if (!trimmed) return;
 
+    const parsedPrice = itemPrice.trim() ? Number(itemPrice) : undefined;
     triggerHaptic('light');
     const newItem: ShoppingItem = {
       id: generateShoppingId('item'),
       name: trimmed,
       quantity: itemQuantity.trim() || undefined,
+      estimatedPrice:
+        typeof parsedPrice === 'number' && Number.isFinite(parsedPrice) && parsedPrice > 0
+          ? Math.round(parsedPrice * 100) / 100
+          : undefined,
       checked: false,
     };
 
@@ -140,6 +151,7 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
     } catch {}
     setItemName('');
     setItemQuantity('');
+    setItemPrice('');
     itemInputRef.current?.focus();
   };
 
@@ -339,7 +351,17 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
               value={itemQuantity}
               onChange={(e) => setItemQuantity(e.target.value)}
               placeholder="Qty"
-              className="w-20 px-2 py-1.5 glass-flat rounded-xl text-xs text-white placeholder:text-[#636366] focus:outline-none text-center"
+              className="w-14 sm:w-16 px-2 py-1.5 glass-flat rounded-xl text-xs text-white placeholder:text-[#636366] focus:outline-none text-center"
+            />
+
+            <input
+              type="number"
+              min="0"
+              step="any"
+              value={itemPrice}
+              onChange={(e) => setItemPrice(e.target.value)}
+              placeholder={currencySymbol}
+              className="w-14 sm:w-16 px-2 py-1.5 glass-flat rounded-xl text-xs text-white placeholder:text-[#636366] focus:outline-none text-center tabular-nums"
             />
 
             <Button
@@ -367,11 +389,10 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
             {activeItems.map((item) => (
               <motion.div
                 key={item.id}
-                layout
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.18 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.16 }}
                 className="p-3.5 rounded-2xl glass-card flex items-center justify-between gap-3 select-none"
               >
                 <div
@@ -393,6 +414,14 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
+                  {typeof item.estimatedPrice === 'number' && item.estimatedPrice > 0 && (
+                    <span
+                      className="text-xs px-2 py-0.5 rounded-full bg-[#1B1B20] font-semibold tabular-nums"
+                      style={{ color: '#38BDF8' }}
+                    >
+                      {formatMoney(item.estimatedPrice, currency)}
+                    </span>
+                  )}
                   {item.quantity && (
                     <span className="text-xs px-2.5 py-0.5 rounded-full glass-flat text-[#8E8E93] font-medium">
                       {item.quantity}
@@ -460,6 +489,16 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
+                        {item.loggedExpenseId && (
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#1B1B20] text-[#4ADE80] font-semibold">
+                            Logged
+                          </span>
+                        )}
+                        {typeof item.estimatedPrice === 'number' && item.estimatedPrice > 0 && (
+                          <span className="text-xs px-2 py-0.5 rounded-full glass-flat text-[#636366] tabular-nums">
+                            {formatMoney(item.estimatedPrice, currency)}
+                          </span>
+                        )}
                         {item.quantity && (
                           <span className="text-xs px-2 py-0.5 rounded-full glass-flat text-[#636366] line-through">
                             {item.quantity}
@@ -482,6 +521,8 @@ export default function ShoppingListDetail({ data, updateData }: ShoppingListDet
             </AnimatePresence>
           </div>
         )}
+        {/* ── 1-Tap Checkout to Spending Bar ── */}
+        <ShoppingCheckoutBar currentList={currentList} allLists={allLists} />
       </div>
 
       {/* ── Save as Template Sheet ── */}

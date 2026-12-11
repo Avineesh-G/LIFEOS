@@ -4,7 +4,7 @@
  * isolated composer bar, and lazy-mounted history/model/API-key sheets.
  */
 
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CaretLeft, CaretDown, ClockCounterClockwise, NotePencil } from '@phosphor-icons/react';
 import { LunaComicBubbleIcon } from '../ui/tokens/icons';
@@ -35,6 +35,7 @@ import LunaComposerBar from '../features/ai/components/LunaComposerBar';
 import LunaHistoryDrawer from '../features/ai/sheets/LunaHistoryDrawer';
 import LunaModelSheet from '../features/ai/sheets/LunaModelSheet';
 import LunaApiKeyModal from '../features/ai/sheets/LunaApiKeyModal';
+const LunaMemorySheet = lazy(() => import('../features/ai/sheets/LunaMemorySheet'));
 
 interface LunaChatPageProps {
   data: AppData;
@@ -67,6 +68,8 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
 
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
   const [hasOpenedApiKeyModal, setHasOpenedApiKeyModal] = useState(false);
+  const [isMemorySheetOpen, setIsMemorySheetOpen] = useState(false);
+  const [hasOpenedMemorySheet, setHasOpenedMemorySheet] = useState(false);
   const [selectedModel, setSelectedModel] = useState<string>(() => {
     try {
       const autoMigrated = localStorage.getItem('lifeos_luna_auto_v1');
@@ -715,7 +718,20 @@ export default function LunaChatPage({ data, updateData }: LunaChatPageProps) {
             setHasOpenedApiKeyModal(true);
             setIsApiKeyModalOpen(true);
           }}
+          onOpenMemorySheet={() => {
+            setHasOpenedMemorySheet(true);
+            setIsMemorySheetOpen(true);
+          }}
         />
+      )}
+
+      {hasOpenedMemorySheet && (
+        <Suspense fallback={null}>
+          <LunaMemorySheet
+            isOpen={isMemorySheetOpen}
+            onClose={() => setIsMemorySheetOpen(false)}
+          />
+        </Suspense>
       )}
 
       {hasOpenedApiKeyModal && (

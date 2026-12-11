@@ -3,7 +3,7 @@
  * Canvas is pure #000000; glass containers use neutral charcoal water optics,
  * while icons, words, rings, badges, and progress bars shine in vivid per-interface colors.
  */
-import { getActiveAccent } from '../../theme/themeColorManager';
+import { getActiveAccent } from '../../theme/themeColorManager.ts';
 
 export interface ColorTokens {
   canvas: string;

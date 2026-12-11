@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, startTransition } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format, startOfWeek, addDays } from 'date-fns';
 import { motion } from 'framer-motion';
 import type { AppData, TimetableBlock } from '../types';
 import { triggerHaptic } from '../utils/haptics';
 import { syncTimetableNotifications } from '../utils/notifications';
+import { computeTimetableFreeGaps } from '../utils/crossDomainCorrelations';
 import { useM3Feedback } from '../components/m3/M3FeedbackContext';
 import {
   LargeTitleHeader,
@@ -69,6 +70,12 @@ export default function Timetable({ data, updateData }: TimetableProps) {
     return list.sort((a, b) => a.startTime.localeCompare(b.startTime));
   }, [data.timetable, activeDayName]);
 
+  const freeGapsAfterBlock = useMemo(() => {
+    const gaps = computeTimetableFreeGaps(dayBlocks, { minGapMinutes: 20 });
+    const byEndTime = new Map(gaps.map((g) => [g.startTime, g]));
+    return byEndTime;
+  }, [dayBlocks]);
+
   const isCurrentBlock = (block: TimetableBlock) => {
     if (activeDayName !== todayName) return false;
     const nowTime = format(new Date(), 'HH:mm');
@@ -115,9 +122,13 @@ export default function Timetable({ data, updateData }: TimetableProps) {
     });
   };
 
-  const handleStartTimer = (block: TimetableBlock) => {
+  const handleStartTimer = (block: TimetableBlock, durationMinutes = 50) => {
     triggerHaptic('selection');
-    navigate(`/tasks?subject=${encodeURIComponent(block.subject)}`);
+    startTransition(() => {
+      navigate(
+        `/focus?subject=${encodeURIComponent(block.subject)}&duration=${durationMinutes}&source=timetable`
+      );
+    });
   };
 
   return (
@@ -186,67 +197,95 @@ export default function Timetable({ data, updateData }: TimetableProps) {
           <div className="flex flex-col gap-3 py-1">
             {dayBlocks.map((block) => {
               const active = isCurrentBlock(block);
+              const followingGap = freeGapsAfterBlock.get(block.endTime);
 
               return (
-                <motion.div
-                  key={block.id}
-                  whileTap={{ scale: 0.985 }}
-                  className={`w-full rounded-[24px] p-4 flex items-center justify-between gap-3 transition-colors ${
-                    active ? 'glass-hero droplet-active' : 'glass-card'
-                  }`}
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="flex flex-col items-center justify-center min-w-[50px] pr-3 border-r border-white/[0.08]">
-                      <span
-                        className="text-sm font-bold tabular-nums"
-                        style={{ color: active ? 'var(--app-accent-text, #A78BFA)' : '#FFFFFF' }}
-                      >
-                        {block.startTime}
-                      </span>
-                      <span className="text-[11px] text-[rgba(235,235,245,0.45)] tabular-nums">
-                        {block.endTime}
-                      </span>
+                <React.Fragment key={block.id}>
+                  <motion.div
+                    whileTap={{ scale: 0.985 }}
+                    className={`w-full rounded-[24px] p-4 flex items-center justify-between gap-3 transition-colors ${
+                      active ? 'glass-hero droplet-active' : 'glass-card'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="flex flex-col items-center justify-center min-w-[50px] pr-3 shrink-0">
+                        <span
+                          className="text-sm font-bold tabular-nums"
+                          style={{ color: active ? 'var(--app-accent-text, #A78BFA)' : '#FFFFFF' }}
+                        >
+                          {block.startTime}
+                        </span>
+                        <span className="text-[11px] text-[rgba(235,235,245,0.45)] tabular-nums">
+                          {block.endTime}
+                        </span>
+                      </div>
+                      <div className="w-px self-stretch bg-white/[0.06] shrink-0" aria-hidden="true" />
+
+                      <div className="flex flex-col min-w-0">
+                        <div
+                          className="text-[16px] font-bold truncate"
+                          style={{ color: active ? 'var(--app-accent-text, #A78BFA)' : '#FFFFFF' }}
+                        >
+                          {block.subject}
+                        </div>
+                        <div className="text-[12px] text-[rgba(235,235,245,0.60)] truncate flex items-center gap-2 mt-0.5">
+                          {block.room && <span>Room {block.room}</span>}
+                          {active && (
+                            <span
+                              className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#1B1B20]"
+                              style={{ color: 'var(--app-accent-text, #A78BFA)' }}
+                            >
+                              LIVE NOW
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="flex flex-col min-w-0">
-                      <div
-                        className="text-[16px] font-bold truncate"
-                        style={{ color: active ? 'var(--app-accent-text, #A78BFA)' : '#FFFFFF' }}
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Button
+                        variant="glass"
+                        size="sm"
+                        onClick={() => handleStartTimer(block)}
+                        icon={<Timer size={15} weight="bold" />}
                       >
-                        {block.subject}
-                      </div>
-                      <div className="text-[12px] text-[rgba(235,235,245,0.60)] truncate flex items-center gap-2 mt-0.5">
-                        {block.room && <span>Room {block.room}</span>}
-                        {active && (
-                          <span
-                            className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#1B1B20]"
-                            style={{ color: 'var(--app-accent-text, #A78BFA)' }}
-                          >
-                            LIVE NOW
-                          </span>
-                        )}
-                      </div>
+                        Focus
+                      </Button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteBlock(block.id)}
+                        className="p-2 rounded-full text-[rgba(235,235,245,0.35)] hover:text-[var(--app-accent-text,#93C5FD)] transition-colors cursor-pointer"
+                      >
+                        <Trash size={15} weight="bold" />
+                      </button>
                     </div>
-                  </div>
+                  </motion.div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <Button
-                      variant="glass"
-                      size="sm"
-                      onClick={() => handleStartTimer(block)}
-                      icon={<Timer size={15} weight="bold" />}
-                    >
-                      Focus
-                    </Button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteBlock(block.id)}
-                      className="p-2 rounded-full text-[rgba(235,235,245,0.35)] hover:text-[var(--app-accent-text,#93C5FD)] transition-colors cursor-pointer"
-                    >
-                      <Trash size={15} weight="bold" />
-                    </button>
-                  </div>
-                </motion.div>
+                  {followingGap && (
+                    <div className="glass-flat rounded-[18px] px-3.5 py-2 flex items-center justify-between gap-2.5">
+                      <div className="min-w-0 flex items-center gap-2">
+                        <Timer size={14} weight="bold" style={{ color: 'var(--app-accent-text, #A78BFA)' }} className="shrink-0" />
+                        <span className="text-[11.5px] font-medium text-[rgba(235,235,245,0.72)] truncate">
+                          Free Window · {followingGap.startTime}–{followingGap.endTime} ({followingGap.gapMinutes}m)
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic('selection');
+                          startTransition(() => {
+                            const label = followingGap.nextSubject ? `Prep: ${followingGap.nextSubject}` : 'Study Window';
+                            navigate(`/focus?subject=${encodeURIComponent(label)}&duration=${followingGap.recommendedFocusMinutes}&source=gap`);
+                          });
+                        }}
+                        className="px-2.5 py-1 rounded-full bg-[#1B1B20] text-[11px] font-bold shrink-0 cursor-pointer active:scale-95 transition-transform"
+                        style={{ color: 'var(--app-accent-text, #A78BFA)' }}
+                      >
+                        Start {followingGap.recommendedFocusMinutes}m Focus
+                      </button>
+                    </div>
+                  )}
+                </React.Fragment>
               );
             })}
           </div>

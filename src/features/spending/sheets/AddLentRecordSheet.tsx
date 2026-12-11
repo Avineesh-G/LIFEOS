@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
+import type { CurrencyCode } from '../../../types';
 import { triggerHaptic } from '../../../utils/haptics';
+import { getCurrencySymbol } from '../../../utils/currency';
 import { Sheet, TextField, Button, ArrowUpRight, ArrowDownLeft } from '../../../ui';
 
 // ── Section 1: Add Money Lent / Borrowed Modal Sheet ────────────────────────
 export interface AddLentRecordSheetProps {
   isOpen: boolean;
   onClose: () => void;
+  currency?: CurrencyCode;
   onSave: (payload: {
     personName: string;
     amount: number;
@@ -14,7 +17,7 @@ export interface AddLentRecordSheetProps {
   }) => Promise<void>;
 }
 
-export default function AddLentRecordSheet({ isOpen, onClose, onSave }: AddLentRecordSheetProps) {
+export default function AddLentRecordSheet({ isOpen, onClose, currency = 'INR', onSave }: AddLentRecordSheetProps) {
   const [lentType, setLentType] = useState<'given' | 'borrowed'>('given');
   const [lentPerson, setLentPerson] = useState('');
   const [lentAmount, setLentAmount] = useState('');
@@ -89,9 +92,9 @@ export default function AddLentRecordSheet({ isOpen, onClose, onSave }: AddLentR
         />
 
         <TextField
-          label="Amount (Rs)"
+          label={`Amount (${getCurrencySymbol(currency)} ${currency})`}
           type="number"
-          placeholder="500"
+          placeholder={currency === 'USD' ? '50' : '500'}
           value={lentAmount}
           onChange={(e) => setLentAmount(e.target.value)}
         />

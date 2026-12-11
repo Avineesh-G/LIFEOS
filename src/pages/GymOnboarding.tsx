@@ -132,7 +132,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
         <button
           onClick={handleBack}
           aria-label="Back"
-          className="w-10 h-10 rounded-full bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark flex items-center justify-center hover:opacity-80 active:scale-95 transition-[transform,opacity,background-color,color] shadow-sm"
+          className="w-10 h-10 rounded-full bg-surface-light dark:bg-surface-dark flex items-center justify-center hover:opacity-80 active:scale-95 transition-[transform,opacity,background-color,color] shadow-sm"
         >
           <ArrowLeft size={18} />
         </button>
@@ -174,19 +174,18 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
                     key={g.id}
                     onClick={() => { triggerHaptic(12); setGoal(g.id as 'weight_loss' | 'muscle_build'); }}
                     className={`card p-5 text-center flex flex-col items-center justify-between h-52 transition-[transform,opacity,background-color,color] duration-150 active:scale-[0.97] ${
-                      sel ? 'border-primary-light dark:border-primary-dark ring-1 ring-primary-light dark:ring-primary-dark shadow-sm' : 'hover:border-secondary-light dark:hover:border-secondary-dark'
+                      sel ? 'bg-white/[0.06] shadow-md' : 'opacity-85 hover:opacity-100'
                     }`}
                   >
-                    <div className="w-16 h-16 rounded-2xl bg-bg-light dark:bg-bg-dark border border-border-light dark:border-border-dark flex items-center justify-center text-3xl">
+                    <div className="w-16 h-16 rounded-2xl bg-bg-light dark:bg-bg-dark flex items-center justify-center text-3xl">
                       <DynamicAnimatedIcon iconKey={g.icon} size={32} />
                     </div>
                     <div>
                       <h3 className="font-bold text-base text-primary-light dark:text-primary-dark">{g.title}</h3>
                       <p className="text-[11px] text-muted-light dark:text-muted-dark mt-1 leading-snug">{g.desc}</p>
                     </div>
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-[transform,opacity,background-color,color] ${
-                      sel ? 'bg-primary-light dark:bg-primary-dark border-primary-light dark:border-primary-dark'
-                          : 'border-border-light dark:border-border-dark'
+                    <div className={`w-5 h-5 rounded-full flex items-center justify-center transition-[transform,opacity,background-color,color] ${
+                      sel ? 'bg-primary-light dark:bg-primary-dark' : 'bg-white/[0.12]'
                     }`}>
                       {sel && <Check size={10} strokeWidth={3} className="text-primary-dark dark:text-primary-light" />}
                     </div>
@@ -216,7 +215,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
                   className={`px-5 py-1.5 rounded-full text-xs font-bold transition-[transform,opacity,background-color,color] ${
                     unit === u
                       ? 'bg-primary-light dark:bg-primary-dark text-primary-dark dark:text-primary-light'
-                      : 'bg-bg-light dark:bg-bg-dark border border-border-light dark:border-border-dark text-muted-light dark:text-muted-dark'
+                      : 'bg-bg-light dark:bg-bg-dark text-muted-light dark:text-muted-dark'
                   }`}
                 >
                   {u}
@@ -235,7 +234,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
                 <input
                   type="range" min="40" max="160" value={currentWeight}
                   onChange={(e) => setCurrentWeight(parseInt(e.target.value))}
-                  className="w-full cursor-pointer h-2 bg-bg-light dark:bg-bg-dark rounded-lg border border-border-light dark:border-border-dark accent-gray-900"
+                  className="w-full cursor-pointer h-2 bg-bg-light dark:bg-bg-dark rounded-lg accent-gray-900"
                 />
                 <div className="flex justify-between label-mono text-muted-light dark:text-muted-dark px-1">
                   <span>40</span><span>80</span><span>120</span><span>160</span>
@@ -243,14 +242,14 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
               </div>
 
               {/* BMI Bar */}
-              <div className="pt-4 border-t border-border-light dark:border-border-dark space-y-2 text-left">
+              <div className="pt-4 space-y-2 text-left">
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-semibold text-primary-light dark:text-primary-dark">Current BMI</span>
                   <span className="label-mono px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)]">{bmi} · {bmiStatus}</span>
                 </div>
                 {/* Gradient bar with marker */}
                 <div className="relative h-2 w-full rounded-full overflow-hidden" style={{ background: 'linear-gradient(to right, #38BDF8, #4ADE80, #FACC15, #FB7185)' }}>
-                  <div className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white border-2 border-gray-800 shadow" style={{ left: `calc(${bmiBarPos}% - 6px)` }} />
+                  <div className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white shadow-md" style={{ left: `calc(${bmiBarPos}% - 6px)` }} />
                 </div>
                 <div className="flex justify-between label-mono text-muted-light dark:text-muted-dark" style={{ fontSize: 9 }}>
                   <span>Underweight</span><span>Normal</span><span>Overweight</span>
@@ -282,7 +281,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
                   className={`px-5 py-1.5 rounded-full text-xs font-bold transition-[transform,opacity,background-color,color] ${
                     unit === u
                       ? 'bg-primary-light dark:bg-primary-dark text-primary-dark dark:text-primary-light'
-                      : 'bg-bg-light dark:bg-bg-dark border border-border-light dark:border-border-dark text-muted-light dark:text-muted-dark'
+                      : 'bg-bg-light dark:bg-bg-dark text-muted-light dark:text-muted-dark'
                   }`}
                 >
                   {u}
@@ -303,11 +302,11 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
                 <input
                   type="range" min="40" max={currentWeight} value={targetWeight}
                   onChange={(e) => setTargetWeight(parseInt(e.target.value))}
-                  className="w-full cursor-pointer h-2 bg-bg-light dark:bg-bg-dark rounded-lg border border-border-light dark:border-border-dark accent-gray-900"
+                  className="w-full cursor-pointer h-2 bg-bg-light dark:bg-bg-dark rounded-lg accent-gray-900"
                 />
               </div>
 
-              <div className="p-4 bg-bg-light dark:bg-bg-dark rounded-xl border border-border-light dark:border-border-dark text-left">
+              <div className="p-4 bg-bg-light dark:bg-bg-dark rounded-xl text-left">
                 <p className="flex items-center gap-1.5 font-semibold text-primary-light dark:text-primary-dark">
                   <AnimatedDumbbell size={16} /> Challenge target — you'll lose{' '}
                   <span className="text-[var(--app-accent-text,#93C5FD)] font-mono">{weightLossPct}%</span> of your weight
@@ -339,7 +338,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
                 {[age - 2, age - 1].map((a) => (
                   <span key={a} className="text-2xl font-mono text-muted-light dark:text-muted-dark opacity-30 py-1">{a > 0 ? a : ''}</span>
                 ))}
-                <div className="w-full bg-bg-light dark:bg-bg-dark border border-border-light dark:border-border-dark px-6 py-4 rounded-2xl flex items-baseline justify-center gap-3 my-1">
+                <div className="w-full bg-bg-light dark:bg-bg-dark px-6 py-4 rounded-2xl flex items-baseline justify-center gap-3 my-1">
                   <span className="text-5xl font-extrabold font-mono text-primary-light dark:text-primary-dark">{age}</span>
                   <span className="text-base font-semibold text-secondary-light dark:text-secondary-dark">years old</span>
                 </div>
@@ -351,7 +350,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
               <input
                 type="range" min="16" max="80" value={age}
                 onChange={(e) => setAge(parseInt(e.target.value))}
-                className="w-full cursor-pointer h-2 bg-bg-light dark:bg-bg-dark rounded-lg border border-border-light dark:border-border-dark accent-gray-900"
+                className="w-full cursor-pointer h-2 bg-bg-light dark:bg-bg-dark rounded-lg accent-gray-900"
               />
             </div>
           </motion.div>
@@ -374,10 +373,10 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
                   <button
                     key={opt.id}
                     onClick={() => { triggerHaptic(12); setPace(opt.id); }}
-                    className={`w-full text-left transition-[transform,opacity,background-color,color] duration-150 active:scale-[0.985] flex rounded-2xl border overflow-hidden ${
+                    className={`w-full text-left transition-[transform,opacity,background-color,color] duration-150 active:scale-[0.985] flex rounded-2xl overflow-hidden ${
                       sel
-                        ? 'border-primary-light dark:border-primary-dark shadow-sm'
-                        : 'border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark hover:border-secondary-light dark:hover:border-secondary-dark'
+                        ? 'bg-surface-light dark:bg-surface-dark shadow-md'
+                        : 'bg-surface-light dark:bg-surface-dark opacity-80 hover:opacity-100'
                     }`}
                   >
                     {/* Left accent strip */}
@@ -385,13 +384,13 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
                     <div className="flex-1 p-5">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark flex items-center justify-center shrink-0">
+                          <div className="w-10 h-10 rounded-full bg-bg-light dark:bg-bg-dark flex items-center justify-center shrink-0">
                             <DynamicAnimatedIcon iconKey={opt.icon} size={20} />
                           </div>
                           <span className="font-bold text-base text-primary-light dark:text-primary-dark">{opt.title}</span>
                         </div>
-                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-[transform,opacity,background-color,color] ${
-                          sel ? 'bg-primary-light dark:bg-primary-dark border-primary-light dark:border-primary-dark' : 'border-border-light dark:border-border-dark'
+                        <div className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 transition-[transform,opacity,background-color,color] ${
+                          sel ? 'bg-primary-light dark:bg-primary-dark' : 'bg-white/[0.12]'
                         }`}>
                           {sel && <Check size={10} strokeWidth={3} className="text-primary-dark dark:text-primary-light" />}
                         </div>
@@ -423,7 +422,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
                     key={inj.id}
                     onClick={() => { triggerHaptic(12); setSelectedInjury(inj.id); }}
                     className={`card p-4 text-left relative transition-[transform,opacity,background-color,color] duration-150 active:scale-[0.97] flex flex-col justify-between h-36 ${
-                      sel ? 'border-primary-light dark:border-primary-dark ring-1 ring-primary-light dark:ring-primary-dark shadow-sm' : 'hover:border-secondary-light dark:hover:border-secondary-dark'
+                      sel ? 'bg-white/[0.06] shadow-md' : 'opacity-85 hover:opacity-100'
                     }`}
                   >
                     <div>
@@ -437,7 +436,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
                       </div>
                       <p className="label-mono text-muted-light dark:text-muted-dark" style={{ fontSize: 9 }}>{inj.area}</p>
                     </div>
-                    <div className="self-end flex items-center justify-center w-14 h-14 rounded-2xl bg-bg-light dark:bg-bg-dark border border-border-light dark:border-border-dark text-2xl">
+                    <div className="self-end flex items-center justify-center w-14 h-14 rounded-2xl bg-bg-light dark:bg-bg-dark text-2xl">
                       <DynamicAnimatedIcon iconKey={inj.icon} size={24} />
                     </div>
                   </button>
@@ -464,7 +463,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
               {/* Before / After visual using emoji + arrows */}
               <div className="flex items-center justify-center gap-4">
                 <div className="flex flex-col items-center gap-2">
-                  <div className="w-24 h-32 rounded-2xl bg-bg-light dark:bg-bg-dark border border-border-light dark:border-border-dark flex items-center justify-center text-5xl">
+                  <div className="w-24 h-32 rounded-2xl bg-bg-light dark:bg-bg-dark flex items-center justify-center text-5xl">
                     <div className="text-5xl mb-4 text-primary-light dark:text-primary-dark flex justify-center">
                       <DynamicAnimatedIcon iconKey={bodyFat > 30 ? 'user' : bodyFat > 20 ? 'activity' : 'dumbbell'} size={48} />
                     </div>
@@ -475,7 +474,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
                   <span>›</span><span>›</span>
                 </div>
                 <div className="flex flex-col items-center gap-2">
-                  <div className="w-24 h-32 rounded-2xl bg-bg-light dark:bg-bg-dark border border-primary-light dark:border-primary-dark flex items-center justify-center">
+                  <div className="w-24 h-32 rounded-2xl bg-bg-light dark:bg-bg-dark flex items-center justify-center">
                     <div className="text-5xl mb-4 text-primary-light dark:text-primary-dark flex justify-center">
                       <DynamicAnimatedIcon iconKey={bodyFat < 18 ? 'dumbbell' : bodyFat < 25 ? 'activity' : 'user'} size={48} />
                     </div>
@@ -493,7 +492,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
                 <input
                   type="range" min="8" max="45" value={bodyFat}
                   onChange={(e) => setBodyFat(parseInt(e.target.value))}
-                  className="w-full cursor-pointer h-2 bg-bg-light dark:bg-bg-dark rounded-lg border border-border-light dark:border-border-dark accent-gray-900"
+                  className="w-full cursor-pointer h-2 bg-bg-light dark:bg-bg-dark rounded-lg accent-gray-900"
                 />
                 <div className="flex justify-between label-mono text-muted-light dark:text-muted-dark" style={{ fontSize: 9 }}>
                   <span>Body fat &lt;15%</span>
@@ -502,7 +501,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
               </div>
 
               {/* Body fat interpretation */}
-              <div className="p-3 bg-bg-light dark:bg-bg-dark rounded-xl border border-border-light dark:border-border-dark text-center">
+              <div className="p-3 bg-bg-light dark:bg-bg-dark rounded-xl text-center">
                 <p className="font-semibold text-sm text-primary-light dark:text-primary-dark">
                   {bodyFat < 15 ? 'Athletic / Competition' : bodyFat < 20 ? 'Fit & Toned' : bodyFat < 25 ? 'Active & Healthy' : bodyFat < 32 ? 'Average' : 'Just Starting Out'}
                 </p>
@@ -535,7 +534,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
                     key={eq.id}
                     onClick={() => { triggerHaptic(12); setEquipment(eq.id); }}
                     className={`w-full card p-5 text-left flex items-center justify-between transition-[transform,opacity,background-color,color] duration-150 active:scale-[0.985] ${
-                      sel ? 'border-primary-light dark:border-primary-dark ring-1 ring-primary-light dark:ring-primary-dark shadow-sm' : 'hover:border-secondary-light dark:hover:border-secondary-dark'
+                      sel ? 'bg-white/[0.06] shadow-md' : 'opacity-85 hover:opacity-100'
                     }`}
                   >
                     <div className="space-y-1 pr-4">
@@ -549,7 +548,7 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
                       </div>
                       <p className="text-xs text-muted-light dark:text-muted-dark leading-relaxed">{eq.desc}</p>
                     </div>
-                    <div className="w-14 h-14 rounded-2xl bg-bg-light dark:bg-bg-dark border border-border-light dark:border-border-dark flex items-center justify-center text-2xl flex-shrink-0">
+                    <div className="w-14 h-14 rounded-2xl bg-bg-light dark:bg-bg-dark flex items-center justify-center text-2xl flex-shrink-0">
                       <DynamicAnimatedIcon iconKey={eq.icon} size={24} />
                     </div>
                   </button>
@@ -649,14 +648,14 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
                   <span className="label-mono px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)]">{bmi} · {bmiStatus}</span>
                 </div>
                 <div className="relative h-1.5 w-full rounded-full overflow-hidden" style={{ background: 'linear-gradient(to right, #38BDF8, #4ADE80, #FACC15, #FB7185)' }}>
-                  <div className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white border-2 border-gray-800 shadow" style={{ left: `calc(${bmiBarPos}% - 5px)` }} />
+                  <div className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white shadow-md" style={{ left: `calc(${bmiBarPos}% - 5px)` }} />
                 </div>
                 <p className="label-mono text-muted-light dark:text-muted-dark text-[9px]">
                   Suggest to {bmiStatus === 'Underweight' ? 'gain' : 'lose'} weight
                 </p>
               </div>
 
-              <div className="border-t border-border-light dark:border-border-dark pt-3 space-y-2">
+              <div className="pt-3 space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-secondary-light dark:text-secondary-dark flex items-center gap-1.5"><AnimatedTarget size={16}/> Target body shape</span>
                   <span className="font-bold text-primary-light dark:text-primary-dark">{bodyFat < 20 ? 'Toned' : bodyFat < 28 ? 'Fit' : 'Healthy'}</span>

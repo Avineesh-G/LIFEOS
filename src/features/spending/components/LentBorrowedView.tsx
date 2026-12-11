@@ -1,6 +1,7 @@
 import React from 'react';
-import type { MoneyLentItem } from '../../../types';
+import type { CurrencyCode, MoneyLentItem } from '../../../types';
 import { triggerHaptic } from '../../../utils/haptics';
+import { formatMoney } from '../../../utils/currency';
 import {
   GroupedList,
   ListRow,
@@ -17,6 +18,7 @@ import {
 // ── Section 1: Money Lent & Borrowed Position Deck & Ledger ─────────────────
 export interface LentBorrowedViewProps {
   totalAllCount: number;
+  currency: CurrencyCode;
   totalGivenPending: number;
   totalBorrowedPending: number;
   netPending: number;
@@ -35,6 +37,7 @@ export interface LentBorrowedViewProps {
 
 export const LentBorrowedView = React.memo(function LentBorrowedView({
   totalAllCount,
+  currency,
   totalGivenPending,
   totalBorrowedPending,
   netPending,
@@ -73,7 +76,7 @@ export const LentBorrowedView = React.memo(function LentBorrowedView({
                   : 'text-white'
             }`}
           >
-            {netPending > 0 ? '+' : netPending < 0 ? '-' : ''}Rs {Math.abs(netPending)}
+            {formatMoney(netPending, currency, { signed: true })}
           </span>
           <span
             className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
@@ -115,7 +118,7 @@ export const LentBorrowedView = React.memo(function LentBorrowedView({
                 </div>
               </div>
               <div className="text-[18px] leading-tight font-bold text-[var(--app-accent-text,#93C5FD)] tabular-nums">
-                Rs {totalGivenPending}
+                {formatMoney(totalGivenPending, currency)}
               </div>
               <span className="text-[10.5px] text-[rgba(235,235,245,0.52)] truncate">
                 Lent · {givenCount} loan{givenCount === 1 ? '' : 's'}
@@ -132,7 +135,7 @@ export const LentBorrowedView = React.memo(function LentBorrowedView({
                 </div>
               </div>
               <div className="text-[18px] leading-tight font-bold text-[#D6708D] tabular-nums">
-                Rs {totalBorrowedPending}
+                {formatMoney(totalBorrowedPending, currency)}
               </div>
               <span className="text-[10.5px] text-[rgba(235,235,245,0.52)] truncate">
                 Borrowed · {borrowedCount} debt{borrowedCount === 1 ? '' : 's'}
@@ -263,7 +266,7 @@ export const LentBorrowedView = React.memo(function LentBorrowedView({
                               : 'text-[#D6708D]'
                         }`}
                       >
-                        {isGiven ? '+' : '-'}Rs {item.amount}
+                        {formatMoney(isGiven ? item.amount : -item.amount, currency, { signed: true })}
                       </span>
                       <button
                         type="button"

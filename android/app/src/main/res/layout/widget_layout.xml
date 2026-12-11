@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Card Background (tinted dynamically according to day-phase or night mode) -->
+    <!-- Borderless Pure Dark Obsidian Liquid Glass Shell -->
     <ImageView
         android:id="@+id/widget_bg"
         android:layout_width="match_parent"
@@ -13,203 +13,397 @@
         android:src="@drawable/widget_bg_card"
         android:contentDescription="@null" />
 
-    <!-- Main Content Container -->
+    <!-- Main 4x2 Executive Bento Container -->
     <LinearLayout
-        android:id="@+id/widget_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp"
-        android:gravity="center_vertical">
+        android:orientation="vertical"
+        android:paddingStart="11dp"
+        android:paddingEnd="11dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
 
-        <!-- 1. HERO TILE / SLOT 1 -->
+        <!-- TOP BAR: Date Stamp + Pinned Exam Chip + Quick Action Pills -->
         <LinearLayout
-            android:id="@+id/widget_tile_1"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1.0"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:clickable="true"
-            android:focusable="true">
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="3dp"
+            android:paddingEnd="3dp"
+            android:layout_marginBottom="7dp">
 
+            <ImageView
+                android:id="@+id/widget_top_date_img"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:scaleType="fitStart"
+                android:adjustViewBounds="true"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@null" />
+
+            <!-- Pinned Exam / Deadline Countdown Pill -->
             <LinearLayout
+                android:id="@+id/widget_exam_chip"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.0"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/widget_pill_bg"
+                    android:paddingStart="7dp"
+                    android:paddingEnd="7dp"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:id="@+id/widget_exam_icon"
+                        android:layout_width="11dp"
+                        android:layout_height="11dp"
+                        android:src="@drawable/ic_widget_cap"
+                        android:layout_marginEnd="4dp"
+                        android:contentDescription="@null" />
+
+                    <ImageView
+                        android:id="@+id/widget_exam_text_img"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:scaleType="fitStart"
+                        android:adjustViewBounds="true"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Spacer when exam chip is hidden -->
+            <TextView
+                android:id="@+id/widget_top_spacer"
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1.0"
+                android:visibility="visible" />
+
+            <!-- Quick Interactive Pill: Focus -->
+            <LinearLayout
+                android:id="@+id/widget_btn_quick_focus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginBottom="2dp">
+                android:background="@drawable/widget_pill_bg"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:layout_marginEnd="5dp"
+                android:clickable="true"
+                android:focusable="true">
 
                 <ImageView
-                    android:id="@+id/widget_tile1_icon"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:src="@drawable/ic_widget_flame"
+                    android:id="@+id/widget_btn_quick_focus_icon"
+                    android:layout_width="10dp"
+                    android:layout_height="10dp"
+                    android:src="@drawable/ic_widget_play"
                     android:layout_marginEnd="4dp"
                     android:contentDescription="@null" />
 
-                <TextView
-                    android:id="@+id/widget_tile1_badge"
+                <ImageView
+                    android:id="@+id/widget_btn_quick_focus_img"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="STREAK"
-                    android:textSize="10sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.08" />
+                    android:scaleType="fitStart"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@null" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/widget_tile1_val"
+            <!-- Quick Interactive Pill: Log Spend -->
+            <LinearLayout
+                android:id="@+id/widget_btn_quick_spend"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="0"
-                android:textSize="34sp"
-                android:textStyle="bold"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:layout_marginTop="-2dp"
-                android:layout_marginBottom="-2dp" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/widget_pill_bg"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:clickable="true"
+                android:focusable="true">
 
-            <TextView
-                android:id="@+id/widget_tile1_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="DAYS ACTIVE"
-                android:textSize="9.5sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.05"
-                android:maxLines="1"
-                android:ellipsize="end" />
+                <ImageView
+                    android:id="@+id/widget_btn_quick_spend_icon"
+                    android:layout_width="10dp"
+                    android:layout_height="10dp"
+                    android:src="@drawable/ic_widget_plus"
+                    android:layout_marginEnd="3dp"
+                    android:contentDescription="@null" />
+
+                <ImageView
+                    android:id="@+id/widget_btn_quick_spend_img"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:scaleType="fitStart"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@null" />
+            </LinearLayout>
         </LinearLayout>
 
-        <!-- Vertical Subtle Divider (ImageView is @RemoteView compatible; View throws InflateException) -->
-        <ImageView
-            android:id="@+id/widget_divider"
-            android:layout_width="1dp"
-            android:layout_height="match_parent"
-            android:layout_marginTop="6dp"
-            android:layout_marginBottom="6dp"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="10dp"
-            android:alpha="0.25"
-            android:contentDescription="@null" />
-
-        <!-- RIGHT STATS COLUMN -->
+        <!-- BENTO TELEMETRY GRID -->
         <LinearLayout
-            android:id="@+id/widget_right_column"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1.25"
-            android:orientation="vertical">
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1.0"
+            android:orientation="horizontal">
 
-            <!-- 2. SLOT 2 -->
+            <!-- LEFT HERO BENTO CARD: Ring + Primary Stat + Next Task Pill -->
             <LinearLayout
-                android:id="@+id/widget_tile_2"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1.0"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
+                android:id="@+id/widget_hero_card"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1.05"
+                android:orientation="vertical"
+                android:background="@drawable/widget_tile_bg"
+                android:paddingStart="11dp"
+                android:paddingEnd="11dp"
+                android:paddingTop="9dp"
+                android:paddingBottom="9dp"
+                android:layout_marginEnd="7dp"
                 android:clickable="true"
                 android:focusable="true">
 
-                <ImageView
-                    android:id="@+id/widget_tile2_icon"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_widget_check"
-                    android:layout_marginEnd="8dp"
-                    android:contentDescription="@null" />
-
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="4dp">
+
+                    <ImageView
+                        android:id="@+id/widget_hero_title_img"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1.0"
+                        android:scaleType="fitStart"
+                        android:adjustViewBounds="true"
+                        android:contentDescription="@null" />
+
+                    <ImageView
+                        android:id="@+id/widget_hero_right_tag_img"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:scaleType="fitEnd"
+                        android:adjustViewBounds="true"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+
+                <!-- Center Ring + Contextual Status -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
                     android:layout_weight="1.0"
-                    android:orientation="vertical">
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
 
-                    <TextView
-                        android:id="@+id/widget_tile2_val"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="0/0"
-                        android:textSize="17sp"
-                        android:textStyle="bold"
-                        android:includeFontPadding="false"
-                        android:maxLines="1"
-                        android:ellipsize="end" />
+                    <ImageView
+                        android:id="@+id/widget_hero_ring_img"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:scaleType="fitCenter"
+                        android:layout_marginEnd="9dp"
+                        android:contentDescription="@null" />
 
-                    <TextView
-                        android:id="@+id/widget_tile2_label"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="TASKS TODAY"
-                        android:textSize="9.5sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.04"
-                        android:maxLines="1"
-                        android:ellipsize="end" />
+                        android:layout_weight="1.0"
+                        android:orientation="vertical"
+                        android:gravity="center_vertical">
+
+                        <ImageView
+                            android:id="@+id/widget_hero_headline_img"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:scaleType="fitStart"
+                            android:adjustViewBounds="true"
+                            android:layout_marginBottom="2dp"
+                            android:contentDescription="@null" />
+
+                        <ImageView
+                            android:id="@+id/widget_hero_sub_img"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:scaleType="fitStart"
+                            android:adjustViewBounds="true"
+                            android:contentDescription="@null" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Next Due Task / Context Inner Pill -->
+                <LinearLayout
+                    android:id="@+id/widget_hero_next_task_pill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/widget_inner_pill_bg"
+                    android:paddingStart="7dp"
+                    android:paddingEnd="7dp"
+                    android:paddingTop="5dp"
+                    android:paddingBottom="5dp"
+                    android:layout_marginTop="4dp">
+
+                    <ImageView
+                        android:id="@+id/widget_hero_task_dot"
+                        android:layout_width="6dp"
+                        android:layout_height="6dp"
+                        android:src="@drawable/widget_icon_badge"
+                        android:layout_marginEnd="6dp"
+                        android:contentDescription="@null" />
+
+                    <ImageView
+                        android:id="@+id/widget_hero_task_img"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1.0"
+                        android:scaleType="fitStart"
+                        android:adjustViewBounds="true"
+                        android:contentDescription="@null" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- 3. SLOT 3 (Visible when 3 stats selected, GONE when 2 stats selected) -->
+            <!-- RIGHT STACK: 7-Day Rhythm Streak + Daily Spend Pacing -->
             <LinearLayout
-                android:id="@+id/widget_tile_3"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1.0"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
-                android:clickable="true"
-                android:focusable="true">
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1.25"
+                android:orientation="vertical">
 
-                <ImageView
-                    android:id="@+id/widget_tile3_icon"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_widget_clock"
-                    android:layout_marginEnd="8dp"
-                    android:contentDescription="@null" />
-
+                <!-- TOP RIGHT CARD: 7-Day Momentum & Streak -->
                 <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1.0"
-                    android:orientation="vertical">
+                    android:id="@+id/widget_rhythm_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1.05"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/widget_tile_bg"
+                    android:paddingStart="11dp"
+                    android:paddingEnd="11dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:layout_marginBottom="7dp"
+                    android:clickable="true"
+                    android:focusable="true">
 
-                    <TextView
-                        android:id="@+id/widget_tile3_val"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="0m"
-                        android:textSize="17sp"
-                        android:textStyle="bold"
-                        android:includeFontPadding="false"
-                        android:maxLines="1"
-                        android:ellipsize="end" />
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="5dp">
 
-                    <TextView
-                        android:id="@+id/widget_tile3_label"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="STUDY TIME"
-                        android:textSize="9.5sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.04"
-                        android:maxLines="1"
-                        android:ellipsize="end" />
+                        <ImageView
+                            android:id="@+id/widget_rhythm_icon"
+                            android:layout_width="13dp"
+                            android:layout_height="13dp"
+                            android:src="@drawable/ic_widget_flame"
+                            android:layout_marginEnd="5dp"
+                            android:contentDescription="@null" />
+
+                        <ImageView
+                            android:id="@+id/widget_rhythm_val_img"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            android:scaleType="fitStart"
+                            android:adjustViewBounds="true"
+                            android:contentDescription="@null" />
+
+                        <ImageView
+                            android:id="@+id/widget_rhythm_tag_img"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:scaleType="fitEnd"
+                            android:adjustViewBounds="true"
+                            android:contentDescription="@null" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/widget_rhythm_bars_img"
+                        android:layout_width="match_parent"
+                        android:layout_height="18dp"
+                        android:scaleType="fitXY"
+                        android:contentDescription="@null" />
                 </LinearLayout>
-            </LinearLayout>
 
+                <!-- BOTTOM RIGHT CARD: Daily Spend Pacing / Schedule -->
+                <LinearLayout
+                    android:id="@+id/widget_pace_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="0.95"
+                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/widget_tile_bg"
+                    android:paddingStart="11dp"
+                    android:paddingEnd="11dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="6dp">
+
+                        <ImageView
+                            android:id="@+id/widget_pace_icon"
+                            android:layout_width="13dp"
+                            android:layout_height="13dp"
+                            android:src="@drawable/ic_widget_wallet"
+                            android:layout_marginEnd="5dp"
+                            android:contentDescription="@null" />
+
+                        <ImageView
+                            android:id="@+id/widget_pace_val_img"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.0"
+                            android:scaleType="fitStart"
+                            android:adjustViewBounds="true"
+                            android:contentDescription="@null" />
+
+                        <ImageView
+                            android:id="@+id/widget_pace_tag_img"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:scaleType="fitEnd"
+                            android:adjustViewBounds="true"
+                            android:contentDescription="@null" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/widget_pace_bar_img"
+                        android:layout_width="match_parent"
+                        android:layout_height="6dp"
+                        android:scaleType="fitXY"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+
+            </LinearLayout>
         </LinearLayout>
-
     </LinearLayout>
 
 </FrameLayout>

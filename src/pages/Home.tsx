@@ -13,10 +13,15 @@ import {
   Wallet,
   CheckCircle,
   Plus,
+  MagnifyingGlass,
+  Lightning,
 } from '../ui';
 
 import { HomeCalendarSync } from '../components/home/HomeCalendarSync';
 import HomeStreakQuotesCard from '../components/home/HomeStreakQuotesCard';
+import { WeeklyReviewCard } from '../components/home/WeeklyReviewCard';
+import { formatMoney, resolveCurrency } from '../utils/currency';
+import { getProjectMetrics } from '../utils/projectHelpers';
 import { useUserProfile } from '../utils/userProfileCache';
 import { prefetchRoute } from '../utils/routePrefetch';
 
@@ -40,6 +45,8 @@ export default function Home({ data, updateData }: HomeProps) {
   const todayStr = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
   const todayDisplay = useMemo(() => format(new Date(), 'EEE, d MMM'), []);
   const dayOfWeek = useMemo(() => format(new Date(), 'EEEE'), []);
+
+  const currency = resolveCurrency(data.settings);
 
   // Spending today
   const totalSpentToday = useMemo(() => {
@@ -80,6 +87,23 @@ export default function Home({ data, updateData }: HomeProps) {
     const priority = allTasks.filter((t) => t.date === todayStr || !t.completed).slice(0, 3);
     return { topTasks: priority };
   }, [data.tasks, todayStr]);
+
+  // Nearest pinned exam/deadline countdown project (only renders when pinned)
+  const pinnedCountdown = useMemo(() => {
+    const candidates = (data.projects || []).filter(
+      (p) => p.status === 'active' && p.isPinnedCountdown && p.targetDate
+    );
+    let best: { project: typeof candidates[number]; daysLeft: number; dailySuggestedMinutes: number } | null = null;
+    for (const project of candidates) {
+      const m = getProjectMetrics(project, data.studySessions || []);
+      if (m.daysLeft !== null && m.daysLeft >= 0) {
+        if (!best || m.daysLeft < best.daysLeft) {
+          best = { project, daysLeft: m.daysLeft, dailySuggestedMinutes: m.dailySuggestedMinutes };
+        }
+      }
+    }
+    return best;
+  }, [data.projects, data.studySessions]);
 
   const handleToggleTask = useCallback(
     (taskId: string) => {
@@ -125,10 +149,62 @@ export default function Home({ data, updateData }: HomeProps) {
         </div>
       </div>
 
+      {/* ── Quick Command Search & Capture Trigger ── */}
+      <button
+        type="button"
+        onClick={() => {
+          triggerHaptic('light');
+          window.dispatchEvent(new CustomEvent('lifeos-open-command'));
+        }}
+        className="w-full mb-3.5 glass-tile rounded-[18px] px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left cursor-pointer active:scale-[0.988] transition-transform select-none"
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <MagnifyingGlass size={15} weight="bold" style={{ color: 'var(--app-accent-text, #93C5FD)' }} className="shrink-0" />
+          <span className="text-[12.5px] font-medium text-[rgba(235,235,245,0.58)] truncate">
+            Search or capture (spent, task, focus, buy)...
+          </span>
+        </div>
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1B1B20] text-[10.5px] font-bold shrink-0" style={{ color: '#4ADE80' }}>
+          <Lightning size={11} weight="fill" />
+          <span className="hidden sm:inline">Ctrl+K</span>
+          <span className="sm:hidden">Quick</span>
+        </span>
+      </button>
+
       {/* ── 0. Daily Motivation Quotes Marquee ── */}
       <div className="mb-3.5">
         <HomeStreakQuotesCard />
       </div>
+
+      {/* ── Pinned Exam / Deadline Countdown Strip ── */}
+      {pinnedCountdown && (
+        <button
+          type="button"
+          onClick={() => {
+            triggerHaptic('selection');
+            prefetchRoute('/projects');
+            navigate('/projects');
+          }}
+          className="w-full mb-3.5 glass-tile rounded-[18px] px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left cursor-pointer active:scale-[0.988] transition-transform select-none"
+        >
+          <div className="min-w-0 flex items-center gap-2.5">
+            <span
+              className="px-2 py-0.5 rounded-full bg-[#1B1B20] text-[11px] font-bold tabular-nums shrink-0"
+              style={{ color: '#2DD4BF' }}
+            >
+              {pinnedCountdown.daysLeft === 0 ? 'D-Day' : `D-${pinnedCountdown.daysLeft}`}
+            </span>
+            <span className="text-[12.5px] font-semibold text-white truncate">
+              {pinnedCountdown.project.title}
+            </span>
+          </div>
+          <span className="text-[11px] font-bold shrink-0 tabular-nums" style={{ color: '#2DD4BF' }}>
+            {pinnedCountdown.dailySuggestedMinutes > 0
+              ? `${pinnedCountdown.dailySuggestedMinutes}m/day`
+              : 'On Track'}
+          </span>
+        </button>
+      )}
 
       <div className="flex flex-col gap-3.5 pb-2">
         {/* ── 1. Synced Monthly Calendar & Daily Agenda ── */}
@@ -186,7 +262,7 @@ export default function Home({ data, updateData }: HomeProps) {
                 className="text-[20px] font-semibold tabular-nums tracking-[-0.02em] leading-none truncate"
                 style={{ color: '#38BDF8' }}
               >
-                Rs {totalSpentToday.toLocaleString()}
+                {formatMoney(totalSpentToday, currency)}
               </span>
               <div
                 className="w-[34px] h-[34px] rounded-[11px] flex items-center justify-center shrink-0 bg-[#1B1B20]"
@@ -278,6 +354,9 @@ export default function Home({ data, updateData }: HomeProps) {
             showSeparator={false}
           />
         </GroupedList>
+
+        {/* ── 4. Weekly Review & Burnout Radar ── */}
+        <WeeklyReviewCard data={data} />
       </div>
     </div>
   );

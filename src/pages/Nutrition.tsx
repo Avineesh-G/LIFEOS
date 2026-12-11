@@ -86,11 +86,24 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
 
   const { messItemsBySlot, aiProteinMap } = useMessAndProteinData(dayOfMonth, todayLog);
 
-  const calorieTarget = data.profile?.currentCalorieTarget || 2200;
-  const proteinTarget = data.profile?.dailyProteinTarget || 140;
+  const activeFuelBoost =
+    data.profile?.dailyFuelBoost?.date === todayStr ? data.profile.dailyFuelBoost : null;
+  const calorieTarget = (data.profile?.currentCalorieTarget || 2200) + (activeFuelBoost?.extraCalories || 0);
+  const proteinTarget = (data.profile?.dailyProteinTarget || 140) + (activeFuelBoost?.extraProtein || 0);
   const caloriesEaten = todayLog.dailyTotal || 0;
   const caloriesRemaining = Math.max(0, calorieTarget - caloriesEaten);
   const calorieUtilizationPct = Math.round((caloriesEaten / Math.max(1, calorieTarget)) * 100);
+
+  const handleClearFuelBoost = useCallback(async () => {
+    if (!data.profile?.dailyFuelBoost) return;
+    triggerHaptic('light');
+    await updateData({
+      profile: {
+        ...data.profile,
+        dailyFuelBoost: undefined,
+      },
+    });
+  }, [data.profile, updateData]);
 
   const slotsCalorieData = useMemo<MealSlotCalorieData[]>(() => {
     return MEAL_SLOTS.map((slot) => {
@@ -580,6 +593,21 @@ export default function Nutrition({ data, updateData }: NutritionProps) {
                     : 'In Progress'}
             </span>
           </div>
+
+          {activeFuelBoost && (
+            <div className="glass-flat rounded-[14px] px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+              <span className="font-semibold truncate" style={{ color: '#FFA94D' }}>
+                +{activeFuelBoost.extraCalories} kcal · +{activeFuelBoost.extraProtein}g protein ({activeFuelBoost.workoutType} recovery)
+              </span>
+              <button
+                type="button"
+                onClick={handleClearFuelBoost}
+                className="text-[rgba(235,235,245,0.58)] hover:text-white font-semibold shrink-0 cursor-pointer"
+              >
+                Reset
+              </button>
+            </div>
+          )}
 
           {/* Refined Precision Dial + Integrated Caloric Telemetry */}
           <SplitCalorieCircle

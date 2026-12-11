@@ -399,14 +399,14 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
   // Dynamic Version Manifest Hydration
   const [manifest, setManifest] = useState({
-    versionName: '4.6.11',
-    versionCode: 110,
-    releaseDate: '2026-12-10',
-    apkSize: '8.51 MB',
-    apkSizeBytes: 8920051,
-    sha256: '2a658345adcf18bb2afe469e4390c9ba915221846a9f7008b1f171d20a7e883a',
+    versionName: '4.6.12',
+    versionCode: 111,
+    releaseDate: '2026-12-11',
+    apkSize: '11.89 MB',
+    apkSizeBytes: 12467534,
+    sha256: 'e5e7c8f72335da877779c5dc43b215b681fff644c52f6d4589eee7a2ddf3ec72',
     releaseNotes:
-      '• Luna Auto Smart Speed: Fast-first 20B replies with lean intent-scoped prompts & 0ms cached model resolution\n• Instant Failover & Smooth Streaming: Dual TTFT watchdog, safe technical URL sanitization, memoized RAG, and async Ask LifeOS persistence',
+      '• 5-Widget Obsidian Suite: Time-window Nutrition & Mess, Laundry Cycle stepper, 4×1 Quick Strip & upgraded 4×2 Bento / 4×3 Command Center\n• Cross-Domain Finance & Study: Fixed Bills (INR/USD), Exam Countdown pacing, Weekly Balance Radar, Ctrl+K Capture, Luna Memory & BM25 Fuzzy Search',
     apkUrl: 'https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk',
   });
 
@@ -595,7 +595,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
       {/* ── Top Navigation Bar: Solid Translucent OLED Header (zero GPU blur) ── */}
       <header
-        className="sticky top-0 z-50 border-b border-white/[0.08] dark:border-white/[0.08] bg-white/95 dark:bg-[#000000]/94 px-3 sm:px-8 pb-3.5 transition-colors"
+        className="sticky top-0 z-50 bg-white/95 dark:bg-[#000000]/94 px-3 sm:px-8 pb-3.5 transition-colors shadow-sm"
         style={{
           paddingTop: 'calc(max(var(--sat, 0px), env(safe-area-inset-top, 0px), 24px) + 8px)',
         }}
@@ -619,10 +619,9 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
               <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <span className="font-extrabold text-sm sm:text-base tracking-tight font-heading truncate">LifeOS</span>
                 <span 
-                  className="hidden min-[340px]:inline-block text-[10px] font-black px-2 py-0.5 rounded-full border uppercase tracking-wider shrink-0"
+                  className="hidden min-[340px]:inline-block text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider shrink-0"
                   style={{
                     backgroundColor: `${selectedAccent.primary}20`,
-                    borderColor: `${selectedAccent.primary}40`,
                     color: selectedAccent.secondary,
                   }}
                 >
@@ -637,7 +636,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
           </div>
 
           {/* Center: Accent Color Selector Swatches (Desktop) */}
-          <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
+          <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-900/90 shadow-sm">
             <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mr-1">Accent:</span>
             {THEME_PALETTES.slice(0, 6).map((pal) => (
               <button
@@ -645,7 +644,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
                 onClick={() => setSelectedAccent(pal)}
                 aria-label={`Select ${pal.name} theme`}
                 className={`w-5 h-5 rounded-full transition-transform ${
-                  selectedAccent.id === pal.id ? 'scale-125 ring-2 ring-white ring-offset-2 ring-offset-black' : 'hover:scale-110 opacity-70 hover:opacity-100'
+                  selectedAccent.id === pal.id ? 'scale-125 shadow-md' : 'hover:scale-110 opacity-70 hover:opacity-100'
                 }`}
                 style={{ backgroundColor: pal.primary }}
               />
@@ -657,14 +656,14 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
             <button
               onClick={toggleTheme}
               aria-label="Toggle theme"
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:scale-105 transition-[transform,opacity,background-color,color] shrink-0"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:scale-105 transition-[transform,opacity,background-color,color] shrink-0"
             >
               {isDarkLocal ? <Sun size={17} /> : <Moon size={17} />}
             </button>
 
             <a
               href="/"
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-zinc-300 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 text-xs font-bold hover:border-zinc-500 transition-[transform,opacity,background-color,color]"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-zinc-100 dark:bg-zinc-900/90 text-xs font-bold hover:opacity-90 transition-[transform,opacity,background-color,color]"
             >
               <Eye size={14} style={{ color: selectedAccent.secondary }} />
               <span>Launch Web App</span>
@@ -694,10 +693,9 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
         <motion.div 
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border text-xs font-bold shadow-sm"
+          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full text-xs font-bold shadow-sm"
           style={{
             backgroundColor: `${selectedAccent.primary}15`,
-            borderColor: `${selectedAccent.primary}35`,
             color: selectedAccent.secondary,
           }}
         >
@@ -758,7 +756,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
           <button
             onClick={() => setShowQrModal(true)}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl border border-zinc-300 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/80 font-bold text-sm text-zinc-800 dark:text-zinc-200 hover:scale-105 transition-[transform,opacity,background-color,color] shadow-sm"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-white/80 dark:bg-zinc-900/90 font-bold text-sm text-zinc-800 dark:text-zinc-200 hover:scale-105 transition-[transform,opacity,background-color,color] shadow-sm"
           >
             <QrCode size={18} style={{ color: selectedAccent.secondary }} />
             <span>Scan Mobile QR</span>
@@ -766,7 +764,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
           <button
             onClick={copyLink}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-transparent text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-white transition-[transform,opacity,background-color,color]"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-zinc-200/50 dark:bg-zinc-900/60 text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-white transition-[transform,opacity,background-color,color]"
           >
             <Share2 size={16} />
             <span>{copiedLink ? 'Link Copied!' : 'Share'}</span>
@@ -775,19 +773,19 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
         {/* Feature Pills */}
         <div className="pt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">
-          <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-200/60 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
+          <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-200/60 dark:bg-zinc-900">
             <CheckCircle2 size={14} className="text-[var(--app-accent-text,#93C5FD)]" /> 100% Offline-First
           </span>
-          <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-200/60 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
+          <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-200/60 dark:bg-zinc-900">
             <ShieldCheck size={14} className="text-[var(--app-accent-text,#93C5FD)]" /> SHA-256 Verified
           </span>
-          <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-200/60 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
+          <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-200/60 dark:bg-zinc-900">
             <Zap size={14} className="text-[var(--app-accent-text,#93C5FD)]" /> 120 FPS Fluid Motion
           </span>
-          <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-200/60 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
+          <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-200/60 dark:bg-zinc-900">
             <Bot size={14} style={{ color: selectedAccent.secondary }} /> Luna AI Core
           </span>
-          <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-200/60 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
+          <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-200/60 dark:bg-zinc-900">
             <Lock size={14} className="text-[var(--app-accent-text,#93C5FD)]" /> Hardware Biometrics
           </span>
         </div>
@@ -797,10 +795,9 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
       {/* ── Interactive Luna AI Autonomous Playground ── */}
       <section className="relative z-10 py-12 px-4 sm:px-6 max-w-5xl mx-auto">
         <div 
-          className="p-6 sm:p-10 rounded-[32px] border shadow-2xl relative overflow-hidden space-y-6"
+          className="p-6 sm:p-10 rounded-[32px] shadow-2xl relative overflow-hidden space-y-6"
           style={{
             backgroundColor: isDarkLocal ? '#0E1017' : '#FFFFFF',
-            borderColor: `${selectedAccent.primary}40`,
           }}
         >
           {/* Subtle Ambient Halo (Pre-softened radial gradient, zero filter: blur) */}
@@ -832,10 +829,9 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
               </p>
             </div>
             <div 
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold shrink-0 self-start sm:self-auto"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 self-start sm:self-auto"
               style={{
                 backgroundColor: `${selectedAccent.primary}20`,
-                borderColor: `${selectedAccent.primary}40`,
                 color: selectedAccent.secondary,
               }}
             >
@@ -852,14 +848,13 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
                 <button
                   key={idx}
                   onClick={() => handleSelectLunaPrompt(idx)}
-                  className={`p-3 rounded-2xl text-left border text-xs font-bold transition-[transform,opacity,background-color,color] ${
+                  className={`p-3 rounded-2xl text-left text-xs font-bold transition-[transform,opacity,background-color,color] ${
                     activeLunaIndex === idx
                       ? 'text-white shadow-md'
-                      : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800 hover:border-zinc-500'
+                      : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:opacity-90'
                   }`}
                   style={{
                     backgroundColor: activeLunaIndex === idx ? selectedAccent.primary : undefined,
-                    borderColor: activeLunaIndex === idx ? selectedAccent.secondary : undefined,
                   }}
                 >
                   <div className="flex items-center gap-1.5 mb-1 text-[11px] opacity-80">
@@ -875,8 +870,8 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
           </div>
 
           {/* Live AI Response Display */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#05060A] border border-zinc-800 space-y-3 font-mono text-xs">
-            <div className="flex items-center justify-between text-[11px] text-zinc-400 border-b border-zinc-800/80 pb-2">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#05060A] space-y-3 font-mono text-xs">
+            <div className="flex items-center justify-between text-[11px] text-zinc-400 pb-2">
               <span className="flex items-center gap-1.5 font-bold" style={{ color: selectedAccent.secondary }}>
                 <Bot size={14} /> Luna Neural Pipeline Output
               </span>
@@ -902,7 +897,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
               value={lunaCustomQuery}
               onChange={(e) => setLunaCustomQuery(e.target.value)}
               placeholder="Give Luna an action command (e.g. 'Add 500 pushups this week' or 'Log $15 taxi ride')..."
-              className="flex-1 px-4 py-3 rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 text-xs text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none transition-colors"
+              className="flex-1 px-4 py-3 rounded-2xl bg-zinc-100 dark:bg-zinc-900 text-xs text-zinc-900 dark:text-white placeholder-zinc-500 focus:outline-none transition-colors"
             />
             <button
               type="submit"
@@ -926,10 +921,9 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
         {/* Section Heading */}
         <div className="text-center space-y-3 max-w-3xl mx-auto">
           <div 
-            className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border text-xs font-extrabold uppercase tracking-wider"
+            className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider"
             style={{
               backgroundColor: `${selectedAccent.primary}15`,
-              borderColor: `${selectedAccent.primary}30`,
               color: selectedAccent.secondary,
             }}
           >
@@ -956,7 +950,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold shrink-0 transition-[transform,opacity,background-color,color] ${
                   isSel
                     ? 'text-white shadow-lg scale-105'
-                    : 'bg-zinc-200/70 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-zinc-500/40 border border-transparent'
+                    : 'bg-zinc-200/70 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:opacity-90'
                 }`}
                 style={{
                   backgroundColor: isSel ? m.accent : undefined,
@@ -971,7 +965,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
         </div>
 
         {/* Detailed Module View Card */}
-        <div className="p-6 sm:p-10 rounded-[36px] bg-white dark:bg-[#0D0F16] border border-zinc-200 dark:border-zinc-800 shadow-xl grid lg:grid-cols-12 gap-8 items-center">
+        <div className="p-6 sm:p-10 rounded-[36px] bg-white dark:bg-[#0D0F16] shadow-xl grid lg:grid-cols-12 gap-8 items-center">
           
           {/* Left Column: Feature Highlights */}
           <div className="lg:col-span-7 space-y-6 text-left">
@@ -1019,15 +1013,15 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
           {/* Right Column: Interactive Phone Mockup Frame */}
           <div className="lg:col-span-5 flex justify-center min-w-0">
-            <div className="w-full max-w-[310px] sm:w-[330px] rounded-[48px] p-3.5 bg-zinc-950 border-[6px] border-zinc-800 shadow-2xl relative overflow-hidden text-left">
+            <div className="w-full max-w-[310px] sm:w-[330px] rounded-[48px] p-3.5 bg-zinc-900 shadow-2xl relative overflow-hidden text-left">
               
               {/* Phone Speaker & Dynamic Island Camera */}
-              <div className="w-24 h-4 bg-zinc-900 rounded-full mx-auto mb-2 flex items-center justify-center">
-                <div className="w-2.5 h-2.5 rounded-full bg-zinc-950" />
+              <div className="w-24 h-4 bg-zinc-950 rounded-full mx-auto mb-2 flex items-center justify-center">
+                <div className="w-2.5 h-2.5 rounded-full bg-zinc-900" />
               </div>
 
               {/* Status Bar */}
-              <div className="flex items-center justify-between text-[10px] font-bold text-zinc-400 px-3 pb-2 border-b border-zinc-800/60 font-mono">
+              <div className="flex items-center justify-between text-[10px] font-bold text-zinc-400 px-3 pb-2 font-mono">
                 <span>{phoneTime}</span>
                 <div className="flex items-center gap-1.5 text-zinc-400">
                   <Wifi size={11} />
@@ -1049,7 +1043,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
                     </div>
                     <span className="font-extrabold text-xs tracking-tight">{currentMod.shortName}</span>
                   </div>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400 font-bold font-mono">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-400 font-bold font-mono">
                     120 FPS
                   </span>
                 </div>
@@ -1184,12 +1178,12 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
                   {/* DEFAULT / OTHER MODULES MOCKUP DISPLAY */}
                   {activeModule !== 'study' && activeModule !== 'flow' && activeModule !== 'gym' && activeModule !== 'nutrition' && activeModule !== 'tasks' && (
-                    <div className="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 space-y-3">
+                    <div className="p-4 rounded-2xl bg-zinc-900/90 space-y-3">
                       <div className="flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full" style={{ backgroundColor: currentMod.accent }} />
                         <span className="text-xs font-bold text-zinc-200">{currentMod.name}</span>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-zinc-950/70 border border-zinc-800/80 text-[11px] text-zinc-300 space-y-1">
+                      <div className="p-2.5 rounded-xl bg-zinc-950/70 text-[11px] text-zinc-300 space-y-1">
                         <div className="font-semibold text-white">Active System Snapshot</div>
                         <div className="text-[10px] text-zinc-400">
                           Real-time hardware synchronized state with Android WorkManager.
@@ -1208,8 +1202,8 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
                 </div>
 
                 {/* Divided Navigation Dock in Mockup */}
-                <div className="flex items-center justify-between pt-2 border-t border-zinc-800/60">
-                  <div className="flex items-center gap-4 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400">
+                <div className="flex items-center justify-between pt-2">
+                  <div className="flex items-center gap-4 px-3 py-1.5 rounded-full bg-zinc-900 text-zinc-400">
                     <Compass size={14} style={{ color: selectedAccent.secondary }} />
                     <Dumbbell size={14} />
                     <Utensils size={14} />
@@ -1232,10 +1226,9 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
       <section className="relative z-10 py-16 px-4 sm:px-6 max-w-7xl mx-auto space-y-8">
         <div className="text-center space-y-2 max-w-2xl mx-auto">
           <span 
-            className="text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full border"
+            className="text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full"
             style={{
               backgroundColor: `${selectedAccent.primary}15`,
-              borderColor: `${selectedAccent.primary}30`,
               color: selectedAccent.secondary,
             }}
           >
@@ -1252,7 +1245,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
         {/* Feature Cards Grid */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-left">
           
-          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-3 shadow-sm hover:border-zinc-700 transition-[transform,opacity,background-color,color]">
+          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 space-y-3 shadow-sm transition-[transform,opacity,background-color,color]">
             <div className="w-10 h-10 rounded-2xl bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] flex items-center justify-center">
               <Compass size={20} />
             </div>
@@ -1262,7 +1255,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
             </p>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-3 shadow-sm hover:border-zinc-700 transition-[transform,opacity,background-color,color]">
+          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 space-y-3 shadow-sm transition-[transform,opacity,background-color,color]">
             <div className="w-10 h-10 rounded-2xl bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] flex items-center justify-center">
               <Dumbbell size={20} />
             </div>
@@ -1272,7 +1265,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
             </p>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-3 shadow-sm hover:border-zinc-700 transition-[transform,opacity,background-color,color]">
+          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 space-y-3 shadow-sm transition-[transform,opacity,background-color,color]">
             <div className="w-10 h-10 rounded-2xl bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] flex items-center justify-center">
               <Utensils size={20} />
             </div>
@@ -1282,7 +1275,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
             </p>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-3 shadow-sm hover:border-zinc-700 transition-[transform,opacity,background-color,color]">
+          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 space-y-3 shadow-sm transition-[transform,opacity,background-color,color]">
             <div className="w-10 h-10 rounded-2xl bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] flex items-center justify-center">
               <BookOpen size={20} />
             </div>
@@ -1292,7 +1285,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
             </p>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-3 shadow-sm hover:border-zinc-700 transition-[transform,opacity,background-color,color]">
+          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 space-y-3 shadow-sm transition-[transform,opacity,background-color,color]">
             <div className="w-10 h-10 rounded-2xl bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] flex items-center justify-center">
               <Lock size={20} />
             </div>
@@ -1302,7 +1295,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
             </p>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 space-y-3 shadow-sm hover:border-zinc-700 transition-[transform,opacity,background-color,color]">
+          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/80 space-y-3 shadow-sm transition-[transform,opacity,background-color,color]">
             <div className="w-10 h-10 rounded-2xl bg-[#1B1B20] text-[var(--app-accent-text,#93C5FD)] flex items-center justify-center">
               <Wallet size={20} />
             </div>
@@ -1317,7 +1310,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
       {/* ── Subscription Fatigue Calculator ── */}
       <section className="relative z-10 py-16 px-4 sm:px-6 max-w-5xl mx-auto">
-        <div className="p-8 sm:p-12 rounded-[36px] bg-gradient-to-b from-zinc-900 to-[#000000] border border-zinc-800 shadow-2xl text-left space-y-8">
+        <div className="p-8 sm:p-12 rounded-[36px] bg-gradient-to-b from-zinc-900 to-[#000000] shadow-2xl text-left space-y-8">
           
           <div className="space-y-2">
             <span className="text-xs font-black uppercase tracking-widest text-[var(--app-accent-text,#93C5FD)] px-3 py-1 rounded-full bg-[#1B1B20]">
@@ -1386,10 +1379,9 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
         
         <div className="text-center space-y-3">
           <span 
-            className="text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full border"
+            className="text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full"
             style={{
               backgroundColor: `${selectedAccent.primary}15`,
-              borderColor: `${selectedAccent.primary}30`,
               color: selectedAccent.secondary,
             }}
           >
@@ -1405,7 +1397,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
         <div className="grid md:grid-cols-3 gap-6 text-left">
           
-          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-3 relative shadow-sm">
+          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 space-y-3 relative shadow-sm">
             <span 
               className="w-8 h-8 rounded-full text-white flex items-center justify-center font-black text-sm shadow-md"
               style={{ backgroundColor: selectedAccent.primary }}
@@ -1418,7 +1410,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
             </p>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-3 relative shadow-sm">
+          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 space-y-3 relative shadow-sm">
             <span 
               className="w-8 h-8 rounded-full text-white flex items-center justify-center font-black text-sm shadow-md"
               style={{ backgroundColor: selectedAccent.primary }}
@@ -1431,7 +1423,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
             </p>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-3 relative shadow-sm">
+          <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 space-y-3 relative shadow-sm">
             <span 
               className="w-8 h-8 rounded-full text-white flex items-center justify-center font-black text-sm shadow-md"
               style={{ backgroundColor: selectedAccent.primary }}
@@ -1447,7 +1439,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
         </div>
 
         {/* SHA-256 Checksum Card */}
-        <div className="p-5 rounded-2xl bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <div className="p-5 rounded-2xl bg-zinc-100 dark:bg-zinc-900/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5 text-zinc-600 dark:text-zinc-300">
             <ShieldCheck size={18} className="text-[var(--app-accent-text,#93C5FD)] shrink-0" />
             <div>
@@ -1471,10 +1463,9 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
       {/* ── Final Call to Action ── */}
       <section className="relative z-10 py-16 px-4 sm:px-6 max-w-4xl mx-auto text-center space-y-6">
         <div 
-          className="p-8 sm:p-12 rounded-[40px] border shadow-2xl space-y-6"
+          className="p-8 sm:p-12 rounded-[40px] shadow-2xl space-y-6"
           style={{
             backgroundColor: isDarkLocal ? '#090B10' : '#FFFFFF',
-            borderColor: `${selectedAccent.primary}40`,
           }}
         >
           <div 
@@ -1511,7 +1502,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
             <button
               onClick={() => setShowQrModal(true)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl border border-zinc-300 dark:border-zinc-800 bg-white dark:bg-zinc-900 font-bold text-sm hover:border-zinc-500 transition-[transform,opacity,background-color,color]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-white dark:bg-zinc-900 font-bold text-sm hover:opacity-90 transition-[transform,opacity,background-color,color] shadow-sm"
             >
               <QrCode size={16} style={{ color: selectedAccent.secondary }} />
               <span>Mobile QR Code</span>
@@ -1526,7 +1517,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
       </section>
 
       {/* ── Footer ── */}
-      <footer className="relative z-10 py-10 border-t border-zinc-200/80 dark:border-zinc-800/80 text-center text-xs text-zinc-500 space-y-2">
+      <footer className="relative z-10 py-10 text-center text-xs text-zinc-500 space-y-2">
         <p className="font-bold text-zinc-700 dark:text-zinc-300">
           LifeOS — The Unified Personal Operating System.
         </p>
@@ -1543,7 +1534,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-center max-w-sm w-full space-y-4 shadow-2xl relative"
+              className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-zinc-900 text-center max-w-sm w-full space-y-4 shadow-2xl relative"
             >
               <button
                 onClick={() => setShowQrModal(false)}
@@ -1571,7 +1562,7 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
               </p>
 
               {/* QR Image via public QR server */}
-              <div className="p-4 rounded-2xl bg-white flex items-center justify-center border border-zinc-200 w-48 h-48 mx-auto">
+              <div className="p-4 rounded-2xl bg-white flex items-center justify-center w-48 h-48 mx-auto">
                 <img
                   src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(manifest.apkUrl)}`}
                   alt="LifeOS Download QR Code"

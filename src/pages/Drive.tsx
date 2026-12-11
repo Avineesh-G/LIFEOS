@@ -16,6 +16,7 @@ import {
   X,
   HardDrive,
   BookOpen,
+  SpinnerGap,
 } from '../ui/tokens/icons';
 import { LargeTitleHeader } from '../ui/navigation/LargeTitleHeader';
 import { triggerHaptic } from '../utils/haptics';
@@ -509,9 +510,11 @@ export default function Drive({ data, updateData }: DriveProps) {
         >
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div
-                className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin shrink-0"
-                style={{ borderColor: 'var(--app-accent-text, #93C5FD)', borderTopColor: 'transparent' }}
+              <SpinnerGap
+                size={16}
+                weight="bold"
+                className="animate-spin shrink-0"
+                style={{ color: 'var(--app-accent-text, #93C5FD)' }}
               />
               <div className="min-w-0 flex-1">
                 <p className="text-[12.5px] font-semibold text-white truncate">

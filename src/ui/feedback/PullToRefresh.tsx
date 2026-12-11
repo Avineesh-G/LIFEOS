@@ -78,6 +78,8 @@ export function PullToRefresh({
     }
   };
 
+  const contentY = useTransform(pullY, (v) => v * 0.4);
+
   return (
     <div
       onTouchStart={handleTouchStart}
@@ -109,7 +111,7 @@ export function PullToRefresh({
       </motion.div>
 
       {/* Main Page Content */}
-      <motion.div style={{ y: refreshing ? threshold * 0.6 : useTransform(pullY, (v) => v * 0.4) }}>
+      <motion.div style={{ y: refreshing ? threshold * 0.6 : contentY }}>
         {children}
       </motion.div>
     </div>

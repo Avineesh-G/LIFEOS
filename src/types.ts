@@ -32,6 +32,8 @@ export interface ProjectItem {
   category: 'build' | 'academic' | 'career' | 'personal' | 'other';
   status: ProjectStatus;
   targetDate?: string; // 'yyyy-MM-dd'
+  isPinnedCountdown?: boolean;
+  targetFocusHours?: number;
   description?: string;
   blockerNote?: string;
   milestones: ProjectMilestone[];
@@ -190,6 +192,20 @@ export interface Expense {
   category: string;
   note?: string;
   date: string;
+  billingType?: 'fixed' | 'discretionary';
+  recurringBillId?: string;
+}
+
+export interface RecurringBill {
+  id: string;
+  title: string;
+  amount: number;
+  category: string;
+  billingDay: number; // 1..28
+  autoPost: boolean;
+  lastPostedMonth?: string; // 'yyyy-MM'
+  active: boolean;
+  createdAt: string;
 }
 
 export interface MoneyLentItem {
@@ -243,6 +259,8 @@ export type TransitionMode = 'fast' | 'efficient' | 'soft';
 export type FluidIntensity = 'subtle' | 'balanced' | 'vivid';
 export type ThemeMode = 'dynamic' | 'night';
 
+export type CurrencyCode = 'INR' | 'USD';
+
 export interface AppSettings {
   theme: 'light' | 'dark' | 'system';
   themeMode?: ThemeMode;
@@ -259,6 +277,8 @@ export interface AppSettings {
   reduceBlurEffects?: boolean;
   ambientLight?: 'off' | 'low' | 'medium';
   monthlyReportEnabled?: boolean;
+  currency?: CurrencyCode;
+  monthlyBudget?: number;
 }
 
 export interface UserAccountMetadata {
@@ -286,6 +306,14 @@ export type FitnessGoal =
   | 'endurance'
   | 'body_toning';
 
+export interface DailyFuelBoost {
+  date: string; // 'yyyy-MM-dd'
+  extraCalories: number;
+  extraProtein: number;
+  workoutType: string;
+  sourceWorkoutId?: string;
+}
+
 export interface UserProfile {
   age: number;
   height: number; // cm
@@ -296,6 +324,7 @@ export interface UserProfile {
   currentCalorieTarget: number;
   fitnessGoal?: FitnessGoal;
   dailyProteinTarget?: number; // grams
+  dailyFuelBoost?: DailyFuelBoost;
 }
 
 // ── Nutrition / Mess types ─────────────────────────────────────────────────
@@ -412,6 +441,7 @@ export interface AppData {
 
   // Money Lent Module (Loans to friends/colleagues, excluded from expenses)
   moneyLent?: MoneyLentItem[];
+  recurringBills?: RecurringBill[];
 
   // AI Chat History Module (Saved search and assistant sessions)
   aiChatHistory?: AiChatSession[];
@@ -514,6 +544,8 @@ export interface ShoppingItem {
   quantity?: string; // e.g. "2", "1 bag", "500g"
   checked: boolean;
   notes?: string;
+  estimatedPrice?: number;
+  loggedExpenseId?: string;
 }
 
 export interface ShoppingList {

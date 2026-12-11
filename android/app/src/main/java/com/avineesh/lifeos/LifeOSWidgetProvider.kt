@@ -1,28 +1,25 @@
 package com.avineesh.lifeos
 
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
-import android.content.Intent
-import android.content.SharedPreferences
-import android.net.Uri
-import android.os.Build
+import android.os.Bundle
 import android.util.Log
-import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
-import androidx.core.content.ContextCompat
-import java.util.Calendar
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.max
+import kotlin.math.min
 
-class LifeOSWidgetProvider : AppWidgetProvider() {
+open class LifeOSWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        Log.d(TAG, "onUpdate invoked for ${appWidgetIds.size} widget(s): ${appWidgetIds.joinToString()}")
         for (appWidgetId in appWidgetIds) {
             try {
                 updateAppWidget(context, appWidgetManager, appWidgetId)
@@ -32,15 +29,28 @@ class LifeOSWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle
+    ) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        try {
+            updateAppWidget(context, appWidgetManager, appWidgetId)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed resizing widget $appWidgetId", e)
+        }
+    }
+
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
-        Log.d(TAG, "onDeleted invoked for ${appWidgetIds.size} widget(s): ${appWidgetIds.joinToString()}")
         try {
-            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val prefs = context.getSharedPreferences(WidgetCanvasRenderer.PREFS_NAME, Context.MODE_PRIVATE)
             val editor = prefs.edit()
             for (appWidgetId in appWidgetIds) {
                 editor.remove("widget_config_$appWidgetId")
-                Log.d(TAG, "Cleaned up widget_config_$appWidgetId from SharedPreferences")
+                editor.remove("widget_hero_mode_$appWidgetId")
             }
             editor.apply()
         } catch (e: Exception) {
@@ -50,19 +60,6 @@ class LifeOSWidgetProvider : AppWidgetProvider() {
 
     companion object {
         private const val TAG = "LifeOSWidgetProvider"
-        private const val PREFS_NAME = "CapacitorStorage"
-
-        data class WidgetStatData(
-            val id: String,
-            val heroBadge: String,
-            val heroVal: String,
-            val heroLabel: String,
-            val rightVal: String,
-            val rightLabel: String,
-            val iconRes: Int,
-            val deepLinkRoute: String,
-            val requestCode: Int
-        )
 
         fun updateAppWidget(
             context: Context,
@@ -70,291 +67,360 @@ class LifeOSWidgetProvider : AppWidgetProvider() {
             appWidgetId: Int
         ) {
             try {
-                val views = RemoteViews(context.packageName, R.layout.widget_layout)
-                val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                val prefs = context.getSharedPreferences(WidgetCanvasRenderer.PREFS_NAME, Context.MODE_PRIVATE)
+                val providerInfo = appWidgetManager.getAppWidgetInfo(appWidgetId)
+                val isLargeProvider = providerInfo?.provider?.className?.contains("LargeWidgetProvider") == true
+                val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+                val minHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+                val useExpanded = isLargeProvider || minHeightDp >= 185
 
-                // 1. Read per-widget configuration
-                val configStr = readStringPref(prefs, "widget_config_$appWidgetId", "")
-                val selectedStats = if (configStr.isNotEmpty()) {
-                    configStr.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-                } else {
-                    listOf("streak", "tasks", "study") // default 3 stats
+                val views = RemoteViews(
+                    context.packageName,
+                    if (useExpanded) R.layout.widget_layout_expanded else R.layout.widget_layout
+                )
+
+                val streak = WidgetCanvasRenderer.readIntPref(prefs, "widget_streak_count", 0)
+                val streakHistory = WidgetCanvasRenderer.readStringPref(prefs, "widget_streak_history", "0000000")
+                val dayLabelsCsv = WidgetCanvasRenderer.readStringPref(prefs, "widget_day_labels_csv", "M,T,W,T,F,S,S")
+                val tasksDone = WidgetCanvasRenderer.readIntPref(prefs, "widget_tasks_done", 0)
+                val tasksTotal = WidgetCanvasRenderer.readIntPref(prefs, "widget_tasks_total", 0)
+                val nextTaskTitle = WidgetCanvasRenderer.readStringPref(prefs, "widget_next_task_title", "Add a focus task")
+                val studyMinutes = WidgetCanvasRenderer.readIntPref(prefs, "widget_study_minutes_today", 0)
+                val focusGoalMinutes = WidgetCanvasRenderer.readIntPref(prefs, "widget_focus_goal_minutes", 120).coerceAtLeast(30)
+                val nextScheduleTime = WidgetCanvasRenderer.readStringPref(prefs, "widget_next_schedule_time", "Free")
+                val nextScheduleTitle = WidgetCanvasRenderer.readStringPref(prefs, "widget_next_schedule_title", "No classes left")
+                val nextScheduleMeta = WidgetCanvasRenderer.readStringPref(prefs, "widget_next_schedule_meta", "Open study window")
+                val spentToday = WidgetCanvasRenderer.readStringPref(prefs, "widget_spent_today", "₹0")
+                val spentTodayNum = WidgetCanvasRenderer.readIntPref(prefs, "widget_spent_today_num", 0)
+                val dailyBudgetTarget = WidgetCanvasRenderer.readIntPref(prefs, "widget_daily_budget_target", 333).coerceAtLeast(1)
+                val dailyBudgetRemaining = WidgetCanvasRenderer.readStringPref(prefs, "widget_daily_budget_remaining", "On pace")
+                val currencySymbol = WidgetCanvasRenderer.readStringPref(prefs, "widget_currency_symbol", "₹")
+                val pinnedExamLabel = WidgetCanvasRenderer.readStringPref(prefs, "widget_pinned_exam_label", "")
+                val weeklyStatusLabel = WidgetCanvasRenderer.readStringPref(prefs, "widget_weekly_status_label", "BALANCED")
+                val messSlotsJson = WidgetCanvasRenderer.readStringPref(prefs, "widget_mess_today_slots_json", "")
+                val colors = WidgetCanvasRenderer.resolveInterfaceColors(prefs)
+
+                val taskColor = colors["tasks"] ?: 0xFF60A5FA.toInt()
+                val studyColor = colors["study"] ?: 0xFFFACC15.toInt()
+                val streakColor = colors["streak"] ?: 0xFFFFA94D.toInt()
+                val spendColor = colors["spending"] ?: 0xFF38BDF8.toInt()
+                val scheduleColor = colors["schedule"] ?: 0xFFA78BFA.toInt()
+                val nutritionColor = colors["nutrition"] ?: 0xFF4ADE80.toInt()
+                val lunaColor = colors["luna"] ?: 0xFFC084FC.toInt()
+
+                val configuredMode = WidgetCanvasRenderer.readStringPref(prefs, "widget_hero_mode_$appWidgetId", "")
+                val legacyStats = WidgetCanvasRenderer.readStringPref(prefs, "widget_config_$appWidgetId", "")
+                val heroMode = when {
+                    configuredMode in listOf("tasks", "study", "spending") -> configuredMode
+                    legacyStats.startsWith("study") -> "study"
+                    legacyStats.startsWith("spending") -> "spending"
+                    else -> "tasks"
                 }
 
-                // 2. Read latest snapshot values from CapacitorStorage
-                val streak = readIntPref(prefs, "widget_streak_count", 0)
-                val tasksDone = readIntPref(prefs, "widget_tasks_done", 0)
-                val tasksTotal = readIntPref(prefs, "widget_tasks_total", 0)
-                val studyMinutes = readIntPref(prefs, "widget_study_minutes_today", 0)
-                val nextScheduleTime = readStringPref(prefs, "widget_next_schedule_time", "")
-                val nextScheduleTitle = readStringPref(prefs, "widget_next_schedule_title", "")
-                val spentToday = readStringPref(prefs, "widget_spent_today", "")
+                // 1. Header Bar
+                val dateFmt = SimpleDateFormat("EEE dd MMM", Locale.US).format(Date()).uppercase(Locale.US)
+                val headerDateText = if (useExpanded) "LIFEOS · $dateFmt" else dateFmt
+                views.setImageViewBitmap(
+                    R.id.widget_top_date_img,
+                    WidgetCanvasRenderer.renderGoogleSansBitmap(context, headerDateText, 9.5f, WidgetCanvasRenderer.COLOR_TEXT_MUTED, "bold", 120f, 0.08f)
+                )
 
-                // 3. Formatted values
-                val formattedStudy = when {
-                    studyMinutes >= 60 -> {
-                        val h = studyMinutes / 60
-                        val m = studyMinutes % 60
-                        if (m > 0) "${h}h ${m}m" else "${h}h"
-                    }
-                    else -> "${studyMinutes}m"
-                }
-
-                // 4. Build map of all 5 available stat definitions
-                val statMap = mapOf(
-                    "streak" to WidgetStatData(
-                        id = "streak",
-                        heroBadge = "STREAK",
-                        heroVal = streak.toString(),
-                        heroLabel = "DAYS ACTIVE",
-                        rightVal = "$streak ${if (streak == 1) "day" else "days"}",
-                        rightLabel = "STREAK",
-                        iconRes = R.drawable.ic_widget_flame,
-                        deepLinkRoute = "progress",
-                        requestCode = 201
-                    ),
-                    "tasks" to WidgetStatData(
-                        id = "tasks",
-                        heroBadge = "TASKS",
-                        heroVal = "$tasksDone/$tasksTotal",
-                        heroLabel = "COMPLETED",
-                        rightVal = "$tasksDone/$tasksTotal",
-                        rightLabel = "TASKS TODAY",
-                        iconRes = R.drawable.ic_widget_check,
-                        deepLinkRoute = "tasks",
-                        requestCode = 202
-                    ),
-                    "study" to WidgetStatData(
-                        id = "study",
-                        heroBadge = "STUDY",
-                        heroVal = formattedStudy,
-                        heroLabel = "FOCUS TODAY",
-                        rightVal = formattedStudy,
-                        rightLabel = "STUDY TIME",
-                        iconRes = R.drawable.ic_widget_clock,
-                        deepLinkRoute = "study",
-                        requestCode = 203
-                    ),
-                    "schedule" to WidgetStatData(
-                        id = "schedule",
-                        heroBadge = "SCHEDULE",
-                        heroVal = if (nextScheduleTime.isNotEmpty()) nextScheduleTime else "Free",
-                        heroLabel = if (nextScheduleTitle.isNotEmpty()) nextScheduleTitle else "NEXT BLOCK",
-                        rightVal = if (nextScheduleTime.isNotEmpty()) nextScheduleTime else "Free",
-                        rightLabel = if (nextScheduleTitle.isNotEmpty()) nextScheduleTitle else "NEXT BLOCK",
-                        iconRes = R.drawable.ic_widget_calendar,
-                        deepLinkRoute = "timetable",
-                        requestCode = 204
-                    ),
-                    "spending" to WidgetStatData(
-                        id = "spending",
-                        heroBadge = "SPENDING",
-                        heroVal = if (spentToday.isNotEmpty()) spentToday else "₹0",
-                        heroLabel = "SPENT TODAY",
-                        rightVal = if (spentToday.isNotEmpty()) spentToday else "₹0",
-                        rightLabel = "SAFE TO SPEND",
-                        iconRes = R.drawable.ic_widget_wallet,
-                        deepLinkRoute = "spending",
-                        requestCode = 205
+                if (pinnedExamLabel.isNotBlank()) {
+                    views.setViewVisibility(R.id.widget_exam_chip, View.VISIBLE)
+                    views.setViewVisibility(R.id.widget_top_spacer, View.GONE)
+                    views.setInt(R.id.widget_exam_icon, "setColorFilter", studyColor)
+                    views.setImageViewBitmap(
+                        R.id.widget_exam_text_img,
+                        WidgetCanvasRenderer.renderGoogleSansBitmap(context, pinnedExamLabel, 8.8f, studyColor, "bold", 130f, 0.03f)
                     )
-                )
-
-                // 5. Determine day phase or full night mode
-                val themeMode = readStringPref(prefs, "lifeos_theme_mode", "dynamic")
-                val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-                val colors = if (themeMode == "night") {
-                    resolveNightColors(context)
-                } else {
-                    resolvePhaseColors(context, hour)
-                }
-
-                // 6. Apply card background & divider colors
-                views.setInt(R.id.widget_bg, "setColorFilter", colors.cardSurface)
-                views.setInt(R.id.widget_divider, "setBackgroundColor", colors.cardBorder)
-
-                // 7. Bind Slot 1 (Hero Tile on left)
-                val slot1Id = selectedStats.getOrNull(0) ?: "streak"
-                val stat1 = statMap[slot1Id] ?: statMap["streak"]!!
-
-                views.setImageViewResource(R.id.widget_tile1_icon, stat1.iconRes)
-                views.setTextViewText(R.id.widget_tile1_badge, stat1.heroBadge)
-                views.setTextColor(R.id.widget_tile1_badge, colors.accent)
-
-                views.setTextViewText(R.id.widget_tile1_val, stat1.heroVal)
-                views.setTextColor(R.id.widget_tile1_val, colors.textPrimary)
-                // Adjust font size dynamically for longer strings like "10:00" or "1h 30m"
-                val slot1TextSize = if (stat1.heroVal.length > 4) 26f else 34f
-                views.setTextViewTextSize(R.id.widget_tile1_val, TypedValue.COMPLEX_UNIT_SP, slot1TextSize)
-
-                views.setTextViewText(R.id.widget_tile1_label, stat1.heroLabel)
-                views.setTextColor(R.id.widget_tile1_label, colors.textMuted)
-
-                views.setOnClickPendingIntent(
-                    R.id.widget_tile_1,
-                    createDeepLinkIntent(context, stat1.deepLinkRoute, stat1.requestCode)
-                )
-
-                // 8. Bind Slot 2 (Right Column Top)
-                val slot2Id = selectedStats.getOrNull(1) ?: "tasks"
-                val stat2 = statMap[slot2Id] ?: statMap["tasks"]!!
-
-                views.setImageViewResource(R.id.widget_tile2_icon, stat2.iconRes)
-                views.setTextViewText(R.id.widget_tile2_val, stat2.rightVal)
-                views.setTextColor(R.id.widget_tile2_val, colors.textPrimary)
-
-                views.setTextViewText(R.id.widget_tile2_label, stat2.rightLabel)
-                views.setTextColor(R.id.widget_tile2_label, colors.textMuted)
-
-                views.setOnClickPendingIntent(
-                    R.id.widget_tile_2,
-                    createDeepLinkIntent(context, stat2.deepLinkRoute, stat2.requestCode)
-                )
-
-                // 9. Bind Slot 3 (Right Column Bottom - visible if 3 stats selected, gone if 2 stats)
-                if (selectedStats.size >= 3) {
-                    val slot3Id = selectedStats[2]
-                    val stat3 = statMap[slot3Id] ?: statMap["study"]!!
-
-                    views.setViewVisibility(R.id.widget_tile_3, View.VISIBLE)
-                    views.setImageViewResource(R.id.widget_tile3_icon, stat3.iconRes)
-                    views.setTextViewText(R.id.widget_tile3_val, stat3.rightVal)
-                    views.setTextColor(R.id.widget_tile3_val, colors.textPrimary)
-
-                    views.setTextViewText(R.id.widget_tile3_label, stat3.rightLabel)
-                    views.setTextColor(R.id.widget_tile3_label, colors.textMuted)
-
                     views.setOnClickPendingIntent(
-                        R.id.widget_tile_3,
-                        createDeepLinkIntent(context, stat3.deepLinkRoute, stat3.requestCode)
+                        R.id.widget_exam_chip,
+                        WidgetCanvasRenderer.createDeepLinkIntent(context, "projects", 301)
                     )
                 } else {
-                    views.setViewVisibility(R.id.widget_tile_3, View.GONE)
+                    views.setViewVisibility(R.id.widget_exam_chip, View.GONE)
+                    views.setViewVisibility(R.id.widget_top_spacer, View.VISIBLE)
                 }
 
-                // Root fallback -> home
+                if (!useExpanded) {
+                    views.setInt(R.id.widget_btn_quick_focus_icon, "setColorFilter", studyColor)
+                    views.setImageViewBitmap(
+                        R.id.widget_btn_quick_focus_img,
+                        WidgetCanvasRenderer.renderGoogleSansBitmap(context, "Focus", 9.0f, studyColor, "bold", 54f)
+                    )
+                    views.setOnClickPendingIntent(
+                        R.id.widget_btn_quick_focus,
+                        WidgetCanvasRenderer.createDeepLinkIntent(context, "focus?duration=25", 302)
+                    )
+
+                    views.setInt(R.id.widget_btn_quick_spend_icon, "setColorFilter", spendColor)
+                    views.setImageViewBitmap(
+                        R.id.widget_btn_quick_spend_img,
+                        WidgetCanvasRenderer.renderGoogleSansBitmap(context, "Spend", 9.0f, spendColor, "bold", 54f)
+                    )
+                    views.setOnClickPendingIntent(
+                        R.id.widget_btn_quick_spend,
+                        WidgetCanvasRenderer.createDeepLinkIntent(context, "spending?action=new", 303)
+                    )
+                } else {
+                    val statusColor = when (weeklyStatusLabel) {
+                        "RECOVERY" -> streakColor
+                        "ELEVATED" -> studyColor
+                        else -> taskColor
+                    }
+                    views.setImageViewBitmap(
+                        R.id.widget_status_img,
+                        WidgetCanvasRenderer.renderGoogleSansBitmap(context, weeklyStatusLabel, 8.8f, statusColor, "bold", 84f, 0.07f)
+                    )
+                }
+
+                // 2. Left Hero Card
+                val formattedFocus = WidgetCanvasRenderer.formatDurationCompact(studyMinutes)
+                when (heroMode) {
+                    "study" -> {
+                        val ratio = studyMinutes.toFloat() / focusGoalMinutes.toFloat()
+                        val pct = min(100, (ratio * 100f).toInt())
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_title_img,
+                            WidgetCanvasRenderer.renderGoogleSansBitmap(context, "FOCUS GOAL", 9.0f, studyColor, "bold", 96f, 0.07f)
+                        )
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_right_tag_img,
+                            WidgetCanvasRenderer.renderGoogleSansBitmap(context, "${WidgetCanvasRenderer.formatDurationCompact(focusGoalMinutes)} cap", 8.5f, WidgetCanvasRenderer.COLOR_TEXT_SUBTLE, "semibold", 58f)
+                        )
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_ring_img,
+                            WidgetCanvasRenderer.renderRingBitmap(context, ratio, studyColor, "$pct%", "GOAL")
+                        )
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_headline_img,
+                            WidgetCanvasRenderer.renderGoogleSansBitmap(context, formattedFocus, 12.2f, WidgetCanvasRenderer.COLOR_TEXT_PRIMARY, "bold", 82f)
+                        )
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_sub_img,
+                            WidgetCanvasRenderer.renderGoogleSansBitmap(context, if (pct >= 100) "Goal Hit" else "Tasks: $tasksDone/$tasksTotal", 9.0f, WidgetCanvasRenderer.COLOR_TEXT_MUTED, "medium", 82f)
+                        )
+                        views.setInt(R.id.widget_hero_task_dot, "setColorFilter", studyColor)
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_task_img,
+                            WidgetCanvasRenderer.renderGoogleSansBitmap(context, nextTaskTitle, 9.2f, WidgetCanvasRenderer.COLOR_TEXT_PRIMARY, "semibold", 115f)
+                        )
+                        views.setOnClickPendingIntent(R.id.widget_hero_card, WidgetCanvasRenderer.createDeepLinkIntent(context, "focus", 304))
+                    }
+                    "spending" -> {
+                        val ratio = spentTodayNum.toFloat() / dailyBudgetTarget.toFloat()
+                        val pct = min(999, (ratio * 100f).toInt())
+                        val ringCenterPct = if (pct > 99) "100%+" else "$pct%"
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_title_img,
+                            WidgetCanvasRenderer.renderGoogleSansBitmap(context, "DAILY BUDGET", 9.0f, spendColor, "bold", 96f, 0.07f)
+                        )
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_right_tag_img,
+                            WidgetCanvasRenderer.renderGoogleSansBitmap(context, "of $currencySymbol$dailyBudgetTarget", 8.5f, WidgetCanvasRenderer.COLOR_TEXT_SUBTLE, "semibold", 58f)
+                        )
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_ring_img,
+                            WidgetCanvasRenderer.renderRingBitmap(context, ratio, spendColor, ringCenterPct, "PACE")
+                        )
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_headline_img,
+                            WidgetCanvasRenderer.renderGoogleSansBitmap(context, spentToday, 12.2f, WidgetCanvasRenderer.COLOR_TEXT_PRIMARY, "bold", 82f)
+                        )
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_sub_img,
+                            WidgetCanvasRenderer.renderGoogleSansBitmap(context, dailyBudgetRemaining, 9.0f, WidgetCanvasRenderer.COLOR_TEXT_MUTED, "medium", 82f)
+                        )
+                        views.setInt(R.id.widget_hero_task_dot, "setColorFilter", spendColor)
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_task_img,
+                            WidgetCanvasRenderer.renderGoogleSansBitmap(context, "Focus $formattedFocus · $nextTaskTitle", 9.2f, WidgetCanvasRenderer.COLOR_TEXT_PRIMARY, "semibold", 115f)
+                        )
+                        views.setOnClickPendingIntent(R.id.widget_hero_card, WidgetCanvasRenderer.createDeepLinkIntent(context, "spending", 304))
+                    }
+                    else -> {
+                        val ratio = if (tasksTotal > 0) tasksDone.toFloat() / tasksTotal.toFloat() else 0f
+                        val pct = if (tasksTotal > 0) min(100, (ratio * 100f).toInt()) else 0
+                        val remaining = max(0, tasksTotal - tasksDone)
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_title_img,
+                            WidgetCanvasRenderer.renderGoogleSansBitmap(context, if (useExpanded) "TODAY'S TASKS" else "TASKS", 9.0f, taskColor, "bold", 96f, 0.07f)
+                        )
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_right_tag_img,
+                            WidgetCanvasRenderer.renderGoogleSansBitmap(context, if (tasksTotal == 0) "clear" else "$remaining left", 8.5f, WidgetCanvasRenderer.COLOR_TEXT_SUBTLE, "semibold", 52f)
+                        )
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_ring_img,
+                            WidgetCanvasRenderer.renderRingBitmap(context, ratio, taskColor, "$tasksDone/$tasksTotal", "$pct%")
+                        )
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_headline_img,
+                            WidgetCanvasRenderer.renderGoogleSansBitmap(context, if (tasksTotal > 0 && remaining == 0) "All Done" else if (useExpanded && remaining > 0) "$remaining Remaining" else "On Track", 11.5f, WidgetCanvasRenderer.COLOR_TEXT_PRIMARY, "bold", 82f)
+                        )
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_sub_img,
+                            WidgetCanvasRenderer.renderGoogleSansBitmap(context, "$formattedFocus focused", 9.0f, WidgetCanvasRenderer.COLOR_TEXT_MUTED, "medium", 82f)
+                        )
+                        views.setInt(R.id.widget_hero_task_dot, "setColorFilter", taskColor)
+                        views.setImageViewBitmap(
+                            R.id.widget_hero_task_img,
+                            WidgetCanvasRenderer.renderGoogleSansBitmap(context, nextTaskTitle, 9.2f, WidgetCanvasRenderer.COLOR_TEXT_PRIMARY, "semibold", 115f)
+                        )
+                        views.setOnClickPendingIntent(R.id.widget_hero_card, WidgetCanvasRenderer.createDeepLinkIntent(context, "tasks", 304))
+                    }
+                }
+
+                // 3. Top-Right Card: 7-Day Rhythm
+                views.setInt(R.id.widget_rhythm_icon, "setColorFilter", streakColor)
+                views.setImageViewBitmap(
+                    R.id.widget_rhythm_val_img,
+                    WidgetCanvasRenderer.renderGoogleSansBitmap(
+                        context,
+                        "$streak ${if (streak == 1) "day" else "days"} streak",
+                        12.5f,
+                        streakColor,
+                        "bold",
+                        105f
+                    )
+                )
+                views.setImageViewBitmap(
+                    R.id.widget_rhythm_tag_img,
+                    WidgetCanvasRenderer.renderGoogleSansBitmap(context, "7D RHYTHM", 8.0f, streakColor, "bold", 62f, 0.06f)
+                )
+                views.setImageViewBitmap(
+                    R.id.widget_rhythm_bars_img,
+                    WidgetCanvasRenderer.renderSevenDayRhythmBitmap(context, streakHistory, dayLabelsCsv, streakColor)
+                )
+                views.setOnClickPendingIntent(R.id.widget_rhythm_card, WidgetCanvasRenderer.createDeepLinkIntent(context, "home", 305))
+
+                // 4. Bottom-Right Card: Remaining Allowance Spend Pace (or Tasks when Hero = spending)
+                if (heroMode == "spending") {
+                    val ratio = if (tasksTotal > 0) tasksDone.toFloat() / tasksTotal.toFloat() else 0f
+                    views.setImageViewResource(R.id.widget_pace_icon, R.drawable.ic_widget_check)
+                    views.setInt(R.id.widget_pace_icon, "setColorFilter", taskColor)
+                    views.setImageViewBitmap(
+                        R.id.widget_pace_val_img,
+                        WidgetCanvasRenderer.renderGoogleSansBitmap(context, "$tasksDone/$tasksTotal", 13.0f, taskColor, "bold", 82f)
+                    )
+                    views.setImageViewBitmap(
+                        R.id.widget_pace_tag_img,
+                        WidgetCanvasRenderer.renderGoogleSansBitmap(context, "tasks today", 8.5f, WidgetCanvasRenderer.COLOR_TEXT_SUBTLE, "semibold", 78f)
+                    )
+                    views.setImageViewBitmap(
+                        R.id.widget_pace_bar_img,
+                        WidgetCanvasRenderer.renderPaceBarBitmap(context, ratio, taskColor)
+                    )
+                    views.setOnClickPendingIntent(R.id.widget_pace_card, WidgetCanvasRenderer.createDeepLinkIntent(context, "tasks", 306))
+                } else {
+                    val paceRatio = spentTodayNum.toFloat() / dailyBudgetTarget.toFloat()
+                    views.setImageViewResource(R.id.widget_pace_icon, R.drawable.ic_widget_wallet)
+                    views.setInt(R.id.widget_pace_icon, "setColorFilter", spendColor)
+                    views.setImageViewBitmap(
+                        R.id.widget_pace_val_img,
+                        WidgetCanvasRenderer.renderGoogleSansBitmap(context, spentToday, 13.0f, spendColor, "bold", 78f)
+                    )
+                    views.setImageViewBitmap(
+                        R.id.widget_pace_tag_img,
+                        WidgetCanvasRenderer.renderGoogleSansBitmap(context, dailyBudgetRemaining, 8.5f, WidgetCanvasRenderer.COLOR_TEXT_SUBTLE, "semibold", 88f)
+                    )
+                    views.setImageViewBitmap(
+                        R.id.widget_pace_bar_img,
+                        WidgetCanvasRenderer.renderPaceBarBitmap(context, paceRatio, spendColor)
+                    )
+                    views.setOnClickPendingIntent(R.id.widget_pace_card, WidgetCanvasRenderer.createDeepLinkIntent(context, "spending", 306))
+                }
+
+                // 5. Expanded Mode (4x3+): Dual Context Row (Timetable + Live Mess Slot) + 4-Button Action Dock
+                if (useExpanded) {
+                    views.setInt(R.id.widget_schedule_icon, "setColorFilter", scheduleColor)
+                    views.setImageViewBitmap(
+                        R.id.widget_schedule_title_img,
+                        WidgetCanvasRenderer.renderGoogleSansBitmap(context, "$nextScheduleTime · $nextScheduleTitle", 10.6f, scheduleColor, "bold", 125f)
+                    )
+                    views.setImageViewBitmap(
+                        R.id.widget_schedule_sub_img,
+                        WidgetCanvasRenderer.renderGoogleSansBitmap(context, nextScheduleMeta, 8.4f, WidgetCanvasRenderer.COLOR_TEXT_MUTED, "medium", 125f)
+                    )
+                    views.setOnClickPendingIntent(
+                        R.id.widget_schedule_row_card,
+                        WidgetCanvasRenderer.createDeepLinkIntent(context, "timetable", 307)
+                    )
+
+                    val activeMess = WidgetCanvasRenderer.resolveActiveMessWindow(messSlotsJson)
+                    val mealShortTitle = when (activeMess.slotKey) {
+                        "breakfast" -> "Breakfast · ${activeMess.timeRange}"
+                        "lunch" -> "Lunch · ${activeMess.timeRange}"
+                        "snacks" -> "Snacks · ${activeMess.timeRange}"
+                        "dinner" -> "Dinner · ${activeMess.timeRange}"
+                        else -> "Night · ${activeMess.timeRange}"
+                    }
+                    val mealDishPreview = activeMess.dishes.take(2).joinToString(", ") { it.name }
+                    views.setInt(R.id.widget_mess_mini_icon, "setColorFilter", nutritionColor)
+                    views.setImageViewBitmap(
+                        R.id.widget_mess_mini_title_img,
+                        WidgetCanvasRenderer.renderGoogleSansBitmap(context, mealShortTitle, 10.2f, nutritionColor, "bold", 125f)
+                    )
+                    views.setImageViewBitmap(
+                        R.id.widget_mess_mini_sub_img,
+                        WidgetCanvasRenderer.renderGoogleSansBitmap(context, mealDishPreview, 8.4f, WidgetCanvasRenderer.COLOR_TEXT_MUTED, "medium", 125f)
+                    )
+                    views.setOnClickPendingIntent(
+                        R.id.widget_mess_mini_card,
+                        WidgetCanvasRenderer.createDeepLinkIntent(context, "nutrition", 312)
+                    )
+
+                    // 4-Button Interactive Action Dock
+                    views.setInt(R.id.widget_dock_task_icon, "setColorFilter", taskColor)
+                    views.setImageViewBitmap(
+                        R.id.widget_dock_task_img,
+                        WidgetCanvasRenderer.renderGoogleSansBitmap(context, "Add Task", 8.8f, WidgetCanvasRenderer.COLOR_TEXT_PRIMARY, "bold", 64f)
+                    )
+                    views.setOnClickPendingIntent(
+                        R.id.widget_dock_task,
+                        WidgetCanvasRenderer.createDeepLinkIntent(context, "tasks?action=new", 308)
+                    )
+
+                    views.setInt(R.id.widget_dock_focus_icon, "setColorFilter", studyColor)
+                    views.setImageViewBitmap(
+                        R.id.widget_dock_focus_img,
+                        WidgetCanvasRenderer.renderGoogleSansBitmap(context, "Focus 25m", 8.8f, WidgetCanvasRenderer.COLOR_TEXT_PRIMARY, "bold", 68f)
+                    )
+                    views.setOnClickPendingIntent(
+                        R.id.widget_dock_focus,
+                        WidgetCanvasRenderer.createDeepLinkIntent(context, "focus?duration=25", 309)
+                    )
+
+                    views.setInt(R.id.widget_dock_spend_icon, "setColorFilter", spendColor)
+                    views.setImageViewBitmap(
+                        R.id.widget_dock_spend_img,
+                        WidgetCanvasRenderer.renderGoogleSansBitmap(context, "Log $currencySymbol Spend", 8.8f, WidgetCanvasRenderer.COLOR_TEXT_PRIMARY, "bold", 72f)
+                    )
+                    views.setOnClickPendingIntent(
+                        R.id.widget_dock_spend,
+                        WidgetCanvasRenderer.createDeepLinkIntent(context, "spending?action=new", 310)
+                    )
+
+                    views.setInt(R.id.widget_dock_luna_icon, "setColorFilter", lunaColor)
+                    views.setImageViewBitmap(
+                        R.id.widget_dock_luna_img,
+                        WidgetCanvasRenderer.renderGoogleSansBitmap(context, "Ask Luna", 8.8f, WidgetCanvasRenderer.COLOR_TEXT_PRIMARY, "bold", 64f)
+                    )
+                    views.setOnClickPendingIntent(
+                        R.id.widget_dock_luna,
+                        WidgetCanvasRenderer.createDeepLinkIntent(context, "ai", 311)
+                    )
+                }
+
                 views.setOnClickPendingIntent(
                     R.id.widget_root,
-                    createDeepLinkIntent(context, "", 200)
+                    WidgetCanvasRenderer.createDeepLinkIntent(context, "home", 300)
                 )
 
-                // 10. Commit update to AppWidgetManager
                 appWidgetManager.updateAppWidget(appWidgetId, views)
-                Log.d(TAG, "Successfully updated widget $appWidgetId with config: $selectedStats")
             } catch (e: Exception) {
                 Log.e(TAG, "Exception inside updateAppWidget for $appWidgetId", e)
             }
-        }
-
-        private fun readIntPref(prefs: SharedPreferences, key: String, defaultVal: Int): Int {
-            return try {
-                val all = prefs.all
-                val v = all[key] ?: return defaultVal
-                when (v) {
-                    is Number -> v.toInt()
-                    is String -> v.toIntOrNull() ?: defaultVal
-                    else -> defaultVal
-                }
-            } catch (e: Exception) {
-                Log.w(TAG, "Error reading pref $key", e)
-                defaultVal
-            }
-        }
-
-        private fun readStringPref(prefs: SharedPreferences, key: String, defaultVal: String): String {
-            return try {
-                val all = prefs.all
-                val v = all[key] ?: return defaultVal
-                when (v) {
-                    is String -> v
-                    else -> v.toString()
-                }
-            } catch (e: Exception) {
-                Log.w(TAG, "Error reading string pref $key", e)
-                defaultVal
-            }
-        }
-
-        private data class WidgetPhaseColors(
-            val cardSurface: Int,
-            val cardBorder: Int,
-            val textPrimary: Int,
-            val textSecondary: Int,
-            val textMuted: Int,
-            val accent: Int
-        )
-
-        private fun resolveNightColors(context: Context): WidgetPhaseColors {
-            return WidgetPhaseColors(
-                cardSurface = ContextCompat.getColor(context, R.color.night_card_surface),
-                cardBorder = ContextCompat.getColor(context, R.color.night_card_border),
-                textPrimary = ContextCompat.getColor(context, R.color.night_text_primary),
-                textSecondary = ContextCompat.getColor(context, R.color.night_text_secondary),
-                textMuted = ContextCompat.getColor(context, R.color.night_text_muted),
-                accent = ContextCompat.getColor(context, R.color.night_accent)
-            )
-        }
-
-        private fun resolvePhaseColors(context: Context, hour: Int): WidgetPhaseColors {
-            return when (hour) {
-                in 5..7 -> WidgetPhaseColors(
-                    cardSurface = ContextCompat.getColor(context, R.color.dawn_card_surface),
-                    cardBorder = ContextCompat.getColor(context, R.color.dawn_card_border),
-                    textPrimary = ContextCompat.getColor(context, R.color.dawn_text_primary),
-                    textSecondary = ContextCompat.getColor(context, R.color.dawn_text_secondary),
-                    textMuted = ContextCompat.getColor(context, R.color.dawn_text_muted),
-                    accent = ContextCompat.getColor(context, R.color.dawn_accent)
-                )
-                in 8..11 -> WidgetPhaseColors(
-                    cardSurface = ContextCompat.getColor(context, R.color.morning_card_surface),
-                    cardBorder = ContextCompat.getColor(context, R.color.morning_card_border),
-                    textPrimary = ContextCompat.getColor(context, R.color.morning_text_primary),
-                    textSecondary = ContextCompat.getColor(context, R.color.morning_text_secondary),
-                    textMuted = ContextCompat.getColor(context, R.color.morning_text_muted),
-                    accent = ContextCompat.getColor(context, R.color.morning_accent)
-                )
-                in 12..16 -> WidgetPhaseColors(
-                    cardSurface = ContextCompat.getColor(context, R.color.afternoon_card_surface),
-                    cardBorder = ContextCompat.getColor(context, R.color.afternoon_card_border),
-                    textPrimary = ContextCompat.getColor(context, R.color.afternoon_text_primary),
-                    textSecondary = ContextCompat.getColor(context, R.color.afternoon_text_secondary),
-                    textMuted = ContextCompat.getColor(context, R.color.afternoon_text_muted),
-                    accent = ContextCompat.getColor(context, R.color.afternoon_accent)
-                )
-                in 17..18 -> WidgetPhaseColors(
-                    cardSurface = ContextCompat.getColor(context, R.color.dusk_card_surface),
-                    cardBorder = ContextCompat.getColor(context, R.color.dusk_card_border),
-                    textPrimary = ContextCompat.getColor(context, R.color.dusk_text_primary),
-                    textSecondary = ContextCompat.getColor(context, R.color.dusk_text_secondary),
-                    textMuted = ContextCompat.getColor(context, R.color.dusk_text_muted),
-                    accent = ContextCompat.getColor(context, R.color.dusk_accent)
-                )
-                in 19..21 -> WidgetPhaseColors(
-                    cardSurface = ContextCompat.getColor(context, R.color.evening_card_surface),
-                    cardBorder = ContextCompat.getColor(context, R.color.evening_card_border),
-                    textPrimary = ContextCompat.getColor(context, R.color.evening_text_primary),
-                    textSecondary = ContextCompat.getColor(context, R.color.evening_text_secondary),
-                    textMuted = ContextCompat.getColor(context, R.color.evening_text_muted),
-                    accent = ContextCompat.getColor(context, R.color.evening_accent)
-                )
-                else -> resolveNightColors(context)
-            }
-        }
-
-        private fun createDeepLinkIntent(context: Context, route: String, requestCode: Int): PendingIntent {
-            val deepLinkUri = if (route.isNotEmpty()) "lifeos://$route" else "lifeos://home"
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(deepLinkUri)).apply {
-                setClass(context, MainActivity::class.java)
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra("route", route)
-            }
-
-            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            } else {
-                PendingIntent.FLAG_UPDATE_CURRENT
-            }
-
-            return PendingIntent.getActivity(context, requestCode, intent, flags)
         }
     }
 }

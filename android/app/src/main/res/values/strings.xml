@@ -5,14 +5,24 @@
     <string name="package_name">com.avineesh.lifeos</string>
     <string name="custom_url_scheme">com.avineesh.lifeos</string>
     <string name="server_client_id">527411007566-7gburgck4bkde6pevhn6in759lmr0cg2.apps.googleusercontent.com</string>
-    <string name="widget_name">LifeOS Daily Overview</string>
-    <string name="widget_description">Shows streak, tasks done today, and study time.</string>
+    <string name="widget_name">LifeOS Bento (4×2)</string>
+    <string name="widget_description">Obsidian Liquid Glass bento showing task ring, 7-day momentum, spend pacing, and quick actions.</string>
+    <string name="widget_large_name">LifeOS Command Center (4×3)</string>
+    <string name="widget_large_description">Full daily dashboard with schedule &amp; live mess strip, task ring, momentum bars, and 4 interactive actions.</string>
+    <string name="widget_mess_name">LifeOS Nutrition &amp; Mess (4×2)</string>
+    <string name="widget_mess_description">Shows only the live mess meal window for the current time alongside calories and protein progress.</string>
+    <string name="widget_laundry_name">LifeOS Laundry Cycle (4×2)</string>
+    <string name="widget_laundry_description">Time-window dhobi check reminders, active bag stepper, and itemized clothes summary.</string>
+    <string name="widget_strip_name">LifeOS Quick Strip (4×1)</string>
+    <string name="widget_strip_description">Ultra-compact bar for next class, exam countdown, tasks, focus 25m, and quick spend.</string>
     <string name="shortcut_new_note">New Note</string>
     <string name="shortcut_new_note_long">Create New Note</string>
+    <string name="shortcut_log_spend">Log Spend</string>
+    <string name="shortcut_log_spend_long">Log Expense Quickly</string>
     <string name="shortcut_log_workout">Log Workout</string>
     <string name="shortcut_log_workout_long">Start Gym Workout</string>
     <string name="shortcut_add_task">Add Task</string>
     <string name="shortcut_add_task_long">Create New Task</string>
     <string name="shortcut_timer">Focus Timer</string>
-    <string name="shortcut_timer_long">Open Focus Timer</string>
+    <string name="shortcut_timer_long">Open Focus Studio</string>
 </resources>

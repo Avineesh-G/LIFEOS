@@ -195,12 +195,12 @@ export function DayThemeProvider({ children }: { children: React.ReactNode }) {
 
 export function useDayTheme(): DayThemeContextValue {
   const context = useContext(DayThemeContext);
+  const fallbackPhaseInfo = useDayPhase();
   if (!context) {
-    const phaseInfo = useDayPhase();
     const isDark = true;
     const m3Theme = getM3ThemeForSection('home', isDark);
     return {
-      ...phaseInfo,
+      ...fallbackPhaseInfo,
       section: 'home',
       m3Theme,
       scheme: m3Theme.scheme,

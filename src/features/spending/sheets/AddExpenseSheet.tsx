@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import type { CurrencyCode } from '../../../types';
 import { triggerHaptic } from '../../../utils/haptics';
+import { getCurrencySymbol } from '../../../utils/currency';
 import { Sheet, TextField, Button } from '../../../ui';
 
 const CATEGORIES = ['Food', 'Transport', 'Shopping', 'Education', 'Entertainment', 'Other'];
@@ -8,10 +10,11 @@ const CATEGORIES = ['Food', 'Transport', 'Shopping', 'Education', 'Entertainment
 export interface AddExpenseSheetProps {
   isOpen: boolean;
   onClose: () => void;
+  currency?: CurrencyCode;
   onSave: (amount: number, category: string, note: string) => Promise<void>;
 }
 
-export default function AddExpenseSheet({ isOpen, onClose, onSave }: AddExpenseSheetProps) {
+export default function AddExpenseSheet({ isOpen, onClose, currency = 'INR', onSave }: AddExpenseSheetProps) {
   const [expenseAmount, setExpenseAmount] = useState('');
   const [expenseCategory, setExpenseCategory] = useState('Food');
   const [expenseNote, setExpenseNote] = useState('');
@@ -30,9 +33,9 @@ export default function AddExpenseSheet({ isOpen, onClose, onSave }: AddExpenseS
     <Sheet isOpen={isOpen} onClose={onClose} detent="half" title="Log Expense">
       <div className="flex flex-col gap-3.5 py-1.5">
         <TextField
-          label="Amount (Rs)"
+          label={`Amount (${getCurrencySymbol(currency)} ${currency})`}
           type="number"
-          placeholder="150"
+          placeholder={currency === 'USD' ? '15' : '150'}
           value={expenseAmount}
           onChange={(e) => setExpenseAmount(e.target.value)}
           autoFocus

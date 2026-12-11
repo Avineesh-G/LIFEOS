@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { format } from 'date-fns';
 import { triggerHaptic } from '../utils/haptics';
 import { useM3Feedback } from '../components/m3/M3FeedbackContext';
@@ -25,11 +25,23 @@ interface NotesProps {
 
 export default function Notes({ data, updateData }: NotesProps) {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { confirmDelete, showSavedFeedback, showEditedFeedback } = useM3Feedback();
 
   const [search, setSearch] = useState('');
   const [editingNote, setEditingNote] = useState<NoteItem | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get('action') !== 'new') return;
+    setEditingNote(null);
+    setTitle('');
+    setContent('');
+    setIsEditorOpen(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete('action');
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   // Editor fields
   const [title, setTitle] = useState('');

@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0D0D12"
+    android:background="#000000"
     android:fillViewport="true">
 
     <LinearLayout
@@ -11,57 +11,67 @@
         android:orientation="vertical"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
-        android:paddingTop="24dp"
+        android:paddingTop="28dp"
         android:paddingBottom="24dp">
 
-        <!-- Title & Subtitle -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="LifeOS Widget"
-            android:textSize="22sp"
+            android:fontFamily="@font/google_sans_flex"
+            android:text="LifeOS Bento Widget"
+            android:textSize="24sp"
             android:textStyle="bold"
             android:textColor="#FFFFFF" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Select 2 or 3 metrics to display on this widget."
+            android:fontFamily="@font/google_sans_flex"
+            android:text="Choose the primary progress ring featured in your obsidian bento card. Streak momentum, daily spend/tasks, exam countdown, and quick actions update automatically."
             android:textSize="13sp"
             android:textColor="#94A3B8"
-            android:layout_marginTop="4dp" />
+            android:layout_marginTop="6dp" />
 
-        <!-- Counter / Status Badge -->
         <TextView
             android:id="@+id/config_counter"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Selected: 3 / 3 (Ready)"
+            android:fontFamily="@font/google_sans_flex"
+            android:text="Hero Ring: Tasks Completion (Default)"
             android:textSize="12.5sp"
             android:textStyle="bold"
-            android:textColor="#A78BFA"
-            android:layout_marginTop="12dp"
+            android:textColor="#60A5FA"
+            android:layout_marginTop="14dp"
             android:layout_marginBottom="16dp" />
 
-        <!-- 1. STREAK ITEM -->
+        <!-- PRESET 1: TASKS RING (DEFAULT) -->
         <LinearLayout
-            android:id="@+id/item_streak"
+            android:id="@+id/preset_tasks"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:background="@drawable/bg_config_card"
-            android:padding="14dp"
+            android:padding="15dp"
             android:layout_marginBottom="10dp"
             android:clickable="true"
             android:focusable="true">
 
-            <ImageView
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:src="@drawable/ic_widget_flame"
-                android:contentDescription="@null"
-                android:layout_marginEnd="12dp" />
+            <FrameLayout
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/widget_icon_badge"
+                android:layout_marginEnd="13dp">
+
+                <ImageView
+                    android:id="@+id/preset_tasks_icon"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_widget_check"
+                    android:tint="#60A5FA"
+                    android:contentDescription="@null" />
+            </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -72,47 +82,58 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Current Streak"
+                    android:fontFamily="@font/google_sans_flex"
+                    android:text="Tasks Completion Ring"
                     android:textSize="15sp"
                     android:textStyle="bold"
-                    android:textColor="#F1F5F9" />
+                    android:textColor="#FFFFFF" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Consecutive study &amp; activity streak"
+                    android:fontFamily="@font/google_sans_flex"
+                    android:text="Progress ring + next pending task + 7D streak &amp; daily spend"
                     android:textSize="12sp"
                     android:textColor="#94A3B8"
                     android:layout_marginTop="2dp" />
             </LinearLayout>
 
-            <CheckBox
-                android:id="@+id/config_check_streak"
+            <RadioButton
+                android:id="@+id/config_radio_tasks"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:clickable="false"
                 android:focusable="false" />
         </LinearLayout>
 
-        <!-- 2. TASKS TODAY ITEM -->
+        <!-- PRESET 2: FOCUS GOAL RING -->
         <LinearLayout
-            android:id="@+id/item_tasks"
+            android:id="@+id/preset_study"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:background="@drawable/bg_config_card"
-            android:padding="14dp"
+            android:padding="15dp"
             android:layout_marginBottom="10dp"
             android:clickable="true"
             android:focusable="true">
 
-            <ImageView
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:src="@drawable/ic_widget_check"
-                android:contentDescription="@null"
-                android:layout_marginEnd="12dp" />
+            <FrameLayout
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/widget_icon_badge"
+                android:layout_marginEnd="13dp">
+
+                <ImageView
+                    android:id="@+id/preset_study_icon"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_widget_clock"
+                    android:tint="#FACC15"
+                    android:contentDescription="@null" />
+            </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -123,47 +144,58 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Tasks Done Today"
+                    android:fontFamily="@font/google_sans_flex"
+                    android:text="Focus &amp; Exam Prep Ring"
                     android:textSize="15sp"
                     android:textStyle="bold"
-                    android:textColor="#F1F5F9" />
+                    android:textColor="#FFFFFF" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Tasks completed vs. total scheduled"
+                    android:fontFamily="@font/google_sans_flex"
+                    android:text="Daily study target ring synced to your pinned exam pacing"
                     android:textSize="12sp"
                     android:textColor="#94A3B8"
                     android:layout_marginTop="2dp" />
             </LinearLayout>
 
-            <CheckBox
-                android:id="@+id/config_check_tasks"
+            <RadioButton
+                android:id="@+id/config_radio_study"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:clickable="false"
                 android:focusable="false" />
         </LinearLayout>
 
-        <!-- 3. STUDY TIME TODAY ITEM -->
+        <!-- PRESET 3: DAILY BUDGET PACING RING -->
         <LinearLayout
-            android:id="@+id/item_study"
+            android:id="@+id/preset_spending"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:background="@drawable/bg_config_card"
-            android:padding="14dp"
-            android:layout_marginBottom="10dp"
+            android:padding="15dp"
+            android:layout_marginBottom="18dp"
             android:clickable="true"
             android:focusable="true">
 
-            <ImageView
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:src="@drawable/ic_widget_clock"
-                android:contentDescription="@null"
-                android:layout_marginEnd="12dp" />
+            <FrameLayout
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/widget_icon_badge"
+                android:layout_marginEnd="13dp">
+
+                <ImageView
+                    android:id="@+id/preset_spending_icon"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_widget_wallet"
+                    android:tint="#38BDF8"
+                    android:contentDescription="@null" />
+            </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -174,124 +206,24 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Study Time Today"
+                    android:fontFamily="@font/google_sans_flex"
+                    android:text="Daily Spend &amp; Budget Ring"
                     android:textSize="15sp"
                     android:textStyle="bold"
-                    android:textColor="#F1F5F9" />
+                    android:textColor="#FFFFFF" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Focus &amp; timer duration tracked today"
+                    android:fontFamily="@font/google_sans_flex"
+                    android:text="INR / USD daily spending cap ring + 7D streak &amp; task pace"
                     android:textSize="12sp"
                     android:textColor="#94A3B8"
                     android:layout_marginTop="2dp" />
             </LinearLayout>
 
-            <CheckBox
-                android:id="@+id/config_check_study"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clickable="false"
-                android:focusable="false" />
-        </LinearLayout>
-
-        <!-- 4. SCHEDULE ITEM -->
-        <LinearLayout
-            android:id="@+id/item_schedule"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:background="@drawable/bg_config_card"
-            android:padding="14dp"
-            android:layout_marginBottom="10dp"
-            android:clickable="true"
-            android:focusable="true">
-
-            <ImageView
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:src="@drawable/ic_widget_calendar"
-                android:contentDescription="@null"
-                android:layout_marginEnd="12dp" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.0"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Next Scheduled Block"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:textColor="#F1F5F9" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Upcoming class, lecture, or routine time"
-                    android:textSize="12sp"
-                    android:textColor="#94A3B8"
-                    android:layout_marginTop="2dp" />
-            </LinearLayout>
-
-            <CheckBox
-                android:id="@+id/config_check_schedule"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clickable="false"
-                android:focusable="false" />
-        </LinearLayout>
-
-        <!-- 5. SPENDING ITEM -->
-        <LinearLayout
-            android:id="@+id/item_spending"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:background="@drawable/bg_config_card"
-            android:padding="14dp"
-            android:layout_marginBottom="16dp"
-            android:clickable="true"
-            android:focusable="true">
-
-            <ImageView
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:src="@drawable/ic_widget_wallet"
-                android:contentDescription="@null"
-                android:layout_marginEnd="12dp" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.0"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Safe-to-Spend / Today's Spent"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:textColor="#F1F5F9" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Daily expense tracking and allowance"
-                    android:textSize="12sp"
-                    android:textColor="#94A3B8"
-                    android:layout_marginTop="2dp" />
-            </LinearLayout>
-
-            <CheckBox
-                android:id="@+id/config_check_spending"
+            <RadioButton
+                android:id="@+id/config_radio_spending"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:clickable="false"
@@ -303,13 +235,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginTop="8dp">
+            android:layout_marginTop="6dp">
 
             <Button
                 android:id="@+id/config_btn_cancel"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:layout_weight="1.0"
+                android:fontFamily="@font/google_sans_flex"
                 android:text="Cancel"
                 android:textColor="#94A3B8"
                 android:background="@drawable/bg_config_btn_cancel"
@@ -320,6 +253,7 @@
                 android:layout_width="0dp"
                 android:layout_height="48dp"
                 android:layout_weight="1.4"
+                android:fontFamily="@font/google_sans_flex"
                 android:text="Save &amp; Add Widget"
                 android:textStyle="bold"
                 android:textColor="#FFFFFF"

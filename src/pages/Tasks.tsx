@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { format } from 'date-fns';
 import type { AppData, Task } from '../types';
 import { triggerHaptic } from '../utils/haptics';
@@ -36,8 +37,17 @@ type TaskFilter = 'today' | 'upcoming' | 'done';
 
 export default function Tasks({ data, updateData }: TasksProps) {
   const { confirmDelete, showSavedFeedback } = useM3Feedback();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [filter, setFilter] = useState<TaskFilter>('today');
   const [isAddOpen, setIsAddOpen] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get('action') !== 'new') return;
+    setIsAddOpen(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete('action');
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('General');
   const [priority, setPriority] = useState<'low' | 'medium' | 'high'>('medium');

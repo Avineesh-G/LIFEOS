@@ -175,13 +175,17 @@ export function ProjectDetailSheet({
             />
           </div>
 
-          <div className="flex items-center justify-between text-xs">
+          <div className="flex items-center justify-between text-xs gap-2 flex-wrap">
             <span className="text-sub tabular-nums">
               {metrics.doneMilestones}/{metrics.totalMilestones} milestones
             </span>
             <span className="font-semibold text-white flex items-center gap-1 tabular-nums">
               <Clock size={13} weight="duotone" style={{ color: accentText }} />
-              {formatFocusHoursMinutes(metrics.focusMinutes)} focused
+              {formatFocusHoursMinutes(metrics.focusMinutes)}
+              {project.targetFocusHours ? ` / ${project.targetFocusHours}h` : ' focused'}
+              {metrics.dailySuggestedMinutes > 0 && metrics.daysLeft !== null && metrics.daysLeft >= 0
+                ? ` (${metrics.dailySuggestedMinutes}m/day)`
+                : ''}
             </span>
           </div>
 

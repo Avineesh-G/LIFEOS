@@ -34,7 +34,7 @@ export default function DevShapes() {
       </div>
 
       {/* Runtime Detector Report Card */}
-      <div className="p-4 rounded-[28px] r-lg liquid-glass border border-[var(--card-border)] space-y-2">
+      <div className="p-4 rounded-[28px] r-lg liquid-glass space-y-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldCheck size={18} className="text-accent" />
@@ -73,7 +73,7 @@ export default function DevShapes() {
           ].map((item) => (
             <div
               key={item.token}
-              className={`p-4 ${item.class} liquid-glass border border-accent/30 space-y-1.5 flex flex-col justify-between`}
+              className={`p-4 ${item.class} liquid-glass space-y-1.5 flex flex-col justify-between`}
             >
               <div className="text-xs font-bold text-accent font-mono">{item.token} ({item.val})</div>
               <div className="text-[11px] text-primary-light dark:text-primary-dark font-medium">{item.label}</div>
@@ -88,12 +88,12 @@ export default function DevShapes() {
           2. Automatic Nested Radius (inner = max(10px, outer - padding))
         </h2>
 
-        <div className="p-5 rounded-[28px] r-lg liquid-glass border border-accent/30 space-y-4">
+        <div className="p-5 rounded-[28px] r-lg liquid-glass space-y-4">
           <div className="text-xs font-bold text-primary-light dark:text-primary-dark">
             Outer Card: 28px Radius (--r-lg) with 12px Padding
           </div>
 
-          <NestedSquircle parentRadiusPx={28} parentPaddingPx={12} className="p-4 bg-accent/10 border border-accent/30">
+          <NestedSquircle parentRadiusPx={28} parentPaddingPx={12} className="p-4 bg-accent/10">
             <div className="text-xs font-bold text-accent">
               Inner Nested Card: Auto Computed 16px Radius (28px - 12px)
             </div>
@@ -110,18 +110,18 @@ export default function DevShapes() {
           3. Inputs, Buttons & Controls
         </h2>
 
-        <div className="p-4 rounded-[28px] r-lg liquid-glass border border-[var(--card-border)] space-y-3">
+        <div className="p-4 rounded-[28px] r-lg liquid-glass space-y-3">
           <input
             type="text"
             placeholder="Input field with --r-sm (14px) squircle radius..."
-            className="w-full px-4 py-3 rounded-[14px] r-sm bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs text-primary-light dark:text-primary-dark"
+            className="w-full px-4 py-3 rounded-[14px] r-sm bg-black/5 dark:bg-white/5 text-xs text-primary-light dark:text-primary-dark focus:outline-none"
           />
 
           <div className="flex items-center gap-2">
             <button type="button" className="px-5 py-2.5 rounded-[14px] r-sm btn-primary text-xs font-bold shadow-md">
               Primary Button
             </button>
-            <button type="button" className="px-5 py-2.5 rounded-full r-full bg-accent/15 border border-accent/30 text-accent text-xs font-bold">
+            <button type="button" className="px-5 py-2.5 rounded-full r-full bg-accent/15 text-accent text-xs font-bold">
               Pill Button
             </button>
           </div>

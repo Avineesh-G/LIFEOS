@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -18,6 +18,7 @@ import {
   PaperPlaneRight,
   SpinnerGap,
   WarningCircle,
+  Brain,
   LunaComicBubbleIcon,
 } from '../ui/tokens/icons';
 import { LargeTitleHeader } from '../ui/navigation/LargeTitleHeader';
@@ -27,6 +28,7 @@ import { Switch } from '../ui/controls/Switch';
 import { Button } from '../ui/controls/Button';
 
 import { SettingsAiKeySheet, SettingsResetSheet } from '../features/settings/sheets/SettingsSheets';
+const LunaMemorySheet = lazy(() => import('../features/ai/sheets/LunaMemorySheet'));
 import { triggerHaptic, getHapticLevel, setHapticLevel, HapticLevel } from '../utils/haptics';
 import { getSecurityConfig, saveSecurityConfig, SecurityConfig } from '../utils/security';
 import {
@@ -112,6 +114,8 @@ export default function Settings({
   const [aiReadData, setAiReadDataState] = useState(() => getLetAiReadData());
   const [aiSheetOpen, setAiSheetOpen] = useState(false);
   const [hasOpenedAiSheet, setHasOpenedAiSheet] = useState(false);
+  const [memorySheetOpen, setMemorySheetOpen] = useState(false);
+  const [hasOpenedMemorySheet, setHasOpenedMemorySheet] = useState(false);
 
   const handleSaveAiKey = (key: string) => {
     setGroqApiKey(key.trim());
@@ -511,6 +515,17 @@ export default function Settings({
           }}
         />
         <ListRow
+          icon={<Brain size={18} weight="duotone" />}
+          title="Luna Saved Memory"
+          subtitle="View, edit, or delete remembered preferences"
+          showChevron
+          onClick={() => {
+            triggerHaptic('light');
+            setHasOpenedMemorySheet(true);
+            setMemorySheetOpen(true);
+          }}
+        />
+        <ListRow
           icon={<Sparkle size={18} weight="duotone" />}
           title="Allow AI Data Context"
           subtitle="Let Luna analyze tasks & workouts"
@@ -609,6 +624,15 @@ export default function Settings({
           groqKey={groqKey}
           onChangeGroqKey={handleSaveAiKey}
         />
+      )}
+
+      {hasOpenedMemorySheet && (
+        <Suspense fallback={null}>
+          <LunaMemorySheet
+            isOpen={memorySheetOpen}
+            onClose={() => setMemorySheetOpen(false)}
+          />
+        </Suspense>
       )}
 
       {hasOpenedResetSheet && (

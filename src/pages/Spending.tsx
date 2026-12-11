@@ -1,14 +1,18 @@
-import React, { useState, useMemo, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { format, startOfMonth, endOfMonth, parseISO, isWithinInterval } from 'date-fns';
-import type { AppData, Expense, MoneyLentItem } from '../types';
+import type { AppData, CurrencyCode, Expense, MoneyLentItem, RecurringBill } from '../types';
 import { triggerHaptic } from '../utils/haptics';
+import { formatMoney, resolveCurrency, resolveMonthlyBudget } from '../utils/currency';
+import { computeFixedVsDiscretionary, resolveDueRecurringBills } from '../utils/recurringBillsEngine';
 import { useM3Feedback } from '../components/m3/M3FeedbackContext';
-import { LargeTitleHeader, Segmented, Button, Plus } from '../ui';
+import { LargeTitleHeader, Segmented, Button, Sheet, TextField, Plus, SlidersHorizontal } from '../ui';
 import DailySpendView from '../features/spending/components/DailySpendView';
 const LentBorrowedView = lazy(() => import('../features/spending/components/LentBorrowedView'));
+const FixedBillsView = lazy(() => import('../features/spending/components/FixedBillsView'));
 const AddExpenseSheet = lazy(() => import('../features/spending/sheets/AddExpenseSheet'));
 const AddLentRecordSheet = lazy(() => import('../features/spending/sheets/AddLentRecordSheet'));
+const AddRecurringBillSheet = lazy(() => import('../features/spending/sheets/AddRecurringBillSheet'));
 const LentEntityDetailSheet = lazy(() => import('../features/spending/sheets/LentEntityDetailSheet'));
 
 interface SpendingProps {
@@ -22,10 +26,12 @@ const EMPTY_LENT_ITEMS: MoneyLentItem[] = [];
 export default function Spending({ data, updateData }: SpendingProps) {
   const { confirmDelete, showSavedFeedback, showEditedFeedback } = useM3Feedback();
   const [searchParams, setSearchParams] = useSearchParams();
-  const currentTab = (searchParams.get('tab') as 'expenses' | 'lent') || 'expenses';
+  const tabParam = searchParams.get('tab');
+  const currentTab: 'expenses' | 'bills' | 'lent' =
+    tabParam === 'lent' ? 'lent' : tabParam === 'bills' ? 'bills' : 'expenses';
 
   const setTab = useCallback(
-    (newTab: 'expenses' | 'lent') => {
+    (newTab: 'expenses' | 'bills' | 'lent') => {
       triggerHaptic('selection');
       setSearchParams(newTab === 'expenses' ? {} : { tab: newTab });
     },
@@ -37,12 +43,40 @@ export default function Spending({ data, updateData }: SpendingProps) {
   const [hasOpenedExpenseSheet, setHasOpenedExpenseSheet] = useState(false);
   const [isAddLentOpen, setIsAddLentOpen] = useState(false);
   const [hasOpenedLentSheet, setHasOpenedLentSheet] = useState(false);
+  const [isAddBillOpen, setIsAddBillOpen] = useState(false);
+  const [hasOpenedBillSheet, setHasOpenedBillSheet] = useState(false);
   const [selectedLentId, setSelectedLentId] = useState<string | null>(null);
   const [hasOpenedEntitySheet, setHasOpenedEntitySheet] = useState(false);
 
+  // Deep-link ?action=new handler (e.g. from Android Launcher shortcut)
+  useEffect(() => {
+    if (searchParams.get('action') !== 'new') return;
+    setHasOpenedExpenseSheet(true);
+    setIsAddExpenseOpen(true);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete('action');
+    setSearchParams(nextParams, { replace: true });
+  }, [searchParams, setSearchParams]);
+
+  // Idempotent monthly auto-poster for due fixed bills
+  useEffect(() => {
+    if (!data.recurringBills || data.recurringBills.length === 0) return;
+    const due = resolveDueRecurringBills(data.recurringBills, data.expenses || []);
+    if (!due) return;
+    void updateData({
+      expenses: due.nextExpenses,
+      recurringBills: due.nextBills,
+    });
+  }, [data.recurringBills, data.expenses, updateData]);
+
   const [lentStatusFilter, setLentStatusFilter] = useState<'all' | 'pending' | 'returned'>('all');
   const [lentDirectionFilter, setLentDirectionFilter] = useState<'all' | 'given' | 'borrowed'>('all');
+  const [isBudgetSheetOpen, setIsBudgetSheetOpen] = useState(false);
+  const [budgetDraft, setBudgetDraft] = useState('');
   const showTransactionLists = true;
+
+  const currency = resolveCurrency(data.settings);
+  const monthlyBudget = resolveMonthlyBudget(data.settings);
 
   // ── Section 2: Expense Aggregations ───────────────────────────────────────
   const { monthTotal, todayTotal, categoryBreakdown } = useMemo(() => {
@@ -74,7 +108,12 @@ export default function Spending({ data, updateData }: SpendingProps) {
     };
   }, [data.expenses]);
 
-  const monthlyBudget = 10000;
+  const currentMonthKey = useMemo(() => format(new Date(), 'yyyy-MM'), []);
+  const { fixedTotal, discretionaryTotal } = useMemo(
+    () => computeFixedVsDiscretionary(data.expenses || [], currentMonthKey),
+    [data.expenses, currentMonthKey]
+  );
+
   const budgetPercent = Math.min(1, monthTotal / monthlyBudget);
 
   // ── Section 3: Money Lent & Borrowed Calculations ─────────────────────────
@@ -135,12 +174,12 @@ export default function Spending({ data, updateData }: SpendingProps) {
       showSavedFeedback({
         title: 'Expense Saved',
         itemName: note || category,
-        message: `₹${amount.toLocaleString('en-IN')} logged to Daily Spend`,
+        message: `${formatMoney(amount, currency)} logged to Daily Spend`,
         detail: `Category: ${category}`,
         section: 'spending',
       });
     },
-    [data.expenses, updateData, showSavedFeedback]
+    [data.expenses, updateData, showSavedFeedback, currency]
   );
 
   const handleDeleteExpense = useCallback(
@@ -148,7 +187,7 @@ export default function Spending({ data, updateData }: SpendingProps) {
       const target = (data.expenses || []).find((e) => e.id === id);
       await confirmDelete({
         title: 'Delete Expense?',
-        itemName: target ? `${target.note || target.category} (₹${target.amount.toLocaleString('en-IN')})` : undefined,
+        itemName: target ? `${target.note || target.category} (${formatMoney(target.amount, currency)})` : undefined,
         message: 'Remove this transaction from your Daily Spend ledger?',
         section: 'spending',
         onConfirm: async () => {
@@ -156,7 +195,7 @@ export default function Spending({ data, updateData }: SpendingProps) {
         },
       });
     },
-    [data.expenses, updateData, confirmDelete]
+    [data.expenses, updateData, confirmDelete, currency]
   );
 
   const handleAddLentItem = useCallback(
@@ -175,11 +214,11 @@ export default function Spending({ data, updateData }: SpendingProps) {
       showSavedFeedback({
         title: 'Record Saved',
         itemName: payload.personName,
-        message: `${payload.type === 'given' ? 'Lent' : 'Borrowed'} ₹${payload.amount.toLocaleString('en-IN')}`,
+        message: `${payload.type === 'given' ? 'Lent' : 'Borrowed'} ${formatMoney(payload.amount, currency)}`,
         section: 'spending',
       });
     },
-    [data.moneyLent, updateData, showSavedFeedback]
+    [data.moneyLent, updateData, showSavedFeedback, currency]
   );
 
   const selectedLentItem = useMemo(
@@ -232,11 +271,11 @@ export default function Spending({ data, updateData }: SpendingProps) {
       showEditedFeedback({
         title: 'Record Updated',
         itemName: edits.personName,
-        message: `₹${edits.amount.toLocaleString('en-IN')} (${edits.type === 'given' ? 'Lent' : 'Borrowed'})`,
+        message: `${formatMoney(edits.amount, currency)} (${edits.type === 'given' ? 'Lent' : 'Borrowed'})`,
         section: 'spending',
       });
     },
-    [data.moneyLent, updateData, showEditedFeedback]
+    [data.moneyLent, updateData, showEditedFeedback, currency]
   );
 
   const handleDeleteLentItem = useCallback(
@@ -244,7 +283,7 @@ export default function Spending({ data, updateData }: SpendingProps) {
       const target = (data.moneyLent || []).find((i) => i.id === id);
       await confirmDelete({
         title: 'Delete Lending Record?',
-        itemName: target ? `${target.personName} · ₹${target.amount.toLocaleString('en-IN')}` : undefined,
+        itemName: target ? `${target.personName} · ${formatMoney(target.amount, currency)}` : undefined,
         message: 'Permanently delete this lent/borrowed entry?',
         section: 'spending',
         onConfirm: async () => {
@@ -253,7 +292,127 @@ export default function Spending({ data, updateData }: SpendingProps) {
         },
       });
     },
-    [data.moneyLent, updateData, confirmDelete]
+    [data.moneyLent, updateData, confirmDelete, currency]
+  );
+
+  const handleChangeCurrency = useCallback(
+    async (nextCurrency: CurrencyCode) => {
+      if (nextCurrency === currency) return;
+      triggerHaptic('selection');
+      await updateData({
+        settings: {
+          ...data.settings,
+          currency: nextCurrency,
+        },
+      });
+    },
+    [currency, data.settings, updateData]
+  );
+
+  const handleSaveBudget = useCallback(async () => {
+    const parsed = Number(budgetDraft);
+    if (!Number.isFinite(parsed) || parsed <= 0) return;
+    triggerHaptic('success');
+    await updateData({
+      settings: {
+        ...data.settings,
+        monthlyBudget: Math.round(parsed),
+      },
+    });
+    setIsBudgetSheetOpen(false);
+  }, [budgetDraft, data.settings, updateData]);
+
+  const openAddBill = useCallback(() => {
+    triggerHaptic('light');
+    setHasOpenedBillSheet(true);
+    setIsAddBillOpen(true);
+  }, []);
+
+  const handleAddRecurringBill = useCallback(
+    async (payload: {
+      title: string;
+      amount: number;
+      category: string;
+      billingDay: number;
+      autoPost: boolean;
+    }) => {
+      const bill: RecurringBill = {
+        id: `bill_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        title: payload.title,
+        amount: payload.amount,
+        category: payload.category,
+        billingDay: payload.billingDay,
+        autoPost: payload.autoPost,
+        active: true,
+        createdAt: new Date().toISOString(),
+      };
+      await updateData({ recurringBills: [bill, ...(data.recurringBills || [])] });
+      showSavedFeedback({
+        title: 'Fixed Bill Saved',
+        itemName: payload.title,
+        message: `${formatMoney(payload.amount, currency)} on day ${payload.billingDay} monthly`,
+        section: 'spending',
+      });
+    },
+    [data.recurringBills, updateData, showSavedFeedback, currency]
+  );
+
+  const handleToggleBillActive = useCallback(
+    async (bill: RecurringBill) => {
+      triggerHaptic('selection');
+      const next = (data.recurringBills || []).map((b) =>
+        b.id === bill.id ? { ...b, active: !b.active } : b
+      );
+      await updateData({ recurringBills: next });
+    },
+    [data.recurringBills, updateData]
+  );
+
+  const handleManualPostBill = useCallback(
+    async (bill: RecurringBill) => {
+      if (bill.lastPostedMonth === currentMonthKey) return;
+      triggerHaptic('success');
+      const todayStr = format(new Date(), 'yyyy-MM-dd');
+      const exp: Expense = {
+        id: `exp_bill_${bill.id}_${currentMonthKey}`,
+        amount: bill.amount,
+        category: bill.category,
+        note: `${bill.title} (Fixed Bill)`,
+        date: todayStr,
+        billingType: 'fixed',
+        recurringBillId: bill.id,
+      };
+      const nextBills = (data.recurringBills || []).map((b) =>
+        b.id === bill.id ? { ...b, lastPostedMonth: currentMonthKey } : b
+      );
+      await updateData({
+        expenses: [exp, ...(data.expenses || [])],
+        recurringBills: nextBills,
+      });
+      showSavedFeedback({
+        title: 'Bill Posted',
+        itemName: bill.title,
+        message: `${formatMoney(bill.amount, currency)} logged to Daily Spend`,
+        section: 'spending',
+      });
+    },
+    [currentMonthKey, data.recurringBills, data.expenses, updateData, showSavedFeedback, currency]
+  );
+
+  const handleDeleteBill = useCallback(
+    async (id: string) => {
+      const target = (data.recurringBills || []).find((b) => b.id === id);
+      await confirmDelete({
+        title: 'Delete Fixed Bill?',
+        itemName: target ? `${target.title} (${formatMoney(target.amount, currency)})` : undefined,
+        message: 'Future auto-posts for this bill will stop. Past logged expenses stay in history.',
+        section: 'spending',
+        onConfirm: async () => {
+          await updateData({ recurringBills: (data.recurringBills || []).filter((b) => b.id !== id) });
+        },
+      });
+    },
+    [data.recurringBills, updateData, confirmDelete, currency]
   );
 
   const openAddExpense = useCallback(() => {
@@ -278,30 +437,52 @@ export default function Spending({ data, updateData }: SpendingProps) {
   return (
     <div className="w-full text-white">
       <LargeTitleHeader
-        title={currentTab === 'expenses' ? 'Spending' : 'Lent & Borrowed'}
+        title={currentTab === 'expenses' ? 'Spending' : currentTab === 'bills' ? 'Fixed Bills' : 'Lent & Borrowed'}
         subtitle={
           currentTab === 'expenses'
-            ? `Rs ${monthTotal} spent · Budget Rs ${monthlyBudget}`
-            : `Lent Rs ${totalGivenPending} · Debt Rs ${totalBorrowedPending}`
+            ? `${formatMoney(monthTotal, currency)} spent · Budget ${formatMoney(monthlyBudget, currency)}`
+            : currentTab === 'bills'
+              ? `${(data.recurringBills || []).length} monthly recurring bill${(data.recurringBills || []).length === 1 ? '' : 's'}`
+              : `Lent ${formatMoney(totalGivenPending, currency)} · Debt ${formatMoney(totalBorrowedPending, currency)}`
         }
         actions={
-          currentTab === 'expenses' ? (
-            <Button variant="glass" size="sm" onClick={openAddExpense} icon={<Plus size={14} weight="bold" />}>
-              Add Expense
-            </Button>
-          ) : (
-            <Button variant="glass" size="sm" onClick={openAddLent} icon={<Plus size={14} weight="bold" />}>
-              Add Record
-            </Button>
-          )
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('light');
+                setBudgetDraft(String(monthlyBudget));
+                setIsBudgetSheetOpen(true);
+              }}
+              className="px-2.5 py-1.5 rounded-full glass-tile text-[11px] font-bold text-white/85 hover:text-white flex items-center gap-1 cursor-pointer active:scale-95 transition-transform"
+              title="Currency & Monthly Budget"
+            >
+              <SlidersHorizontal size={13} weight="bold" />
+              <span>{currency}</span>
+            </button>
+            {currentTab === 'expenses' ? (
+              <Button variant="glass" size="sm" onClick={openAddExpense} icon={<Plus size={14} weight="bold" />}>
+                Add
+              </Button>
+            ) : currentTab === 'bills' ? (
+              <Button variant="glass" size="sm" onClick={openAddBill} icon={<Plus size={14} weight="bold" />}>
+                Add
+              </Button>
+            ) : (
+              <Button variant="glass" size="sm" onClick={openAddLent} icon={<Plus size={14} weight="bold" />}>
+                Add
+              </Button>
+            )}
+          </div>
         }
       />
 
       <div className="flex flex-col gap-3 pb-2">
-        <Segmented<'expenses' | 'lent'>
+        <Segmented<'expenses' | 'bills' | 'lent'>
           options={[
             { value: 'expenses', label: 'Daily Spend' },
-            { value: 'lent', label: 'Lent & Borrowed' },
+            { value: 'bills', label: 'Fixed Bills' },
+            { value: 'lent', label: 'Lent & Debt' },
           ]}
           value={currentTab}
           onChange={setTab}
@@ -310,7 +491,10 @@ export default function Spending({ data, updateData }: SpendingProps) {
         {currentTab === 'expenses' ? (
           <DailySpendView
             expenses={data.expenses || EMPTY_EXPENSES}
+            currency={currency}
             monthTotal={monthTotal}
+            fixedTotal={fixedTotal}
+            discretionaryTotal={discretionaryTotal}
             todayTotal={todayTotal}
             monthlyBudget={monthlyBudget}
             budgetPercent={budgetPercent}
@@ -319,10 +503,23 @@ export default function Spending({ data, updateData }: SpendingProps) {
             onOpenAddExpense={openAddExpense}
             onDeleteExpense={handleDeleteExpense}
           />
+        ) : currentTab === 'bills' ? (
+          <Suspense fallback={null}>
+            <FixedBillsView
+              bills={data.recurringBills || []}
+              currency={currency}
+              currentMonthKey={currentMonthKey}
+              onOpenAddBill={openAddBill}
+              onToggleBillActive={handleToggleBillActive}
+              onManualPostBill={handleManualPostBill}
+              onDeleteBill={handleDeleteBill}
+            />
+          </Suspense>
         ) : (
           <Suspense fallback={null}>
             <LentBorrowedView
               totalAllCount={(data.moneyLent || EMPTY_LENT_ITEMS).length}
+              currency={currency}
               totalGivenPending={totalGivenPending}
               totalBorrowedPending={totalBorrowedPending}
               netPending={netPending}
@@ -347,6 +544,7 @@ export default function Spending({ data, updateData }: SpendingProps) {
           <AddExpenseSheet
             isOpen={isAddExpenseOpen}
             onClose={() => setIsAddExpenseOpen(false)}
+            currency={currency}
             onSave={handleAddExpense}
           />
         </Suspense>
@@ -357,9 +555,68 @@ export default function Spending({ data, updateData }: SpendingProps) {
           <AddLentRecordSheet
             isOpen={isAddLentOpen}
             onClose={() => setIsAddLentOpen(false)}
+            currency={currency}
             onSave={handleAddLentItem}
           />
         </Suspense>
+      )}
+
+      {hasOpenedBillSheet && (
+        <Suspense fallback={null}>
+          <AddRecurringBillSheet
+            isOpen={isAddBillOpen}
+            onClose={() => setIsAddBillOpen(false)}
+            currency={currency}
+            onSave={handleAddRecurringBill}
+          />
+        </Suspense>
+      )}
+
+      {isBudgetSheetOpen && (
+        <Sheet
+          isOpen={isBudgetSheetOpen}
+          onClose={() => setIsBudgetSheetOpen(false)}
+          detent="half"
+          title="Currency & Budget"
+        >
+          <div className="flex flex-col gap-4 py-1.5">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[12px] font-medium text-[rgba(235,235,245,0.60)] pl-1">
+                Display Currency (Default INR)
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                {(['INR', 'USD'] as const).map((code) => {
+                  const active = currency === code;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => handleChangeCurrency(code)}
+                      className={`py-2.5 px-3 rounded-2xl text-xs font-bold transition-colors cursor-pointer ${
+                        active ? 'bg-[#1B1B20]' : 'glass-tile text-[rgba(235,235,245,0.65)]'
+                      }`}
+                      style={active ? { color: 'var(--app-accent-text, #38BDF8)' } : undefined}
+                    >
+                      {code === 'INR' ? '₹ INR (Rupees)' : '$ USD (Dollars)'}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <TextField
+              label={`Monthly Budget (${currency})`}
+              type="number"
+              value={budgetDraft}
+              onChange={(e) => setBudgetDraft(e.target.value)}
+              placeholder={currency === 'USD' ? '500' : '10000'}
+            />
+
+            <Button variant="prominent" className="w-full" onClick={handleSaveBudget}>
+              Save Budget
+            </Button>
+          </div>
+        </Sheet>
       )}
 
       {hasOpenedEntitySheet && (

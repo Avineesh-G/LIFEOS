@@ -217,6 +217,62 @@ export function useFocusTimer(options?: UseFocusTimerOptions) {
     }));
   }, []);
 
+  /**
+   * Prefill Focus Studio from Timetable, Command Search, or Tasks only when timer is idle
+   * so an active or paused session is never overwritten.
+   */
+  const applyExternalTarget = useCallback(
+    ({
+      label,
+      minutes,
+      taskId,
+      projectId,
+    }: {
+      label: string;
+      minutes?: number;
+      taskId?: string;
+      projectId?: string;
+    }) => {
+      setState((prev) => {
+        if (prev.status !== 'idle') return prev;
+        let nextMode = prev.mode;
+        let nextCustom = prev.customMinutes;
+        let resolvedMins: number;
+
+        if (typeof minutes === 'number' && Number.isFinite(minutes) && minutes >= 5) {
+          const clamped = Math.max(5, Math.min(180, Math.round(minutes)));
+          const matchedPreset = FOCUS_PRESETS.find((p) => p.mode !== 'custom' && p.focusMinutes === clamped);
+          if (matchedPreset) {
+            nextMode = matchedPreset.mode;
+            resolvedMins = matchedPreset.focusMinutes;
+          } else {
+            nextMode = 'custom';
+            nextCustom = clamped;
+            resolvedMins = clamped;
+          }
+        } else {
+          const curPreset = FOCUS_PRESETS.find((p) => p.mode === prev.mode);
+          resolvedMins = curPreset ? curPreset.focusMinutes : prev.customMinutes;
+        }
+
+        const totalMs = resolvedMins * 60 * 1000;
+        return {
+          ...prev,
+          phase: 'focus',
+          status: 'idle',
+          mode: nextMode,
+          customMinutes: nextCustom,
+          totalMs,
+          pausedRemainingMs: totalMs,
+          targetLabel: label.trim() || prev.targetLabel,
+          linkedTaskId: taskId,
+          linkedProjectId: projectId,
+        };
+      });
+    },
+    []
+  );
+
   const start = useCallback(() => {
     const now = Date.now();
     setState((prev) => {
@@ -344,6 +400,7 @@ export function useFocusTimer(options?: UseFocusTimerOptions) {
     selectMode,
     setCustomDuration,
     setTarget,
+    applyExternalTarget,
     start,
     pause,
     extend,

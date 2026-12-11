@@ -302,7 +302,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
                 </div>
 
                 {nutritionAiResult && (
-                  <div className="text-xs text-[#8E8E93] leading-relaxed pt-2 border-t border-white/[0.04] space-y-1">
+                  <div className="text-xs text-[#8E8E93] leading-relaxed pt-2 space-y-1">
                     <p className="text-white font-medium">{nutritionAiResult.summary || nutritionAiResult.feedback}</p>
                   </div>
                 )}
@@ -376,7 +376,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
                 </div>
 
                 {gymAiResult && (
-                  <div className="text-xs text-[#8E8E93] leading-relaxed pt-2 border-t border-white/[0.04]">
+                  <div className="text-xs text-[#8E8E93] leading-relaxed pt-2">
                     <p className="text-white font-medium">{gymAiResult.summary || gymAiResult.feedback}</p>
                   </div>
                 )}
@@ -496,7 +496,7 @@ export default function WorkHistory({ data }: WorkHistoryProps) {
                 </div>
 
                 {spendingAiResult && (
-                  <div className="text-xs text-[#8E8E93] leading-relaxed pt-2 border-t border-white/[0.04]">
+                  <div className="text-xs text-[#8E8E93] leading-relaxed pt-2">
                     <p className="text-white font-medium">{spendingAiResult.summary || spendingAiResult.feedback}</p>
                   </div>
                 )}

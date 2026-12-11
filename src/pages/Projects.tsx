@@ -50,6 +50,8 @@ export default function Projects({ data, updateData }: ProjectsProps) {
   const [titleInput, setTitleInput] = useState('');
   const [categoryInput, setCategoryInput] = useState<ProjectItem['category']>('build');
   const [targetDateInput, setTargetDateInput] = useState('');
+  const [targetHoursInput, setTargetHoursInput] = useState('');
+  const [isPinnedInput, setIsPinnedInput] = useState(false);
   const [descInput, setDescInput] = useState('');
   const [firstMilestoneInput, setFirstMilestoneInput] = useState('');
 
@@ -91,6 +93,8 @@ export default function Projects({ data, updateData }: ProjectsProps) {
     setTitleInput('');
     setCategoryInput('build');
     setTargetDateInput('');
+    setTargetHoursInput('');
+    setIsPinnedInput(false);
     setDescInput('');
     setFirstMilestoneInput('');
     setEditorOpen(true);
@@ -101,6 +105,8 @@ export default function Projects({ data, updateData }: ProjectsProps) {
     setTitleInput(project.title);
     setCategoryInput(project.category);
     setTargetDateInput(project.targetDate || '');
+    setTargetHoursInput(project.targetFocusHours ? String(project.targetFocusHours) : '');
+    setIsPinnedInput(Boolean(project.isPinnedCountdown));
     setDescInput(project.description || '');
     setFirstMilestoneInput('');
     setEditorOpen(true);
@@ -111,6 +117,11 @@ export default function Projects({ data, updateData }: ProjectsProps) {
     if (!trimmed) return;
     triggerHaptic('success');
     const nowIso = new Date().toISOString();
+    const parsedHours = targetHoursInput.trim() ? Number(targetHoursInput) : undefined;
+    const validHours =
+      typeof parsedHours === 'number' && Number.isFinite(parsedHours) && parsedHours > 0
+        ? parsedHours
+        : undefined;
 
     if (editingId) {
       const next = projects.map((p) =>
@@ -120,6 +131,8 @@ export default function Projects({ data, updateData }: ProjectsProps) {
               title: trimmed,
               category: categoryInput,
               targetDate: targetDateInput.trim() || undefined,
+              targetFocusHours: validHours,
+              isPinnedCountdown: isPinnedInput,
               description: descInput.trim() || '',
               updatedAt: nowIso,
             }
@@ -143,6 +156,8 @@ export default function Projects({ data, updateData }: ProjectsProps) {
         category: categoryInput,
         status: 'active',
         targetDate: targetDateInput.trim() || undefined,
+        targetFocusHours: validHours,
+        isPinnedCountdown: isPinnedInput,
         description: descInput.trim() || '',
         blockerNote: '',
         milestones: initialMilestones,
@@ -217,20 +232,9 @@ export default function Projects({ data, updateData }: ProjectsProps) {
   const handleLaunchFocus = (project: ProjectItem, milestoneTitle?: string) => {
     triggerHaptic('medium');
     const label = milestoneTitle ? `${project.title} — ${milestoneTitle}` : project.title;
-    try {
-      const raw = localStorage.getItem('lifeos_focus_timer_v1');
-      const parsed = raw ? JSON.parse(raw) : {};
-      localStorage.setItem(
-        'lifeos_focus_timer_v1',
-        JSON.stringify({
-          ...parsed,
-          targetLabel: label,
-          linkedTaskId: undefined,
-          linkedProjectId: project.id,
-        })
-      );
-    } catch {}
-    navigate('/focus');
+    const m = getProjectMetrics(project, data.studySessions || []);
+    const duration = m.dailySuggestedMinutes > 0 ? Math.min(90, Math.max(25, m.dailySuggestedMinutes)) : 50;
+    navigate(`/focus?subject=${encodeURIComponent(label)}&projectId=${encodeURIComponent(project.id)}&duration=${duration}`);
   };
 
   return (
@@ -314,12 +318,17 @@ export default function Projects({ data, updateData }: ProjectsProps) {
                           >
                             {project.category}
                           </span>
+                          {project.isPinnedCountdown && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1B1B20] text-[#4ADE80]">
+                              Pinned
+                            </span>
+                          )}
                           {metrics.daysLeft !== null && (
                             <span className="text-sub tabular-nums">
                               {metrics.daysLeft === 0
-                                ? 'Due today'
+                                ? 'D-Day Today'
                                 : metrics.daysLeft > 0
-                                ? `In ${metrics.daysLeft}d`
+                                ? `D-${metrics.daysLeft}${metrics.dailySuggestedMinutes > 0 ? ` · ${metrics.dailySuggestedMinutes}m/day` : ''}`
                                 : `${Math.abs(metrics.daysLeft)}d overdue`}
                             </span>
                           )}
@@ -441,13 +450,45 @@ export default function Projects({ data, updateData }: ProjectsProps) {
             </div>
           </div>
 
-          <TextField
-            label="Target Date (YYYY-MM-DD, optional)"
-            placeholder="e.g., 2026-12-15"
-            value={targetDateInput}
-            onChange={(e) => setTargetDateInput(e.target.value)}
-            onClear={() => setTargetDateInput('')}
-          />
+          <div className="grid grid-cols-2 gap-2.5">
+            <TextField
+              label="Target Date (YYYY-MM-DD)"
+              placeholder="e.g., 2026-12-15"
+              value={targetDateInput}
+              onChange={(e) => setTargetDateInput(e.target.value)}
+              onClear={() => setTargetDateInput('')}
+            />
+            <TextField
+              label="Prep Target (Hours)"
+              type="number"
+              placeholder="e.g., 20"
+              value={targetHoursInput}
+              onChange={(e) => setTargetHoursInput(e.target.value)}
+              onClear={() => setTargetHoursInput('')}
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('selection');
+              setIsPinnedInput((v) => !v);
+            }}
+            className="w-full glass-tile rounded-[16px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer"
+          >
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-white">Pin Exam / Deadline Countdown to Home</div>
+              <div className="text-[11px] text-[rgba(235,235,245,0.55)]">
+                Shows D-X badge & daily study pace pill on Home
+              </div>
+            </div>
+            <span
+              className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#1B1B20] shrink-0"
+              style={{ color: isPinnedInput ? '#4ADE80' : 'rgba(235,235,245,0.45)' }}
+            >
+              {isPinnedInput ? 'Pinned' : 'Off'}
+            </span>
+          </button>
 
           {!editingId && (
             <TextField

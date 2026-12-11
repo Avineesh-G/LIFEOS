@@ -12,6 +12,7 @@ import {
   ArrowSquareOut,
   House,
   CloudArrowDown,
+  SpinnerGap,
 } from '../ui/tokens/icons';
 import { getPublicShareRecord, formatStorageSize } from '../services/driveStorageService';
 import type { PublicShareRecord } from '../types';
@@ -75,7 +76,7 @@ export default function PublicShareView() {
     <div className="min-h-screen bg-black text-white flex flex-col justify-between font-sans">
       {/* Top Navbar */}
       <header
-        className="w-full max-w-xl mx-auto px-4 pb-4 flex items-center justify-between border-b border-white/[0.06]"
+        className="w-full max-w-xl mx-auto px-4 pb-4 flex items-center justify-between"
         style={{
           paddingTop: 'calc(max(var(--sat, 0px), env(safe-area-inset-top, 0px), 24px) + 8px)',
         }}
@@ -109,9 +110,11 @@ export default function PublicShareView() {
       <main className="w-full max-w-md mx-auto px-4 py-8 flex-1 flex flex-col justify-center">
         {loading ? (
           <div className="p-8 rounded-3xl glass-card flex flex-col items-center justify-center text-center space-y-3">
-            <div
-              className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin"
-              style={{ borderColor: 'var(--app-accent-text, #93C5FD)', borderTopColor: 'transparent' }}
+            <SpinnerGap
+              size={36}
+              weight="bold"
+              className="animate-spin"
+              style={{ color: 'var(--app-accent-text, #93C5FD)' }}
             />
             <p className="text-[13px] text-white/60">Fetching shared document...</p>
           </div>

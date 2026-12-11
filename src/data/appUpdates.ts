@@ -25,13 +25,32 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-6-12-widgets-cross-domain-roadmap',
+    category: 'Widgets & Productivity',
+    icon: React.createElement(SquaresFour, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.6.12: 5-Widget Obsidian Suite, Mess & Laundry Widgets & Cross-Domain Workflows',
+    dateTime: '11 Dec 2026, 07:35 PM',
+    fullDateTime: 'Friday, December 11, 2026 at 07:35:00 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Brings a complete 5-widget Android Home Screen suite with time-window Nutrition & Mess and Laundry trackers, cross-domain habit links, Recurring Fixed Bills (INR/USD), Exam Countdown pacing, Luna Saved Memory, and hybrid fuzzy search.',
+    points: [
+      'Time-Window Mess & Laundry Widgets + Obsidian Bento Suite: Nutrition & Mess dynamically shows only the active Breakfast/Lunch/Snacks/Dinner menu for your current time; Laundry tracks 11:30 AM / 5:30 PM dhobi checks and garment bags; plus 4×1 Quick Strip and upgraded 4×2 Bento & 4×3 Command Center widgets in Google Sans Flex with Interface Color accents.',
+      'Finance, Exam Countdown & Cross-Domain Automations: Added Recurring Fixed Bills auto-posting with Fixed vs. Discretionary tracking (INR default & USD), Project Exam Countdown Focus pacing pinned to Home, Burnout & Balance Weekly Radar, Ctrl+K Quick Search & Capture, and Gym/Timetable/Shopping cross-module links.',
+      'Offline AI Memory, Pattern Insights & Polish: Added sample-gated Personal Pattern Insights, Luna Saved Memory viewer/editor in Settings and Luna chat, BM25 + 1-typo fuzzy local retrieval, repaired Android App Shortcuts, and full borderless Liquid Glass hygiene.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-6-11-luna-ai-speed-reliability',
     category: 'Luna AI Performance',
     icon: React.createElement(Brain, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.6.11: Sub-Second Luna AI, Smart Auto Routing & Instant Failover',
     dateTime: '10 Dec 2026, 06:56 PM',
     fullDateTime: 'Thursday, December 10, 2026 at 06:56:09 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.6.11',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Rebuilt the Luna AI execution pipeline for dramatically faster answers across greetings, personal lookups, and deep analysis, with TTFT stall detection, instant failover, and non-blocking stream rendering.',

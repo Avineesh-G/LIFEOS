@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { attachScrollReveal, refreshScrollReveal } from '../utils/scrollReveal';
@@ -41,6 +41,8 @@ import { useEdgeSwipeBack } from '../hooks/useEdgeSwipeBack';
 import type { AppData, AppSettings } from '../types';
 import { useLifeDataActions } from '../hooks/useLifeDataStore';
 import LayoutPopupBridge from './common/LayoutPopupBridge';
+
+const GlobalCommandModal = lazy(() => import('./common/GlobalCommandModal'));
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -128,12 +130,13 @@ export default function Layout({
   const [moreOpen, setMoreOpen] = useState(false);
   const [aiSheetOpen, setAiSheetOpen] = useState(false);
   const [calendarPopupOpen, setCalendarPopupOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const [isReloading, setIsReloading] = useState(false);
   const [isSubInterfaceOpen, setIsSubInterfaceOpen] = useState(false);
   const [moreInstantExit, setMoreInstantExit] = useState(false);
 
   // Path Memory Edge-Swipe back gesture
-  useEdgeSwipeBack(!moreOpen && !aiSheetOpen && !isSubInterfaceOpen);
+  useEdgeSwipeBack(!moreOpen && !aiSheetOpen && !commandOpen && !isSubInterfaceOpen);
 
   // Sub-interface visibility tracking (hides bottom navigation bar during full-screen sheets / modals)
   useEffect(() => {
@@ -160,9 +163,39 @@ export default function Layout({
       setHasOpenedAi(true);
       setAiSheetOpen(true);
     };
+    const handleOpenCommand = () => {
+      setHasOpenedCommand(true);
+      setCommandOpen(true);
+    };
+    const handleGlobalKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        triggerHaptic('light');
+        setMoreOpen(false);
+        setHasOpenedCommand(true);
+        setCommandOpen((prev) => !prev);
+      }
+    };
     window.addEventListener('lifeos-open-ai', handleOpenAi);
-    return () => window.removeEventListener('lifeos-open-ai', handleOpenAi);
+    window.addEventListener('lifeos-open-command', handleOpenCommand);
+    window.addEventListener('keydown', handleGlobalKey);
+    return () => {
+      window.removeEventListener('lifeos-open-ai', handleOpenAi);
+      window.removeEventListener('lifeos-open-command', handleOpenCommand);
+      window.removeEventListener('keydown', handleGlobalKey);
+    };
   }, []);
+
+  // Support lifeos://home?capture=1 widget & shortcut deep link
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('capture') === '1') {
+      setMoreOpen(false);
+      setHasOpenedCommand(true);
+      setCommandOpen(true);
+      navigate(location.pathname, { replace: true });
+    }
+  }, [location.pathname, location.search, navigate]);
 
   // Initial notification permission sync is owned centrally by App.tsx / LifeDataSyncWorker
 
@@ -274,6 +307,9 @@ export default function Layout({
   const [hasOpenedMore, setHasOpenedMore] = useState(false);
   const [hasOpenedCalendar, setHasOpenedCalendar] = useState(false);
   const [hasOpenedAi, setHasOpenedAi] = useState(false);
+  const [hasOpenedCommand, setHasOpenedCommand] = useState(false);
+
+  const handleCloseCommand = useCallback(() => setCommandOpen(false), []);
 
   const handleOpenMore = useCallback(() => {
     triggerHaptic('light');
@@ -514,6 +550,17 @@ export default function Layout({
           hasOpenedAi={hasOpenedAi}
           onCloseAi={handleCloseAi}
         />
+      )}
+
+      {/* ── Lazy Unified Command Search & Quick Capture (0 idle subscription cost) ── */}
+      {hasOpenedCommand && (
+        <Suspense fallback={null}>
+          <GlobalCommandModal
+            isOpen={commandOpen}
+            onClose={handleCloseCommand}
+            routes={ALL_HUB_ITEMS}
+          />
+        </Suspense>
       )}
     </div>
   );

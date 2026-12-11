@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useMemo, startTransition } from 'react';
+import React, { useState, useEffect, useMemo, useRef, startTransition } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
-import { motion, AnimatePresence } from 'framer-motion';
-import type { AppData, WorkoutLog } from '../types';
+import { motion } from 'framer-motion';
+import type { AppData, DailyFuelBoost, WorkoutLog } from '../types';
 import { triggerHaptic } from '../utils/haptics';
 import { triggerConfettiBurst } from '../utils/confetti';
+import { computePostWorkoutFuelBoost } from '../utils/crossDomainCorrelations';
 import {
   Button,
   Stepper,
@@ -13,12 +14,9 @@ import {
   Sheet,
   GroupedList,
   ListRow,
-  MOTION_SPRINGS,
   Barbell,
+  ForkKnife,
   Check,
-  Play,
-  Pause,
-  ArrowClockwise,
 } from '../ui';
 
 interface GymWorkoutProps {
@@ -87,6 +85,10 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
 
   const [isListSheetOpen, setIsListSheetOpen] = useState(false);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+  const [suggestedBoost, setSuggestedBoost] = useState<DailyFuelBoost | null>(null);
+  const [boostApplied, setBoostApplied] = useState(false);
+  const [loggedSetsTotal, setLoggedSetsTotal] = useState(0);
+  const workoutStartMsRef = useRef<number>(Date.now());
 
   // Rest timer interval with haptic cues at 10s, 3s, 0s
   useEffect(() => {
@@ -134,12 +136,15 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
     triggerHaptic('milestone');
     triggerConfettiBurst();
 
+    const endMs = Date.now();
     // Create WorkoutLog entry
     const newLog: WorkoutLog = {
-      id: `log_${Date.now()}`,
+      id: `log_${endMs}`,
       date: todayDate,
       day: todayDay,
       type: activePlan.type,
+      startTime: workoutStartMsRef.current,
+      endTime: endMs,
       isSaved: true,
       exercises: activePlan.exercises.map((ex) => ({
         name: ex.name,
@@ -151,12 +156,45 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
       })),
     };
 
+    const totalCompleted = newLog.exercises.reduce((acc, ex) => acc + ex.sets.length, 0);
+    setLoggedSetsTotal(totalCompleted);
+    const computedBoost = computePostWorkoutFuelBoost(newLog);
+    setSuggestedBoost(computedBoost);
+    setBoostApplied(
+      Boolean(
+        data.profile?.dailyFuelBoost?.date === todayDate &&
+          data.profile?.dailyFuelBoost?.sourceWorkoutId === newLog.id
+      )
+    );
+
     const updatedLogs = [
       newLog,
       ...(data.workoutLogs || []).filter((w) => w.date !== todayDate),
     ];
     await updateData({ workoutLogs: updatedLogs });
     setIsSummaryOpen(true);
+  };
+
+  const handleApplyFuelBoost = async () => {
+    if (!suggestedBoost) return;
+    triggerHaptic('success');
+    const baseProfile = data.profile || {
+      age: 21,
+      height: 175,
+      gender: 'male' as const,
+      activityLevel: 'moderate' as const,
+      goalWeight: 70,
+      weightHistory: [],
+      currentCalorieTarget: 2200,
+      dailyProteinTarget: 140,
+    };
+    await updateData({
+      profile: {
+        ...baseProfile,
+        dailyFuelBoost: boostApplied ? undefined : suggestedBoost,
+      },
+    });
+    setBoostApplied(!boostApplied);
   };
 
   return (
@@ -316,19 +354,57 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
         detent="half"
         title="Workout Complete!"
       >
-        <div className="flex flex-col items-center gap-4 py-4 text-center">
-          <Badge count="PR" label="Workout Finished" points={12} />
+        <div className="flex flex-col items-center gap-3.5 py-2 text-center">
+          <Badge count="PR" label={loggedSetsTotal > 0 ? `${loggedSetsTotal} Sets Logged` : 'Workout Finished'} points={12} />
           <h2 className="text-2xl font-bold text-white">{activePlan.type}</h2>
-          <p className="text-sm text-[rgba(235,235,245,0.60)]">
-            Great job! Your sets, reps, and weights have been logged to History.
+          <p className="text-xs text-[rgba(235,235,245,0.62)]">
+            Your sets, reps, and weights have been saved to Gym History.
           </p>
-          <div className="w-full pt-4">
+
+          {suggestedBoost && (
+            <div className="w-full glass-card rounded-[22px] p-3.5 text-left space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-7 h-7 rounded-[9px] bg-[#1B1B20] flex items-center justify-center shrink-0" style={{ color: '#4ADE80' }}>
+                    <ForkKnife size={15} weight="bold" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[12.5px] font-bold text-white truncate">
+                      Post-Workout Fuel Bridge
+                    </div>
+                    <div className="text-[11px] font-semibold tabular-nums" style={{ color: '#4ADE80' }}>
+                      +{suggestedBoost.extraCalories} kcal · +{suggestedBoost.extraProtein}g protein today
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleApplyFuelBoost}
+                  className="px-3 py-1.5 rounded-full text-[11.5px] font-bold shrink-0 cursor-pointer active:scale-95 transition-transform bg-[#1B1B20]"
+                  style={{ color: boostApplied ? '#4ADE80' : '#FFA94D' }}
+                >
+                  {boostApplied ? 'Boost Active' : 'Boost Today'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="w-full grid grid-cols-2 gap-2.5 pt-2">
+            <Button
+              variant="glass"
+              className="w-full"
+              onClick={() => startTransition(() => { navigate('/nutrition'); })}
+              icon={<ForkKnife size={16} weight="bold" />}
+            >
+              Open Nutrition
+            </Button>
             <Button
               variant="prominent"
               className="w-full"
               onClick={() => startTransition(() => { navigate('/gym'); })}
             >
-              Return to Gym Hub
+              Gym Hub
             </Button>
           </div>
         </div>

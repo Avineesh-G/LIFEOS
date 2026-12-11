@@ -8,6 +8,8 @@ export interface ProjectMetrics {
   nextMilestoneTitle: string | null;
   nextMilestoneId: string | null;
   focusMinutes: number;
+  remainingFocusMinutes: number;
+  dailySuggestedMinutes: number;
   daysLeft: number | null;
 }
 
@@ -36,6 +38,15 @@ export function getProjectMetrics(
     }
   }
 
+  const goalMinutes = Math.max(0, Math.round((project.targetFocusHours || 0) * 60));
+  const remainingFocusMinutes = Math.max(0, goalMinutes - focusMinutes);
+  const dailySuggestedMinutes =
+    remainingFocusMinutes > 0
+      ? daysLeft !== null && daysLeft > 0
+        ? Math.ceil(remainingFocusMinutes / daysLeft)
+        : remainingFocusMinutes
+      : 0;
+
   return {
     totalMilestones,
     doneMilestones,
@@ -43,6 +54,8 @@ export function getProjectMetrics(
     nextMilestoneTitle: nextMs?.title || null,
     nextMilestoneId: nextMs?.id || null,
     focusMinutes,
+    remainingFocusMinutes,
+    dailySuggestedMinutes,
     daysLeft,
   };
 }

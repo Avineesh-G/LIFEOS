@@ -114,11 +114,11 @@ const MainContent = React.memo(function MainContent({
     { path: '/', element: <RouteErrorBoundary routeName="Home"><DomainRouteAdapter render={({ data, refresh, updateData }) => <Home data={data} refresh={refresh} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/gym', element: <RouteErrorBoundary routeName="Gym"><DomainRouteAdapter domains={['workoutPlans', 'workoutLogs', 'settings', 'profile']} render={({ data, updateData }) => <Gym data={data} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/gym/onboarding', element: <RouteErrorBoundary routeName="Gym Onboarding"><DomainRouteAdapter domains={['profile', 'workoutPlans', 'settings']} render={({ data, updateData }) => <GymOnboarding data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/gym/workout', element: <RouteErrorBoundary routeName="Workout"><DomainRouteAdapter domains={['workoutPlans', 'workoutLogs', 'settings']} render={({ data, updateData }) => <GymWorkout data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/gym/workout', element: <RouteErrorBoundary routeName="Workout"><DomainRouteAdapter domains={['workoutPlans', 'workoutLogs', 'profile', 'settings']} render={({ data, updateData }) => <GymWorkout data={data} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/gym/split', element: <RouteErrorBoundary routeName="Gym Split"><DomainRouteAdapter domains={['workoutPlans', 'settings']} render={({ data, updateData }) => <GymSplit data={data} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/gym/history/:exerciseName', element: <RouteErrorBoundary routeName="Exercise History"><DomainRouteAdapter domains={['workoutLogs', 'workoutPlans']} render={({ data }) => <GymExerciseHistory data={data} />} /></RouteErrorBoundary> },
-    { path: '/nutrition', element: <RouteErrorBoundary routeName="Nutrition"><DomainRouteAdapter domains={['nutritionLogs', 'profile', 'messPreference', 'menuMonths', 'settings']} render={({ data, updateData }) => <Nutrition data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/spending', element: <RouteErrorBoundary routeName="Spending"><DomainRouteAdapter domains={['expenses', 'moneyLent', 'settings', 'profile']} render={({ data, updateData }) => <Spending data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/nutrition', element: <RouteErrorBoundary routeName="Nutrition"><DomainRouteAdapter domains={['nutritionLogs', 'workoutLogs', 'workoutPlans', 'profile', 'messPreference', 'menuMonths', 'settings']} render={({ data, updateData }) => <Nutrition data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/spending', element: <RouteErrorBoundary routeName="Spending"><DomainRouteAdapter domains={['expenses', 'moneyLent', 'recurringBills', 'settings', 'profile']} render={({ data, updateData }) => <Spending data={data} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/shopping', element: <RouteErrorBoundary routeName="Shopping Lists"><DomainRouteAdapter domains={['shoppingLists', 'settings']} render={({ data, updateData }) => <ShoppingLists data={data} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/shopping/:listId', element: <RouteErrorBoundary routeName="Shopping List Detail"><DomainRouteAdapter domains={['shoppingLists', 'settings']} render={({ data, updateData }) => <ShoppingListDetail data={data} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/outings', element: <RouteErrorBoundary routeName="Outing Expenses"><OutingsRouteScope><OutingsListPage /></OutingsRouteScope></RouteErrorBoundary> },
@@ -138,7 +138,7 @@ const MainContent = React.memo(function MainContent({
     { path: '/settings/interface-colors', element: <RouteErrorBoundary routeName="Appearance & Theme"><ThemeSettings /></RouteErrorBoundary> },
     { path: '/notes', element: <RouteErrorBoundary routeName="Notes & Ideas"><DomainRouteAdapter domains={['notes', 'settings']} render={({ data, updateData }) => <Notes data={data} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/notes/:id', element: <RouteErrorBoundary routeName="Notes & Ideas Editor"><DomainRouteAdapter domains={['notes', 'settings']} render={({ data, updateData }) => <Notes data={data} updateData={updateData} />} /></RouteErrorBoundary> },
-    { path: '/focus', element: <RouteErrorBoundary routeName="Focus Studio"><DomainRouteAdapter domains={['studySessions', 'tasks', 'settings']} render={({ data, updateData }) => <Focus data={data} updateData={updateData} />} /></RouteErrorBoundary> },
+    { path: '/focus', element: <RouteErrorBoundary routeName="Focus Studio"><DomainRouteAdapter domains={['studySessions', 'tasks', 'projects', 'timetable', 'settings']} render={({ data, updateData }) => <Focus data={data} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/journal', element: <RouteErrorBoundary routeName="Daily Journal"><DomainRouteAdapter domains={['journalEntries', 'reviews', 'settings']} render={({ data, updateData }) => <Journal data={data} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/circle', element: <RouteErrorBoundary routeName="Inner Circle"><DomainRouteAdapter domains={['circleContacts', 'settings']} render={({ data, updateData }) => <Circle data={data} updateData={updateData} />} /></RouteErrorBoundary> },
     { path: '/projects', element: <RouteErrorBoundary routeName="Projects"><DomainRouteAdapter domains={['projects', 'tasks', 'settings']} render={({ data, updateData }) => <Projects data={data} updateData={updateData} />} /></RouteErrorBoundary> },
@@ -331,22 +331,29 @@ function App() {
         urlListener = await CapApp.addListener('appUrlOpen', (event) => {
           if (event?.url) {
             const raw = event.url.replace(/^lifeos:\/\//i, '').trim();
-            const clean = (raw.startsWith('/') ? raw.slice(1) : raw).split('?')[0].toLowerCase();
+            const cleanWithLeadingSlashCleared = raw.startsWith('/') ? raw.slice(1) : raw;
+            const [pathPart, queryPart] = cleanWithLeadingSlashCleared.split('?');
+            const clean = (pathPart || '').toLowerCase();
+            const suffix = queryPart ? `?${queryPart}` : '';
             startTransition(() => {
               if (clean.startsWith('notes')) {
-                navigate('/notes');
+                navigate(`/notes${suffix}`);
               } else if (clean.startsWith('gym/workout')) {
-                navigate('/gym/workout');
+                navigate(`/gym/workout${suffix}`);
               } else if (clean.startsWith('gym')) {
-                navigate('/gym');
+                navigate(`/gym${suffix}`);
               } else if (clean.startsWith('tasks')) {
-                navigate('/tasks');
+                navigate(`/tasks${suffix}`);
               } else if (clean.startsWith('shopping')) {
-                navigate('/shopping');
+                navigate(`/shopping${suffix}`);
+              } else if (clean.startsWith('spending') || clean.startsWith('spend')) {
+                navigate(`/spending${suffix}`);
+              } else if (clean.startsWith('study') || clean.startsWith('focus')) {
+                navigate(`/focus${suffix}`);
               } else if (clean === 'home' || clean === '' || clean === 'progress') {
-                navigate('/');
+                navigate(`/${suffix}`);
               } else {
-                navigate('/' + clean);
+                navigate(`/${clean}${suffix}`);
               }
             });
           }

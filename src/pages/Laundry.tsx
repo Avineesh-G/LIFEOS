@@ -405,7 +405,7 @@ export default function Laundry({ data, updateData }: LaundryProps) {
                       exit={{ opacity: 0, scaleY: 0.9 }}
                       transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                       style={{ transformOrigin: 'top' }}
-                      className="pt-3 border-t border-white/[0.08] space-y-3 overflow-hidden"
+                      className="pt-3 mt-2 bg-white/[0.02] rounded-2xl p-3 space-y-3 overflow-hidden"
                     >
                       <div>
                         <label className="text-[11px] uppercase tracking-wider text-[rgba(235,235,245,0.60)] block mb-1">

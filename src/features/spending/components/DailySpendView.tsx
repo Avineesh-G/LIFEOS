@@ -1,6 +1,7 @@
 import React from 'react';
-import type { Expense } from '../../../types';
+import type { CurrencyCode, Expense } from '../../../types';
 import { triggerHaptic } from '../../../utils/haptics';
+import { formatMoney } from '../../../utils/currency';
 import { useWindowedList } from '../../../hooks/useWindowedList';
 import {
   GroupedList,
@@ -15,7 +16,10 @@ import {
 // ── Section 1: Daily Expenses & Category Breakdown View ─────────────────────
 export interface DailySpendViewProps {
   expenses: Expense[];
+  currency: CurrencyCode;
   monthTotal: number;
+  fixedTotal: number;
+  discretionaryTotal: number;
   todayTotal: number;
   monthlyBudget: number;
   budgetPercent: number;
@@ -27,7 +31,10 @@ export interface DailySpendViewProps {
 
 export const DailySpendView = React.memo(function DailySpendView({
   expenses,
+  currency,
   monthTotal,
+  fixedTotal,
+  discretionaryTotal,
   todayTotal,
   monthlyBudget,
   budgetPercent,
@@ -55,9 +62,9 @@ export const DailySpendView = React.memo(function DailySpendView({
               className="text-[26px] leading-tight font-bold tabular-nums tracking-tight mt-1"
               style={{ color: 'var(--app-accent-text, #93C5FD)' }}
             >
-              Rs {monthTotal}{' '}
+              {formatMoney(monthTotal, currency)}{' '}
               <span className="text-[12.5px] font-normal text-[rgba(235,235,245,0.50)]">
-                / Rs {monthlyBudget}
+                / {formatMoney(monthlyBudget, currency)}
               </span>
             </div>
           </div>
@@ -65,7 +72,7 @@ export const DailySpendView = React.memo(function DailySpendView({
           <div className="text-right">
             <span className="text-[11px] text-[rgba(235,235,245,0.50)]">Today</span>
             <div className="text-[15px] font-bold text-white tabular-nums">
-              Rs {todayTotal}
+              {formatMoney(todayTotal, currency)}
             </div>
           </div>
         </div>
@@ -77,6 +84,30 @@ export const DailySpendView = React.memo(function DailySpendView({
           </div>
           <ProgressBar progress={budgetPercent} height={5} />
         </div>
+
+        {fixedTotal > 0 && (
+          <div className="grid grid-cols-2 gap-2 pt-0.5 relative z-10">
+            <div className="glass-flat rounded-[14px] px-3 py-2">
+              <div className="text-[10px] font-medium text-[rgba(235,235,245,0.52)] uppercase tracking-wider">
+                Fixed Bills
+              </div>
+              <div className="text-[14px] font-bold tabular-nums mt-0.5 text-white">
+                {formatMoney(fixedTotal, currency)}
+              </div>
+            </div>
+            <div className="glass-flat rounded-[14px] px-3 py-2">
+              <div className="text-[10px] font-medium text-[rgba(235,235,245,0.52)] uppercase tracking-wider">
+                Discretionary
+              </div>
+              <div
+                className="text-[14px] font-bold tabular-nums mt-0.5"
+                style={{ color: 'var(--app-accent-text, #38BDF8)' }}
+              >
+                {formatMoney(discretionaryTotal, currency)}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Category Breakdown */}
@@ -91,7 +122,7 @@ export const DailySpendView = React.memo(function DailySpendView({
                 <div className="flex justify-between text-[12px] font-medium mb-1">
                   <span className="text-white font-semibold">{cat}</span>
                   <span className="tabular-nums font-semibold" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
-                    Rs {amt}{' '}
+                    {formatMoney(amt, currency)}{' '}
                     <span className="text-white/55 font-normal">
                       ({Math.round((amt / (monthTotal || 1)) * 100)}%)
                     </span>
@@ -139,7 +170,7 @@ export const DailySpendView = React.memo(function DailySpendView({
                     showSeparator={idx < visibleExpenses.length - 1}
                     trailing={
                       <span className="text-white font-bold tabular-nums text-[13px]">
-                        Rs {exp.amount}
+                        {formatMoney(exp.amount, currency)}
                       </span>
                     }
                   />

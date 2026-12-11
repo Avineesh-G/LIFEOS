@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { format, subDays } from 'date-fns';
 import type { AppData, StudySession, FocusMode } from '../types';
 import {
@@ -43,6 +44,7 @@ interface FocusProps {
 }
 
 export default function Focus({ data, updateData }: FocusProps) {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [targetSheetOpen, setTargetSheetOpen] = useState(false);
   const [hasOpenedTarget, setHasOpenedTarget] = useState(false);
   const [noteSheetOpen, setNoteSheetOpen] = useState(false);
@@ -64,7 +66,27 @@ export default function Focus({ data, updateData }: FocusProps) {
   }, []);
 
   const timer = useFocusTimer({ onTimerReachedZero: handleTimerZero });
-  const { state } = timer;
+  const { state, applyExternalTarget } = timer;
+
+  // Hydrate deep-links from Timetable, Tasks, or Command Capture without interrupting running timers
+  useEffect(() => {
+    const subjectParam = searchParams.get('subject');
+    const durationParam = searchParams.get('duration');
+    const taskIdParam = searchParams.get('taskId') || undefined;
+    const projectIdParam = searchParams.get('projectId') || undefined;
+    if (!subjectParam && !durationParam && !taskIdParam && !projectIdParam) return;
+
+    const mins = durationParam ? Number(durationParam) : undefined;
+    if (state.status === 'idle') {
+      applyExternalTarget({
+        label: subjectParam || 'Deep Work',
+        minutes: Number.isFinite(mins) ? mins : undefined,
+        taskId: taskIdParam,
+        projectId: projectIdParam,
+      });
+    }
+    setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams, applyExternalTarget, state.status]);
 
   useEffect(() => {
     if (state.status === 'completed') setHasCompletedOnce(true);

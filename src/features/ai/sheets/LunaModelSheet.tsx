@@ -12,6 +12,7 @@ export interface LunaModelSheetProps {
   hasCustomKey: boolean;
   onSelectModel: (modelId: string) => void;
   onOpenApiKeyModal: () => void;
+  onOpenMemorySheet?: () => void;
 }
 
 export default function LunaModelSheet({
@@ -21,6 +22,7 @@ export default function LunaModelSheet({
   hasCustomKey,
   onSelectModel,
   onOpenApiKeyModal,
+  onOpenMemorySheet,
 }: LunaModelSheetProps) {
   return (
     <AnimatePresence>
@@ -108,7 +110,35 @@ export default function LunaModelSheet({
               })}
             </div>
 
-            <div className="pt-3 border-t border-white/[0.06] mt-3">
+            <div className="pt-3 mt-3 space-y-2">
+              {onOpenMemorySheet && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('light');
+                    onClose();
+                    onOpenMemorySheet();
+                  }}
+                  className="w-full p-3 rounded-2xl glass-tile flex items-center justify-between text-xs font-semibold text-white/80 hover:text-white transition-colors cursor-pointer touch-manipulation"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 bg-[#1B1B20]"
+                      style={{ color: '#C084FC' }}
+                    >
+                      <Brain size={14} weight="duotone" />
+                    </div>
+                    <div className="text-left">
+                      <div className="text-xs font-bold text-white">Saved Memory & Context</div>
+                      <div className="text-[10.5px] text-white/40">
+                        Manage facts Luna remembers about you
+                      </div>
+                    </div>
+                  </div>
+                  <CaretRight size={14} weight="bold" className="text-white/40" />
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => {

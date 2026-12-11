@@ -18,7 +18,7 @@ const DEFAULT_DATA: AppData = {
   timetable: [],
   tasks: [],
   reviews: [],
-  settings: { theme: 'system', accentColor: '#B54B6B', navPinned: ['gym', 'nutrition'], interfaceColors: {}, performanceMode: 'auto', reduceBlurEffects: false, monthlyReportEnabled: true },
+  settings: { theme: 'system', accentColor: '#B54B6B', navPinned: ['gym', 'nutrition'], interfaceColors: {}, performanceMode: 'auto', reduceBlurEffects: false, monthlyReportEnabled: true, currency: 'INR' },
   profile: null,
   account: { email: '', displayName: '', timezone: 'Asia/Kolkata', monthlyReportEnabled: true },
   menuMonths: [],
@@ -31,6 +31,7 @@ const DEFAULT_DATA: AppData = {
   shoppingLists: [],
   notes: [],
   moneyLent: [],
+  recurringBills: [],
   aiChatHistory: [],
   calendarEvents: [],
   journalEntries: [],
@@ -82,6 +83,20 @@ const FIELD_SANITIZERS: Record<string, (val: any, all?: Partial<AppData>) => any
       })),
     })),
   expenses: (val) => val || [],
+  recurringBills: (val) =>
+    Array.isArray(val)
+      ? val.map((b: any) => ({
+          id: b?.id || `bill_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          title: String(b?.title || 'Monthly Bill'),
+          amount: Math.max(0, Number(b?.amount) || 0),
+          category: String(b?.category || 'Other'),
+          billingDay: Math.max(1, Math.min(28, Math.round(Number(b?.billingDay) || 1))),
+          autoPost: b?.autoPost !== false,
+          lastPostedMonth: typeof b?.lastPostedMonth === 'string' ? b.lastPostedMonth : undefined,
+          active: b?.active !== false,
+          createdAt: b?.createdAt || new Date().toISOString(),
+        }))
+      : [],
   studySessions: (val) => val || [],
   timetable: (val) => val || [],
   tasks: (val) => val || [],
@@ -118,6 +133,11 @@ const FIELD_SANITIZERS: Record<string, (val: any, all?: Partial<AppData>) => any
             quantity: item?.quantity || undefined,
             checked: Boolean(item?.checked),
             notes: item?.notes || undefined,
+            estimatedPrice:
+              typeof item?.estimatedPrice === 'number' && Number.isFinite(item.estimatedPrice) && item.estimatedPrice >= 0
+                ? item.estimatedPrice
+                : undefined,
+            loggedExpenseId: typeof item?.loggedExpenseId === 'string' ? item.loggedExpenseId : undefined,
           }))
         : [],
     })),
@@ -129,6 +149,8 @@ const FIELD_SANITIZERS: Record<string, (val: any, all?: Partial<AppData>) => any
       pageView: note?.pageView === 'lined' || note?.pageView === 'grid' ? note.pageView : 'white',
       monthKey: note?.monthKey || new Date().toISOString().slice(0, 7),
       isArchived: Boolean(note?.isArchived),
+      isLocked: Boolean(note?.isLocked),
+      hideFromAi: Boolean(note?.hideFromAi),
       colorTone: note?.colorTone || '#B54B6B',
       createdAt: note?.createdAt || new Date().toISOString(),
       updatedAt: note?.updatedAt || new Date().toISOString(),
@@ -207,11 +229,33 @@ const FIELD_SANITIZERS: Record<string, (val: any, all?: Partial<AppData>) => any
     performanceMode: val?.performanceMode || 'auto',
     reduceBlurEffects: Boolean(val?.reduceBlurEffects),
     monthlyReportEnabled: val?.monthlyReportEnabled !== false,
+    currency: val?.currency === 'USD' ? 'USD' : 'INR',
+    monthlyBudget:
+      typeof val?.monthlyBudget === 'number' && Number.isFinite(val.monthlyBudget) && val.monthlyBudget > 0
+        ? val.monthlyBudget
+        : undefined,
     navPinned:
       Array.isArray(val?.navPinned) && val.navPinned.length === 2
         ? [String(val.navPinned[0]), String(val.navPinned[1])]
         : ['gym', 'nutrition'],
   }),
+  profile: (val) => {
+    if (!val || typeof val !== 'object') return null;
+    const boost = val.dailyFuelBoost;
+    return {
+      ...val,
+      dailyFuelBoost:
+        boost && typeof boost === 'object' && typeof boost.date === 'string'
+          ? {
+              date: boost.date,
+              extraCalories: Math.max(0, Math.round(Number(boost.extraCalories) || 0)),
+              extraProtein: Math.max(0, Math.round(Number(boost.extraProtein) || 0)),
+              workoutType: String(boost.workoutType || 'Workout'),
+              sourceWorkoutId: typeof boost.sourceWorkoutId === 'string' ? boost.sourceWorkoutId : undefined,
+            }
+          : undefined,
+    };
+  },
   account: (val) => ({
     email: typeof val?.email === 'string' ? val.email : '',
     displayName: typeof val?.displayName === 'string' ? val.displayName : '',
@@ -302,6 +346,11 @@ const FIELD_SANITIZERS: Record<string, (val: any, all?: Partial<AppData>) => any
               ? p.status
               : 'active',
           targetDate: p?.targetDate || undefined,
+          isPinnedCountdown: Boolean(p?.isPinnedCountdown),
+          targetFocusHours:
+            typeof p?.targetFocusHours === 'number' && Number.isFinite(p.targetFocusHours) && p.targetFocusHours > 0
+              ? p.targetFocusHours
+              : undefined,
           description: p?.description || '',
           blockerNote: p?.blockerNote || '',
           milestones: Array.isArray(p?.milestones)
