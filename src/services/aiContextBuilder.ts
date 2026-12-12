@@ -13,6 +13,7 @@ import { getProjectMetrics } from '../utils/projectHelpers.ts';
 import { computeOptionScores } from '../utils/decisionMath.ts';
 import { getCatchUpStatus, getDaysUntilBirthday, getPersonFinanceSummary } from '../utils/circleHelpers.ts';
 import { isConversationalGreeting } from './ai/queryRouter.ts';
+import { getAllowedCatalogItemsForSplit } from '../utils/exerciseVideoResolver.ts';
 
 /**
  * Builds a compact, targeted context summary of the user's LifeOS data.
@@ -70,10 +71,67 @@ export function buildTargetedAiContext(query: string, data: AppData): string {
   }
 
   // 4. Gym & Workouts (if permitted & relevant)
-  if (perms.gym && (isGeneralQuery || lowerQuery.includes('gym') || lowerQuery.includes('workout') || lowerQuery.includes('exercise') || lowerQuery.includes('lift') || lowerQuery.includes('push') || lowerQuery.includes('pull') || lowerQuery.includes('leg'))) {
+  if (
+    perms.gym &&
+    (isGeneralQuery ||
+      lowerQuery.includes('gym') ||
+      lowerQuery.includes('workout') ||
+      lowerQuery.includes('exercise') ||
+      lowerQuery.includes('split') ||
+      lowerQuery.includes('routine') ||
+      lowerQuery.includes('lift') ||
+      lowerQuery.includes('push') ||
+      lowerQuery.includes('pull') ||
+      lowerQuery.includes('leg') ||
+      lowerQuery.includes('shoulder') ||
+      lowerQuery.includes('arm') ||
+      lowerQuery.includes('core') ||
+      lowerQuery.includes('cardio') ||
+      lowerQuery.includes('hiit') ||
+      lowerQuery.includes('chest') ||
+      lowerQuery.includes('back') ||
+      lowerQuery.includes('muscle') ||
+      lowerQuery.includes('scheduled'))
+  ) {
+    const shortToday = format(new Date(), 'EEE');
+    const plans = Array.isArray(data.workoutPlans) ? data.workoutPlans : [];
+    const todayPlan = plans.find((p: any) => p.day === shortToday);
+    if (todayPlan) {
+      const todayExList = (todayPlan.exercises || []).map((e: any) => e.name).join(', ') || 'Rest / none';
+      contextBlocks.push(`Gym Today (${shortToday}): Split=${todayPlan.type || 'REST'} | Planned Exercises: ${todayExList}`);
+    }
+    if (plans.length > 0) {
+      const weeklyStr = plans
+        .map((p: any) => `${p.day}:${p.type || 'REST'}`)
+        .join(', ');
+      contextBlocks.push(`Gym Weekly Split: ${weeklyStr}`);
+    }
+
+    // Detect if user asked about a specific split (or use today's split) so Luna strictly picks verified exercises for that split
+    const splitMatch = lowerQuery.match(/\b(push|pull|legs?|shoulders?|arms?|core|cardio|hiit|upper|lower|chest|back|full body)\b/i);
+    const targetSplit = splitMatch
+      ? splitMatch[1].toUpperCase().replace(/^LEG$/, 'LEGS').replace(/^SHOULDER$/, 'SHOULDERS').replace(/^ARM$/, 'ARMS')
+      : todayPlan?.type && todayPlan.type !== 'REST'
+        ? String(todayPlan.type).toUpperCase()
+        : '';
+    if (targetSplit && targetSplit !== 'REST') {
+      const allowedNames = getAllowedCatalogItemsForSplit(targetSplit, data.profile?.injury)
+        .map((item) => item.name)
+        .join(', ');
+      if (allowedNames) {
+        contextBlocks.push(`Verified ${targetSplit} Exercises (recommend ONLY from this split list): ${allowedNames}`);
+      }
+    }
+
+    if (data.profile?.fitnessGoal || data.profile?.injury) {
+      contextBlocks.push(
+        `Fitness Profile: Goal=${data.profile?.fitnessGoal || 'muscle_building'}${data.profile?.injury && data.profile.injury !== 'none' ? `, Injury=${data.profile.injury}` : ''}`
+      );
+    }
+
     const recentWorkouts = (data.workoutLogs || []).slice(0, 5);
     if (recentWorkouts.length === 0) {
-      contextBlocks.push('Gym: No recent workout logs.');
+      contextBlocks.push('Gym Logs: No recent workout logs.');
     } else {
       const latest = recentWorkouts[0];
       contextBlocks.push(`Gym Recent Workouts: Latest on ${latest.date || 'recent'} (${latest.type || 'Session'}, ${latest.exercises?.length || 0} exercises). Total logged workouts: ${data.workoutLogs.length}`);

@@ -3,6 +3,10 @@
     "api/send-previous-report.ts": {
       "maxDuration": 30,
       "includeFiles": "shared/monthlyReport/**"
+    },
+    "api/gym-video.ts": {
+      "maxDuration": 30,
+      "includeFiles": "backend-media/gym/**"
     }
   },
   "rewrites": [

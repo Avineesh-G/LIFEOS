@@ -1,10 +1,10 @@
 {
-  "versionCode": 112,
-  "versionName": "4.6.13",
-  "releaseDate": "2026-12-11",
-  "apkSize": "11.90 MB",
-  "apkSizeBytes": 12475883,
-  "releaseNotes": "LifeOS v4.6.13 (4.6.13 · Build 112):\n• Ergonomic Widget Scale & Crisp Icons: Rebuilt all 5 Android Home Screen Widgets with exact physical DPI rendering (`displayMetrics.densityDpi`), larger 15dp–19dp icons in 30dp–36dp squircles, 58dp–60dp circular hero rings, and sharp 10.6sp–23sp Google Sans Flex typography.\n• Zero Stretch Distortion on Resize: Separated pure geometric 7-day momentum tracks and 3-node laundry steppers from text labels so fonts never deform or bloat when enlarged.\n• Responsive Enlarged Tiers (`4×1` to `4×4`): Resizing Bento/Command Center unlocks a 2nd pending task and live Laundry strip; enlarging Nutrition & Mess unlocks up to 5 time-window dishes and remaining macros; enlarging Laundry unlocks 6 garment categories and batch notes.",
+  "versionCode": 113,
+  "versionName": "4.6.14",
+  "releaseDate": "2026-12-12",
+  "apkSize": "11.93 MB",
+  "apkSizeBytes": 12505009,
+  "releaseNotes": "LifeOS v4.6.14 (4.6.14 · Build 113):\n• Full In-App Gym Video Library (81 Studio MP4s): Stream crystal-clear 720×900 (4:5 mobile portrait) start-to-end exercise demonstrations from the backend with zero APK bloat, offline playback cache, and How to Do It + How to Proceed guides.\n• AI Studio Lower-Body Videos & Split Precision: Added dark-studio AI videos for Bodyweight Squat, Split Squat, and Glute Bridge plus Mountain Climbers, Forearm Plank, Side Plank, High Knees, Box Jump, Speed Skaters, Groiners, and Frog Thrust, fixing split switching and catalog mapping across Push, Pull, Legs, Lower, Core, Shoulders, Arms, and Cardio.\n• Deterministic AI Coach & 3 × 30 / Minutes → Seconds Standardization: Made AI Coach 100% consistent across repeat runs, standardized rep defaults cleanly to 3 sets × 30 with automatic repair of corrupted rep numbers, added Cardio minutes-to-seconds input/timers, refined Liquid Glass Save/Delete alerts, and decluttered Gym & Home cards.",
   "apkUrl": "https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk",
-  "sha256": "f79576c63f1660c432243e87c993c5be8bdb1ae3c472d6cd24b22156b6783a35"
+  "sha256": "2d44b83a7048331f81677ab65b93f1f0b658742cf6b1ea913c87c17fc795c831"
 }

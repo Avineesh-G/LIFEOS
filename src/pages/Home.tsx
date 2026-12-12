@@ -13,13 +13,10 @@ import {
   Wallet,
   CheckCircle,
   Plus,
-  MagnifyingGlass,
-  Lightning,
 } from '../ui';
 
 import { HomeCalendarSync } from '../components/home/HomeCalendarSync';
 import HomeStreakQuotesCard from '../components/home/HomeStreakQuotesCard';
-import { WeeklyReviewCard } from '../components/home/WeeklyReviewCard';
 import { formatMoney, resolveCurrency } from '../utils/currency';
 import { getProjectMetrics } from '../utils/projectHelpers';
 import { useUserProfile } from '../utils/userProfileCache';
@@ -148,28 +145,6 @@ export default function Home({ data, updateData }: HomeProps) {
           </h1>
         </div>
       </div>
-
-      {/* ── Quick Command Search & Capture Trigger ── */}
-      <button
-        type="button"
-        onClick={() => {
-          triggerHaptic('light');
-          window.dispatchEvent(new CustomEvent('lifeos-open-command'));
-        }}
-        className="w-full mb-3.5 glass-tile rounded-[18px] px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left cursor-pointer active:scale-[0.988] transition-transform select-none"
-      >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <MagnifyingGlass size={15} weight="bold" style={{ color: 'var(--app-accent-text, #93C5FD)' }} className="shrink-0" />
-          <span className="text-[12.5px] font-medium text-[rgba(235,235,245,0.58)] truncate">
-            Search or capture (spent, task, focus, buy)...
-          </span>
-        </div>
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1B1B20] text-[10.5px] font-bold shrink-0" style={{ color: '#4ADE80' }}>
-          <Lightning size={11} weight="fill" />
-          <span className="hidden sm:inline">Ctrl+K</span>
-          <span className="sm:hidden">Quick</span>
-        </span>
-      </button>
 
       {/* ── 0. Daily Motivation Quotes Marquee ── */}
       <div className="mb-3.5">
@@ -354,9 +329,6 @@ export default function Home({ data, updateData }: HomeProps) {
             showSeparator={false}
           />
         </GroupedList>
-
-        {/* ── 4. Weekly Review & Burnout Radar ── */}
-        <WeeklyReviewCard data={data} />
       </div>
     </div>
   );

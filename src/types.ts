@@ -162,6 +162,10 @@ export interface Exercise {
   rest?: string;
   howTo?: string;
   iconKey?: string;
+  catalogId?: string;
+  category?: string;
+  trackingMode?: 'time' | 'bodyweight_reps' | 'weighted';
+  durationSec?: number;
 }
 
 export interface WorkoutPlan {
@@ -325,6 +329,7 @@ export interface UserProfile {
   fitnessGoal?: FitnessGoal;
   dailyProteinTarget?: number; // grams
   dailyFuelBoost?: DailyFuelBoost;
+  injury?: string;
 }
 
 // ── Nutrition / Mess types ─────────────────────────────────────────────────

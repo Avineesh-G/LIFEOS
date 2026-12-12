@@ -1,8 +1,40 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+function gymVideoDevBackendPlugin() {
+  return {
+    name: 'lifeos-gym-video-dev-backend',
+    configureServer(server: any) {
+      server.middlewares.use((req: any, res: any, next: () => void) => {
+        const url = String(req.url || '');
+        if (url.startsWith('/api/gym-video?') || url === '/api/gym-video') {
+          void server
+            .ssrLoadModule('/shared/gym/gymVideoServerHandler.ts')
+            .then((m: any) => m.handleGymVideoRequest(req, res))
+            .catch((err: any) => {
+              res.statusCode = 500;
+              res.end(String(err?.message || err));
+            });
+          return;
+        }
+        if (url === '/api/gym-videos' || url.startsWith('/api/gym-videos?')) {
+          void server
+            .ssrLoadModule('/shared/gym/gymVideoServerHandler.ts')
+            .then((m: any) => m.handleGymVideosManifestRequest(req, res))
+            .catch((err: any) => {
+              res.statusCode = 500;
+              res.end(String(err?.message || err));
+            });
+          return;
+        }
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), gymVideoDevBackendPlugin()],
   base: '/',
   resolve: {
     dedupe: ['react', 'react-dom', 'framer-motion', 'react-router-dom'],

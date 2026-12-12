@@ -1,8 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { Barbell, TrendUp } from '../ui/tokens/icons';
+import { Barbell, Play } from '../ui/tokens/icons';
+import { Button } from '../ui/controls/Button';
 import { GroupedList } from '../ui/grouped/GroupedList';
 import { ListRow } from '../ui/grouped/ListRow';
+import { ExerciseVideoModal } from '../components/gym/ExerciseVideoModal';
 import { format } from 'date-fns';
 import type { AppData } from '../types';
 
@@ -32,6 +34,7 @@ export default function GymExerciseHistory({ data }: GymExerciseHistoryProps) {
   });
 
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [videoOpen, setVideoOpen] = useState(false);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -58,11 +61,21 @@ export default function GymExerciseHistory({ data }: GymExerciseHistoryProps) {
 
   return (
     <div className="w-full flex flex-col pb-4 pt-1">
-      <div className="px-1 pt-1 pb-2 flex items-center gap-2">
-        <Barbell size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
-        <h2 className="text-lg font-extrabold text-white tracking-tight truncate">
-          {decodedName}
-        </h2>
+      <div className="px-1 pt-1 pb-2 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <Barbell size={16} weight="duotone" style={{ color: 'var(--app-accent-text, #93C5FD)' }} />
+          <h2 className="text-lg font-extrabold text-white tracking-tight truncate">
+            {decodedName}
+          </h2>
+        </div>
+        <Button
+          variant="glass"
+          size="sm"
+          icon={<Play size={13} weight="fill" />}
+          onClick={() => setVideoOpen(true)}
+        >
+          Form Video
+        </Button>
       </div>
 
       {/* 3 Metric Cards */}
@@ -132,6 +145,12 @@ export default function GymExerciseHistory({ data }: GymExerciseHistoryProps) {
           <div ref={sentinelRef} className="h-4" />
         </div>
       )}
+
+      <ExerciseVideoModal
+        isOpen={videoOpen}
+        onClose={() => setVideoOpen(false)}
+        exerciseName={decodedName}
+      />
     </div>
   );
 }

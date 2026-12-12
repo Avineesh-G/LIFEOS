@@ -1,6 +1,11 @@
 import { ALLOWED_CHAT_MODELS } from '../config/aiModels.ts';
 import { executeAIRequest } from '../services/ai/aiGateway.ts';
 import type { AIMessage } from '../services/ai/types.ts';
+import {
+  buildDefaultRoutineForSplit,
+  findExactCatalogExercise,
+  getAllowedCatalogItemsForSplit,
+} from './exerciseVideoResolver.ts';
 
 // ── Load Groq API key from Vercel / .env or user settings in Settings page ──
 export const GEMINI_API_KEY: string = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GROQ_API_KEY) || '';
@@ -91,15 +96,19 @@ export async function getCoachTip(prompt: string, apiKey: string = GEMINI_API_KE
 
 // ── Workout types with target muscles ─────────────────────────────────────
 export const WORKOUT_MUSCLES: Record<string, string> = {
-  PUSH:      'chest, front shoulders, triceps',
-  PULL:      'back (lats, rhomboids, traps), rear delts, biceps',
-  CORE:      'abs, obliques, lower back, hip flexors',
-  SHOULDERS: 'lateral deltoids, rear deltoids, front deltoids, traps',
-  ARMS:      'biceps, triceps, forearms',
-  CARDIO:    'full body cardiovascular system',
-  HIIT:      'full body with high intensity intervals',
-  CHEST:     'upper chest, mid chest, lower chest',
-  BACK:      'lats, rhomboids, traps, lower back',
+  PUSH:        'chest, front shoulders, triceps',
+  PULL:        'back (lats, rhomboids, traps), rear delts, biceps',
+  LEGS:        'quads, hamstrings, glutes, calves',
+  UPPER:       'chest, back, shoulders, arms',
+  LOWER:       'quads, hamstrings, glutes, calves, hip mobility',
+  CORE:        'abs, obliques, lower back, hip flexors',
+  SHOULDERS:   'lateral deltoids, rear deltoids, front deltoids, traps',
+  ARMS:        'biceps, triceps, forearms',
+  CARDIO:      'full body cardiovascular system',
+  HIIT:        'full body with high intensity intervals',
+  'FULL BODY': 'chest, back, legs, shoulders, core conditioning',
+  CHEST:       'upper chest, mid chest, lower chest',
+  BACK:        'lats, rhomboids, traps, lower back',
 };
 
 /** 1. Pre-workout focus tip (2-3 sentences: what to prioritize + form cue) */
@@ -225,121 +234,122 @@ export interface AiWorkoutPlan {
   exercises: AiExercise[];
 }
 
-import { FITNESS_GOALS } from './calculations';
+import { FITNESS_GOALS } from './calculations.ts';
+
+function getSplitCatalogNamesSummary(workoutType: string, injury?: string): string {
+  const allowed = getAllowedCatalogItemsForSplit(workoutType, injury);
+  if (allowed.length === 0) return '';
+  return allowed.map((item) => item.name).join(', ');
+}
 
 /** Build Gemini prompt for workout plan */
 export function buildWorkoutPrompt(workoutType: string, profile?: any): string {
-  const muscles = WORKOUT_MUSCLES[workoutType.toUpperCase()] || workoutType;
+  const upper = workoutType.toUpperCase();
+  const muscles = WORKOUT_MUSCLES[upper] || workoutType;
+  const allowedNames = getSplitCatalogNamesSummary(workoutType, profile?.injury);
   let context = '';
   if (profile) {
     const currentWeight = profile.weightHistory?.[profile.weightHistory.length - 1]?.weight || 75;
     const goalConfig = FITNESS_GOALS.find(g => g.id === profile.fitnessGoal);
     const goalLabel = goalConfig ? goalConfig.label : (profile.goalWeight < currentWeight ? 'Weight Loss' : 'Muscle Building');
     const goalStyle = goalConfig ? goalConfig.splitDescription : 'Progressive overload & balanced training';
-    context = `\nUser Profile: Age ${profile.age || 20}, Current Weight: ${currentWeight}kg, Goal: ${goalLabel} (${goalStyle}). Calorie Target: ${profile.currentCalorieTarget || 2000} kcal, Protein Target: ${profile.dailyProteinTarget || 150}g.`;
+    const injuryNote = profile.injury ? `, Injury/Limitation: ${profile.injury}` : '';
+    context = `\nUser Profile: Age ${profile.age || 20}, Current Weight: ${currentWeight}kg, Goal: ${goalLabel} (${goalStyle})${injuryNote}. Calorie Target: ${profile.currentCalorieTarget || 2000} kcal, Protein Target: ${profile.dailyProteinTarget || 150}g.`;
   }
 
-  return `You are an elite gym coach. Create a ${workoutType} workout plan targeting: ${muscles}.${context}
-Ensure exercise selection, rep ranges, and rest intervals align directly with their primary goal (e.g. 3-6 heavy reps for Strength, 8-12 volume reps for Muscle Building, high-density 10-15 reps with short rest for Weight Loss / Toning).
-Include exactly ONE mandatory Warm-up exercise at the very start, and exactly ONE Cool-down stretch at the very end.
-Recommend a starting weight (in kg) for each exercise based on the user's profile. Use 0 for bodyweight/stretching.
+  return `You are an elite gym coach. Create a ${upper} workout plan strictly targeting ONLY: ${muscles}.${context}
+Ensure exercise order, sets, rep ranges, and rest intervals match their goal (3-6 heavy reps for Strength, 8-12 reps for Muscle Building, 10-15 reps or 30-45s timed intervals for Weight Loss / Cardio / Toning).
+STRICT SPLIT & VIDEO EXERCISE RULE:
+1. Choose EVERY exercise "name" EXCLUSIVELY from the allowed ${upper} exercises below.
+2. NEVER include exercises from other muscle groups or splits (for example, do NOT include cardio/running in Strength/Push/Shoulders/Arms/Core, and do NOT invent custom names).
+3. Avoid duplicates.
+ALLOWED ${upper} EXERCISES (MUST pick ONLY from this exact list):
+${allowedNames}
+Recommend a realistic starting weight (in kg) scaled to body weight (0 for bodyweight/cardio/time exercises).
 
 Return ONLY a valid JSON object in this exact format:
 {
   "data": {
-    "tip": "one motivational sentence",
+    "tip": "one concise actionable coaching cue for this ${upper} session",
     "exercises": [
       {
-        "name": "Exercise Name", 
-        "sets": 3, 
-        "reps": "10-12", 
-        "rest": "90s", 
+        "name": "Exact Name From Allowed List Above",
+        "sets": 3,
+        "reps": "10",
+        "rest": "90s",
         "weight": 20,
-        "iconKey": "dumbbell", 
+        "iconKey": "dumbbell",
         "howTo": "Clear 1-sentence instruction."
       }
     ]
   }
 }
-Include 5-7 exercises (including warm-up and cool-down). For iconKey, choose from: flame, dumbbell, zap, sparkles, activity, target.`;
+Include 5-6 distinct ${upper} exercises from the allowed list. For iconKey, choose from: flame, dumbbell, zap, sparkles, activity, target.`;
 }
 
 export function generateFallbackWorkoutPlan(workoutType: string, profile?: any): AiWorkoutPlan {
-  const muscles = WORKOUT_MUSCLES[workoutType.toUpperCase()] || workoutType;
+  const upper = String(workoutType || 'FULL BODY').trim().toUpperCase();
+  const muscles = WORKOUT_MUSCLES[upper] || workoutType;
+  if (upper === 'REST') {
+    return {
+      type: workoutType,
+      muscles: 'Active Recovery',
+      tip: 'Scheduled rest day—prioritize sleep, light walking, and mobility work.',
+      exercises: [],
+    };
+  }
+
   const currentWeight = profile?.weightHistory?.[profile.weightHistory.length - 1]?.weight || profile?.weight || 75;
-  const goalId = profile?.fitnessGoal || 'muscle_building';
-  
-  const reps = goalId === 'strength_building' ? '5-6' : goalId === 'weight_loss' || goalId === 'body_toning' ? '12-15' : '8-12';
-  const rest = goalId === 'strength_building' ? '120s' : goalId === 'weight_loss' ? '60s' : '90s';
+  const goalId = String(profile?.fitnessGoal || 'muscle_building');
+  const injury = profile?.injury && String(profile.injury).toLowerCase() !== 'none' ? String(profile.injury) : '';
 
-  const defaultPush: AiExercise[] = [
-    { name: 'Arm Circles & Band Dislocates', sets: 2, reps: '15', rest: '45s', weight: 0, iconKey: 'activity', howTo: 'Warm up shoulders and rotators thoroughly.' },
-    { name: 'Barbell Bench Press', sets: 4, reps, rest, weight: Math.round(currentWeight * 0.7), iconKey: 'dumbbell', howTo: 'Lower bar to mid-chest with control, press up explosively.' },
-    { name: 'Incline Dumbbell Press', sets: 3, reps, rest, weight: Math.round(currentWeight * 0.3), iconKey: 'dumbbell', howTo: 'Focus on upper chest contraction at the top.' },
-    { name: 'Overhead Dumbbell Shoulder Press', sets: 3, reps, rest, weight: Math.round(currentWeight * 0.25), iconKey: 'zap', howTo: 'Keep core engaged and press dumbbells directly overhead.' },
-    { name: 'Cable Tricep Pushdowns', sets: 3, reps, rest, weight: 25, iconKey: 'flame', howTo: 'Pin elbows to your sides and squeeze triceps at bottom.' },
-    { name: 'Chest Doorway Stretch', sets: 2, reps: '30s hold', rest: '30s', weight: 0, iconKey: 'sparkles', howTo: 'Gentle pectoral stretch to restore length and mobility.' },
-  ];
+  const isStrength = goalId === 'strength_building';
+  const isEnduranceOrLoss = goalId === 'weight_loss' || goalId === 'body_toning' || goalId === 'endurance';
+  const pace = isStrength ? 'intense' : isEnduranceOrLoss ? 'steady' : 'balanced';
 
-  const defaultPull: AiExercise[] = [
-    { name: 'Dead Hangs & Scapular Pulls', sets: 2, reps: '30s', rest: '45s', weight: 0, iconKey: 'activity', howTo: 'Decompress spine and activate lats.' },
-    { name: 'Lat Pulldown / Pull-Ups', sets: 4, reps, rest, weight: Math.round(currentWeight * 0.6), iconKey: 'dumbbell', howTo: 'Drive elbows down and back, feeling the lat squeeze.' },
-    { name: 'Seated Cable Row', sets: 3, reps, rest, weight: Math.round(currentWeight * 0.55), iconKey: 'dumbbell', howTo: 'Keep torso upright and squeeze shoulder blades together.' },
-    { name: 'Face Pulls', sets: 3, reps: '12-15', rest: '60s', weight: 20, iconKey: 'target', howTo: 'Pull rope toward eyes with elbows high for rear delts.' },
-    { name: 'Barbell / Incline Dumbbell Bicep Curls', sets: 3, reps, rest, weight: Math.round(currentWeight * 0.2), iconKey: 'flame', howTo: 'Strict form without swinging your hips.' },
-    { name: 'Child\'s Pose Lat Stretch', sets: 2, reps: '30s hold', rest: '30s', weight: 0, iconKey: 'sparkles', howTo: 'Reach fingers forward to stretch mid and upper back.' },
-  ];
+  const routine = buildDefaultRoutineForSplit(upper, {
+    bodyWeightKg: currentWeight,
+    injury: injury || undefined,
+    pace,
+  });
 
-  const defaultLegs: AiExercise[] = [
-    { name: 'Bodyweight Squats & Hip Openers', sets: 2, reps: '15', rest: '45s', weight: 0, iconKey: 'activity', howTo: 'Mobilize hips, knees, and ankles before loading.' },
-    { name: 'Barbell Back / Goblet Squat', sets: 4, reps, rest, weight: Math.round(currentWeight * 0.8), iconKey: 'dumbbell', howTo: 'Break at hips and knees together, descend below parallel.' },
-    { name: 'Romanian Deadlift (RDL)', sets: 3, reps, rest, weight: Math.round(currentWeight * 0.65), iconKey: 'dumbbell', howTo: 'Hinge at the hips, keeping a soft bend in knees.' },
-    { name: 'Leg Press or Walking Lunges', sets: 3, reps, rest, weight: Math.round(currentWeight * 1.0), iconKey: 'flame', howTo: 'Drive through full foot, maintaining continuous tension.' },
-    { name: 'Standing Calf Raises', sets: 4, reps: '15-20', rest: '45s', weight: 40, iconKey: 'zap', howTo: 'Full stretch at bottom and hold peak contraction for 1 second.' },
-    { name: 'Seated Hamstring & Quad Stretch', sets: 2, reps: '30s hold', rest: '30s', weight: 0, iconKey: 'sparkles', howTo: 'Cool down and promote lower-body blood flow.' },
-  ];
+  const exercises: AiExercise[] = routine.map((ex, idx) => {
+    const isCardioOrTime = ex.trackingMode === 'time';
+    const isBodyweightReps = ex.trackingMode === 'bodyweight_reps';
+    const sec = ex.durationSec || 60;
+    const roundedWeight =
+      !isCardioOrTime && !isBodyweightReps && ex.weight > 0
+        ? Math.max(2.5, Math.round(ex.weight / 2.5) * 2.5)
+        : 0;
 
-  let exercises = defaultPush;
-  const upper = workoutType.toUpperCase();
-  if (upper.includes('PULL') || upper.includes('BACK')) exercises = defaultPull;
-  else if (upper.includes('LEG') || upper.includes('LOWER')) exercises = defaultLegs;
+    return {
+      name: ex.name,
+      sets: 3,
+      reps: isCardioOrTime ? `${sec}s` : '30',
+      rest: isCardioOrTime ? (ex.rest || '30s') : '60s',
+      weight: roundedWeight,
+      iconKey: isCardioOrTime || ex.category === 'cardio' ? (idx === 0 ? 'activity' : 'flame') : idx % 2 === 0 ? 'dumbbell' : 'zap',
+      howTo: ex.howTo || `Perform ${ex.name} with controlled form and full range of motion.`,
+    };
+  });
+
+  const goalLabel = goalId.replace(/_/g, ' ');
+  const injuryNote = injury ? ` Adjusted to protect your ${injury}.` : '';
 
   return {
     type: workoutType,
     muscles,
-    tip: 'Focus on progressive intensity and maintaining strict mind-muscle connection throughout every repetition.',
+    tip: `Consistent ${upper} plan calibrated for ${goalLabel}—control every rep and log working weights.${injuryNote}`,
     exercises,
   };
 }
 
-/** Get AI-generated workout plan */
-export async function getAiWorkoutPlan(workoutType: string, profile: any, apiKey: string = GEMINI_API_KEY): Promise<AiWorkoutPlan> {
-  const prompt = buildWorkoutPrompt(workoutType, profile);
-  try {
-    const raw = await callGroq(prompt, apiKey, 650, true);
-    let parsed: any;
-    try {
-      parsed = JSON.parse(raw);
-    } catch {
-      const match = raw.match(/\{[\s\S]*\}/);
-      if (match) parsed = JSON.parse(match[0]);
-    }
-
-    const pData = parsed?.data || parsed;
-    if (pData?.exercises && Array.isArray(pData.exercises) && pData.exercises.length > 0) {
-      const muscles = WORKOUT_MUSCLES[workoutType.toUpperCase()] || workoutType;
-      return {
-        type: workoutType,
-        muscles,
-        tip: pData.tip ?? '',
-        exercises: pData.exercises,
-      };
-    }
-    return generateFallbackWorkoutPlan(workoutType, profile);
-  } catch (err: unknown) {
-    console.warn('[AI Coach] Workout generation notice, using goal-tailored plan:', err);
-    return generateFallbackWorkoutPlan(workoutType, profile);
-  }
+/**
+ * Deterministic, calibrated workout plan generator.
+ * Always produces repeatable, split-accurate, goal-calibrated exercises backed 100% by local MP4s.
+ */
+export async function getAiWorkoutPlan(workoutType: string, profile: any, _apiKey: string = GEMINI_API_KEY): Promise<AiWorkoutPlan> {
+  return generateFallbackWorkoutPlan(workoutType, profile);
 }
 
 export function generateFallbackDietAdvice(dayMenu: any, profile: any): any {

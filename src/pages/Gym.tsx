@@ -4,6 +4,8 @@ import { format } from 'date-fns';
 import { motion } from 'framer-motion';
 import type { AppData } from '../types';
 import { triggerHaptic } from '../utils/haptics';
+import { ExerciseVideoModal } from '../components/gym/ExerciseVideoModal';
+import { buildDefaultRoutineForSplit } from '../utils/exerciseVideoResolver';
 import {
   LargeTitleHeader,
   GroupedList,
@@ -11,13 +13,13 @@ import {
   Button,
   EmptyState,
   ContextMenu,
-  ProgressBar,
   MOTION_SPRINGS,
   Barbell,
   Play,
-  Sparkle,
   Check,
   SlidersHorizontal,
+  Flame,
+  Clock,
 } from '../ui';
 
 interface GymProps {
@@ -52,12 +54,32 @@ export default function Gym({ data, updateData }: GymProps) {
   const todayStr = format(new Date(), 'yyyy-MM-dd');
 
   const [selectedDay, setSelectedDay] = useState(todayShort);
+  const [videoModalState, setVideoModalState] = useState<{
+    open: boolean;
+    name: string;
+    catalogId?: string;
+    howTo?: string;
+  }>({
+    open: false,
+    name: '',
+  });
 
   const activePlan = useMemo(() => {
-    return (data.workoutPlans || []).find((p) => p.day === selectedDay) || {
+    const plan = (data.workoutPlans || []).find((p) => p.day === selectedDay) || {
       day: selectedDay,
-      type: 'Push Day',
+      type: 'PUSH',
       exercises: [],
+    };
+    const isRest = String(plan.type || '').toUpperCase() === 'REST';
+    const exercises =
+      Array.isArray(plan.exercises) && plan.exercises.length > 0
+        ? plan.exercises
+        : isRest
+          ? []
+          : buildDefaultRoutineForSplit(plan.type || 'PUSH');
+    return {
+      ...plan,
+      exercises,
     };
   }, [data.workoutPlans, selectedDay]);
 
@@ -77,7 +99,7 @@ export default function Gym({ data, updateData }: GymProps) {
         subtitle={
           isCompletedToday
             ? 'Workout completed today'
-            : `${todayName} · ${activePlan.exercises?.length || 0} exercises`
+            : `${isTodayActive ? todayName : selectedDay} · ${activePlan.exercises?.length || 0} exercises`
         }
         actions={
           <Button
@@ -85,7 +107,7 @@ export default function Gym({ data, updateData }: GymProps) {
             size="sm"
             onClick={() => {
               triggerHaptic('nav');
-              navigate('/gym/split');
+              navigate(`/gym/split?day=${selectedDay}`);
             }}
             icon={<SlidersHorizontal size={15} weight="bold" />}
           >
@@ -181,7 +203,7 @@ export default function Gym({ data, updateData }: GymProps) {
           </div>
         </div>
 
-        {/* ── 2. Exercises Grouped List ── */}
+        {/* ── 2. Exercises Grouped List (Video directly in existing routine list) ── */}
         {(activePlan.exercises || []).length === 0 ? (
           <EmptyState
             icon={<Barbell weight="bold" />}
@@ -193,12 +215,23 @@ export default function Gym({ data, updateData }: GymProps) {
         ) : (
           <GroupedList
             header="Exercises Routine"
-            footer="Tap exercise to view history or long-press for options"
+            footer="Tap any exercise to watch its MP4 form video & training steps · Long-press for options"
           >
             {activePlan.exercises.map((ex, idx) => (
               <ContextMenu
                 key={ex.id || `${ex.name}-${idx}`}
                 items={[
+                  {
+                    key: 'video',
+                    label: 'Watch Video & Form Guide',
+                    onClick: () =>
+                      setVideoModalState({
+                        open: true,
+                        name: ex.name,
+                        catalogId: ex.catalogId,
+                        howTo: ex.howTo,
+                      }),
+                  },
                   {
                     key: 'history',
                     label: 'Exercise History',
@@ -212,78 +245,78 @@ export default function Gym({ data, updateData }: GymProps) {
                 ]}
               >
                 <ListRow
-                  icon={<Barbell weight="bold" />}
+                  icon={
+                    ex.trackingMode === 'time' ? (
+                      <Clock weight="bold" />
+                    ) : ex.category === 'cardio' ? (
+                      <Flame weight="fill" />
+                    ) : (
+                      <Barbell weight="bold" />
+                    )
+                  }
                   title={ex.name}
                   subtitle={
-                    ex.rest ? `Rest: ${ex.rest}` : `Target: ${ex.weight || 0} kg`
+                    ex.trackingMode === 'time'
+                      ? (() => {
+                          const sec = ex.durationSec || 60;
+                          const mins = Number((sec / 60).toFixed(1));
+                          return `${mins} min (${sec}s) · ${ex.rest || '30s'} rest`;
+                        })()
+                      : ex.rest
+                        ? `Rest: ${ex.rest}${ex.weight ? ` · ${ex.weight} kg` : ''}`
+                        : ex.weight
+                          ? `Target: ${ex.weight} kg`
+                          : 'Bodyweight'
                   }
-                  trailing={`${ex.sets} × ${ex.reps}`}
-                  showChevron
-                  onClick={() => navigate(`/gym/history/${encodeURIComponent(ex.name)}`)}
+                  trailing={
+                    <div className="flex items-center gap-2">
+                      <span className="text-[12px] font-semibold text-white/70">
+                        {ex.trackingMode === 'time'
+                          ? `${ex.sets || 3} × ${ex.durationSec || 60}s`
+                          : `${ex.sets || 3} × ${ex.reps || 30}`}
+                      </span>
+                      <span
+                        className="w-7 h-7 rounded-full bg-[#1C1C24] flex items-center justify-center"
+                        style={{ color: 'var(--app-accent-text, #93C5FD)' }}
+                      >
+                        <Play size={12} weight="fill" />
+                      </span>
+                    </div>
+                  }
+                  onClick={() =>
+                    setVideoModalState({
+                      open: true,
+                      name: ex.name,
+                      catalogId: ex.catalogId,
+                      howTo: ex.howTo,
+                    })
+                  }
                 />
               </ContextMenu>
             ))}
           </GroupedList>
         )}
-
-        {/* ── 3. Weekly Muscle Volume Tile (glass-card) ── */}
-        <div className="glass-card p-4 flex flex-col gap-3 select-none">
-          <div className="text-section-header">
-            WEEKLY MUSCLE VOLUME (SETS)
-          </div>
-          <div className="flex flex-col gap-3 pt-1">
-            <div>
-              <div className="flex justify-between text-xs font-medium mb-1">
-                <span className="text-white">Chest</span>
-                <span className="text-[rgba(235,235,245,0.60)]">14 / 16 sets</span>
-              </div>
-              <ProgressBar progress={0.88} height={5} />
-            </div>
-            <div>
-              <div className="flex justify-between text-xs font-medium mb-1">
-                <span className="text-white">Back</span>
-                <span className="text-[rgba(235,235,245,0.60)]">12 / 16 sets</span>
-              </div>
-              <ProgressBar progress={0.75} height={5} />
-            </div>
-            <div>
-              <div className="flex justify-between text-xs font-medium mb-1">
-                <span className="text-white">Legs</span>
-                <span className="text-[rgba(235,235,245,0.60)]">10 / 14 sets</span>
-              </div>
-              <ProgressBar progress={0.71} height={5} />
-            </div>
-          </div>
-        </div>
-
-        {/* ── 4. AI Split Suggestion (glass-card) ── */}
-        <div className="glass-card p-4 flex items-center justify-between gap-3 select-none">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-[12px] glass-flat flex items-center justify-center shrink-0" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
-              <Sparkle size={18} weight="fill" />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <div className="text-[14px] font-bold text-white truncate">
-                AI Split Optimizer
-              </div>
-              <div className="text-[12px] text-[rgba(235,235,245,0.60)] truncate">
-                Progressive overload recommendation available
-              </div>
-            </div>
-          </div>
-
-          <Button
-            variant="glass"
-            size="sm"
-            onClick={() => {
-              triggerHaptic('nav');
-              navigate('/gym/split');
-            }}
-          >
-            Review
-          </Button>
-        </div>
       </div>
+
+      {/* ── In-App Exercise Video & Training Guide Pop-Up ── */}
+      <ExerciseVideoModal
+        isOpen={videoModalState.open}
+        onClose={() => setVideoModalState((prev) => ({ ...prev, open: false }))}
+        exerciseName={videoModalState.name}
+        catalogId={videoModalState.catalogId}
+        howTo={videoModalState.howTo}
+        primaryActionLabel="Start Workout"
+        onPrimaryAction={() => {
+          setVideoModalState((prev) => ({ ...prev, open: false }));
+          navigate('/gym/workout');
+        }}
+        secondaryActionLabel="History"
+        onSecondaryAction={() => {
+          const target = videoModalState.name;
+          setVideoModalState((prev) => ({ ...prev, open: false }));
+          navigate(`/gym/history/${encodeURIComponent(target)}`);
+        }}
+      />
     </div>
   );
 }

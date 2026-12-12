@@ -20,6 +20,6 @@
       "@/*": ["src/*"]
     }
   },
-  "include": ["src", "version.json"],
+  "include": ["src", "shared/gym", "version.json"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

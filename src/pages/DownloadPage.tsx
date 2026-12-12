@@ -399,14 +399,14 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
   // Dynamic Version Manifest Hydration
   const [manifest, setManifest] = useState({
-    versionName: '4.6.13',
-    versionCode: 112,
-    releaseDate: '2026-12-11',
-    apkSize: '11.90 MB',
-    apkSizeBytes: 12475883,
-    sha256: 'f79576c63f1660c432243e87c993c5be8bdb1ae3c472d6cd24b22156b6783a35',
+    versionName: '4.6.14',
+    versionCode: 113,
+    releaseDate: '2026-12-12',
+    apkSize: '11.93 MB',
+    apkSizeBytes: 12505009,
+    sha256: '2d44b83a7048331f81677ab65b93f1f0b658742cf6b1ea913c87c17fc795c831',
     releaseNotes:
-      '• Ergonomic Widget Rework: Rebuilt all 5 Android widgets with larger 15dp–19dp icons, 58dp–60dp progress rings & exact-DPI Google Sans Flex typography\n• Responsive Enlarged Tiers: Zero glyph stretching when resized, plus 4×3–4×4 expanded layouts across Mess, Laundry & Command Center',
+      '• 81 In-App 4:5 Gym Exercise Videos: Full start-to-end 720×900 MP4 form demonstrations streamed from backend with AI studio Lower-Body & Cardio clips\n• Deterministic AI Coach & 3×30 / Min→Sec: Repeatable split-locked routines, clean 3×30 rep defaults & Cardio minute-to-second conversion',
     apkUrl: 'https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk',
   });
 

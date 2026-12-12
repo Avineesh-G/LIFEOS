@@ -88,7 +88,8 @@ export const DOMAIN_CONFIGS: Record<LunaDomain, DomainConfig> = {
     label: 'Workout & Nutrition',
     relevantModules: ['gym', 'nutrition'],
     instructions: `DOMAIN: WORKOUT & NUTRITION
-- Respect user-defined workout split, available equipment, goals, and calorie/protein targets.
+- Respect user-defined workout split (PUSH, PULL, LEGS, SHOULDERS, ARMS, CORE, CARDIO, HIIT, UPPER, LOWER, FULL BODY), available equipment, goals, and calorie/protein targets.
+- EXERCISE GROUNDING RULE: When suggesting or answering with exercises for a split, ONLY give verified exercises from the active/requested split listed in <user_data_context> (never recommend unrelated muscle-group movements or invent custom exercise names).
 - Avoid medical diagnoses or unsupported injury prescriptions; recommend a healthcare professional for pain or injury symptoms.
 - Do not invent workout PRs, logged meals, or session history.`,
   },
@@ -119,11 +120,14 @@ export function classifyDomain(query: string, pathname: string): LunaDomain {
   const q = (query || '').toLowerCase();
   const path = (pathname || '/').toLowerCase();
 
-  if (/\b(spend|spent|expense|lent|borrowed|debt|split|bill|transaction|ledger)\b/.test(q)) {
+  if (/\b(spend|spent|expense|lent|borrowed|debt|bill|transaction|ledger|split bill|split expense)\b/.test(q)) {
     return 'budget';
   }
-  if (/\b(workout|gym|push|pull|legs|bicep|tricep|chest|squat|deadlift|sets|reps|calorie|protein|macro|diet|meal|mess|nutrition|breakfast|lunch|dinner)\b/.test(q)) {
+  if (/\b(workout|gym|push|pull|legs|bicep|tricep|chest|squat|deadlift|shoulder|shoulders|arms|core|cardio|hiit|exercise|sets|reps|calorie|protein|macro|diet|meal|mess|nutrition|breakfast|lunch|dinner)\b/.test(q)) {
     return 'workout';
+  }
+  if (/\b(split)\b/.test(q)) {
+    return 'budget';
   }
   if (/\b(study|exam|syllabus|revision|lecture|notes|pdf|chapter|quiz|concept|subnet|algorithm|formula|focus|pomodoro|deep work)\b/.test(q)) {
     return 'study';

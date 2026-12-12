@@ -25,13 +25,32 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-6-14-gym-videos-ai-coach',
+    category: 'Gym & AI Coach',
+    icon: React.createElement(Sparkle, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.6.14: 81 In-App 4:5 Gym Exercise Videos, Deterministic AI Coach & Clean 3×30 / Min→Sec Training',
+    dateTime: '12 Dec 2026, 11:12 PM',
+    fullDateTime: 'Saturday, December 12, 2026 at 11:12:00 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Brings 81 backend-streamed 720×900 (4:5 mobile portrait) exercise form videos—including dark-studio AI demonstrations for lower-body & cardio movements—plus a deterministic AI Coach, 3 sets × 30 defaults, and cardio minute-to-second timers.',
+    points: [
+      '81 Backend-Streamed 4:5 Portrait Gym Videos: Every exercise in your split and workout session plays its exact full start-to-end 720×900 MP4 clip inside a Liquid Glass in-app player with How to Do It & How to Proceed guides, offline video caching, and zero APK bloat.',
+      'AI Studio Lower-Body Videos & Split Mapping Fixes: Generated cohesive dark-studio AI videos for Bodyweight Squat, Split Squat, and Glute Bridge along with Mountain Climbers, Forearm Plank, Side Plank, High Knees, Box Jump, Speed Skaters, Groiners, and Frog Thrust, fixing split switching and catalog syncing across Push, Pull, Legs, Lower, Shoulders, Core, and Cardio.',
+      'Deterministic AI Coach, 3×30 Standardization & Liquid Glass Alerts: Reworked AI Coach to stay 100% consistent across repeat taps, fixed legacy concatenated rep numbers back to clean 3 sets × 30 defaults, added Cardio minute-to-second conversion timers, upgraded Save/Delete pop-ups to borderless Liquid Glass, and removed unnecessary Gym/Home clutter.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-6-13-widget-ergonomic-rework',
     category: 'Android Widgets',
     icon: React.createElement(SquaresFour, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.6.13: Reworked Widget Scale, Crisp Icons & Responsive Enlarged Layouts',
     dateTime: '11 Dec 2026, 10:33 PM',
     fullDateTime: 'Friday, December 11, 2026 at 10:33:00 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.6.13',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Overhauled all 5 Android Home Screen Widgets with native phone proportions, exact-DPI Google Sans Flex rendering without resize stretching, larger icons and rings, and adaptive 4×1 to 4×4 data tiers.',

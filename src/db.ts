@@ -1,16 +1,17 @@
 import { doc, getDoc, getDocFromServer, setDoc, deleteDoc } from 'firebase/firestore';
 import { db } from './firebase.ts';
 import type { AppData } from './types';
+import { buildDefaultRoutineForSplit, findExactCatalogExercise } from './utils/exerciseVideoResolver.ts';
 
 const DEFAULT_DATA: AppData = {
   studySessions: [],
   workoutPlans: [
-    { day: 'Mon', type: 'PUSH', exercises: [] },
-    { day: 'Tue', type: 'PULL', exercises: [] },
-    { day: 'Wed', type: 'CORE', exercises: [] },
-    { day: 'Thu', type: 'PUSH', exercises: [] },
-    { day: 'Fri', type: 'PULL', exercises: [] },
-    { day: 'Sat', type: 'SHOULDERS', exercises: [] },
+    { day: 'Mon', type: 'PUSH', exercises: buildDefaultRoutineForSplit('PUSH') },
+    { day: 'Tue', type: 'PULL', exercises: buildDefaultRoutineForSplit('PULL') },
+    { day: 'Wed', type: 'CORE', exercises: buildDefaultRoutineForSplit('CORE') },
+    { day: 'Thu', type: 'PUSH', exercises: buildDefaultRoutineForSplit('PUSH') },
+    { day: 'Fri', type: 'PULL', exercises: buildDefaultRoutineForSplit('PULL') },
+    { day: 'Sat', type: 'SHOULDERS', exercises: buildDefaultRoutineForSplit('SHOULDERS') },
     { day: 'Sun', type: 'REST', exercises: [] },
   ],
   workoutLogs: [],
@@ -72,16 +73,70 @@ const FIELD_SANITIZERS: Record<string, (val: any, all?: Partial<AppData>) => any
           : [],
       })),
     })),
-  workoutPlans: (val) =>
-    (val || []).map((p: any) => ({
-      ...p,
-      exercises: (p?.exercises || []).map((ex: any) => ({
-        ...ex,
-        sets: Number(ex?.sets) || 3,
-        reps: Number(ex?.reps) || 10,
-        weight: Number(ex?.weight) || 0,
-      })),
-    })),
+  workoutPlans: (val) => {
+    const plans = Array.isArray(val) ? val : DEFAULT_DATA.workoutPlans;
+    const allNonRestEmpty = plans.every(
+      (p: any) =>
+        String(p?.type || '').toUpperCase() === 'REST' ||
+        !Array.isArray(p?.exercises) ||
+        p.exercises.length === 0
+    );
+    return plans.map((p: any) => {
+      const normalizedExercises = (p?.exercises || []).map((ex: any) => {
+        const matched = findExactCatalogExercise(String(ex?.name || ''), ex?.catalogId);
+        const trackingMode =
+          matched?.trackingMode ||
+          (ex?.trackingMode === 'time' || ex?.trackingMode === 'bodyweight_reps' || ex?.trackingMode === 'weighted'
+            ? ex.trackingMode
+            : undefined);
+        const isTime = trackingMode === 'time';
+        const rawSets = Number(ex?.sets);
+        const rawReps = Number(ex?.reps);
+        const rawDur = Number(ex?.durationSec);
+
+        // Repair any corrupted concatenated ranges (e.g. 1012, 1215, 1520), invalid sets, or 1x45s cardio entries
+        const hasCorruptReps = !Number.isFinite(rawReps) || rawReps <= 0 || rawReps > 50;
+        const safeSets = !Number.isFinite(rawSets) || rawSets < 2 || rawSets > 10 || (hasCorruptReps && !isTime) ? 3 : rawSets;
+        const safeDurationSec = isTime
+          ? (Number.isFinite(rawDur) && rawDur >= 60 && rawDur <= 3600
+              ? rawDur
+              : Math.max(1, Math.round((Number.isFinite(rawDur) && rawDur > 0 ? rawDur : (matched?.defaults.durationSec || 60)) / 60)) * 60)
+          : undefined;
+        const safeReps = isTime
+          ? safeDurationSec!
+          : hasCorruptReps
+            ? 30
+            : rawReps;
+
+        return {
+          ...ex,
+          sets: safeSets,
+          reps: safeReps,
+          weight: Number(ex?.weight) || 0,
+          ...(matched?.id
+            ? { catalogId: matched.id }
+            : typeof ex?.catalogId === 'string' && ex.catalogId
+              ? { catalogId: ex.catalogId }
+              : {}),
+          ...(matched?.category
+            ? { category: matched.category }
+            : typeof ex?.category === 'string' && ex.category
+              ? { category: ex.category }
+              : {}),
+          ...(trackingMode ? { trackingMode } : {}),
+          ...(safeDurationSec ? { durationSec: safeDurationSec } : {}),
+          ...(ex?.howTo || matched?.howToDoIt?.[0] ? { howTo: ex?.howTo || matched?.howToDoIt?.[0] } : {}),
+        };
+      });
+      return {
+        ...p,
+        exercises:
+          allNonRestEmpty && String(p?.type || '').toUpperCase() !== 'REST'
+            ? buildDefaultRoutineForSplit(String(p?.type || 'PUSH'))
+            : normalizedExercises,
+      };
+    });
+  },
   expenses: (val) => val || [],
   recurringBills: (val) =>
     Array.isArray(val)

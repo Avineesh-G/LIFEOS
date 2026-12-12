@@ -1,7 +1,7 @@
 {
   "name": "lifeos",
   "private": true,
-  "version": "4.6.13",
+  "version": "4.6.14",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -27,6 +27,7 @@
     "test:ai-routing": "node --experimental-strip-types scripts/test-ai-routing.ts",
     "test:cross-domain": "node --experimental-strip-types scripts/test-cross-domain.ts",
     "test:roadmap": "node --experimental-strip-types scripts/test-roadmap-234.ts",
+    "test:gym-videos": "node --experimental-strip-types scripts/test-gym-videos.ts",
     "test:monthly-analytics": "node --experimental-strip-types scripts/test-monthly-analytics.ts",
     "test:monthly-pdf": "node --experimental-strip-types scripts/test-monthly-pdf.ts",
     "check:squircles": "node --experimental-strip-types scripts/check-squircle-tokens.ts",

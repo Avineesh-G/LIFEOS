@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { triggerHaptic } from '../utils/haptics';
 import { handleAppBack } from '../utils/backNavigation';
 import { DynamicAnimatedIcon, AnimatedTrophy, AnimatedTarget, AnimatedDumbbell, AnimatedUser, AnimatedFlame, AnimatedActivity, AnimatedZap } from '../components/AnimatedIcons';
+import { buildDefaultRoutineForSplit } from '../utils/exerciseVideoResolver';
 import type { AppData } from '../types';
 
 interface GymOnboardingProps {
@@ -59,7 +60,7 @@ const STEPS = [
 const container = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
 const item = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.44, ease: 'easeOut' } } };
 
-export default function GymOnboarding({ updateData }: GymOnboardingProps) {
+export default function GymOnboarding({ data, updateData }: GymOnboardingProps) {
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const totalSteps = STEPS.length;
@@ -93,7 +94,59 @@ export default function GymOnboarding({ updateData }: GymOnboardingProps) {
     if (step < totalSteps) {
       setStep(step + 1);
     } else {
-      updateData({});
+      const weightKg = unit === 'LB' ? Math.round(currentWeight * 0.453592) : currentWeight;
+      const goalKg = unit === 'LB' ? Math.round(targetWeight * 0.453592) : targetWeight;
+      const splitSchedule =
+        goal === 'weight_loss'
+          ? [
+              { day: 'Mon', type: 'CARDIO' },
+              { day: 'Tue', type: 'PUSH' },
+              { day: 'Wed', type: 'HIIT' },
+              { day: 'Thu', type: 'PULL' },
+              { day: 'Fri', type: 'CARDIO' },
+              { day: 'Sat', type: 'LEGS' },
+              { day: 'Sun', type: 'REST' },
+            ]
+          : [
+              { day: 'Mon', type: 'PUSH' },
+              { day: 'Tue', type: 'PULL' },
+              { day: 'Wed', type: 'LEGS' },
+              { day: 'Thu', type: 'CARDIO' },
+              { day: 'Fri', type: 'UPPER' },
+              { day: 'Sat', type: 'LOWER' },
+              { day: 'Sun', type: 'REST' },
+            ];
+      const seededPlans = splitSchedule.map((s) => ({
+        day: s.day,
+        type: s.type,
+        exercises: buildDefaultRoutineForSplit(s.type, {
+          bodyWeightKg: weightKg,
+          equipment,
+          injury: selectedInjury,
+          pace,
+        }),
+      }));
+      const prevProfile = data?.profile;
+      const todayKey = new Date().toISOString().slice(0, 10);
+      void updateData({
+        workoutPlans: seededPlans,
+        profile: {
+          age,
+          height: prevProfile?.height || height,
+          gender: prevProfile?.gender || 'male',
+          activityLevel:
+            pace === 'intense' ? 'active' : pace === 'steady' ? 'light' : 'moderate',
+          goalWeight: goalKg,
+          weightHistory: [
+            ...(prevProfile?.weightHistory || []).filter((w) => w.date !== todayKey),
+            { date: todayKey, weight: weightKg },
+          ],
+          currentCalorieTarget:
+            prevProfile?.currentCalorieTarget || (goal === 'weight_loss' ? 1900 : 2500),
+          fitnessGoal: goal === 'weight_loss' ? 'weight_loss' : 'muscle_building',
+          dailyProteinTarget: prevProfile?.dailyProteinTarget || Math.round(weightKg * 1.8),
+        },
+      });
       navigate('/gym');
     }
   };

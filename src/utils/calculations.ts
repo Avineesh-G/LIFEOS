@@ -1,4 +1,4 @@
-import { FitnessGoal } from '../types';
+import type { FitnessGoal } from '../types.ts';
 
 export interface FitnessGoalConfig {
   id: FitnessGoal;
