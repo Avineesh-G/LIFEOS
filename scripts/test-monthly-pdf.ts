@@ -166,7 +166,7 @@ async function main() {
 
       const pdfKitRes = await renderMonthlyReportPdfKitBuffer(summary);
       assert.equal(pdfKitRes.overflowChecksPassed, true, `PDFKit overflow check failed for ${c.label}`);
-      assert.ok(pdfKitRes.pageCount >= 6, `PDFKit pageCount unexpectedly low for ${c.label}: ${pdfKitRes.pageCount}`);
+      assert.ok(pdfKitRes.pageCount >= 2 && pdfKitRes.pageCount <= 4, `Expected compact 2-4 page PDFKit layout for ${c.label}, got ${pdfKitRes.pageCount}`);
       assert.ok(pdfKitRes.pdfBuffer.length > 5_000, `PDFKit buffer unexpectedly small for ${c.label}`);
       assert.equal(pdfKitRes.pdfBuffer.subarray(0, 5).toString('utf8'), '%PDF-', 'PDFKit output is not valid PDF header');
       console.log(`  Passed PDFKit [${c.label}]: ${summary.recipient.attachmentFilename} (${pdfKitRes.pdfBuffer.length} bytes, ${pdfKitRes.pageCount} pages)`);
@@ -188,9 +188,14 @@ async function main() {
           path: path.join(process.env.SAVE_SAMPLE_PDF_DIR, 'pdf_page1_preview.png'),
           fullPage: false,
         });
-        await page.evaluate(() => window.scrollTo(0, 1140));
+        await page.evaluate(() => window.scrollTo(0, 1130));
         await page.screenshot({
           path: path.join(process.env.SAVE_SAMPLE_PDF_DIR, 'pdf_page2_preview.png'),
+          fullPage: false,
+        });
+        await page.evaluate(() => window.scrollTo(0, 2260));
+        await page.screenshot({
+          path: path.join(process.env.SAVE_SAMPLE_PDF_DIR, 'pdf_page3_preview.png'),
           fullPage: false,
         });
         await ctx.close();

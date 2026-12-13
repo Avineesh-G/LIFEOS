@@ -8,13 +8,13 @@ export interface AppVersionConfig {
 }
 
 export const APP_VERSION: AppVersionConfig = {
-  versionCode: 113,
-  versionName: '4.6.14',
-  releaseDate: '2026-12-12',
+  versionCode: 114,
+  versionName: '4.6.15',
+  releaseDate: '2026-12-13',
   apkSize: '11.93 MB',
-  apkSizeBytes: 12505009,
+  apkSizeBytes: 12505210,
   releaseNotes:
-    'LifeOS v4.6.14 (4.6.14 · Build 113):\n• Full In-App Gym Video Library (81 Studio MP4s): Stream crystal-clear 720×900 (4:5 mobile portrait) start-to-end exercise demonstrations from the backend with zero APK bloat, offline playback cache, and How to Do It + How to Proceed guides.\n• AI Studio Lower-Body Videos & Split Precision: Added dark-studio AI videos for Bodyweight Squat, Split Squat, and Glute Bridge plus Mountain Climbers, Forearm Plank, Side Plank, High Knees, Box Jump, Speed Skaters, Groiners, and Frog Thrust, fixing split switching and catalog mapping across Push, Pull, Legs, Lower, Core, Shoulders, Arms, and Cardio.\n• Deterministic AI Coach & 3 × 30 / Minutes → Seconds Standardization: Made AI Coach 100% consistent across repeat runs, standardized rep defaults cleanly to 3 sets × 30 with automatic repair of corrupted rep numbers, added Cardio minutes-to-seconds input/timers, refined Liquid Glass Save/Delete alerts, and decluttered Gym & Home cards.',
+    'LifeOS v4.6.15 (4.6.15 · Build 114):\n• Redesigned Executive Email Brief: Replaced rose/mauve accents with a sharp Obsidian Navy (#0F172A) masthead, crisp white/slate 2×2 KPI scorecard, enclosed PDF dossier strip, and Gmail Light/Dark compatibility.\n• Compact 3-Page Formal PDF Dossier: Overhauled both PDF renderers with a refined Obsidian Graphite & Ice-Blue palette (#090B10 / #121620 / #60A5FA / #34D399 / #FBBF24), cutting the 6+ page layout down to a dense 3-page formal brief.\n• High-Signal Priorities & Visual Polish: Tightened Keep/Adjust takeaways, unified side-by-side Split/Lift/Food/Task tables, and added a high-contrast LifeOS badge across headers.',
 };
 
 export const CURRENT_VERSION_CODE = APP_VERSION.versionCode;

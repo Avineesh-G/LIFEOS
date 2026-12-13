@@ -17,42 +17,42 @@ export function generateMonthlyRecommendations(
   if (gym.sessionsCompleted > 0 && gym.adherencePct >= 75) {
     strengths.push({
       category: 'GYM',
-      title: `Strong Split Adherence (${gym.adherencePct}%)`,
-      observation: `You completed ${gym.sessionsCompleted} of ${gym.expectedSessions} planned workouts and lifted ${gym.totalTonnageKg.toLocaleString()} kg across ${gym.totalCompletedSets} completed sets.`,
-      actionStep: `Maintain this core training schedule in ${nextMonth} and target a small progressive overload on your primary compound lifts.`,
+      title: `Split Adherence (${gym.adherencePct}%)`,
+      observation: `${gym.sessionsCompleted} of ${gym.expectedSessions} sessions completed (${gym.totalTonnageKg.toLocaleString()} kg across ${gym.totalCompletedSets} sets).`,
+      actionStep: `Maintain schedule in ${nextMonth} with gradual progressive overload on primary lifts.`,
     });
   } else if (gym.topExercises.some((ex) => ex.gain1RmKg > 0)) {
     const topGain = [...gym.topExercises].sort((a, b) => b.gain1RmKg - a.gain1RmKg)[0];
     strengths.push({
       category: 'GYM',
-      title: `Strength Gain on ${topGain.name}`,
-      observation: `Your estimated 1RM on ${topGain.name} rose by +${topGain.gain1RmKg} kg over ${topGain.sessionsCount} sessions (best set: ${topGain.bestWeightKg} kg x ${topGain.bestReps}).`,
-      actionStep: `Carry the same structured progression model over to your secondary assistance movements in ${nextMonth}.`,
+      title: `1RM Gain: ${topGain.name}`,
+      observation: `Estimated 1RM increased by +${topGain.gain1RmKg} kg over ${topGain.sessionsCount} sessions (best: ${topGain.bestWeightKg} kg x ${topGain.bestReps}).`,
+      actionStep: `Apply the same steady progression cadence to secondary lifts in ${nextMonth}.`,
     });
   }
 
   if (nutrition.daysLogged > 0 && nutrition.loggingPct >= 70) {
     strengths.push({
       category: 'NUTRITION',
-      title: `High Nutrition Tracking Discipline (${nutrition.loggingPct}%)`,
-      observation: `You logged meals on ${nutrition.daysLogged} out of ${window.totalDays} days (${nutrition.withinTargetDays} days within 10% of your ${nutrition.calorieTarget} kcal target).`,
-      actionStep: `Preserve your daily logging habit in ${nextMonth} so weekly intake averages remain clear and measurable.`,
+      title: `Consistent Intake Logging (${nutrition.loggingPct}%)`,
+      observation: `Logged ${nutrition.daysLogged} of ${window.totalDays} days (${nutrition.withinTargetDays} within 10% of ${nutrition.calorieTarget} kcal target).`,
+      actionStep: `Keep post-meal logging active in ${nextMonth} to preserve caloric clarity.`,
     });
   } else if (nutrition.proteinTargetHitPct >= 60 && nutrition.daysLogged > 0) {
     strengths.push({
       category: 'NUTRITION',
-      title: `Solid Protein Consistency (${nutrition.avgDailyProteinG}g/day)`,
-      observation: `You reached your ${nutrition.proteinTargetG}g protein floor on ${nutrition.proteinTargetHitDays} of ${nutrition.daysLogged} logged days.`,
-      actionStep: `Lock in your top protein-dense mess picks from ${window.monthName} as defaults on busy weekdays.`,
+      title: `Protein Floor Met (${nutrition.avgDailyProteinG}g/day)`,
+      observation: `Reached >= ${nutrition.proteinTargetG}g protein on ${nutrition.proteinTargetHitDays} of ${nutrition.daysLogged} logged days.`,
+      actionStep: `Repeat high-protein mess selections on busy weekdays in ${nextMonth}.`,
     });
   }
 
   if (tasks.totalTasks > 0 && tasks.completionRatePct >= 70) {
     strengths.push({
       category: 'TO-DO',
-      title: `Reliable Task Closure (${tasks.completionRatePct}%)`,
-      observation: `You completed ${tasks.completedCount} of ${tasks.totalTasks} tasks scheduled during ${window.monthName}.`,
-      actionStep: `Keep breaking multi-step deadlines into concrete daily actions early in the week.`,
+      title: `Task Execution (${tasks.completionRatePct}%)`,
+      observation: `Closed ${tasks.completedCount} of ${tasks.totalTasks} scheduled tasks across ${window.monthName}.`,
+      actionStep: `Continue scoping key deadlines into daily action items early each week.`,
     });
   }
 
@@ -63,26 +63,26 @@ export function generateMonthlyRecommendations(
     strengths.push({
       category: 'DIET',
       title: `${mostConsistentSlot.label} Routine Anchored`,
-      observation: `${mostConsistentSlot.label} was your most dependable meal slot (${mostConsistentSlot.loggedDays} logged days, avg ${mostConsistentSlot.avgCaloriesWhenEaten} kcal and ${mostConsistentSlot.avgProteinWhenEaten}g protein).`,
-      actionStep: `Use this dependable anchor meal to keep total daily energy steady on erratic schedule days.`,
+      observation: `Logged ${mostConsistentSlot.loggedDays} days (avg ${mostConsistentSlot.avgCaloriesWhenEaten} kcal, ${mostConsistentSlot.avgProteinWhenEaten}g protein).`,
+      actionStep: `Use this dependable anchor meal to stabilize daily energy on hectic days.`,
     });
   }
 
   if (laundry.totalBatches > 0 && laundry.pendingBatches === 0) {
     strengths.push({
       category: 'LAUNDRY',
-      title: `Zero Uncollected Laundry Backlog`,
-      observation: `All ${laundry.totalBatches} laundry batches (${laundry.totalClothes} garments) submitted in ${window.monthName} were collected on cycle.`,
-      actionStep: `Continue closing every batch cleanly so fresh clothes stay ready before gym and class days.`,
+      title: `Laundry Cycle Closed (${laundry.totalBatches} Batches)`,
+      observation: `All ${laundry.totalClothes} submitted garments were collected cleanly within ${window.monthName}.`,
+      actionStep: `Keep closing batches promptly after pickup in ${nextMonth}.`,
     });
   }
 
   if (strengths.length === 0) {
     strengths.push({
       category: 'CROSS-DOMAIN',
-      title: `Baseline Data Captured (${overallActiveDays} Active Days)`,
-      observation: `You recorded activity on ${overallActiveDays} days (${overallActivePct}%) in ${window.monthName}, establishing an honest personal baseline.`,
-      actionStep: `Focus ${nextMonth} on logging at least one core anchor each day (either a meal check-in or workout) to sharpen trend visibility.`,
+      title: `Monthly Baseline Recorded (${overallActiveDays} Days)`,
+      observation: `Activity logged across ${overallActiveDays} of ${window.totalDays} days (${overallActivePct}%).`,
+      actionStep: `Log one core check-in daily in ${nextMonth} to unlock deeper trend tracking.`,
     });
   }
 
@@ -94,13 +94,13 @@ export function generateMonthlyRecommendations(
       diet.skippedBreakfastExtraAvgKcal !== null &&
       diet.eatenBreakfastExtraAvgKcal !== null &&
       diet.skippedBreakfastExtraAvgKcal > diet.eatenBreakfastExtraAvgKcal
-        ? `On skipped-breakfast days, off-menu extra intake averaged ${diet.skippedBreakfastExtraAvgKcal} kcal vs ${diet.eatenBreakfastExtraAvgKcal} kcal when breakfast was eaten.`
-        : `Skipping early fuel shifts hunger toward evening snacks and late canteen runs.`;
+        ? `Skipped-breakfast days averaged ${diet.skippedBreakfastExtraAvgKcal} kcal in extras vs ${diet.eatenBreakfastExtraAvgKcal} kcal otherwise.`
+        : `Skipping early fuel drives higher late-day extras (${diet.extraCalorieSharePct}% extra share).`;
     thinkAgain.push({
       category: 'DIET',
-      title: `Reconsider Skipping Breakfast (${breakfastStat.skippedDays} Days Skipped)`,
-      observation: `${gapNote} Unplanned late-day calories (${diet.extraCalorieSharePct}% extra share overall) make macro control harder.`,
-      actionStep: `Commit to a 5-minute high-protein breakfast on at least 5 mornings per week in ${nextMonth}.`,
+      title: `Morning Fuel Gaps (${breakfastStat.skippedDays} Skips)`,
+      observation: gapNote,
+      actionStep: `Prioritize a quick protein breakfast >= 5 mornings/week in ${nextMonth}.`,
     });
   }
 
@@ -113,9 +113,9 @@ export function generateMonthlyRecommendations(
     const gapG = Math.round(nutrition.proteinTargetG - nutrition.avgDailyProteinG);
     thinkAgain.push({
       category: 'CROSS-DOMAIN',
-      title: `Training Volume vs Protein Deficit (-${gapG}g/day)`,
-      observation: `You completed ${gym.sessionsCompleted} workouts totaling ${gym.totalTonnageKg.toLocaleString()} kg, yet average protein intake was ${nutrition.avgDailyProteinG}g against a ${nutrition.proteinTargetG}g target.`,
-      actionStep: `Add one deliberate 25–30g protein serving after training or during afternoon snacks to support recovery in ${nextMonth}.`,
+      title: `Protein Recovery Deficit (-${gapG}g/day)`,
+      observation: `${gym.sessionsCompleted} workouts (${gym.totalTonnageKg.toLocaleString()} kg) completed, but intake averaged ${nutrition.avgDailyProteinG}g vs ${nutrition.proteinTargetG}g target.`,
+      actionStep: `Add one 25–30g protein serving post-workout in ${nextMonth}.`,
     });
   }
 
@@ -128,18 +128,18 @@ export function generateMonthlyRecommendations(
       if (best.adherencePct - weakest.adherencePct >= 25 && weakest.adherencePct < 70) {
         thinkAgain.push({
           category: 'GYM',
-          title: `Split Imbalance: ${weakest.splitType} Trail Behind ${best.splitType}`,
-          observation: `${best.splitType} reached ${best.adherencePct}% adherence (${best.completedCount}/${best.scheduledCount}), whereas ${weakest.splitType} hit only ${weakest.adherencePct}% (${weakest.completedCount}/${weakest.scheduledCount}).`,
-          actionStep: `Avoid skipping ${weakest.splitType} in Week 1 of ${nextMonth}; move your toughest session earlier in the day if evening fatigue causes skips.`,
+          title: `Split Imbalance: ${weakest.splitType} (${weakest.adherencePct}%)`,
+          observation: `${best.splitType} reached ${best.adherencePct}% adherence while ${weakest.splitType} trailed at ${weakest.adherencePct}%.`,
+          actionStep: `Schedule ${weakest.splitType} earlier in the week during ${nextMonth}.`,
         });
       }
     }
   } else if (gym.sessionsCompleted < 4 && gym.expectedSessions >= 8) {
     thinkAgain.push({
       category: 'GYM',
-      title: `Low Gym Attendance (${gym.sessionsCompleted} of ${gym.expectedSessions} Sessions)`,
-      observation: `Scheduled split adherence stood at ${gym.adherencePct}% for ${window.monthName}. Long multi-day gaps stall hypertrophy adaptations.`,
-      actionStep: `Lower session friction in ${nextMonth} by committing to a realistic 3–4 fixed weekly slots rather than aiming for daily sessions.`,
+      title: `Low Session Frequency (${gym.sessionsCompleted}/${gym.expectedSessions})`,
+      observation: `Training adherence finished at ${gym.adherencePct}% across ${window.monthName}.`,
+      actionStep: `Anchor 3–4 fixed non-negotiable training slots per week in ${nextMonth}.`,
     });
   }
 
@@ -152,16 +152,16 @@ export function generateMonthlyRecommendations(
     const diff = nutrition.weekendAvgKcal - nutrition.weekdayAvgKcal;
     thinkAgain.push({
       category: 'NUTRITION',
-      title: `Weekend Calorie Drift (+${diff} kcal/day)`,
-      observation: `Weekdays averaged ${nutrition.weekdayAvgKcal} kcal while weekends climbed to ${nutrition.weekendAvgKcal} kcal, offsetting weekday calorie discipline.`,
-      actionStep: `Keep Saturday/Sunday protein intake high early in the day before social meals or outings in ${nextMonth}.`,
+      title: `Weekend Surplus (+${diff} kcal/day)`,
+      observation: `Weekdays averaged ${nutrition.weekdayAvgKcal} kcal vs ${nutrition.weekendAvgKcal} kcal on weekends.`,
+      actionStep: `Lock in a high-protein morning meal on weekends before social dining.`,
     });
   } else if (nutrition.daysLogged > 0 && nutrition.loggingPct < 55) {
     thinkAgain.push({
       category: 'NUTRITION',
-      title: `Incomplete Meal Tracking (${nutrition.loggingPct}% Days Logged)`,
-      observation: `Nutrition was recorded on ${nutrition.daysLogged} of ${window.totalDays} days. Missing days hide true caloric averages.`,
-      actionStep: `Enable quick-log habits right after Lunch and Dinner so logging takes under 20 seconds a day.`,
+      title: `Sparse Nutrition Coverage (${nutrition.loggingPct}%)`,
+      observation: `Only ${nutrition.daysLogged} of ${window.totalDays} days were logged in ${window.monthName}.`,
+      actionStep: `Log Lunch and Dinner immediately after eating to sharpen averages.`,
     });
   }
 
@@ -171,20 +171,20 @@ export function generateMonthlyRecommendations(
       .filter((d) => d.total > 0)
       .sort((a, b) => a.ratePct - b.ratePct)[0];
     const dayDetail = weakestDay
-      ? ` ${weakestDay.dayLabel} had the lowest closure rate (${weakestDay.ratePct}%, ${weakestDay.completed}/${weakestDay.total}).`
+      ? ` Weakest: ${weakestDay.dayLabel} (${weakestDay.ratePct}%).`
       : '';
     thinkAgain.push({
       category: 'TO-DO',
-      title: `Unfinished Task Carryover (${tasks.pendingCount} Pending)`,
-      observation: `Overall completion was ${tasks.completionRatePct}% (${tasks.completedCount}/${tasks.totalTasks}).${dayDetail}`,
-      actionStep: `Review and prune stale items immediately on Day 1 of ${nextMonth}, and cap daily priority queues to 3–5 concrete items.`,
+      title: `Task Carryover Backlog (${tasks.pendingCount} Open)`,
+      observation: `Completion finished at ${tasks.completionRatePct}% (${tasks.completedCount}/${tasks.totalTasks}).${dayDetail}`,
+      actionStep: `Cap daily queues to 3–5 priority items in ${nextMonth}.`,
     });
   } else if (tasks.totalTasks === 0) {
     thinkAgain.push({
       category: 'TO-DO',
-      title: `No Structured Tasks Queued in ${window.monthName}`,
-      observation: `Zero tasks were tracked in the To-Do queue during ${window.monthName}, leaving daily execution unmeasured.`,
-      actionStep: `Add 2–3 focused daily tasks each morning in ${nextMonth} to build reliable completion visibility.`,
+      title: `No Tasks Tracked (${window.monthName})`,
+      observation: `Zero tasks were queued or closed during the period.`,
+      actionStep: `Log 2–3 key deliverables each morning in ${nextMonth}.`,
     });
   }
 
@@ -192,18 +192,18 @@ export function generateMonthlyRecommendations(
   if (laundry.pendingBatches > 0) {
     thinkAgain.push({
       category: 'LAUNDRY',
-      title: `Open Laundry Batch Still Uncollected (${laundry.pendingBatches})`,
-      observation: `${laundry.pendingBatches} laundry batch(es) remained marked uncollected at the end of ${window.monthName}.`,
-      actionStep: `Verify pickup status immediately and close collected batches to keep garment counts accurate.`,
+      title: `Open Laundry Batch (${laundry.pendingBatches})`,
+      observation: `${laundry.pendingBatches} batch(es) remained uncollected at month-end.`,
+      actionStep: `Mark pickup complete once collected to keep turnaround stats accurate.`,
     });
   }
 
   if (thinkAgain.length === 0) {
     thinkAgain.push({
       category: 'CROSS-DOMAIN',
-      title: `Guard Consistency Across Busy Weeks`,
-      observation: `Across ${window.totalDays} days, your average active-day footprint was ${overallActivePct}%. Slight dips typically happen during mid-month exams or travel.`,
-      actionStep: `Set a minimum non-negotiable baseline (10-minute log review before sleep) on hectic days in ${nextMonth}.`,
+      title: `Steady Weekly Footprint (${overallActivePct}%)`,
+      observation: `Maintain baseline tracking during high-workload or exam weeks.`,
+      actionStep: `Preserve a 10-minute evening review in ${nextMonth}.`,
     });
   }
 
@@ -250,12 +250,12 @@ export function generateMonthlyRecommendations(
     },
   ];
 
-  const executiveSummary = `During ${window.monthName} ${window.year}, you stayed active across ${overallActiveDays} of ${window.totalDays} calendar days (${overallActivePct}%). You recorded ${gym.sessionsCompleted} gym workouts (${gym.totalTonnageKg.toLocaleString()} kg volume), averaged ${nutrition.avgDailyCalories} kcal and ${nutrition.avgDailyProteinG}g protein over ${nutrition.daysLogged} logged nutrition days, closed ${tasks.completedCount} of ${tasks.totalTasks} tasks (${tasks.completionRatePct}%), and managed ${laundry.totalBatches} laundry batch(es).`;
+  const executiveSummary = `${window.monthName} ${window.year} summary: active across ${overallActiveDays} of ${window.totalDays} days (${overallActivePct}%), completing ${gym.sessionsCompleted} workouts (${gym.totalTonnageKg.toLocaleString()} kg), ${nutrition.avgDailyCalories} kcal & ${nutrition.avgDailyProteinG}g protein/day (${nutrition.daysLogged}d logged), and ${tasks.completedCount}/${tasks.totalTasks} tasks closed (${tasks.completionRatePct}%).`;
 
   return {
     executiveSummary,
-    strengths: strengths.slice(0, 4),
-    thinkAgain: thinkAgain.slice(0, 5),
+    strengths: strengths.slice(0, 2),
+    thinkAgain: thinkAgain.slice(0, 2),
     nextMonthTargets,
   };
 }

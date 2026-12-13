@@ -399,14 +399,14 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
   // Dynamic Version Manifest Hydration
   const [manifest, setManifest] = useState({
-    versionName: '4.6.14',
-    versionCode: 113,
-    releaseDate: '2026-12-12',
+    versionName: '4.6.15',
+    versionCode: 114,
+    releaseDate: '2026-12-13',
     apkSize: '11.93 MB',
-    apkSizeBytes: 12505009,
-    sha256: '2d44b83a7048331f81677ab65b93f1f0b658742cf6b1ea913c87c17fc795c831',
+    apkSizeBytes: 12505210,
+    sha256: 'ffce6abed59128882d9c8aa6c1e776489820ab0a5d616e99fbc42286998103dd',
     releaseNotes:
-      '• 81 In-App 4:5 Gym Exercise Videos: Full start-to-end 720×900 MP4 form demonstrations streamed from backend with AI studio Lower-Body & Cardio clips\n• Deterministic AI Coach & 3×30 / Min→Sec: Repeatable split-locked routines, clean 3×30 rep defaults & Cardio minute-to-second conversion',
+      '• Redesigned Monthly Email Brief: Obsidian Navy masthead, 2×2 executive KPI scorecard & formal compact layout\n• 3-Page Formal PDF Dossier: Crisp Obsidian Graphite & Ice-Blue palette across all charts, tables & Next-Month targets',
     apkUrl: 'https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk',
   });
 

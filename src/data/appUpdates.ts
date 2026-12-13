@@ -25,13 +25,32 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-6-15-pdf-email-redesign',
+    category: 'Analytics & Reports',
+    icon: React.createElement(Sparkle, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.6.15: Redesigned Obsidian Slate Monthly Email Brief & 3-Page Formal PDF',
+    dateTime: '13 Dec 2026, 06:52 PM',
+    fullDateTime: 'Sunday, December 13, 2026 at 06:52:00 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Complete visual and structural redesign of the monthly analytics email and PDF dossier—replacing rose/burgundy tints with a formal Obsidian Graphite, Slate & Ice-Blue system in half the page count.',
+    points: [
+      'Obsidian Navy & Slate Executive Email: Compacted month-end emails into a sharp #0F172A masthead with high-contrast brand mark, scannable 2×2 KPI scorecard, enclosed PDF callout, and 2-line footer across Gmail Light and Dark modes.',
+      'Compact 3-Page Formal PDF Dossier: Redesigned both serverless and worker PDF renderers into a 3-page layout pairing Engagement Matrix, Training & Nutrition Ledger, and Execution/Logistics with Maintain/Adjust action cards.',
+      'Crisp Ice-Blue Theme & Concise Insights: Upgraded heatmaps, volume bars, calorie charts, and table typography to #090B10/#121620 surfaces with #60A5FA, #34D399, and #FBBF24 semantic accents and tightened formal recommendation phrasing.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-6-14-gym-videos-ai-coach',
     category: 'Gym & AI Coach',
     icon: React.createElement(Sparkle, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.6.14: 81 In-App 4:5 Gym Exercise Videos, Deterministic AI Coach & Clean 3×30 / Min→Sec Training',
     dateTime: '12 Dec 2026, 11:12 PM',
     fullDateTime: 'Saturday, December 12, 2026 at 11:12:00 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.6.14',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Brings 81 backend-streamed 720×900 (4:5 mobile portrait) exercise form videos—including dark-studio AI demonstrations for lower-body & cardio movements—plus a deterministic AI Coach, 3 sets × 30 defaults, and cardio minute-to-second timers.',
