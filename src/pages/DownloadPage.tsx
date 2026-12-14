@@ -399,14 +399,14 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
   // Dynamic Version Manifest Hydration
   const [manifest, setManifest] = useState({
-    versionName: '4.6.15',
-    versionCode: 114,
-    releaseDate: '2026-12-13',
+    versionName: '4.6.16',
+    versionCode: 115,
+    releaseDate: '2026-12-14',
     apkSize: '11.93 MB',
-    apkSizeBytes: 12505210,
-    sha256: 'ffce6abed59128882d9c8aa6c1e776489820ab0a5d616e99fbc42286998103dd',
+    apkSizeBytes: 12505617,
+    sha256: '3edf3d5126c9866192261f8503b575225b3dc22a2a2ec2b8abe9ac0191766032',
     releaseNotes:
-      '• Redesigned Monthly Email Brief: Obsidian Navy masthead, 2×2 executive KPI scorecard & formal compact layout\n• 3-Page Formal PDF Dossier: Crisp Obsidian Graphite & Ice-Blue palette across all charts, tables & Next-Month targets',
+      '• Mobile-First Executive Email Brief: 2-row Obsidian Navy masthead, non-wrapping date pill, full-width 5-row metric ledger & inline coaching insights\n• 5-Page Editorial PDF Dossier: Crisp Light Editorial & Obsidian Navy layout across Overview, Training, Nutrition, Tasks/Logistics & Next-Month Blueprint',
     apkUrl: 'https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk',
   });
 

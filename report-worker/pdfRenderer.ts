@@ -97,8 +97,8 @@ export async function renderMonthlyReportPdfBuffer(
       },
       headerTemplate: '<div></div>',
       footerTemplate: `
-        <div style="width:100%;font-family:'Google Sans Flex',sans-serif;font-size:8px;color:#94A3B8;padding:0 12mm;display:flex;justify-content:space-between;align-items:center;">
-          <span>LifeOS Personal Record · ${summary.window.monthName} ${summary.window.year}</span>
+        <div style="width:100%;font-family:'Google Sans Flex',sans-serif;font-size:8px;color:#64748B;padding:0 12mm;border-top:1px solid #E2E8F0;padding-top:4px;display:flex;justify-content:space-between;align-items:center;">
+          <span>LifeOS Personal Performance Dossier · ${summary.window.monthName} ${summary.window.year}</span>
           <span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>
         </div>
       `,

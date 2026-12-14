@@ -25,13 +25,32 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-6-16-mobile-mail-5page-pdf',
+    category: 'Analytics & Reports',
+    icon: React.createElement(Sparkle, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.6.16: Mobile-First Executive Mail & 5-Page Editorial PDF Dossier',
+    dateTime: '14 Dec 2026, 06:14 PM',
+    fullDateTime: 'Monday, December 14, 2026 at 06:14:00 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Complete mobile layout fix for monthly report emails alongside a brand-new 5-page editorial PDF dossier featuring spacious charts, per-domain coach insights, and a strategic Next-Month Blueprint.',
+    points: [
+      'Mobile-First Executive Email Structure: Eliminated cramped header date wrapping and uneven 2×2 boxes with a crisp 2-row Obsidian Navy masthead, single-column 5-row metric ledger, and inline What Worked / Priority Focus cards tailored for mobile Gmail.',
+      '5-Page Editorial Slate & Obsidian Navy PDF: Dedicated crisp light-paper pages for Cover & Engagement Matrix, Training & 1RM Progression, Nutrition & Mess Discipline, Task Execution & Logistics, and Recommendations Blueprint.',
+      'Expanded Coaching & Operating Playbook: Enriched both PDF renderers with page-level Training, Nutrition, and Execution coach boxes, up to 3 strengths & 4 actionable adjustments, 5 calibrated targets, and a Morning/Training/Evening playbook.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-6-15-pdf-email-redesign',
     category: 'Analytics & Reports',
     icon: React.createElement(Sparkle, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.6.15: Redesigned Obsidian Slate Monthly Email Brief & 3-Page Formal PDF',
     dateTime: '13 Dec 2026, 06:52 PM',
     fullDateTime: 'Sunday, December 13, 2026 at 06:52:00 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.6.15',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Complete visual and structural redesign of the monthly analytics email and PDF dossier—replacing rose/burgundy tints with a formal Obsidian Graphite, Slate & Ice-Blue system in half the page count.',

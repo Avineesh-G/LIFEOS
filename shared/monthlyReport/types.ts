@@ -221,11 +221,25 @@ export interface NextMonthTarget {
   nextMonthTarget: string;
 }
 
+export interface DomainCoaching {
+  gym: RecommendationItem;
+  nutrition: RecommendationItem;
+  execution: RecommendationItem;
+}
+
+export interface OperatingPlaybook {
+  morningAnchor: string;
+  trainingCadence: string;
+  eveningReset: string;
+}
+
 export interface MonthlyRecommendations {
   executiveSummary: string;
   strengths: RecommendationItem[];
   thinkAgain: RecommendationItem[];
   nextMonthTargets: NextMonthTarget[];
+  domainCoaching: DomainCoaching;
+  operatingPlaybook: OperatingPlaybook;
 }
 
 export interface MonthlyAnalyticsSummary {

@@ -166,7 +166,7 @@ async function main() {
 
       const pdfKitRes = await renderMonthlyReportPdfKitBuffer(summary);
       assert.equal(pdfKitRes.overflowChecksPassed, true, `PDFKit overflow check failed for ${c.label}`);
-      assert.ok(pdfKitRes.pageCount >= 2 && pdfKitRes.pageCount <= 4, `Expected compact 2-4 page PDFKit layout for ${c.label}, got ${pdfKitRes.pageCount}`);
+      assert.equal(pdfKitRes.pageCount, 5, `Expected 5-page structured PDFKit dossier for ${c.label}, got ${pdfKitRes.pageCount}`);
       assert.ok(pdfKitRes.pdfBuffer.length > 5_000, `PDFKit buffer unexpectedly small for ${c.label}`);
       assert.equal(pdfKitRes.pdfBuffer.subarray(0, 5).toString('utf8'), '%PDF-', 'PDFKit output is not valid PDF header');
       console.log(`  Passed PDFKit [${c.label}]: ${summary.recipient.attachmentFilename} (${pdfKitRes.pdfBuffer.length} bytes, ${pdfKitRes.pageCount} pages)`);
@@ -177,27 +177,29 @@ async function main() {
           path.join(process.env.SAVE_SAMPLE_PDF_DIR, summary.recipient.attachmentFilename),
           pdfBuffer
         );
-        // Capture preview PNG of Page 1 + verify font loaded
+        fs.writeFileSync(
+          path.join(process.env.SAVE_SAMPLE_PDF_DIR, 'pdfkit_sample.pdf'),
+          pdfKitRes.pdfBuffer
+        );
+        // Capture preview PNG of all 5 pages + verify font loaded
         const ctx = await browser.newContext({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: 2 });
         const page = await ctx.newPage();
         await page.setContent(renderMonthlyAnalyticsPdfHtml(summary), { waitUntil: 'load' });
         await page.evaluate(() => document.fonts.ready);
         const check = await verifyRenderedPdfLayout(page);
         assert.equal(check.passed, true);
-        await page.screenshot({
-          path: path.join(process.env.SAVE_SAMPLE_PDF_DIR, 'pdf_page1_preview.png'),
-          fullPage: false,
-        });
-        await page.evaluate(() => window.scrollTo(0, 1130));
-        await page.screenshot({
-          path: path.join(process.env.SAVE_SAMPLE_PDF_DIR, 'pdf_page2_preview.png'),
-          fullPage: false,
-        });
-        await page.evaluate(() => window.scrollTo(0, 2260));
-        await page.screenshot({
-          path: path.join(process.env.SAVE_SAMPLE_PDF_DIR, 'pdf_page3_preview.png'),
-          fullPage: false,
-        });
+        const sectionScrolls = await page.evaluate(() =>
+          Array.from(document.querySelectorAll('.page-section')).map((el) =>
+            Math.max(0, Math.round((el as HTMLElement).getBoundingClientRect().top + window.scrollY - 24))
+          )
+        );
+        for (let pIdx = 0; pIdx < sectionScrolls.length; pIdx++) {
+          await page.evaluate((topY) => window.scrollTo(0, topY), sectionScrolls[pIdx]);
+          await page.screenshot({
+            path: path.join(process.env.SAVE_SAMPLE_PDF_DIR, `pdf_page${pIdx + 1}_preview.png`),
+            fullPage: false,
+          });
+        }
         await ctx.close();
       }
     }
