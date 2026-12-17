@@ -399,14 +399,14 @@ export default function DownloadPage({ theme = 'dark', setTheme }: DownloadPageP
 
   // Dynamic Version Manifest Hydration
   const [manifest, setManifest] = useState({
-    versionName: '4.6.16',
-    versionCode: 115,
-    releaseDate: '2026-12-14',
+    versionName: '4.6.17',
+    versionCode: 116,
+    releaseDate: '2026-12-17',
     apkSize: '11.93 MB',
-    apkSizeBytes: 12505617,
-    sha256: '3edf3d5126c9866192261f8503b575225b3dc22a2a2ec2b8abe9ac0191766032',
+    apkSizeBytes: 12513425,
+    sha256: 'd9e7fbc925392aa26988cddd2b0b68207f08db364425548cf975896fbf34da16',
     releaseNotes:
-      '• Mobile-First Executive Email Brief: 2-row Obsidian Navy masthead, non-wrapping date pill, full-width 5-row metric ledger & inline coaching insights\n• 5-Page Editorial PDF Dossier: Crisp Light Editorial & Obsidian Navy layout across Overview, Training, Nutrition, Tasks/Logistics & Next-Month Blueprint',
+      '• Natural Unit Scaling (0.5× to 3×): Log 1 scoop or 2 scoops Butter, Peanut Butter, Bread slices, Chapatis & Curries with accurate P/C/F scaling\n• Exact Mess Schedule & Mobile Redesign: Breakfast 7:30–9:10 AM, Lunch 12:30–2:00 PM, Snacks 4:00–6:00 PM, Dinner 7:15–9:00 PM, Night Canteen 10:30 PM–12:30 AM & lag-free UI',
     apkUrl: 'https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk',
   });
 

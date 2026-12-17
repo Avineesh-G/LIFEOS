@@ -335,14 +335,20 @@ export interface UserProfile {
 // ── Nutrition / Mess types ─────────────────────────────────────────────────
 export type MessType = 'veg' | 'nonveg' | 'special';
 export type MealSlot = 'breakfast' | 'lunch' | 'snacks' | 'dinner' | 'nightCanteen';
-export type PortionSize = 0.5 | 1 | 1.5 | 2;
+export type PortionSize = number;
 
 export interface MenuItem {
   name: string;
   estCalories: number;
   estProtein?: number;
+  estCarbs?: number;
+  estFats?: number;
+  servingUnit?: string; // e.g., 'scoop', 'pc', 'slice', 'bowl', 'cup', 'glass', 'plate', 'tbsp'
+  servingWeightG?: number;
+  stepSize?: 0.5 | 1;
   diet?: 'veg' | 'non-veg' | null;
   isSpecial?: boolean;
+  comboGroup?: string; // Present when decomposed from a combined mess item (e.g., 'Brown Bread+Butter+Jam')
 }
 
 export interface MealMenu {
@@ -369,11 +375,13 @@ export interface EatLogItem {
 export interface MealItemLog {
   id: string; // unique ID for editing extra items
   name: string;
-  calories: number; // base calories for 1 portion
-  protein?: number; // base protein grams for 1 portion
-  carbs?: number;
-  fats?: number;
-  portion: number; // e.g., 0.5, 1, 2
+  calories: number; // base calories for 1 portion/unit
+  protein?: number; // base protein grams for 1 portion/unit
+  carbs?: number; // base carbs grams for 1 portion/unit
+  fats?: number; // base fats grams for 1 portion/unit
+  unit?: string; // canonical 1-serving unit label (e.g., 'scoop', 'pc', 'bowl', 'slice')
+  servingWeightG?: number;
+  portion: number; // e.g., 0.5, 1, 1.5, 2
   isExtra: boolean; // true if added via "Ate something else?"
 }
 

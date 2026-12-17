@@ -4,6 +4,8 @@ import { differenceInCalendarDays, format, parseISO, subDays } from 'date-fns';
 import type { AppData, MealMenu, MealSlot, StudySession } from '../types';
 import { formatMoney, getCurrencySymbol, resolveCurrency, resolveMonthlyBudget } from './currency.ts';
 import { getCachedMonthlyMessMenu } from './messMenuCache.ts';
+import { MEAL_SCHEDULE, resolveMenuForDate } from './mealSchedule.ts';
+import { prepareMessSlotItems } from './foodCatalogResolver.ts';
 import { formatFocusHoursMinutes, getProjectMetrics } from './projectHelpers.ts';
 import { computeWeeklyReviewSummary } from './weeklyReviewEngine.ts';
 import { getModuleTint } from '../ui/tokens/colors.ts';
@@ -89,11 +91,11 @@ export function calculateWidgetStreak(studySessions: StudySession[] = []): numbe
 }
 
 const MESS_SLOT_TIMES: Record<MealSlot, string> = {
-  breakfast: '7:30–9:45 AM',
-  lunch: '12:15–2:45 PM',
-  snacks: '4:15–6:15 PM',
-  dinner: '7:15–9:30 PM',
-  nightCanteen: '10:30 PM–12:30 AM',
+  breakfast: MEAL_SCHEDULE[0].timeLabel,
+  lunch: MEAL_SCHEDULE[1].timeLabel,
+  snacks: MEAL_SCHEDULE[2].timeLabel,
+  dinner: MEAL_SCHEDULE[3].timeLabel,
+  nightCanteen: MEAL_SCHEDULE[4].timeLabel,
 };
 
 const FALLBACK_MESS_SLOTS: Record<MealSlot, { n: string; c: number; p: number; s?: boolean }[]> = {
@@ -148,7 +150,7 @@ function formatShortMonthDay(isoDate?: string): string {
 function buildMessSlotsJson(data: AppData, now: Date): string {
   const todayIso = format(now, 'yyyy-MM-dd');
   const monthKey = todayIso.slice(0, 7);
-  const dayOfMonth = now.getDate();
+  const messPref = data.messPreference || 'nonveg';
 
   let sourceMeals: MealMenu[] | undefined = data.menuMonths
     ?.find(m => m.month === monthKey)
@@ -157,7 +159,7 @@ function buildMessSlotsJson(data: AppData, now: Date): string {
   if (!sourceMeals || sourceMeals.length === 0) {
     const cached = getCachedMonthlyMessMenu();
     if (cached && cached.length > 0) {
-      sourceMeals = (cached.find(m => m.date === dayOfMonth) || cached[0])?.meals;
+      sourceMeals = resolveMenuForDate(now, cached)?.meals;
     }
   }
 
@@ -167,7 +169,8 @@ function buildMessSlotsJson(data: AppData, now: Date): string {
   for (const slot of slotsOrder) {
     const found = sourceMeals?.find(m => m.slot === slot);
     if (found && Array.isArray(found.items) && found.items.length > 0) {
-      const sorted = [...found.items].sort((a, b) => {
+      const prepared = prepareMessSlotItems(found.items, messPref);
+      const sorted = [...prepared].sort((a, b) => {
         const aCond = isLowPriorityCondiment(a.name) ? 1 : 0;
         const bCond = isLowPriorityCondiment(b.name) ? 1 : 0;
         if (aCond !== bCond) return aCond - bCond;
@@ -178,7 +181,7 @@ function buildMessSlotsJson(data: AppData, now: Date): string {
         items: sorted.slice(0, 5).map(it => ({
           n: it.name,
           c: Math.round(it.estCalories || 0),
-          p: Math.round(it.estProtein || Math.max(2, Math.round((it.estCalories || 100) * 0.035))),
+          p: Math.round(it.estProtein || Math.max(1, Math.round((it.estCalories || 100) * 0.035))),
           s: Boolean(it.isSpecial),
         })),
       };

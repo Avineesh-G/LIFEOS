@@ -151,7 +151,7 @@
           },
           {
             "name": "Mushroom Biryani",
-            "estCalories": 250
+            "estCalories": 390
           },
           {
             "name": "Aloo Mutter Curry",
@@ -493,7 +493,7 @@
           },
           {
             "name": "Lemon Water + Sabja Seeds",
-            "estCalories": 150
+            "estCalories": 55
           },
           {
             "name": "Potlakaya Perugu Chutney",
@@ -915,7 +915,7 @@
           },
           {
             "name": "Cold Badam Milk 150 ml",
-            "estCalories": 150
+            "estCalories": 155
           }
         ]
       },
@@ -1054,7 +1054,7 @@
           },
           {
             "name": "Chicken Dum Biryani/Paneer Dum Biryani",
-            "estCalories": 250
+            "estCalories": 390
           },
           {
             "name": "Chicken Thick Gravy / Hyderabadi Mirchi Ka Salan",
@@ -1178,11 +1178,11 @@
         "items": [
           {
             "name": "Ghee + Veg Pongal",
-            "estCalories": 35
+            "estCalories": 260
           },
           {
             "name": "Bhature - 3 Pcs Big",
-            "estCalories": 200
+            "estCalories": 570
           },
           {
             "name": "Peanut Chutney, Sambar",
@@ -1216,7 +1216,7 @@
           },
           {
             "name": "Cold Badam Milk without Sugar",
-            "estCalories": 120,
+            "estCalories": 155,
             "isSpecial": true
           },
           {
@@ -1257,7 +1257,7 @@
           },
           {
             "name": "Ghee Rice",
-            "estCalories": 35
+            "estCalories": 235
           },
           {
             "name": "French Beans Potato Fry",
@@ -1531,7 +1531,7 @@
           },
           {
             "name": "Mushroom Biryani",
-            "estCalories": 250
+            "estCalories": 390
           },
           {
             "name": "French Beans Coconut Poriyal",
@@ -1702,7 +1702,7 @@
           },
           {
             "name": "Onion Small pieces",
-            "estCalories": 150
+            "estCalories": 20
           },
           {
             "name": "Ginger Tea/Coffee/Milk",
@@ -1874,7 +1874,7 @@
           },
           {
             "name": "Lemon Water + Sabja Seeds",
-            "estCalories": 150
+            "estCalories": 55
           },
           {
             "name": "Potlakaya Perugu Chutney",
@@ -2296,7 +2296,7 @@
           },
           {
             "name": "Cold Badam Milk 150 ml",
-            "estCalories": 150
+            "estCalories": 155
           }
         ]
       },
@@ -2440,7 +2440,7 @@
           },
           {
             "name": "Chicken Dum Biryani/Paneer Dum Biryani",
-            "estCalories": 250
+            "estCalories": 390
           },
           {
             "name": "Chicken Thick Gravy / Hyderabadi Mirchi Ka Salan",
@@ -2569,7 +2569,7 @@
           },
           {
             "name": "Bhature - 2 Pcs Big",
-            "estCalories": 200
+            "estCalories": 380
           },
           {
             "name": "Groundnut Chutney, Sambar",
@@ -2911,7 +2911,7 @@
           },
           {
             "name": "Mushroom Biryani",
-            "estCalories": 250
+            "estCalories": 390
           },
           {
             "name": "Aloo Mutter Curry",
@@ -3253,7 +3253,7 @@
           },
           {
             "name": "Lemon Water + Sabja Seeds",
-            "estCalories": 150
+            "estCalories": 55
           },
           {
             "name": "Potlakaya Perugu Chutney",
@@ -3675,7 +3675,7 @@
           },
           {
             "name": "Cold Badam Milk 150 ml",
-            "estCalories": 150
+            "estCalories": 155
           }
         ]
       },

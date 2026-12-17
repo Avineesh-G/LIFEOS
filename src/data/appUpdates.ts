@@ -25,13 +25,32 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-6-17-nutrition-units-schedule',
+    category: 'Nutrition & Diet',
+    icon: React.createElement(ForkKnife, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.6.17: Exact Food Quantity Scaling, Live Mess Schedule & Mobile Redesign',
+    dateTime: '17 Dec 2026, 09:50 PM',
+    fullDateTime: 'Thursday, December 17, 2026 at 09:50:00 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Complete Nutrition upgrade with natural serving units (scoops, pieces, bowls, slices, cups), accurate P/C/F macro scaling across all mess & outside foods, exact daily serving windows, and lag-free mobile ergonomics.',
+    points: [
+      'Exact Unit & Fractional Quantity Scaling (0.5× to 3×): Log 1 scoop or 2 scoops of Butter (108 → 216 kcal · 24g fat), Peanut Butter, Bread slices, Idlis, Chapatis, Rice bowls, or Curries with one-tap multipliers and ±0.5 steppers—no lumped Bread+Butter+Jam guessing.',
+      'Recalibrated 3,800+ Menu Items & Exact Mess Timings: Fixed Ghee Rice, Pongal, Dosa, Lemon Water, Bhature, and Biryani calorie entries, separated Veg vs Non-Veg choices, aligned Breakfast (7:30–9:10 AM), Lunch (12:30–2:00 PM), Snacks (4:00–6:00 PM), Dinner (7:15–9:00 PM), and Night Canteen (10:30 PM–12:30 AM) windows, and synced weekday menus cleanly.',
+      'Smooth Mobile-First Nutrition Experience: Added Live Order auto-focus, Yesterday/Today/Tomorrow Menu switcher, category filters (All, Protein, Picked, Special), and quantized zero-lag tap handling verified under 4× CPU throttle.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-6-16-mobile-mail-5page-pdf',
     category: 'Analytics & Reports',
     icon: React.createElement(Sparkle, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.6.16: Mobile-First Executive Mail & 5-Page Editorial PDF Dossier',
     dateTime: '14 Dec 2026, 06:14 PM',
     fullDateTime: 'Monday, December 14, 2026 at 06:14:00 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.6.16',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Complete mobile layout fix for monthly report emails alongside a brand-new 5-page editorial PDF dossier featuring spacious charts, per-domain coach insights, and a strategic Next-Month Blueprint.',

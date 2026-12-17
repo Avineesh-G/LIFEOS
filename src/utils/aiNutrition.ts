@@ -138,9 +138,31 @@ const FOOD_DATABASE: FoodDbItem[] = [
   { canonical: 'Mango', keywords: ['mango', 'mangoes', 'aam'], calories: 150, unit: 'medium fruit', macros: { protein: 1.4, carbs: 38, fats: 0.6 } },
   { canonical: 'Papaya', keywords: ['papaya'], calories: 60, unit: 'bowl (150g)', macros: { protein: 0.8, carbs: 15, fats: 0.2 } },
   { canonical: 'Watermelon', keywords: ['watermelon', 'tarbooz'], calories: 46, unit: 'cup (150g)', macros: { protein: 0.9, carbs: 11, fats: 0.2 } },
-  { canonical: 'Peanuts / Roasted Peanuts', keywords: ['peanuts', 'groundnuts', 'mungfali'], calories: 165, unit: 'handful (30g)', macros: { protein: 7.5, carbs: 5, fats: 14 } },
+  { canonical: 'Peanuts / Roasted Peanuts', keywords: ['peanuts', 'groundnuts', 'mungfali', 'boiled peanuts'], calories: 165, unit: 'handful (30g)', macros: { protein: 7.5, carbs: 5, fats: 14 } },
   { canonical: 'Almonds', keywords: ['almonds', 'badam'], calories: 85, unit: '12 nuts', macros: { protein: 3, carbs: 3, fats: 7.5 } },
   { canonical: 'Mixed Dry Fruits', keywords: ['dry fruits', 'kaju', 'cashew', 'walnuts'], calories: 180, unit: 'handful (30g)', macros: { protein: 5, carbs: 12, fats: 13 } },
+
+  // Spreads, Fats, Condiments & Mess Essentials (scoop / tbsp units)
+  { canonical: 'Butter', keywords: ['butter', 'amul butter', 'salted butter', 'unsalted butter', 'table butter'], calories: 108, unit: 'scoop (15g)', macros: { protein: 0.1, carbs: 0, fats: 12 } },
+  { canonical: 'Peanut Butter', keywords: ['peanut butter', 'pb'], calories: 94, unit: 'scoop (16g)', macros: { protein: 4, carbs: 3, fats: 8 } },
+  { canonical: 'Fruit Jam', keywords: ['jam', 'fruit jam', 'mixed fruit jam'], calories: 42, unit: 'scoop (15g)', macros: { protein: 0, carbs: 10.5, fats: 0 } },
+  { canonical: 'Ghee', keywords: ['ghee', 'desi ghee', 'clarified butter'], calories: 90, unit: 'scoop (10g)', macros: { protein: 0, carbs: 0, fats: 10 } },
+  { canonical: 'Honey', keywords: ['honey', 'shahad'], calories: 46, unit: 'tbsp (15g)', macros: { protein: 0, carbs: 12, fats: 0 } },
+  { canonical: 'Cheese Slice / Cube', keywords: ['cheese', 'cheese slice', 'cheese cube'], calories: 70, unit: 'slice (20g)', macros: { protein: 4, carbs: 0.6, fats: 5.8 } },
+  { canonical: 'Coconut / Mint Chutney', keywords: ['chutney', 'coconut chutney', 'mint chutney', 'tomato chutney', 'groundnut chutney'], calories: 38, unit: 'scoop (30g)', macros: { protein: 0.9, carbs: 4.5, fats: 1.8 } },
+  { canonical: 'Idly Podi', keywords: ['podi', 'idly podi', 'idli podi', 'gunpowder'], calories: 40, unit: 'scoop (15g)', macros: { protein: 1.5, carbs: 4.5, fats: 1.8 } },
+  { canonical: 'Mixed Sprouts', keywords: ['sprouts', 'moong sprouts', 'chana sprouts'], calories: 55, unit: 'cup (60g)', macros: { protein: 4.2, carbs: 9, fats: 0.4 } },
+  { canonical: 'Brown Bread', keywords: ['brown bread', 'whole wheat bread'], calories: 72, unit: 'slice (30g)', macros: { protein: 2.6, carbs: 13.5, fats: 0.9 } },
+  { canonical: 'White Bread', keywords: ['white bread'], calories: 75, unit: 'slice (30g)', macros: { protein: 2.3, carbs: 14.2, fats: 0.8 } },
+  { canonical: 'Rolled Oats / Oatmeal', keywords: ['oats', 'oatmeal', 'masala oats'], calories: 150, unit: 'bowl (40g dry)', macros: { protein: 5.5, carbs: 27, fats: 2.8 } },
+  { canonical: 'Muesli / Chocos / Cornflakes', keywords: ['muesli', 'chocos', 'cornflakes', 'cereal'], calories: 145, unit: 'bowl (35g)', macros: { protein: 3.2, carbs: 29, fats: 1.5 } },
+  { canonical: 'Ven Pongal', keywords: ['pongal', 'ven pongal', 'veg pongal'], calories: 230, unit: 'bowl (160g)', macros: { protein: 5.5, carbs: 35, fats: 7.5 } },
+  { canonical: 'Pesarattu', keywords: ['pesarattu', 'moong dosa'], calories: 145, unit: 'piece', macros: { protein: 5.5, carbs: 21, fats: 3.5 } },
+  { canonical: 'Rasam', keywords: ['rasam', 'tomato rasam'], calories: 45, unit: 'bowl (150g)', macros: { protein: 1.5, carbs: 8, fats: 0.8 } },
+  { canonical: 'Curd Rice', keywords: ['curd rice', 'dahi chawal'], calories: 205, unit: 'bowl (160g)', macros: { protein: 5.2, carbs: 34, fats: 4.8 } },
+  { canonical: 'Cold Badam Milk', keywords: ['badam milk', 'cold badam milk'], calories: 155, unit: 'glass (220ml)', macros: { protein: 5.5, carbs: 20, fats: 5.8 } },
+  { canonical: 'Gulab Jamun / Rasgulla', keywords: ['gulab jamun', 'rasgulla', 'milk peda', 'peda', 'jalebi'], calories: 140, unit: 'piece (45g)', macros: { protein: 2.5, carbs: 22, fats: 4.5 } },
+  { canonical: 'Lemon Water (No Sugar)', keywords: ['lemon water', 'nimbu pani', 'sabja'], calories: 20, unit: 'glass (250ml)', macros: { protein: 0.3, carbs: 4.5, fats: 0.2 } },
 ];
 
 /**
@@ -299,8 +321,8 @@ export function extractPortionFromText(rawText: string): { portion: number | nul
   const trimmed = rawText.trim();
   if (!trimmed) return { portion: null, cleanName: '' };
 
-  // Match digit prefixes: "3 chapatis", "2.5 bowls", "4x eggs"
-  const digitMatch = trimmed.match(/^(\d+(\.\d+)?)\s*(x|pc|pcs|pieces|cups?|bowls?|plates?|glasses?|slices?|servings?)?\s+(.*)$/i);
+  // Match digit prefixes: "3 chapatis", "2 scoops butter", "1.5 bowls dal", "4x eggs"
+  const digitMatch = trimmed.match(/^(\d+(\.\d+)?)\s*(x|pc|pcs|pieces|scoops?|spoons?|tbsp|tsp|ladles?|katoris?|cups?|bowls?|plates?|glasses?|slices?|packs?|eggs?|servings?)?\s+(.*)$/i);
   if (digitMatch) {
     const val = parseFloat(digitMatch[1]);
     const remainder = digitMatch[4]?.trim() || '';
@@ -309,14 +331,14 @@ export function extractPortionFromText(rawText: string): { portion: number | nul
     }
   }
 
-  // Match word numbers: "two chapatis", "half plate biryani"
+  // Match word numbers: "two chapatis", "half scoop butter", "double egg"
   const tokens = trimmed.split(/\s+/);
   if (tokens.length >= 2) {
     const firstToken = tokens[0].toLowerCase();
     if (WORD_NUMBERS[firstToken] !== undefined) {
       let remainder = tokens.slice(1).join(' ');
-      // strip words like 'plate of', 'bowls of', 'pcs'
-      remainder = remainder.replace(/^(x|pc|pcs|pieces|cups?|bowls?|plates?|glasses?|slices?|servings?)\s*(of)?\s+/i, '');
+      // strip words like 'plate of', 'scoops of', 'pcs'
+      remainder = remainder.replace(/^(x|pc|pcs|pieces|scoops?|spoons?|tbsp|tsp|ladles?|katoris?|cups?|bowls?|plates?|glasses?|slices?|packs?|servings?)\s*(of)?\s+/i, '');
       return { portion: WORD_NUMBERS[firstToken], cleanName: remainder };
     }
   }

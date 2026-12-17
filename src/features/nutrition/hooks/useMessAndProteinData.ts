@@ -1,10 +1,12 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import type { MonthlyMenu } from '../../../data/messMenu';
-import type { NutritionLog } from '../../../types';
+import type { MealSlot, MenuItem, MessType, NutritionLog } from '../../../types';
 import {
   getCachedMonthlyMessMenu,
   loadMonthlyMessMenu,
 } from '../../../utils/messMenuCache';
+import { resolveMenuForDate } from '../../../utils/mealSchedule';
+import { prepareMessSlotItems, resolveFoodNutrition } from '../../../utils/foodCatalogResolver';
 import {
   getInitialAiProteinMap,
   hasNutritionAiCredentials,
@@ -12,16 +14,41 @@ import {
   estimateFoodBatchWithAi,
 } from '../../../utils/aiNutrition';
 
-export const NIGHT_CANTEEN_PRESETS = [
-  { name: 'Maggi (Plain / Masala)', estCalories: 280 },
-  { name: 'Egg Roll / Paneer Roll', estCalories: 320 },
-  { name: 'Cold Coffee / Milkshake', estCalories: 220 },
-  { name: 'Bread Omelette (2 Eggs)', estCalories: 260 },
-  { name: 'Grilled Sandwich', estCalories: 250 },
-];
+function buildNightCanteenPresets(): MenuItem[] {
+  const names = [
+    'Maggi Noodles',
+    'Egg Roll',
+    'Paneer Roll',
+    'Cold Coffee',
+    'Egg Omelette (2 Eggs)',
+    'Veg Grilled Sandwich',
+    'Boiled Egg',
+    'Whey Protein Shake',
+  ];
+  return names.map((name) => {
+    const info = resolveFoodNutrition(name);
+    return {
+      name: info.canonicalName,
+      estCalories: info.estCalories,
+      estProtein: info.estProtein,
+      estCarbs: info.estCarbs,
+      estFats: info.estFats,
+      servingUnit: info.servingUnit,
+      servingWeightG: info.servingWeightG,
+      stepSize: info.stepSize,
+      diet: info.diet,
+    };
+  });
+}
 
-// ── Section 1: Mess Menu Lazy Loader & AI Protein Batch Resolver ────────────
-export function useMessAndProteinData(dayOfMonth: number, todayLog: NutritionLog) {
+export const NIGHT_CANTEEN_PRESETS: MenuItem[] = buildNightCanteenPresets();
+
+// ── Section 1: Day/Weekday-Aware Mess Menu Loader & O(1) Unit Catalog ───────
+export function useMessAndProteinData(
+  targetDate: Date,
+  todayLog: NutritionLog,
+  messPreference: MessType = 'nonveg'
+) {
   const [monthlyMessMenu, setMonthlyMessMenu] = useState<MonthlyMenu[]>(
     () => getCachedMonthlyMessMenu() || []
   );
@@ -30,7 +57,6 @@ export function useMessAndProteinData(dayOfMonth: number, todayLog: NutritionLog
   );
   const lastBatchSignatureRef = useRef('');
 
-  // Lazy-load the mess menu dataset if not already pre-warmed by routePrefetch
   useEffect(() => {
     const cached = getCachedMonthlyMessMenu();
     if (cached) {
@@ -52,33 +78,35 @@ export function useMessAndProteinData(dayOfMonth: number, todayLog: NutritionLog
     };
   }, []);
 
-  const todayMess = useMemo(() => {
-    return monthlyMessMenu.find((m) => m.date === dayOfMonth) || monthlyMessMenu[0];
-  }, [monthlyMessMenu, dayOfMonth]);
+  const targetDateKey = `${targetDate.getFullYear()}-${targetDate.getMonth()}-${targetDate.getDate()}`;
 
-  const messItemsBySlot = useMemo(() => {
-    const map: Record<string, { name: string; estCalories: number; estProtein?: number; isSpecial?: boolean }[]> = {
+  const activeDayMess = useMemo(() => {
+    return resolveMenuForDate(targetDate, monthlyMessMenu);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [monthlyMessMenu, targetDateKey]);
+
+  const messItemsBySlot = useMemo<Record<MealSlot, MenuItem[]>>(() => {
+    const nightItems = prepareMessSlotItems(NIGHT_CANTEEN_PRESETS, messPreference);
+    const map: Record<MealSlot, MenuItem[]> = {
       breakfast: [],
       lunch: [],
       snacks: [],
       dinner: [],
-      nightCanteen: NIGHT_CANTEEN_PRESETS,
+      nightCanteen: nightItems,
     };
-    (todayMess?.meals || []).forEach((m) => {
+    (activeDayMess?.meals || []).forEach((m) => {
       if (map[m.slot]) {
-        map[m.slot] = m.items;
+        map[m.slot] = prepareMessSlotItems(m.items, messPreference);
       }
     });
     return map;
-  }, [todayMess]);
+  }, [activeDayMess, messPreference]);
 
-  // Batch resolve protein estimates in genuine idle windows (skipped cleanly when offline or cached)
+  // Batch resolve uncached custom item protein estimates in genuine idle windows
   useEffect(() => {
     if (!hasNutritionAiCredentials()) return;
 
     const allItemsToResolve: { name: string; estCalories?: number }[] = [
-      ...NIGHT_CANTEEN_PRESETS,
-      ...(todayMess?.meals || []).flatMap((m) => m.items),
       ...(todayLog.mealsEaten || []).flatMap((m) =>
         m.isSkipped
           ? []
@@ -132,11 +160,11 @@ export function useMessAndProteinData(dayOfMonth: number, todayLog: NutritionLog
         try { (window as any).cancelIdleCallback(idleHandle); } catch {}
       }
     };
-  }, [todayMess, todayLog.mealsEaten]);
+  }, [todayLog.mealsEaten]);
 
   return {
     messItemsBySlot,
     aiProteinMap,
+    resolvedMenuDayName: activeDayMess?.dayName,
   };
 }
-

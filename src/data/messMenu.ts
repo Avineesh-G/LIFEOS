@@ -230,7 +230,7 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Mushroom Biryani",
-            "estCalories": 250
+            "estCalories": 390
           },
           {
             "name": "Aloo Mutter Curry",
@@ -572,7 +572,7 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Lemon Water + Sabja Seeds",
-            "estCalories": 150
+            "estCalories": 55
           },
           {
             "name": "Potlakaya Perugu Chutney",
@@ -994,7 +994,7 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Cold Badam Milk 150 ml",
-            "estCalories": 150
+            "estCalories": 155
           }
         ]
       },
@@ -1133,7 +1133,7 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Chicken Dum Biryani/Paneer Dum Biryani",
-            "estCalories": 250
+            "estCalories": 390
           },
           {
             "name": "Chicken Thick Gravy / Hyderabadi Mirchi Ka Salan",
@@ -1257,11 +1257,11 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
         "items": [
           {
             "name": "Ghee + Veg Pongal",
-            "estCalories": 35
+            "estCalories": 260
           },
           {
             "name": "Bhature - 3 Pcs Big",
-            "estCalories": 200
+            "estCalories": 570
           },
           {
             "name": "Peanut Chutney, Sambar",
@@ -1295,7 +1295,7 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Cold Badam Milk without Sugar",
-            "estCalories": 120,
+            "estCalories": 155,
             "isSpecial": true
           },
           {
@@ -1336,7 +1336,7 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Ghee Rice",
-            "estCalories": 35
+            "estCalories": 235
           },
           {
             "name": "French Beans Potato Fry",
@@ -1610,7 +1610,7 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Mushroom Biryani",
-            "estCalories": 250
+            "estCalories": 390
           },
           {
             "name": "French Beans Coconut Poriyal",
@@ -1781,7 +1781,7 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Onion Small pieces",
-            "estCalories": 150
+            "estCalories": 20
           },
           {
             "name": "Ginger Tea/Coffee/Milk",
@@ -1953,7 +1953,7 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Lemon Water + Sabja Seeds",
-            "estCalories": 150
+            "estCalories": 55
           },
           {
             "name": "Potlakaya Perugu Chutney",
@@ -2375,7 +2375,7 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Cold Badam Milk 150 ml",
-            "estCalories": 150
+            "estCalories": 155
           }
         ]
       },
@@ -2519,7 +2519,7 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Chicken Dum Biryani/Paneer Dum Biryani",
-            "estCalories": 250
+            "estCalories": 390
           },
           {
             "name": "Chicken Thick Gravy / Hyderabadi Mirchi Ka Salan",
@@ -2648,7 +2648,7 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Bhature - 2 Pcs Big",
-            "estCalories": 200
+            "estCalories": 380
           },
           {
             "name": "Groundnut Chutney, Sambar",
@@ -2990,7 +2990,7 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Mushroom Biryani",
-            "estCalories": 250
+            "estCalories": 390
           },
           {
             "name": "Aloo Mutter Curry",
@@ -3332,7 +3332,7 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Lemon Water + Sabja Seeds",
-            "estCalories": 150
+            "estCalories": 55
           },
           {
             "name": "Potlakaya Perugu Chutney",
@@ -3754,7 +3754,7 @@ export const MONTHLY_MESS_MENU: MonthlyMenu[] = [
           },
           {
             "name": "Cold Badam Milk 150 ml",
-            "estCalories": 150
+            "estCalories": 155
           }
         ]
       },
