@@ -1,6 +1,8 @@
 package com.avineesh.lifeos;
 
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -9,6 +11,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebView;
 import java.util.concurrent.Executors;
+import androidx.annotation.NonNull;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -21,6 +24,32 @@ import com.capacitorjs.plugins.localnotifications.LocalNotificationsPlugin;
 
 public class MainActivity extends BridgeActivity {
     private String lastAppliedInsetsJsKey = "";
+    private String lastAppliedInsetsJsPayload = "";
+
+    private String resolveNavMode(int navBottomDp, int tappableBottomDp) {
+        try {
+            Resources res = getResources();
+            int resourceId = res.getIdentifier("config_navBarInteractionMode", "integer", "android");
+            if (resourceId > 0) {
+                int mode = res.getInteger(resourceId);
+                if (mode == 0) return "three-button";
+                if (mode == 1) return "two-button";
+                if (mode == 2) return "gesture";
+            }
+        } catch (Exception ignored) {}
+
+        if (navBottomDp >= 36 && tappableBottomDp >= 36) return "three-button";
+        if (navBottomDp >= 36) return "two-button";
+        return "gesture";
+    }
+
+    private void injectCachedInsetsIntoWebView() {
+        if (lastAppliedInsetsJsPayload.isEmpty() || getBridge() == null) return;
+        WebView webView = getBridge().getWebView();
+        if (webView == null) return;
+        final String js = lastAppliedInsetsJsPayload;
+        webView.post(() -> webView.evaluateJavascript(js, null));
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -88,6 +117,11 @@ public class MainActivity extends BridgeActivity {
                         view.loadUrl("https://localhost/");
                     }
                 }
+
+                @Override
+                public void onPageLoaded(WebView view) {
+                    injectCachedInsetsIntoWebView();
+                }
             });
 
             // If webView was already initialized with a stale remote URL, redirect immediately
@@ -109,6 +143,12 @@ public class MainActivity extends BridgeActivity {
 
         // Enable edge-to-edge layout across all supported Android versions (API 24+)
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+
+        // Disable automatic translucent contrast scrim behind 3-button / transparent system bars (API 29+)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            getWindow().setNavigationBarContrastEnforced(false);
+            getWindow().setStatusBarContrastEnforced(false);
+        }
 
         // Match decor window background to theme canvas to avoid white/dark flashes
         // Permanently set native window canvas to pure OLED black to eliminate any white flashes on app launch and wake
@@ -138,37 +178,63 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
-        // Apply edge-to-edge window insets listener and forward CSS variables into WebView
+        // Apply edge-to-edge window insets listener and forward canonical CSS variables into WebView
         View decorView = getWindow().getDecorView();
         ViewCompat.setOnApplyWindowInsetsListener(decorView, (v, windowInsets) -> {
-            Insets statusInsets = windowInsets.getInsets(
+            Insets statusCutoutInsets = windowInsets.getInsets(
                 WindowInsetsCompat.Type.statusBars() | WindowInsetsCompat.Type.displayCutout()
             );
             Insets navInsets = windowInsets.getInsets(
                 WindowInsetsCompat.Type.navigationBars()
             );
+            Insets tappableInsets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.tappableElement()
+            );
+            boolean imeVisible = windowInsets.isVisible(WindowInsetsCompat.Type.ime());
+            Insets imeInsets = imeVisible
+                ? windowInsets.getInsets(WindowInsetsCompat.Type.ime())
+                : Insets.NONE;
 
             float density = getResources().getDisplayMetrics().density;
-            int topDp = Math.round(statusInsets.top / density);
+            int topDp = Math.round(statusCutoutInsets.top / density);
             int bottomDp = Math.round(navInsets.bottom / density);
-            int leftDp = Math.round(statusInsets.left / density);
-            int rightDp = Math.round(statusInsets.right / density);
+            int leftDp = Math.round(Math.max(statusCutoutInsets.left, navInsets.left) / density);
+            int rightDp = Math.round(Math.max(statusCutoutInsets.right, navInsets.right) / density);
+            int tappableBottomDp = Math.round(tappableInsets.bottom / density);
+            int imeDp = Math.round(imeInsets.bottom / density);
+            String navMode = resolveNavMode(bottomDp, tappableBottomDp);
 
-            String insetsKey = topDp + "|" + bottomDp + "|" + leftDp + "|" + rightDp;
-            if (!insetsKey.equals(lastAppliedInsetsJsKey) && getBridge() != null && getBridge().getWebView() != null) {
+            String insetsKey = topDp + "|" + bottomDp + "|" + leftDp + "|" + rightDp + "|" + imeDp + "|" + navMode;
+            if (!insetsKey.equals(lastAppliedInsetsJsKey)) {
                 lastAppliedInsetsJsKey = insetsKey;
-                WebView webView = getBridge().getWebView();
-                String js = String.format(
-                    "document.documentElement.style.setProperty('--sat', '%dpx');" +
-                    "document.documentElement.style.setProperty('--sab', '%dpx');" +
-                    "document.documentElement.style.setProperty('--sal', '%dpx');" +
-                    "document.documentElement.style.setProperty('--sar', '%dpx');",
-                    topDp, bottomDp, leftDp, rightDp
+                lastAppliedInsetsJsPayload = String.format(
+                    java.util.Locale.US,
+                    "(function(){" +
+                    "var r=document.documentElement;" +
+                    "r.style.setProperty('--native-sat','%dpx');" +
+                    "r.style.setProperty('--native-sab','%dpx');" +
+                    "r.style.setProperty('--native-sal','%dpx');" +
+                    "r.style.setProperty('--native-sar','%dpx');" +
+                    "r.style.setProperty('--native-ime','%dpx');" +
+                    "r.dataset.navMode='%s';" +
+                    "window.dispatchEvent(new CustomEvent('lifeos-insets-change',{detail:{top:%d,bottom:%d,left:%d,right:%d,ime:%d,navMode:'%s'}}));" +
+                    "})();",
+                    topDp, bottomDp, leftDp, rightDp, imeDp, navMode,
+                    topDp, bottomDp, leftDp, rightDp, imeDp, navMode
                 );
-                webView.post(() -> webView.evaluateJavascript(js, null));
+                injectCachedInsetsIntoWebView();
             }
             return windowInsets;
         });
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        View decorView = getWindow().getDecorView();
+        if (decorView != null) {
+            ViewCompat.requestApplyInsets(decorView);
+        }
     }
 
     @Override

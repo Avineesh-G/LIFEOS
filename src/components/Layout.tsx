@@ -26,6 +26,8 @@ import {
   Scales,
   CaretLeft,
   Palette,
+  MagnifyingGlass,
+  LunaComicBubbleIcon,
 } from '../ui/tokens/icons';
 import { TabBar, TabItem } from '../ui/navigation/TabBar';
 import { CapsuleHeader } from '../ui/navigation/CapsuleHeader';
@@ -240,12 +242,11 @@ export default function Layout({
     }
   }, [navigate]);
 
-  // Fixed 4-slot Icon-Only Dock: Home, Gym, Nutrition, To-Do Tasks
+  // Exact JioHotstar 4-slot layout: Home, Gym, Nutrition + far-right Profile/More avatar
   const activeTabKey = useMemo(() => {
     if (pathname === '/' || pathname === '') return 'home';
     if (pathname.startsWith('/gym')) return 'gym';
     if (pathname.startsWith('/nutrition')) return 'nutrition';
-    if (pathname.startsWith('/tasks')) return 'tasks';
     return '';
   }, [pathname]);
 
@@ -254,35 +255,34 @@ export default function Layout({
       key: 'home',
       label: 'Home',
       route: '/',
-      icon: <House size={21} weight="regular" />,
-      activeIcon: <House size={21} weight="fill" />,
+      icon: <House size={22} weight="regular" />,
+      activeIcon: <House size={22} weight="fill" />,
       tint: '#93C5FD',
     },
     {
       key: 'gym',
       label: 'Gym',
       route: '/gym',
-      icon: <Barbell size={21} weight="duotone" />,
-      activeIcon: <Barbell size={21} weight="fill" />,
+      icon: <Barbell size={22} weight="regular" />,
+      activeIcon: <Barbell size={22} weight="fill" />,
       tint: '#FFA94D',
     },
     {
       key: 'nutrition',
       label: 'Nutrition',
       route: '/nutrition',
-      icon: <ForkKnife size={21} weight="duotone" />,
-      activeIcon: <ForkKnife size={21} weight="fill" />,
+      icon: <ForkKnife size={22} weight="regular" />,
+      activeIcon: <ForkKnife size={22} weight="fill" />,
       tint: '#4ADE80',
     },
-    {
-      key: 'tasks',
-      label: 'Tasks',
-      route: '/tasks',
-      icon: <CheckSquare size={21} weight="duotone" />,
-      activeIcon: <CheckSquare size={21} weight="fill" />,
-      tint: '#60A5FA',
-    },
   ], []);
+
+  const handleOpenCommand = useCallback(() => {
+    triggerHaptic('light');
+    setMoreOpen(false);
+    setHasOpenedCommand(true);
+    setCommandOpen(true);
+  }, []);
 
   const handleTabChange = useCallback((key: string) => {
     if (key === 'home') {
@@ -297,9 +297,6 @@ export default function Layout({
     } else if (key === 'nutrition') {
       prefetchRoute('/nutrition');
       navigate('/nutrition');
-    } else if (key === 'tasks') {
-      prefetchRoute('/tasks');
-      navigate('/tasks');
     }
   }, [pathname, navigate]);
 
@@ -384,28 +381,12 @@ export default function Layout({
             isHomeRoute ? (
               <button
                 type="button"
-                onClick={handleOpenMore}
-                className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center glass-tile text-white text-xs font-bold cursor-pointer select-none shadow-sm active:scale-90 transition-transform shrink-0 touch-manipulation"
-                title="Open App Directory & More Interfaces"
-                aria-label="Open App Directory & More Interfaces"
+                onClick={handleOpenCommand}
+                className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center glass-tile text-white/85 hover:text-white cursor-pointer select-none shadow-sm active:scale-90 transition-transform shrink-0 touch-manipulation"
+                title="Search & Quick Capture"
+                aria-label="Search & Quick Capture"
               >
-                {userProfile.photoURL ? (
-                  <img
-                    src={userProfile.photoURL}
-                    alt={userProfile.displayName || 'Profile'}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div
-                    className="w-full h-full flex items-center justify-center text-white font-bold text-sm"
-                    style={{
-                      background: 'var(--preset-gradient, linear-gradient(155deg, #1E1E24 0%, #141418 100%))',
-                    }}
-                  >
-                    {userProfile.displayName ? userProfile.displayName[0].toUpperCase() : 'U'}
-                  </div>
-                )}
+                <MagnifyingGlass size={17} weight="bold" />
               </button>
             ) : (
               <button
@@ -491,14 +472,20 @@ export default function Layout({
         ref={mainRef}
         className="relative w-full"
       >
-        <div className={`w-full max-w-lg mx-auto ${isSubRoute ? 'px-0 pt-1' : 'px-3.5 pt-1.5'}`}>
+        <div
+          className={`w-full max-w-lg mx-auto ${isSubRoute ? 'pt-1' : 'pt-1.5'}`}
+          style={{
+            paddingLeft: isSubRoute ? 'var(--safe-left)' : 'max(var(--safe-left), 14px)',
+            paddingRight: isSubRoute ? 'var(--safe-right)' : 'max(var(--safe-right), 14px)',
+          }}
+        >
 
           {children}
           {!isSubRoute && !isSubInterfaceOpen && (
             <div
               className="w-full shrink-0 select-none pointer-events-none"
               style={{
-                height: 'calc(56px + max(env(safe-area-inset-bottom, 0px), 8px) + 8px)',
+                height: 'var(--dock-clearance)',
               }}
               aria-hidden="true"
             />
@@ -506,26 +493,51 @@ export default function Layout({
         </div>
       </main>
 
-      {/* ── Floating Liquid Glass Navigation Bar (unmounts while Sheet / Modal sub-interfaces are open) ── */}
+      {/* ── Floating "Ask" Luna AI Pill with Luminous Animated Gradient Rim ── */}
       {!isSubRoute && !isSubInterfaceOpen && (
         <div
-          className="fixed bottom-[max(env(safe-area-inset-bottom,0px),12px)] inset-x-0 z-40 px-2.5 min-[340px]:px-4 flex items-center justify-center max-w-lg mx-auto pointer-events-none"
+          className="jh-ask-ring fixed z-40"
+          style={{
+            bottom: 'calc(var(--dock-height) + var(--safe-bottom) + 18px)',
+            right: 'max(calc((100vw - 512px) / 2 + 14px), var(--safe-right), 14px)',
+          }}
         >
-          <div className="w-full pointer-events-auto flex justify-center">
-            <TabBar
-              items={navTabs}
-              activeKey={activeTabKey}
-              onChange={handleTabChange}
-              onAiClick={() => {
-                triggerHaptic('medium');
-                if (pathname === '/ai' || pathname === '/chat') {
-                  navigate('/');
-                } else {
-                  navigate('/ai');
-                }
-              }}
-            />
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('ai');
+              if (pathname === '/ai' || pathname === '/chat') {
+                navigate('/');
+              } else {
+                navigate('/ai');
+              }
+            }}
+            onMouseEnter={() => prefetchRoute('/ai')}
+            onPointerDown={() => prefetchRoute('/ai')}
+            aria-label="Ask Luna AI"
+            title="Ask Luna AI"
+            className="jh-ask-pill h-[36px] px-3.5 rounded-full flex items-center gap-1.5 text-white text-[13px] font-semibold tracking-[-0.01em] cursor-pointer select-none active:scale-95 transition-transform duration-150 touch-manipulation antialiased"
+          >
+            <span className="flex items-center justify-center shrink-0 text-[#93C5FD]">
+              <LunaComicBubbleIcon size={17} />
+            </span>
+            <span className="leading-none">Ask</span>
+          </button>
+        </div>
+      )}
+
+      {/* ── JioHotstar-Style Full-Width Docked Navigation Bar (unmounts while Sheet / Modal sub-interfaces are open) ── */}
+      {!isSubRoute && !isSubInterfaceOpen && (
+        <div className="fixed bottom-0 inset-x-0 z-40 pointer-events-none">
+          <TabBar
+            items={navTabs}
+            activeKey={activeTabKey}
+            onChange={handleTabChange}
+            onProfileClick={handleOpenMore}
+            isProfileActive={moreOpen}
+            profilePhotoURL={userProfile.photoURL}
+            profileInitial={userProfile.displayName ? userProfile.displayName[0].toUpperCase() : 'U'}
+          />
         </div>
       )}
 

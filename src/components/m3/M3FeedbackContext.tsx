@@ -355,7 +355,7 @@ export function M3FeedbackProvider({ children }: { children: React.ReactNode }) 
               {feedback && (
                 <div
                   className="fixed inset-x-0 z-[100000] pointer-events-none flex justify-center px-4 select-none"
-                  style={{ top: 'max(14px, env(safe-area-inset-top, 14px))' }}
+                  style={{ top: 'max(14px, var(--safe-top))' }}
                 >
                   <motion.div
                     key={feedback.id}

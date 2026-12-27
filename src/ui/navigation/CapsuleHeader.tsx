@@ -25,10 +25,10 @@ export const CapsuleHeader = React.memo(function CapsuleHeader({
     <header
       className={`sticky top-0 left-0 right-0 z-30 w-full pointer-events-none select-none ${className}`}
       style={{
-        paddingTop: 'calc(max(var(--sat, 0px), env(safe-area-inset-top, 0px), 24px) + 8px)',
+        paddingTop: 'calc(max(var(--safe-top), 24px) + 8px)',
         paddingBottom: '12px',
-        paddingLeft: 'max(var(--sal, 0px), env(safe-area-inset-left, 0px), 14px)',
-        paddingRight: 'max(var(--sar, 0px), env(safe-area-inset-right, 0px), 14px)',
+        paddingLeft: 'max(var(--safe-left), 14px)',
+        paddingRight: 'max(var(--safe-right), 14px)',
       }}
     >
       {/* Multi-stop top progressive OLED scrim (strong mask across status bar/notch, feathers cleanly beneath floating pill) */}

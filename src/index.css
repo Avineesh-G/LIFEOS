@@ -8,14 +8,44 @@
 
 @layer base {
   :root {
-    --sat: env(safe-area-inset-top, 0px);
-    --sab: env(safe-area-inset-bottom, 0px);
-    --sal: env(safe-area-inset-left, 0px);
-    --sar: env(safe-area-inset-right, 0px);
-    --nav-h: 64px;
+    --native-sat: 0px;
+    --native-sab: 0px;
+    --native-sal: 0px;
+    --native-sar: 0px;
+    --native-ime: 0px;
+
+    --safe-top: max(var(--native-sat, 0px), env(safe-area-inset-top, 0px));
+    --safe-bottom: max(var(--native-sab, 0px), env(safe-area-inset-bottom, 0px));
+    --safe-left: max(var(--native-sal, 0px), env(safe-area-inset-left, 0px));
+    --safe-right: max(var(--native-sar, 0px), env(safe-area-inset-right, 0px));
+
+    /* Backwards-compatible safe-area aliases */
+    --sat: var(--safe-top);
+    --sab: var(--safe-bottom);
+    --sal: var(--safe-left);
+    --sar: var(--safe-right);
+
+    /* Single source of truth for full-width JioHotstar-style docked bar geometry */
+    --nav-h: 58px;
+    --dock-height: 58px;
+    --dock-gap: 0px;
+    --dock-offset-bottom: 0px;
+    --dock-clearance: calc(var(--dock-height) + var(--safe-bottom) + 18px);
+
     --vh: 1vh;
     --font-weight-heading: 600;
     --font-weight-body: 400;
+  }
+
+  /* 3-button / 2-button Android navigation bars are persistent ~48dp shelves;
+     dock sits flush directly above them with compact bar height for maximum viewport area. */
+  html[data-nav-mode="three-button"],
+  html[data-nav-mode="two-button"] {
+    --nav-h: 56px;
+    --dock-height: 56px;
+    --dock-gap: 0px;
+    --dock-offset-bottom: 0px;
+    --dock-clearance: calc(var(--dock-height) + var(--safe-bottom) + 16px);
   }
 
   html.dark {
@@ -404,9 +434,136 @@
     }
   }
 
-  /* iOS safe area top */
+  /* ── JioHotstar-Style Curved Docked Navigation Bar (Animated Luminous Crest, Zero Blur) ── */
+  @keyframes jh-rim-shimmer {
+    0% {
+      transform: translate3d(-35%, 0, 0);
+      opacity: 0.72;
+    }
+    50% {
+      transform: translate3d(35%, 0, 0);
+      opacity: 1;
+    }
+    100% {
+      transform: translate3d(-35%, 0, 0);
+      opacity: 0.72;
+    }
+  }
+
+  @keyframes jh-ask-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .jh-bottom-nav {
+    background: transparent;
+    border: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+
+  .jh-bar-svg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -22px;
+    bottom: 0;
+    width: 100%;
+    height: calc(100% + 22px);
+    display: block;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 0;
+  }
+
+  .jh-bottom-fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 44px;
+    z-index: -1;
+    background: linear-gradient(
+      to top,
+      rgba(9, 12, 19, 0.72) 0%,
+      rgba(9, 12, 19, 0.24) 55%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
+  .jh-rim-pulse {
+    animation: jh-rim-breathe 3.8s ease-in-out infinite;
+  }
+
+  @keyframes jh-rim-breathe {
+    0%, 100% {
+      opacity: 0.65;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  .jh-ask-ring {
+    position: relative;
+    padding: 1.5px;
+    border-radius: 9999px;
+    overflow: hidden;
+    isolation: isolate;
+    transform: translateZ(0);
+    background: #0D0F17;
+    box-shadow:
+      0 10px 26px -6px rgba(0, 0, 0, 0.85),
+      0 2px 14px -2px rgba(96, 165, 250, 0.26);
+  }
+
+  .jh-ask-ring::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 180px;
+    height: 180px;
+    margin-left: -90px;
+    margin-top: -90px;
+    background: conic-gradient(
+      from 0deg,
+      rgba(56, 189, 248, 0.90) 0deg,
+      rgba(99, 102, 241, 0.82) 72deg,
+      rgba(168, 85, 247, 0.88) 144deg,
+      rgba(192, 132, 252, 0.62) 216deg,
+      rgba(59, 130, 246, 0.34) 288deg,
+      rgba(56, 189, 248, 0.90) 360deg
+    );
+    animation: jh-ask-spin 6s linear infinite;
+    pointer-events: none;
+  }
+
+  .jh-ask-pill {
+    position: relative;
+    z-index: 1;
+    border-radius: 9999px;
+    background-clip: padding-box;
+    background:
+      radial-gradient(125% 145% at 22% 50%, rgba(56, 139, 253, 0.22) 0%, rgba(99, 102, 241, 0.14) 48%, rgba(13, 15, 23, 0.99) 100%),
+      #0D0F17;
+    border: none !important;
+    box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.04);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Safe area top */
   .pt-safe {
-    padding-top: env(safe-area-inset-top, 0px);
+    padding-top: var(--safe-top);
   }
 
   /* Smooth M3 Tonal Full-Bleed Saturated Scene Background with Crossfade */
@@ -448,13 +605,13 @@
     scrollbar-width: none;
   }
 
-  /* iOS safe area for bottom nav */
+  /* Safe area bottom utilities */
   .pb-safe {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-bottom: var(--safe-bottom);
   }
 
   .mb-safe {
-    margin-bottom: env(safe-area-inset-bottom, 0px);
+    margin-bottom: var(--safe-bottom);
   }
 
   /* Outline text effect */

@@ -35,7 +35,11 @@ class ThemeBridgePlugin : Plugin() {
                 controller.isAppearanceLightStatusBars = lightThemeBackground
                 controller.isAppearanceLightNavigationBars = lightThemeBackground
 
-                // Enforce true edge-to-edge transparent system bars
+                // Enforce true edge-to-edge transparent system bars without OEM contrast scrim
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    window.isNavigationBarContrastEnforced = false
+                    window.isStatusBarContrastEnforced = false
+                }
                 window.statusBarColor = Color.TRANSPARENT
                 window.navigationBarColor = Color.TRANSPARENT
 

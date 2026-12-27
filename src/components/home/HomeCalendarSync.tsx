@@ -450,10 +450,11 @@ export function HomeCalendarSync({ data, updateData }: HomeCalendarSyncProps) {
         <AnimatePresence>
           {isAddingTask && (
             <motion.form
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
+              initial={{ opacity: 0, scaleY: 0.92 }}
+              animate={{ opacity: 1, scaleY: 1 }}
+              exit={{ opacity: 0, scaleY: 0.92 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+              style={{ transformOrigin: 'top' }}
               onSubmit={handleAddTask}
               className="flex items-center gap-2 overflow-hidden pt-1"
             >

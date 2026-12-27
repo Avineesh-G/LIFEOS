@@ -25,13 +25,32 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-6-18-curved-nav-android-compat',
+    category: 'Navigation & UX',
+    icon: React.createElement(Sparkle, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.6.18: Curved Navigation Bar, All-Device Android Fit & Update Fix',
+    dateTime: '27 Dec 2026, 01:37 PM',
+    fullDateTime: 'Sunday, December 27, 2026 at 01:37:00 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Redesigned curved OLED navigation bar inspired by JioHotstar with luminous animated crest, full compatibility across Gesture and 3-Button Android navigation modes, floating animated Ask Luna pill, and loop-free update handling.',
+    points: [
+      'JioHotstar-Style Curved Navigation Bar: Full-width edge-to-edge OLED dock featuring a single seamless SVG arch, luminous breathing gradient crest, module-tinted icons (Home, Gym, Nutrition), active-only labels, dynamically centered spotlight glow clipped exactly to the curve, refined gradient profile/More avatar ring, and the floating animated Ask Luna pill.',
+      'All-Device Gesture & 3-Button Android Compatibility: Upgraded the native WindowInsets bridge to detect gesture, 2-button, and 3-button modes, push 4-sided + landscape cutout insets and separate keyboard (IME) height, disable OEM navigation scrims on API 29+, and re-inject insets after reloads/config changes through unified --safe-* and --dock-* tokens.',
+      'Update Popup Loop & Smoothness Fixes: Fixed InAppUpdateModal repeatedly showing "Up to Date" by adding a per-session guard, enforcing 24-hour per-version snooze, and comparing against the real native APK versionCode; replaced height animation in HomeCalendarSync with GPU compositor-only scaleY + opacity.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-6-17-nutrition-units-schedule',
     category: 'Nutrition & Diet',
     icon: React.createElement(ForkKnife, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.6.17: Exact Food Quantity Scaling, Live Mess Schedule & Mobile Redesign',
     dateTime: '17 Dec 2026, 09:50 PM',
     fullDateTime: 'Thursday, December 17, 2026 at 09:50:00 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.6.17',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Complete Nutrition upgrade with natural serving units (scoops, pieces, bowls, slices, cups), accurate P/C/F macro scaling across all mess & outside foods, exact daily serving windows, and lag-free mobile ergonomics.',

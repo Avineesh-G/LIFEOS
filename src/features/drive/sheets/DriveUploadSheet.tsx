@@ -44,7 +44,7 @@ export default function DriveUploadSheet({
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 320 }}
             className="fixed inset-x-0 bottom-0 z-[120] rounded-t-[32px] glass-sheet p-5 shadow-2xl flex flex-col gap-3 select-none max-h-[85dvh] overflow-y-auto"
-            style={{ paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 24px)' }}
+            style={{ paddingBottom: 'max(var(--safe-bottom), 24px)' }}
           >
             <div className="w-10 h-1.5 rounded-full bg-white/20 mx-auto -mt-1 mb-2" />
 

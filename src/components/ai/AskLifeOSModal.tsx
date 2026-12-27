@@ -1054,7 +1054,10 @@ export default function AskLifeOSModal({ isOpen, onClose, data, updateData }: As
             )}
 
             {/* ── Bottom Floating Input Bar ── */}
-            <div className="px-4 pt-2 pb-[max(env(safe-area-inset-bottom,0px),16px)] shrink-0 relative z-30">
+            <div
+              className="px-4 pt-2 shrink-0 relative z-30"
+              style={{ paddingBottom: 'max(var(--safe-bottom), 16px)' }}
+            >
               {/* Active Voice Recording Status Banner */}
               {isRecording && (
                 <div className="flex items-center justify-between px-3 py-1.5 mb-2 rounded-xl bg-[#1B1B20] text-xs text-white">

@@ -1,10 +1,10 @@
 {
-  "versionCode": 116,
-  "versionName": "4.6.17",
-  "releaseDate": "2026-12-17",
-  "apkSize": "11.93 MB",
-  "apkSizeBytes": 12513425,
-  "releaseNotes": "LifeOS v4.6.17 (4.6.17 · Build 116):\n• Natural Unit Scaling (0.5× to 3×): Every mess & custom food item now scales calories, protein, carbs, and fats by real serving units (e.g., 1 scoop vs 2 scoops Butter = 108 → 216 kcal), decomposing lumped Bread+Butter+Jam and Tea/Coffee/Milk items cleanly.\n• Exact Mess Serving Schedule & Weekday Sync: Updated Breakfast (7:30–9:10 AM), Lunch (12:30–2:00 PM), Snacks (4:00–6:00 PM), Dinner (7:15–9:00 PM), and Night Canteen (10:30 PM–12:30 AM) windows with live countdown badges, weekday menu alignment, and recalibrated calories across 3,800+ entries.\n• Mobile-First Nutrition Redesign: Added Live Order vs All Day view, Yesterday/Today/Tomorrow switcher, instant 0.5×–3× quantity multipliers, and compositor-only zero-lag interactions.",
+  "versionCode": 117,
+  "versionName": "4.6.18",
+  "releaseDate": "2026-12-27",
+  "apkSize": "12.51 MB",
+  "apkSizeBytes": 12514608,
+  "releaseNotes": "LifeOS v4.6.18 (4.6.18 · Build 117):\n• JioHotstar-Style Curved Navigation Bar: Full-width edge-to-edge OLED dock with a seamless luminous breathing curve, active-tab clipped radial spotlight aligned precisely behind each icon, module-tinted icons, refined profile/More avatar ring, and the floating animated Ask Luna pill.\n• Gesture & 3-Button Android Compatibility: Native WindowInsets bridge now detects gesture, 2-button, and 3-button modes, pushes 4-sided + landscape cutouts and separate IME insets, disables OEM bar contrast scrims (API 29+), and re-injects insets on reload/config change via canonical --safe-* / --dock-* tokens.\n• Update Loop & Performance Fixes: Fixed InAppUpdateModal re-opening repeatedly by enforcing per-session guard, 24h per-version snooze, and native version comparison; replaced layout-thrashing height animation in HomeCalendarSync with compositor-only scaleY + opacity.",
   "apkUrl": "https://lifeos-gujjeti-avineeshs-projects.vercel.app/LifeOS.apk",
-  "sha256": "d9e7fbc925392aa26988cddd2b0b68207f08db364425548cf975896fbf34da16"
+  "sha256": "4b06d717ce260ede337e714d7d38dbbeee8027b6765ef64b94653c458e937ca3"
 }

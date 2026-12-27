@@ -499,7 +499,10 @@ export default function GymWorkout({ data, updateData }: GymWorkoutProps) {
       </div>
 
       {/* Bottom Action Controls */}
-      <div className="flex flex-col gap-2 pb-[env(safe-area-inset-bottom,16px)] max-w-sm mx-auto w-full">
+      <div
+        className="flex flex-col gap-2 max-w-sm mx-auto w-full"
+        style={{ paddingBottom: 'max(var(--safe-bottom), 16px)' }}
+      >
         <Button
           variant="prominent"
           size="lg"

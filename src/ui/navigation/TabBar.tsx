@@ -1,7 +1,6 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { triggerHaptic } from '../../utils/haptics';
 import { prefetchRoute } from '../../utils/routePrefetch';
-import { LunaComicBubbleIcon } from '../tokens/icons';
 
 export interface TabItem {
   key: string;
@@ -17,307 +16,286 @@ export interface TabBarProps {
   activeKey: string;
   onChange: (key: string) => void;
   onAiClick?: () => void;
+  onProfileClick?: () => void;
+  isProfileActive?: boolean;
+  profilePhotoURL?: string | null;
+  profileInitial?: string;
   lunaState?: 'idle' | 'listening' | 'thinking' | 'unread';
   className?: string;
 }
 
 /**
- * Pure Apple Liquid Navigation Bar — 4-Slot Icon-Only Floating Capsule
- * Features fluid horizontal swipe-drag droplet kinematics with instant route switching
- * and zero long-press slot editing friction.
+ * JioHotstar-Matched Full-Width Edge-to-Edge Curved Bottom Navigation Bar
+ * - Single seamless inline SVG defines the curved arch body, active spotlight (clipped
+ *   exactly to the curved crest with ZERO flat horizontal cropping or seam), and the
+ *   luminous breathing gradient rim.
+ * - Active tab shows module-colored filled icon + micro-label; inactive tabs show muted
+ *   module-colored outline icons only.
+ * - Far-right circular gradient avatar opens More / Profile Hub.
  */
 export const TabBar = React.memo(function TabBar({
   items,
   activeKey,
   onChange,
-  onAiClick,
-  lunaState = 'idle',
+  onProfileClick,
+  isProfileActive = false,
+  profilePhotoURL,
+  profileInitial = 'U',
   className = '',
 }: TabBarProps) {
-  const [optimisticState, setOptimisticState] = useState<{ target: string; from: string } | null>(null);
+  const hasProfileSlot = typeof onProfileClick === 'function';
+  const totalSlots = Math.max(1, items.length + (hasProfileSlot ? 1 : 0));
 
-  // Horizontal Swipe-Drag Gesture State
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragOffsetPx, setDragOffsetPx] = useState(0);
-  const [dragHoverIndex, setDragHoverIndex] = useState<number | null>(null);
+  const activeRouteIndex = items.findIndex((t) => t.key === activeKey);
+  const activeIndex = isProfileActive && hasProfileSlot ? items.length : activeRouteIndex;
+  const hasActiveSlot = activeIndex >= 0;
 
-  const trackRef = useRef<HTMLDivElement>(null);
-  const touchStartPosRef = useRef<{ x: number; y: number } | null>(null);
-  const isDraggingRef = useRef(false);
-  const lastHapticIndexRef = useRef<number>(-1);
-  const suppressClickRef = useRef(false);
-  const suppressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeCurveColors =
+    isProfileActive && hasProfileSlot
+      ? { start: '#60A5FA', mid: '#A855F7', end: '#C084FC', spot: '#8B5CF6' }
+      : activeRouteIndex >= 0 && items[activeRouteIndex]?.key === 'gym'
+      ? { start: '#FDBA74', mid: '#FB923C', end: '#F59E0B', spot: '#FB923C' }
+      : activeRouteIndex >= 0 && items[activeRouteIndex]?.key === 'nutrition'
+      ? { start: '#86EFAC', mid: '#4ADE80', end: '#10B981', spot: '#4ADE80' }
+      : { start: '#38BDF8', mid: '#60A5FA', end: '#818CF8', spot: '#38BDF8' };
 
-  useEffect(() => {
-    return () => {
-      if (suppressTimerRef.current) clearTimeout(suppressTimerRef.current);
-    };
-  }, []);
-
-  // Derive active optimistic tab cleanly without scheduling an extra post-navigation effect commit
-  const effectiveOptimisticKey =
-    optimisticState && optimisticState.from === activeKey ? optimisticState.target : null;
-
-  const rawActiveIndex = items.findIndex((t) => t.key === (effectiveOptimisticKey || activeKey));
-  const hasValidActiveTab = rawActiveIndex !== -1;
-  const activeIndex = Math.max(0, rawActiveIndex);
-  const currentKey = effectiveOptimisticKey || activeKey;
-
-  const dispatchNavigation = useCallback(
-    (targetKey: string) => {
-      if (targetKey !== activeKey) {
-        setOptimisticState({ target: targetKey, from: activeKey });
-      }
-      onChange(targetKey);
+  const handleTabClick = useCallback(
+    (tab: TabItem) => {
+      triggerHaptic('medium');
+      onChange(tab.key);
     },
-    [activeKey, onChange]
+    [onChange]
   );
 
-  const calculateSlotFromCoord = useCallback(
-    (clientX: number): { index: number; offsetPx: number } => {
-      if (!trackRef.current) return { index: activeIndex, offsetPx: 0 };
-      const rect = trackRef.current.getBoundingClientRect();
-      const trackWidth = rect.width;
-      const tabCount = Math.max(1, items.length);
-      const tabWidth = trackWidth / tabCount;
-
-      const relX = Math.max(0, Math.min(trackWidth, clientX - rect.left));
-      const targetIndex = Math.min(tabCount - 1, Math.max(0, Math.floor(relX / tabWidth)));
-      const dropletLeft = Math.max(0, Math.min(trackWidth - tabWidth, relX - tabWidth / 2));
-
-      return { index: targetIndex, offsetPx: dropletLeft };
-    },
-    [items.length, activeIndex]
-  );
-
-  const handlePointerStart = (clientX: number, clientY: number) => {
-    isDraggingRef.current = false;
-    suppressClickRef.current = false;
-    touchStartPosRef.current = { x: clientX, y: clientY };
-    lastHapticIndexRef.current = activeIndex;
-  };
-
-  const handlePointerMove = (clientX: number, clientY: number) => {
-    if (!touchStartPosRef.current) return;
-    const dx = Math.abs(clientX - touchStartPosRef.current.x);
-    const dy = Math.abs(clientY - touchStartPosRef.current.y);
-
-    if (dx > 6 || dy > 6) {
-      if (!isDraggingRef.current && dx > 6) {
-        isDraggingRef.current = true;
-        setIsDragging(true);
-        triggerHaptic('light');
-      }
-
-      if (isDraggingRef.current) {
-        const { index, offsetPx } = calculateSlotFromCoord(clientX);
-        setDragOffsetPx(offsetPx);
-        setDragHoverIndex(index);
-
-        if (index !== lastHapticIndexRef.current) {
-          lastHapticIndexRef.current = index;
-          triggerHaptic('selection');
-          setOptimisticState({ target: items[index].key, from: activeKey });
-        }
-      }
-    }
-  };
-
-  const handlePointerEnd = (clientX?: number) => {
-    const wasDragging = isDraggingRef.current;
-    touchStartPosRef.current = null;
-    isDraggingRef.current = false;
-    setIsDragging(false);
-    setDragHoverIndex(null);
-
-    if (wasDragging) {
-      suppressClickRef.current = true;
-      if (suppressTimerRef.current) clearTimeout(suppressTimerRef.current);
-      suppressTimerRef.current = setTimeout(() => {
-        suppressClickRef.current = false;
-        suppressTimerRef.current = null;
-      }, 80);
-
-      if (clientX !== undefined) {
-        const { index } = calculateSlotFromCoord(clientX);
-        triggerHaptic('save');
-        const targetTab = items[index];
-        if (targetTab) {
-          dispatchNavigation(targetTab.key);
-        }
-      }
-    }
-  };
-
-  const handleTabClick = (tab: TabItem) => {
-    if (suppressClickRef.current) {
-      suppressClickRef.current = false;
-      return;
-    }
+  const handleProfileClick = useCallback(() => {
+    if (!onProfileClick) return;
     triggerHaptic('medium');
-    dispatchNavigation(tab.key);
-  };
+    onProfileClick();
+  }, [onProfileClick]);
 
-  const tabWidthPercent = 100 / Math.max(1, items.length);
-  const activeTabItem = items[activeIndex];
-  const activeTint = 'var(--app-accent-text, #93C5FD)';
+  const navRef = useRef<HTMLElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
+  const [spotMetrics, setSpotMetrics] = useState<{ cx: number; rx: number }>({ cx: 50, rx: 64 });
+
+  // Measure exact active slot center inside the centered rail so the SVG spotlight
+  // aligns dead-center behind the active icon on every width (320px phone → desktop).
+  useEffect(() => {
+    const updateSpot = () => {
+      const navEl = navRef.current;
+      const railEl = railRef.current;
+      if (!navEl || !railEl || !hasActiveSlot) return;
+
+      const navRect = navEl.getBoundingClientRect();
+      const railRect = railEl.getBoundingClientRect();
+      if (navRect.width <= 0) return;
+
+      const slotWidth = railRect.width / totalSlots;
+      const centerPx = (railRect.left - navRect.left) + (activeIndex + 0.5) * slotWidth;
+      const cx = (centerPx / navRect.width) * 400;
+      const rx = Math.max(32, Math.min(82, ((slotWidth * 1.15) / navRect.width) * 400));
+      setSpotMetrics({ cx, rx });
+    };
+
+    updateSpot();
+    window.addEventListener('resize', updateSpot, { passive: true });
+    return () => window.removeEventListener('resize', updateSpot);
+  }, [activeIndex, totalSlots, hasActiveSlot]);
 
   return (
     <nav
+      ref={navRef}
       aria-label="Primary navigation"
-      className={`relative flex items-center justify-center pointer-events-auto select-none gap-2 min-[340px]:gap-2.5 sm:gap-3 w-full max-w-full ${className}`}
+      className={`jh-bottom-nav relative w-full select-none pointer-events-auto ${className}`}
+      style={{
+        paddingBottom: 'var(--safe-bottom)',
+        paddingLeft: 'var(--safe-left)',
+        paddingRight: 'var(--safe-right)',
+      }}
     >
-      {/* ── Icon-Only Apple Liquid Glass Navigation Capsule (4 Fixed Slots) ── */}
-      <div
-        className="h-[52px] min-[340px]:h-[54px] px-2 min-[340px]:px-2.5 rounded-full glass-nav nav-rim-light shadow-2xl flex items-center flex-1 min-w-0 max-w-[252px] min-[340px]:flex-initial min-[340px]:min-w-[254px] min-[340px]:max-w-[288px] sm:min-w-[276px] sm:max-w-[308px] touch-none cursor-pointer"
-        onMouseMove={(e) => isDraggingRef.current && handlePointerMove(e.clientX, e.clientY)}
-        onMouseUp={(e) => handlePointerEnd(e.clientX)}
-        onMouseLeave={() => isDraggingRef.current && handlePointerEnd()}
-        onTouchMove={(e) => {
-          const t = e.touches[0];
-          if (t) handlePointerMove(t.clientX, t.clientY);
-        }}
-        onTouchEnd={(e) => {
-          const t = e.changedTouches[0];
-          handlePointerEnd(t?.clientX);
-        }}
-        onTouchCancel={() => handlePointerEnd()}
+      {/* Top gradient dissolve scrim so scrolling cards melt cleanly behind the curve */}
+      <div className="jh-bottom-fade" aria-hidden="true" />
+
+      {/* Single seamless SVG: curved bar fill + curved-clipped spotlight + luminous animated rim */}
+      <svg
+        className="jh-bar-svg"
+        viewBox="0 0 400 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
       >
-        {/* Navigation Track */}
-        <div ref={trackRef} className="flex-1 flex items-center relative h-[40px] sm:h-[42px]">
-          {/* Refined Translucent Capsule Pill Indicator (Balanced proportion, zero gray ball haze) */}
-          <div
-            className="absolute top-0 bottom-0 pointer-events-none z-0 flex items-center justify-center"
-            style={{
-              width: `${tabWidthPercent}%`,
-              opacity: hasValidActiveTab ? 1 : 0,
-              willChange: isDragging ? 'transform' : 'auto',
-              transform: isDragging
-                ? `translate3d(${dragOffsetPx}px, 0, 0) scale(1.04, 0.96)`
-                : `translate3d(${activeIndex * 100}%, 0, 0) scale(1, 1)`,
-              transition: isDragging
-                ? 'none'
-                : 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)',
-            }}
-          >
-            <div
-              className="relative w-[calc(100%-6px)] max-w-[56px] h-[36px] min-[340px]:h-[38px] sm:h-[40px] rounded-full overflow-hidden"
+        <defs>
+          <clipPath id="jhBarArchClip">
+            <path d="M0,22 Q200,2 400,22 L400,120 L0,120 Z" />
+          </clipPath>
+
+          <linearGradient id="jhBarFill" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#0A0E17" />
+            <stop offset="100%" stopColor="#050608" />
+          </linearGradient>
+
+          <radialGradient id="jhActiveSpot" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={activeCurveColors.spot} stopOpacity="0.40" />
+            <stop offset="45%" stopColor={activeCurveColors.mid} stopOpacity="0.18" />
+            <stop offset="100%" stopColor={activeCurveColors.spot} stopOpacity="0" />
+          </radialGradient>
+
+          <linearGradient id="jhCurveRim" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor={activeCurveColors.start} stopOpacity="0" />
+            <stop offset="14%" stopColor={activeCurveColors.start} stopOpacity="0.48" />
+            <stop offset="50%" stopColor={activeCurveColors.mid} stopOpacity="1" />
+            <stop offset="86%" stopColor={activeCurveColors.end} stopOpacity="0.48" />
+            <stop offset="100%" stopColor={activeCurveColors.end} stopOpacity="0" />
+          </linearGradient>
+
+          <linearGradient id="jhCurveGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor={activeCurveColors.start} stopOpacity="0" />
+            <stop offset="50%" stopColor={activeCurveColors.mid} stopOpacity="0.46" />
+            <stop offset="100%" stopColor={activeCurveColors.end} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+
+        {/* Seamless curved bar background + active spotlight clipped right to the curved border */}
+        <g clipPath="url(#jhBarArchClip)">
+          <rect x="0" y="0" width="400" height="120" fill="url(#jhBarFill)" />
+          {hasActiveSlot && (
+            <ellipse
+              cx={spotMetrics.cx}
+              cy="44"
+              rx={spotMetrics.rx}
+              ry="56"
+              fill="url(#jhActiveSpot)"
               style={{
-                background:
-                  'radial-gradient(ellipse 90% 55% at 50% 0%, rgba(255, 255, 255, 0.085) 0%, transparent 72%), linear-gradient(180deg, rgba(255, 255, 255, 0.068) 0%, rgba(255, 255, 255, 0.026) 100%)',
-                boxShadow:
-                  '0 3px 10px -2px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.35)',
+                transition: 'cx 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease',
               }}
             />
-          </div>
+          )}
+        </g>
 
-          {items.map((tab, idx) => {
-            const isSelected =
-              hasValidActiveTab &&
-              (isDragging ? dragHoverIndex === idx : tab.key === currentKey);
-            const iconTint = tab.tint || activeTint;
+        {/* Soft luminous halo hugging the curve crest */}
+        <path
+          className="jh-rim-pulse"
+          d="M0,22 Q200,2 400,22"
+          fill="none"
+          stroke="url(#jhCurveGlow)"
+          strokeWidth="4.5"
+          strokeLinecap="round"
+        />
 
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                aria-label={tab.label}
-                title={tab.label}
-                onMouseEnter={() => {
-                  if (tab.route) prefetchRoute(tab.route);
-                }}
-                onMouseDown={(e) => {
-                  if (tab.route) prefetchRoute(tab.route);
-                  handlePointerStart(e.clientX, e.clientY);
-                }}
-                onTouchStart={(e) => {
-                  if (tab.route) prefetchRoute(tab.route);
-                  const t = e.touches[0];
-                  if (t) handlePointerStart(t.clientX, t.clientY);
-                }}
-                onTouchMove={(e) => {
-                  const t = e.touches[0];
-                  if (t) handlePointerMove(t.clientX, t.clientY);
-                }}
-                onTouchEnd={(e) => {
-                  const t = e.changedTouches[0];
-                  handlePointerEnd(t?.clientX);
-                }}
-                onClick={() => handleTabClick(tab)}
-                className="relative flex-1 min-w-0 h-[40px] sm:h-[42px] rounded-full flex items-center justify-center select-none cursor-pointer transition-colors z-10 px-1 touch-none outline-none focus:outline-none focus-visible:outline-none"
+        {/* Crisp luminous gradient crest stroke along the exact curve */}
+        <path
+          className="jh-rim-pulse"
+          d="M0,22 Q200,2 400,22"
+          fill="none"
+          stroke="url(#jhCurveRim)"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+      </svg>
+
+      {/* Centered content rail (prevents over-stretching on tablets/landscape) */}
+      <div
+        ref={railRef}
+        className="relative z-10 w-full max-w-lg mx-auto flex items-stretch"
+        style={{ height: 'var(--dock-height)' }}
+      >
+        {/* Navigation Route Slots */}
+        {items.map((tab) => {
+          const isSelected = !isProfileActive && tab.key === activeKey;
+          const tabColor = tab.tint || '#93C5FD';
+
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              aria-label={tab.label}
+              aria-current={isSelected ? 'page' : undefined}
+              title={tab.label}
+              onMouseEnter={() => {
+                if (tab.route) prefetchRoute(tab.route);
+              }}
+              onPointerDown={() => {
+                if (tab.route) prefetchRoute(tab.route);
+              }}
+              onClick={() => handleTabClick(tab)}
+              className="relative z-10 flex-1 min-w-0 min-h-[48px] flex flex-col items-center justify-center gap-[3px] cursor-pointer outline-none focus:outline-none focus-visible:outline-none active:scale-95 transition-transform duration-150 touch-manipulation antialiased"
+              style={{
+                color: tabColor,
+                opacity: isSelected ? 1 : 0.62,
+              }}
+            >
+              <span
+                className="flex items-center justify-center leading-none transition-transform duration-150"
                 style={{
-                  color: isSelected
-                    ? iconTint
-                    : 'rgba(235, 235, 245, 0.56)',
+                  transform: isSelected ? 'translate3d(0, -1px, 0) scale(1.06)' : 'translate3d(0, 0, 0) scale(1)',
+                  color: tabColor,
                 }}
               >
-                <div
-                  className="flex items-center justify-center text-[20px] sm:text-[21px] shrink-0 transition-transform duration-150"
-                  style={{ transform: isSelected ? 'scale(1.06)' : 'scale(1)' }}
+                {isSelected ? tab.activeIcon : tab.icon}
+              </span>
+
+              {isSelected && (
+                <span
+                  className="text-[10.5px] font-semibold tracking-[-0.01em] leading-none whitespace-nowrap"
+                  style={{ color: tabColor }}
                 >
-                  {isSelected ? tab.activeIcon : tab.icon}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+                  {tab.label}
+                </span>
+              )}
+            </button>
+          );
+        })}
 
-      {/* ── Separate Standalone Luna AI Floating Orb ── */}
-      {onAiClick && (
-        <button
-          type="button"
-          aria-label="Ask Luna AI"
-          title="Ask Luna AI"
-          onMouseEnter={() => prefetchRoute('/ai')}
-          onPointerDown={() => prefetchRoute('/ai')}
-          onClick={() => {
-            triggerHaptic('ai');
-            onAiClick();
-          }}
-          className="relative h-[52px] w-[52px] min-[340px]:h-[54px] min-[340px]:w-[54px] rounded-full glass-nav nav-rim-light shadow-2xl flex items-center justify-center cursor-pointer select-none shrink-0 outline-none focus:outline-none focus-visible:outline-none hover:scale-[1.04] active:scale-[0.92] transition-transform duration-150"
-        >
-          {lunaState === 'thinking' && (
-            <div
-              className="absolute inset-2 rounded-full border-2 border-transparent animate-spin"
-              style={{
-                borderTopColor: 'var(--app-accent-text, #93C5FD)',
-                borderRightColor: 'rgba(255, 255, 255, 0.35)',
-              }}
-            />
-          )}
-
-          {lunaState === 'listening' ? (
-            <div className="flex items-center gap-0.5 h-4">
-              {[0.4, 0.9, 0.6, 1.0, 0.5].map((scale, i) => (
-                <div
-                  key={i}
-                  className="w-0.5 rounded-full h-full animate-pulse"
-                  style={{
-                    backgroundColor: 'var(--app-accent-text, #93C5FD)',
-                    transform: `scaleY(${scale})`,
-                    animationDelay: `${i * 80}ms`,
-                  }}
-                />
-              ))}
-            </div>
-          ) : (
-            <div
-              className="relative z-10 flex items-center justify-center"
-              style={{ color: '#C084FC' }}
-            >
-              <LunaComicBubbleIcon size={21} />
-            </div>
-          )}
-
-          {lunaState === 'unread' && (
+        {/* Far-Right Gradient Circular Profile / More Avatar Slot */}
+        {hasProfileSlot && (
+          <button
+            type="button"
+            aria-label="More and profile"
+            aria-expanded={isProfileActive}
+            title="More & Profile"
+            onClick={handleProfileClick}
+            className="relative z-10 flex-1 min-w-0 min-h-[48px] flex flex-col items-center justify-center gap-[3px] cursor-pointer outline-none focus:outline-none focus-visible:outline-none active:scale-95 transition-transform duration-150 touch-manipulation antialiased"
+          >
             <span
-              className="absolute top-2 right-2 w-2 h-2 rounded-full"
-              style={{ backgroundColor: 'var(--app-accent-text, #93C5FD)' }}
-            />
-          )}
-        </button>
-      )}
+              className="w-[28px] h-[28px] rounded-full flex items-center justify-center transition-transform duration-150"
+              style={{
+                background: 'linear-gradient(135deg, #38BDF8 0%, #6366F1 50%, #C084FC 100%)',
+                boxShadow: isProfileActive
+                  ? '0 0 16px -1px rgba(168, 85, 247, 0.65), 0 2px 8px rgba(0, 0, 0, 0.55)'
+                  : '0 0 12px -2px rgba(99, 102, 241, 0.48), 0 2px 6px rgba(0, 0, 0, 0.5)',
+                transform: isProfileActive
+                  ? 'translate3d(0, -1px, 0) scale(1.06)'
+                  : 'translate3d(0, 0, 0) scale(1)',
+                padding: '2px',
+              }}
+            >
+              <span className="w-full h-full rounded-full overflow-hidden flex items-center justify-center bg-[#0A0E17] p-[1px]">
+                {profilePhotoURL ? (
+                  <img
+                    src={profilePhotoURL}
+                    alt="Profile"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full rounded-full object-cover"
+                  />
+                ) : (
+                  <span
+                    className="w-full h-full rounded-full flex items-center justify-center text-[11.5px] font-bold text-white leading-none select-none"
+                    style={{
+                      background: 'radial-gradient(circle at 30% 28%, #60A5FA 0%, #6366F1 55%, #7C3AED 100%)',
+                    }}
+                  >
+                    {profileInitial}
+                  </span>
+                )}
+              </span>
+            </span>
+
+            {isProfileActive && (
+              <span className="text-[10.5px] font-semibold tracking-[-0.01em] leading-none text-[#C084FC] whitespace-nowrap">
+                More
+              </span>
+            )}
+          </button>
+        )}
+      </div>
     </nav>
   );
 });

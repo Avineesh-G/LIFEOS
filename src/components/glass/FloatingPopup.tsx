@@ -201,14 +201,14 @@ export default function FloatingPopup({
             style={{
               bottom: keyboardOffset > 0
                 ? `calc(${keyboardOffset}px + 8px)`
-                : 'calc(var(--nav-h, 56px) + max(8px, var(--sab, env(safe-area-inset-bottom, 0px))) + 8px)',
+                : 'var(--dock-clearance)',
               maxHeight: isExpanded
-                ? 'calc(100vh - var(--sat, env(safe-area-inset-top, 0px)) - 24px)'
+                ? 'calc((var(--vh, 1vh) * 100) - var(--safe-top) - 24px)'
                 : variant === 'chat'
-                ? 'calc(100vh - var(--sat, env(safe-area-inset-top, 0px)) - var(--nav-h, 56px) - var(--sab, env(safe-area-inset-bottom, 0px)) - 72px)'
-                : 'calc(100vh - var(--sat, env(safe-area-inset-top, 0px)) - var(--nav-h, 56px) - var(--sab, env(safe-area-inset-bottom, 0px)) - 48px)',
+                ? 'calc((var(--vh, 1vh) * 100) - var(--safe-top) - var(--dock-clearance) - 24px)'
+                : 'calc((var(--vh, 1vh) * 100) - var(--safe-top) - var(--dock-clearance) - 16px)',
               height: variant === 'chat'
-                ? 'calc(100vh - var(--sat, env(safe-area-inset-top, 0px)) - var(--nav-h, 56px) - var(--sab, env(safe-area-inset-bottom, 0px)) - 72px)'
+                ? 'calc((var(--vh, 1vh) * 100) - var(--safe-top) - var(--dock-clearance) - 24px)'
                 : undefined,
             }}
           >

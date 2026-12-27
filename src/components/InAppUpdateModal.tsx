@@ -36,9 +36,16 @@ interface InAppUpdateModalProps {
   onClose?: () => void;
 }
 
+const SNOOZE_TIME_KEY = 'lifeos_update_snoozed_time';
+const SNOOZE_VERSION_KEY = 'lifeos_update_snoozed_version';
+const SNOOZE_DURATION_MS = 24 * 60 * 60 * 1000; // 24h cooldown per dismissed version
+let autoCheckCompletedThisSession = false;
+
 export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUpdateModalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [remoteVersion, setRemoteVersion] = useState<AppVersionInfo | null>(null);
+  const [installedVersionName, setInstalledVersionName] = useState<string>(CURRENT_VERSION_NAME);
+  const [installedVersionCode, setInstalledVersionCode] = useState<number>(CURRENT_VERSION_CODE);
   const [status, setStatus] = useState<'idle' | 'checking' | 'permission_needed' | 'downloading' | 'installing' | 'error'>('idle');
   const [progress, setProgress] = useState(0);
   const [bytesRead, setBytesRead] = useState(0);
@@ -66,35 +73,58 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
     let timer: NodeJS.Timeout;
 
     const runAutoCheck = async () => {
+      if (autoCheckCompletedThisSession) return;
+      autoCheckCompletedThisSession = true;
+
       try {
         const res = await checkForAppUpdate();
-        if (res.hasUpdate && res.remoteVersion) {
-          setRemoteVersion(res.remoteVersion);
-          setStatus('idle');
-          setIsOpen(true);
+        setInstalledVersionName(res.currentVersion);
+        setInstalledVersionCode(res.currentVersionCode);
 
-          sendUpdateAvailableNotification(
-            res.currentVersion,
-            res.remoteVersion.versionName,
-            res.remoteVersion.releaseNotes
-          );
-
-          window.dispatchEvent(
-            new CustomEvent('lifeos-show-notification-banner', {
-              detail: {
-                id: `update_${res.remoteVersion.versionCode}`,
-                title: `Update Available: LifeOS v${res.remoteVersion.versionName}`,
-                message: 'A newer version of LifeOS is available with new features and performance enhancements.',
-                details: res.remoteVersion.releaseNotes,
-                type: 'update',
-                actionLabel: 'Update Now',
-                onAction: () => {
-                  setIsOpen(true);
-                },
-              },
-            })
-          );
+        if (!res.hasUpdate || !res.remoteVersion || res.remoteVersion.versionCode <= res.currentVersionCode) {
+          return;
         }
+
+        // Respect per-version 24h snooze written when the user dismisses the modal
+        try {
+          const snoozedAt = Number(localStorage.getItem(SNOOZE_TIME_KEY) || '0');
+          const snoozedVersion = Number(localStorage.getItem(SNOOZE_VERSION_KEY) || '0');
+          if (
+            snoozedVersion === res.remoteVersion.versionCode &&
+            snoozedAt > 0 &&
+            Date.now() - snoozedAt < SNOOZE_DURATION_MS
+          ) {
+            return;
+          }
+        } catch {
+          // Ignore storage read errors
+        }
+
+        setRemoteVersion(res.remoteVersion);
+        setStatus('idle');
+        setIsOpen(true);
+
+        sendUpdateAvailableNotification(
+          res.currentVersion,
+          res.remoteVersion.versionName,
+          res.remoteVersion.releaseNotes
+        );
+
+        window.dispatchEvent(
+          new CustomEvent('lifeos-show-notification-banner', {
+            detail: {
+              id: `update_${res.remoteVersion.versionCode}`,
+              title: `Update Available: LifeOS v${res.remoteVersion.versionName}`,
+              message: 'A newer version of LifeOS is available with new features and performance enhancements.',
+              details: res.remoteVersion.releaseNotes,
+              type: 'update',
+              actionLabel: 'Update Now',
+              onAction: () => {
+                setIsOpen(true);
+              },
+            },
+          })
+        );
       } catch (err) {
         console.warn('[InAppUpdateModal] Auto check failed:', err);
       }
@@ -114,6 +144,8 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
       setIsOpen(true);
       try {
         const res = await checkForAppUpdate();
+        setInstalledVersionName(res.currentVersion);
+        setInstalledVersionCode(res.currentVersionCode);
         if (res.remoteVersion) {
           setRemoteVersion(res.remoteVersion);
         }
@@ -177,7 +209,14 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
   }, [forceOpen]);
 
   const handleDismiss = () => {
-    localStorage.setItem('lifeos_update_snoozed_time', Date.now().toString());
+    try {
+      localStorage.setItem(SNOOZE_TIME_KEY, Date.now().toString());
+      if (remoteVersion?.versionCode) {
+        localStorage.setItem(SNOOZE_VERSION_KEY, String(remoteVersion.versionCode));
+      }
+    } catch {
+      // Ignore storage write errors
+    }
     setIsOpen(false);
     if (onClose) onClose();
   };
@@ -228,7 +267,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
     );
   };
 
-  const hasUpdate = remoteVersion ? remoteVersion.versionCode > CURRENT_VERSION_CODE : false;
+  const hasUpdate = remoteVersion ? remoteVersion.versionCode > installedVersionCode : false;
 
   const handleStartUpdate = async () => {
     if (!remoteVersion || !hasUpdate) return;
@@ -251,6 +290,8 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
     setStatus('checking');
     try {
       const res = await checkForAppUpdate();
+      setInstalledVersionName(res.currentVersion);
+      setInstalledVersionCode(res.currentVersionCode);
       if (res.remoteVersion) {
         setRemoteVersion(res.remoteVersion);
       }
@@ -325,7 +366,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
                     className="text-[11px] font-semibold px-2 py-0.5 rounded-full glass-flat"
                     style={{ color: 'var(--app-accent-text, #93C5FD)' }}
                   >
-                    v{hasUpdate ? (remoteVersion?.versionName || 'New') : CURRENT_VERSION_NAME}
+                    v{hasUpdate ? (remoteVersion?.versionName || 'New') : installedVersionName}
                   </span>
                 </div>
                 <p className="text-xs text-white/50 mt-0.5">
@@ -356,7 +397,7 @@ export default function InAppUpdateModal({ forceOpen = false, onClose }: InAppUp
                       Current
                     </span>
                     <span className="text-sm font-semibold text-white">
-                      v{CURRENT_VERSION_NAME}
+                      v{installedVersionName}
                     </span>
                   </div>
 

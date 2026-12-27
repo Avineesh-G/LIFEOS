@@ -124,7 +124,7 @@ export default function NetworkStatusModal() {
         {showReconnectedToast && (
           <div
             style={{
-              top: 'calc(max(env(safe-area-inset-top, 0px), 12px) + 48px)',
+              top: 'calc(max(var(--safe-top), 12px) + 48px)',
             }}
             className="fixed inset-x-4 z-[100] flex justify-center pointer-events-none"
           >

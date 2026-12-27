@@ -81,12 +81,15 @@ if (import.meta.env.DEV) {
   });
 }
 
-// ── 4. Responsive Viewport Metrics & Width Classes ──
+// ── 4. Responsive Viewport Metrics, Width & Height Classes ──
 const updateViewportMetrics = () => {
   const w = window.innerWidth || document.documentElement.clientWidth;
+  const h = window.visualViewport?.height || window.innerHeight;
   const widthClass = w < 340 ? 'micro' : w < 600 ? 'compact' : w < 840 ? 'medium' : 'expanded';
+  const heightClass = h < 640 ? 'short' : 'regular';
   document.documentElement.setAttribute('data-width', widthClass);
-  const vh = ((window.visualViewport?.height || window.innerHeight) * 0.01).toFixed(3);
+  document.documentElement.setAttribute('data-height', heightClass);
+  const vh = (h * 0.01).toFixed(3);
   document.documentElement.style.setProperty('--vh', `${vh}px`);
 };
 updateViewportMetrics();

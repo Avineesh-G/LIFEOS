@@ -28,29 +28,35 @@ export function AppShell({
   return (
     <div className="relative min-h-screen bg-black text-white overflow-x-hidden">
       {/* Main Content Area */}
-      <main className="relative z-10 w-full min-h-screen pb-[110px]">
+      <main
+        className="relative z-10 w-full min-h-screen"
+        style={{ paddingBottom: 'var(--dock-clearance)' }}
+      >
         {children}
       </main>
 
-      {/* Floating Navigation Glass Layer */}
+      {/* Full-Width Docked Navigation Layer */}
       {!hideNav && (
-        <GlassContainer className="fixed bottom-[env(safe-area-inset-bottom,12px)] inset-x-0 z-40 px-4 flex items-center justify-between gap-2 max-w-lg mx-auto">
-          {/* Tab Bar Glass Pill */}
-          <div className="flex-1">
-            <TabBar
-              items={tabs}
-              activeKey={activeTabKey}
-              onChange={onTabChange}
-              onAiClick={onAiClick}
-            />
-          </div>
-
-          {/* Bottom Circle Quick Add */}
-          <BottomCircle
-            tint={activeModuleTint}
-            onClick={onQuickAddClick}
+        <div className="fixed bottom-0 inset-x-0 z-40 pointer-events-none">
+          <TabBar
+            items={tabs}
+            activeKey={activeTabKey}
+            onChange={onTabChange}
+            onAiClick={onAiClick}
           />
-        </GlassContainer>
+        </div>
+      )}
+
+      {!hideNav && onQuickAddClick && (
+        <div
+          className="fixed z-40"
+          style={{
+            bottom: 'calc(var(--dock-height) + var(--safe-bottom) + 12px)',
+            right: 'max(var(--safe-right), 14px)',
+          }}
+        >
+          <BottomCircle tint={activeModuleTint} onClick={onQuickAddClick} />
+        </div>
       )}
     </div>
   );
