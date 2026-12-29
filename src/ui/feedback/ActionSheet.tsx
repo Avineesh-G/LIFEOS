@@ -66,7 +66,11 @@ export function ActionSheet({
       {isOpen && (
         <div
           className="fixed inset-0 z-[99999] flex flex-col justify-end p-3"
-          style={{ pointerEvents: isOpen ? 'auto' : 'none' }}
+          style={{
+            pointerEvents: isOpen ? 'auto' : 'none',
+            paddingBottom: 'max(var(--safe-bottom), 12px)',
+            isolation: 'isolate',
+          }}
         >
           <motion.div
             initial={{ opacity: 0 }}
@@ -77,7 +81,8 @@ export function ActionSheet({
               triggerHaptic('light');
               onClose();
             }}
-            className="absolute inset-0 bg-black/82"
+            className="absolute inset-0 sheet-backdrop"
+            style={{ backgroundColor: 'rgba(0, 0, 0, 0.86)' }}
           />
 
           <motion.div

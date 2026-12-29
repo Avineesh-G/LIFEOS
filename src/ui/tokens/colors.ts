@@ -73,7 +73,7 @@ export type ModuleKey =
   | 'decisions';
 
 export const MODULE_TINTS: Record<ModuleKey, string> = {
-  home: '#93C5FD',        // Ice Cobalt Ink
+  home: '#2DD4BF',        // Emerald Teal Ink (matches curved nav bar)
   calendar: '#818CF8',    // Periwinkle Indigo Ink
   gym: '#FFA94D',         // Kinetic Amber Ink
   nutrition: '#4ADE80',   // Botanical Mint Ink

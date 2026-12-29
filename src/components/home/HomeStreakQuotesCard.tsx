@@ -204,8 +204,8 @@ const HomeStreakQuotesCard = React.memo(function HomeStreakQuotesCard(_props: Ho
         <div
           className="shrink-0 flex items-center justify-center w-7 h-7 rounded-xl shadow-sm select-none"
           style={{
-            background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #93C5FD) 18%, #1D1519) 0%, color-mix(in srgb, var(--app-accent-text, #93C5FD) 8%, #140F12) 100%)',
-            color: 'var(--app-accent-text, #93C5FD)',
+            background: 'linear-gradient(135deg, color-mix(in srgb, var(--app-accent-text, #2DD4BF) 18%, #1D1519) 0%, color-mix(in srgb, var(--app-accent-text, #2DD4BF) 8%, #140F12) 100%)',
+            color: 'var(--app-accent-text, #2DD4BF)',
           }}
         >
           <Quotes size={16} weight="duotone" />
@@ -236,7 +236,7 @@ const HomeStreakQuotesCard = React.memo(function HomeStreakQuotesCard(_props: Ho
               >
                 <span
                   className="font-semibold tracking-normal"
-                  style={{ color: 'color-mix(in srgb, var(--app-accent-text, #93C5FD) 55%, #FFFFFF)' }}
+                  style={{ color: 'color-mix(in srgb, var(--app-accent-text, #2DD4BF) 55%, #FFFFFF)' }}
                 >
                   "{item.quote}"
                 </span>
@@ -251,7 +251,7 @@ const HomeStreakQuotesCard = React.memo(function HomeStreakQuotesCard(_props: Ho
                 <span
                   className="w-1.5 h-1.5 rounded-full ml-10 select-none shrink-0"
                   style={{
-                    backgroundColor: 'var(--app-accent-text, #93C5FD)',
+                    backgroundColor: 'var(--app-accent-text, #2DD4BF)',
                     opacity: 0.75,
                   }}
                 />
@@ -296,14 +296,14 @@ const HomeStreakQuotesCard = React.memo(function HomeStreakQuotesCard(_props: Ho
                         className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0"
                         style={{
                           backgroundColor: 'var(--app-accent-soft, #1B1B20)',
-                          color: 'var(--app-accent-text, #93C5FD)',
+                          color: 'var(--app-accent-text, #2DD4BF)',
                         }}
                       >
                         <Quotes size={15} weight="duotone" />
                       </div>
                       <span
                         className="text-[11px] font-semibold tracking-wide uppercase"
-                        style={{ color: 'var(--app-accent-text, #93C5FD)' }}
+                        style={{ color: 'var(--app-accent-text, #2DD4BF)' }}
                       >
                         {CATEGORY_LABELS[selectedQuote.category] || 'Daily Quote'}
                       </span>

@@ -19,14 +19,14 @@
     <color name="morning_accent">#4338CA</color>
     <color name="morning_accent_contrast">#2c2960</color>
 
-    <!-- AFTERNOON PHASE (M3 Seed: #2563EB) -->
+    <!-- AFTERNOON PHASE (M3 Seed: #0D9488) -->
     <color name="afternoon_card_surface">#141417</color>
     <color name="afternoon_card_border">#12FFFFFF</color>
     <color name="afternoon_text_primary">#FFFFFF</color>
     <color name="afternoon_text_secondary">#B8F0F0F5</color>
     <color name="afternoon_text_muted">#1FFFFFFF</color>
-    <color name="afternoon_accent">#2563EB</color>
-    <color name="afternoon_accent_contrast">#1a2d60</color>
+    <color name="afternoon_accent">#0D9488</color>
+    <color name="afternoon_accent_contrast">#003732</color>
 
     <!-- DUSK PHASE (M3 Seed: #EA580C) -->
     <color name="dusk_card_surface">#141417</color>

@@ -26,11 +26,11 @@ export const PALETTE: Record<string, PaletteEntry> = {
   home: {
     id: 'home',
     name: 'Home',
-    seed: '#1D63D8',
+    seed: '#0D9488',
     onAccent: '#FFFFFF',
-    textAccent: '#1E40AF',
-    darkStrong: '#2563EB',
-    darkTint: '#93C5FD',
+    textAccent: '#0F766E',
+    darkStrong: '#14B8A6',
+    darkTint: '#2DD4BF',
     blobCorner: 'top-right',
   },
   gym: {

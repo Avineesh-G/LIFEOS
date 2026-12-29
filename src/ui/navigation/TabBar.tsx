@@ -52,12 +52,12 @@ export const TabBar = React.memo(function TabBar({
 
   const activeCurveColors =
     isProfileActive && hasProfileSlot
-      ? { start: '#60A5FA', mid: '#A855F7', end: '#C084FC', spot: '#8B5CF6' }
+      ? { start: '#2DD4BF', mid: '#10B981', end: '#34D399', spot: '#10B981' }
       : activeRouteIndex >= 0 && items[activeRouteIndex]?.key === 'gym'
       ? { start: '#FDBA74', mid: '#FB923C', end: '#F59E0B', spot: '#FB923C' }
       : activeRouteIndex >= 0 && items[activeRouteIndex]?.key === 'nutrition'
       ? { start: '#86EFAC', mid: '#4ADE80', end: '#10B981', spot: '#4ADE80' }
-      : { start: '#38BDF8', mid: '#60A5FA', end: '#818CF8', spot: '#38BDF8' };
+      : { start: '#34D399', mid: '#14B8A6', end: '#2DD4BF', spot: '#14B8A6' };
 
   const handleTabClick = useCallback(
     (tab: TabItem) => {
@@ -128,8 +128,8 @@ export const TabBar = React.memo(function TabBar({
           </clipPath>
 
           <linearGradient id="jhBarFill" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#0A0E17" />
-            <stop offset="100%" stopColor="#050608" />
+            <stop offset="0%" stopColor="#07100E" />
+            <stop offset="100%" stopColor="#040706" />
           </linearGradient>
 
           <radialGradient id="jhActiveSpot" cx="50%" cy="50%" r="50%">
@@ -144,6 +144,31 @@ export const TabBar = React.memo(function TabBar({
             <stop offset="50%" stopColor={activeCurveColors.mid} stopOpacity="1" />
             <stop offset="86%" stopColor={activeCurveColors.end} stopOpacity="0.48" />
             <stop offset="100%" stopColor={activeCurveColors.end} stopOpacity="0" />
+          </linearGradient>
+
+          <linearGradient
+            id="jhCurveFlow"
+            gradientUnits="userSpaceOnUse"
+            x1="0"
+            y1="0"
+            x2="400"
+            y2="0"
+            spreadMethod="repeat"
+          >
+            <stop offset="0%" stopColor={activeCurveColors.start} stopOpacity="0.95" />
+            <stop offset="22%" stopColor={activeCurveColors.mid} stopOpacity="0.88" />
+            <stop offset="45%" stopColor={activeCurveColors.end} stopOpacity="0.95" />
+            <stop offset="68%" stopColor={activeCurveColors.spot} stopOpacity="0.32" />
+            <stop offset="84%" stopColor={activeCurveColors.start} stopOpacity="0.18" />
+            <stop offset="100%" stopColor={activeCurveColors.start} stopOpacity="0.95" />
+            <animateTransform
+              attributeName="gradientTransform"
+              type="translate"
+              from="0 0"
+              to="400 0"
+              dur="5.5s"
+              repeatCount="indefinite"
+            />
           </linearGradient>
 
           <linearGradient id="jhCurveGlow" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -172,21 +197,39 @@ export const TabBar = React.memo(function TabBar({
 
         {/* Soft luminous halo hugging the curve crest */}
         <path
-          className="jh-rim-pulse"
           d="M0,22 Q200,2 400,22"
           fill="none"
           stroke="url(#jhCurveGlow)"
-          strokeWidth="4.5"
+          strokeWidth="4.8"
           strokeLinecap="round"
         />
 
-        {/* Crisp luminous gradient crest stroke along the exact curve */}
+        {/* Soft animated flowing halo gliding along the curve */}
         <path
-          className="jh-rim-pulse"
+          d="M0,22 Q200,2 400,22"
+          fill="none"
+          stroke="url(#jhCurveFlow)"
+          strokeWidth="3.6"
+          strokeOpacity="0.32"
+          strokeLinecap="round"
+        />
+
+        {/* Base subtle gradient crest stroke so the full curve stays visible */}
+        <path
           d="M0,22 Q200,2 400,22"
           fill="none"
           stroke="url(#jhCurveRim)"
-          strokeWidth="1.4"
+          strokeWidth="1.2"
+          strokeOpacity="0.55"
+          strokeLinecap="round"
+        />
+
+        {/* Crisp flowing color-wave stroke along the exact curve (matches Ask pill animation) */}
+        <path
+          d="M0,22 Q200,2 400,22"
+          fill="none"
+          stroke="url(#jhCurveFlow)"
+          strokeWidth="1.6"
           strokeLinecap="round"
         />
       </svg>
@@ -200,7 +243,7 @@ export const TabBar = React.memo(function TabBar({
         {/* Navigation Route Slots */}
         {items.map((tab) => {
           const isSelected = !isProfileActive && tab.key === activeKey;
-          const tabColor = tab.tint || '#93C5FD';
+          const tabColor = tab.tint || '#2DD4BF';
 
           return (
             <button
@@ -257,17 +300,17 @@ export const TabBar = React.memo(function TabBar({
             <span
               className="w-[28px] h-[28px] rounded-full flex items-center justify-center transition-transform duration-150"
               style={{
-                background: 'linear-gradient(135deg, #38BDF8 0%, #6366F1 50%, #C084FC 100%)',
+                background: 'linear-gradient(135deg, #34D399 0%, #14B8A6 50%, #2DD4BF 100%)',
                 boxShadow: isProfileActive
-                  ? '0 0 16px -1px rgba(168, 85, 247, 0.65), 0 2px 8px rgba(0, 0, 0, 0.55)'
-                  : '0 0 12px -2px rgba(99, 102, 241, 0.48), 0 2px 6px rgba(0, 0, 0, 0.5)',
+                  ? '0 0 16px -1px rgba(52, 211, 153, 0.65), 0 2px 8px rgba(0, 0, 0, 0.55)'
+                  : '0 0 12px -2px rgba(20, 184, 166, 0.50), 0 2px 6px rgba(0, 0, 0, 0.5)',
                 transform: isProfileActive
                   ? 'translate3d(0, -1px, 0) scale(1.06)'
                   : 'translate3d(0, 0, 0) scale(1)',
                 padding: '2px',
               }}
             >
-              <span className="w-full h-full rounded-full overflow-hidden flex items-center justify-center bg-[#0A0E17] p-[1px]">
+              <span className="w-full h-full rounded-full overflow-hidden flex items-center justify-center bg-[#07100E] p-[1px]">
                 {profilePhotoURL ? (
                   <img
                     src={profilePhotoURL}
@@ -279,7 +322,7 @@ export const TabBar = React.memo(function TabBar({
                   <span
                     className="w-full h-full rounded-full flex items-center justify-center text-[11.5px] font-bold text-white leading-none select-none"
                     style={{
-                      background: 'radial-gradient(circle at 30% 28%, #60A5FA 0%, #6366F1 55%, #7C3AED 100%)',
+                      background: 'radial-gradient(circle at 30% 28%, #2DD4BF 0%, #14B8A6 55%, #047857 100%)',
                     }}
                   >
                     {profileInitial}
@@ -289,7 +332,7 @@ export const TabBar = React.memo(function TabBar({
             </span>
 
             {isProfileActive && (
-              <span className="text-[10.5px] font-semibold tracking-[-0.01em] leading-none text-[#C084FC] whitespace-nowrap">
+              <span className="text-[10.5px] font-semibold tracking-[-0.01em] leading-none text-[#2DD4BF] whitespace-nowrap">
                 More
               </span>
             )}

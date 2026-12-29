@@ -132,11 +132,11 @@ export default function Home({ data, updateData }: HomeProps) {
         <div className="min-w-0">
           <p
             className="text-[12.5px] font-semibold tracking-tight flex items-center gap-1.5"
-            style={{ color: 'var(--app-accent-text, #93C5FD)' }}
+            style={{ color: 'var(--app-accent-text, #2DD4BF)' }}
           >
             <span
               className="w-1.5 h-1.5 rounded-full shrink-0"
-              style={{ backgroundColor: 'var(--app-accent-text, #93C5FD)' }}
+              style={{ backgroundColor: 'var(--app-accent-text, #2DD4BF)' }}
             />
             <span>{greeting} &middot; {todayDisplay}</span>
           </p>

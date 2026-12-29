@@ -12,10 +12,12 @@ import android.view.WindowManager;
 import android.webkit.WebView;
 import java.util.concurrent.Executors;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.WebViewListener;
 import com.codetrixstudio.capacitor.GoogleAuth.GoogleAuth;
@@ -51,8 +53,39 @@ public class MainActivity extends BridgeActivity {
         webView.post(() -> webView.evaluateJavascript(js, null));
     }
 
+    /**
+     * Enforces OLED dark system bars with crisp white icons regardless of the device's OS Light/Dark mode.
+     * Prevents OEM skins (Vivo/Oppo/Realme/Xiaomi/Samsung) from reverting 3-button bars to white on resume/focus.
+     */
+    @SuppressWarnings("deprecation")
+    private void enforceDarkSystemBars() {
+        try {
+            android.view.Window window = getWindow();
+            if (window == null) return;
+            View decorView = window.getDecorView();
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.setNavigationBarContrastEnforced(false);
+                window.setStatusBarContrastEnforced(false);
+            }
+
+            if (Build.VERSION.SDK_INT < 35) {
+                window.setStatusBarColor(Color.TRANSPARENT);
+                window.setNavigationBarColor(Color.parseColor("#040706"));
+            }
+
+            WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, decorView);
+            if (controller != null) {
+                controller.setAppearanceLightStatusBars(false);
+                controller.setAppearanceLightNavigationBars(false);
+            }
+        } catch (Exception ignored) {}
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // 0. Lock pure dark night mode before super.onCreate so OS Light Mode never styles native bars white
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
         // 1. Permanently wipe any legacy CapWebViewSettings so no remote base path or server URL persists
         try {
             SharedPreferences prefs = getSharedPreferences("CapWebViewSettings", MODE_PRIVATE);
@@ -144,11 +177,8 @@ public class MainActivity extends BridgeActivity {
         // Enable edge-to-edge layout across all supported Android versions (API 24+)
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
 
-        // Disable automatic translucent contrast scrim behind 3-button / transparent system bars (API 29+)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            getWindow().setNavigationBarContrastEnforced(false);
-            getWindow().setStatusBarContrastEnforced(false);
-        }
+        // Enforce pure dark OLED system bars with crisp white icons even on Light Mode phones
+        enforceDarkSystemBars();
 
         // Match decor window background to theme canvas to avoid white/dark flashes
         // Permanently set native window canvas to pure OLED black to eliminate any white flashes on app launch and wake
@@ -231,6 +261,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        enforceDarkSystemBars();
         View decorView = getWindow().getDecorView();
         if (decorView != null) {
             ViewCompat.requestApplyInsets(decorView);
@@ -238,8 +269,17 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            enforceDarkSystemBars();
+        }
+    }
+
+    @Override
     public void onResume() {
         super.onResume();
+        enforceDarkSystemBars();
         if (getBridge() != null && getBridge().getWebView() != null) {
             WebView webView = getBridge().getWebView();
 

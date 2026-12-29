@@ -28,20 +28,20 @@ class ThemeBridgePlugin : Plugin() {
                 val window = act.window
                 val controller = WindowCompat.getInsetsController(window, window.decorView)
 
-                // For WindowInsetsControllerCompat:
-                // isAppearanceLightStatusBars = true -> dark icons (on light status bar)
-                // isAppearanceLightStatusBars = false -> light/white icons (on dark status bar)
-                val lightThemeBackground = !isDark
-                controller.isAppearanceLightStatusBars = lightThemeBackground
-                controller.isAppearanceLightNavigationBars = lightThemeBackground
+                // Enforce dark OLED system bars with white icons regardless of OS Light Mode
+                val forceLightIcons = true
+                controller.isAppearanceLightStatusBars = !forceLightIcons && !isDark
+                controller.isAppearanceLightNavigationBars = !forceLightIcons && !isDark
 
-                // Enforce true edge-to-edge transparent system bars without OEM contrast scrim
+                // Disable automatic translucent contrast scrim behind 3-button / transparent system bars
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     window.isNavigationBarContrastEnforced = false
                     window.isStatusBarContrastEnforced = false
                 }
-                window.statusBarColor = Color.TRANSPARENT
-                window.navigationBarColor = Color.TRANSPARENT
+                if (Build.VERSION.SDK_INT < 35) {
+                    window.statusBarColor = Color.TRANSPARENT
+                    window.navigationBarColor = Color.parseColor("#040706")
+                }
 
                 call.resolve()
             } catch (e: Exception) {

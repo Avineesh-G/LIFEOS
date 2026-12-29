@@ -135,14 +135,18 @@ export function Sheet({
     }
   };
 
-  const heightStyle = heightClass || (detent === 'full' ? 'h-[90vh] max-h-[92vh]' : 'max-h-[64vh] h-auto');
+  const heightStyle =
+    heightClass ||
+    (detent === 'full'
+      ? 'h-[calc((var(--vh,1vh)*100)-max(var(--safe-top),24px)-max(var(--safe-bottom),8px)-12px)]'
+      : 'max-h-[calc((var(--vh,1vh)*100)-max(var(--safe-top),24px)-max(var(--safe-bottom),8px)-12px)] h-auto');
 
   if (typeof document === 'undefined' || (!isOpen && !present)) return null;
 
   return createPortal(
     <div
       className="fixed inset-0 z-[99999] flex flex-col justify-end"
-      style={{ pointerEvents: isOpen ? 'auto' : 'none' }}
+      style={{ pointerEvents: isOpen ? 'auto' : 'none', isolation: 'isolate' }}
     >
       <AnimatePresence onExitComplete={() => { if (!isOpenRef.current) setPresent(false); }}>
         {isOpen && (
@@ -156,7 +160,8 @@ export function Sheet({
               triggerHaptic('light');
               onCloseRef.current();
             }}
-            className="absolute inset-0 bg-black/82 sheet-backdrop cursor-pointer"
+            className="absolute inset-0 sheet-backdrop cursor-pointer"
+            style={{ backgroundColor: 'rgba(0, 0, 0, 0.86)' }}
           />
         )}
         {isOpen && (
@@ -165,15 +170,23 @@ export function Sheet({
             ref={sheetSurfaceRef}
             role="dialog"
             aria-modal="true"
-            initial={{ y: '100%', opacity: 0.92 }}
-            animate={{ y: 0, opacity: 1 }}
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
             exit={
               instantExit
                 ? { opacity: 0, transition: { duration: 0.04 } }
-                : { y: '100%', opacity: 0.92 }
+                : { y: '100%' }
             }
             transition={MOTION_SPRINGS.sheet}
-            className={`relative mx-2 mb-2 rounded-[32px] ${heightStyle} liquid-sheet flex flex-col overflow-hidden z-10 ${className}`}
+            className={`relative mx-2 rounded-[32px] ${heightStyle} liquid-sheet flex flex-col overflow-hidden z-10 ${className}`}
+            style={{
+              backgroundColor: '#101014',
+              marginBottom: 'max(var(--safe-bottom), 8px)',
+              marginLeft: 'max(var(--safe-left), 8px)',
+              marginRight: 'max(var(--safe-right), 8px)',
+              isolation: 'isolate',
+              contain: 'layout style paint',
+            }}
           >
             {/* Grabber Handle */}
             <div

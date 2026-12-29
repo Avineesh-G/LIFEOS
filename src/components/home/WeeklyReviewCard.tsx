@@ -264,7 +264,7 @@ export const WeeklyReviewCard = React.memo(function WeeklyReviewCard({ data }: W
                         ? '#FBBF24'
                         : ins.tone === 'success'
                           ? '#4ADE80'
-                          : '#93C5FD';
+                          : 'var(--app-accent-text, #2DD4BF)';
                     return (
                       <button
                         key={ins.id}
@@ -302,7 +302,7 @@ export const WeeklyReviewCard = React.memo(function WeeklyReviewCard({ data }: W
                         ? '#FBBF24'
                         : rec.tone === 'success'
                           ? '#4ADE80'
-                          : '#93C5FD';
+                          : 'var(--app-accent-text, #2DD4BF)';
                   return (
                     <button
                       key={i}

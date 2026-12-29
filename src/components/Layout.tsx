@@ -26,7 +26,6 @@ import {
   Scales,
   CaretLeft,
   Palette,
-  MagnifyingGlass,
   LunaComicBubbleIcon,
 } from '../ui/tokens/icons';
 import { TabBar, TabItem } from '../ui/navigation/TabBar';
@@ -257,7 +256,7 @@ export default function Layout({
       route: '/',
       icon: <House size={22} weight="regular" />,
       activeIcon: <House size={22} weight="fill" />,
-      tint: '#93C5FD',
+      tint: '#2DD4BF',
     },
     {
       key: 'gym',
@@ -276,13 +275,6 @@ export default function Layout({
       tint: '#4ADE80',
     },
   ], []);
-
-  const handleOpenCommand = useCallback(() => {
-    triggerHaptic('light');
-    setMoreOpen(false);
-    setHasOpenedCommand(true);
-    setCommandOpen(true);
-  }, []);
 
   const handleTabChange = useCallback((key: string) => {
     if (key === 'home') {
@@ -381,12 +373,13 @@ export default function Layout({
             isHomeRoute ? (
               <button
                 type="button"
-                onClick={handleOpenCommand}
-                className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center glass-tile text-white/85 hover:text-white cursor-pointer select-none shadow-sm active:scale-90 transition-transform shrink-0 touch-manipulation"
-                title="Search & Quick Capture"
-                aria-label="Search & Quick Capture"
+                onClick={handleOpenCalendar}
+                className="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center glass-tile cursor-pointer select-none shadow-sm active:scale-90 transition-transform shrink-0 touch-manipulation"
+                style={{ color: 'var(--app-accent-text, #2DD4BF)' }}
+                title="Calendar & Timeline"
+                aria-label="Calendar & Timeline"
               >
-                <MagnifyingGlass size={17} weight="bold" />
+                <CalendarBlank size={17} weight="duotone" />
               </button>
             ) : (
               <button
@@ -401,68 +394,27 @@ export default function Layout({
             )
           }
           trailing={
-            isHomeRoute ? (
-              <>
-                <button
-                  type="button"
-                  onClick={handleOpenCalendar}
-                  className="w-9 h-9 rounded-full glass-tile flex items-center justify-center active:scale-90 transition-transform cursor-pointer touch-manipulation shrink-0"
-                  style={{ color: 'var(--app-accent-text, #93C5FD)' }}
-                  title="Calendar & Timeline"
-                  aria-label="Calendar & Timeline"
-                >
-                  <CalendarBlank size={17} weight="duotone" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleReload}
-                  disabled={isReloading}
-                  className="w-9 h-9 rounded-full glass-tile flex items-center justify-center active:scale-90 transition-transform cursor-pointer touch-manipulation disabled:opacity-50 shrink-0"
-                  style={{
-                    color: isReloading
-                      ? 'var(--app-accent-text, #93C5FD)'
-                      : 'rgba(255, 255, 255, 0.85)',
-                  }}
-                  title="Sync & Reload"
-                  aria-label="Sync & Reload"
-                >
-                  <motion.div
-                    animate={isReloading ? { rotate: 360 } : { rotate: 0 }}
-                    transition={
-                      isReloading
-                        ? { repeat: Infinity, duration: 0.8, ease: 'linear' }
-                        : { duration: 0.25, ease: 'easeOut' }
-                    }
-                    className="flex items-center justify-center pointer-events-none"
-                  >
-                    <ArrowClockwise size={16} weight="bold" />
-                  </motion.div>
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={handleReload}
-                disabled={isReloading}
-                className="w-9 h-9 rounded-full glass-tile flex items-center justify-center active:scale-90 transition-transform cursor-pointer touch-manipulation disabled:opacity-50 shrink-0"
-                style={{ color: 'var(--app-accent-text, #93C5FD)' }}
-                title="Sync & Reload"
-                aria-label="Sync & Reload"
+            <button
+              type="button"
+              onClick={handleReload}
+              disabled={isReloading}
+              className="w-9 h-9 rounded-full glass-tile flex items-center justify-center active:scale-90 transition-transform cursor-pointer touch-manipulation disabled:opacity-50 shrink-0"
+              style={{ color: 'var(--app-accent-text, #2DD4BF)' }}
+              title="Sync & Reload"
+              aria-label="Sync & Reload"
+            >
+              <motion.div
+                animate={isReloading ? { rotate: 360 } : { rotate: 0 }}
+                transition={
+                  isReloading
+                    ? { repeat: Infinity, duration: 0.8, ease: 'linear' }
+                    : { duration: 0.25, ease: 'easeOut' }
+                }
+                className="flex items-center justify-center pointer-events-none"
               >
-                <motion.div
-                  animate={isReloading ? { rotate: 360 } : { rotate: 0 }}
-                  transition={
-                    isReloading
-                      ? { repeat: Infinity, duration: 0.8, ease: 'linear' }
-                      : { duration: 0.25, ease: 'easeOut' }
-                  }
-                  className="flex items-center justify-center pointer-events-none"
-                >
-                  <ArrowClockwise size={17} weight="bold" />
-                </motion.div>
-              </button>
-            )
+                <ArrowClockwise size={17} weight="bold" />
+              </motion.div>
+            </button>
           }
         />
       )}
@@ -518,7 +470,7 @@ export default function Layout({
             title="Ask Luna AI"
             className="jh-ask-pill h-[36px] px-3.5 rounded-full flex items-center gap-1.5 text-white text-[13px] font-semibold tracking-[-0.01em] cursor-pointer select-none active:scale-95 transition-transform duration-150 touch-manipulation antialiased"
           >
-            <span className="flex items-center justify-center shrink-0 text-[#93C5FD]">
+            <span className="flex items-center justify-center shrink-0 text-[#34D399]">
               <LunaComicBubbleIcon size={17} />
             </span>
             <span className="leading-none">Ask</span>

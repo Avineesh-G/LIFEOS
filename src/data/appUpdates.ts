@@ -25,13 +25,32 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-6-19-emerald-teal-darkbars-search',
+    category: 'Design & Stability',
+    icon: React.createElement(Sparkle, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.6.19: Emerald & Teal Theme, Dark System Bars & Action-First Search',
+    dateTime: '29 Dec 2026, 09:56 PM',
+    fullDateTime: 'Tuesday, December 29, 2026 at 09:56:00 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Unified Emerald & Teal theme across Home and the curved animated navigation bar, permanent dark OLED system bars on Light Mode phones, flicker-free MoreHubSheet on budget devices, and an action-first Quick Search & Capture redesign.',
+    points: [
+      'Emerald & Teal Palette + Flowing Curve Animation: Recolored the curved navigation bar, spotlight, profile ring, Ask Luna pill, and Home preset to #0D9488 → #14B8A6 → #2DD4BF, with a continuous flowing color wave sweeping along the curved top border matching the Ask pill.',
+      'OS Light Mode System Bar Lock & MoreHubSheet Fix: Locked native Android themes, MainActivity, and ThemeBridgePlugin to dark OLED bars (#040706 with white icons) even when a device uses OS Light Mode; fixed transparent/blinking MoreHubSheet on Tier-3 devices by restoring opaque sheet backdrops, removing opacity flicker, and enforcing solid #101014 sheet fills with safe-area clamping.',
+      'Quick Search & Header Symmetry: Redesigned GlobalCommandModal with 2×2 Quick-Capture tiles, Recent & Pinned chips, live Today at a Glance items, and a compact 3-column module grid with real icons (removing generic Compass rows); replaced Home top-left Search button with a symmetrical Calendar & Sync header.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-6-18-curved-nav-android-compat',
     category: 'Navigation & UX',
     icon: React.createElement(Sparkle, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.6.18: Curved Navigation Bar, All-Device Android Fit & Update Fix',
     dateTime: '27 Dec 2026, 01:37 PM',
     fullDateTime: 'Sunday, December 27, 2026 at 01:37:00 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.6.18',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Redesigned curved OLED navigation bar inspired by JioHotstar with luminous animated crest, full compatibility across Gesture and 3-Button Android navigation modes, floating animated Ask Luna pill, and loop-free update handling.',

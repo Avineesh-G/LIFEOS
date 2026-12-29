@@ -209,7 +209,7 @@ export function buildCommandSearchIndex(
       id: `route:${r.id}`,
       domain: 'route',
       title: r.label,
-      subtitle: `Open ${r.label}`,
+      subtitle: 'Module',
       route: r.route,
       searchBlob: `${r.label} ${r.route} ${r.keywords || ''}`.toLowerCase(),
     });

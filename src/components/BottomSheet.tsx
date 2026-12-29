@@ -116,7 +116,12 @@ export function Modal({
               stiffness: 320,
               mass: 0.8,
             }}
-            className={`relative z-10 w-full ${maxWidth} liquid-sheet rounded-[28px] p-5 sm:p-6 border-none shadow-2xl overflow-y-auto max-h-[85vh] gpu-composited ${className}`}
+            className={`relative z-10 w-full ${maxWidth} liquid-sheet rounded-[28px] p-5 sm:p-6 border-none shadow-2xl overflow-y-auto gpu-composited ${className}`}
+            style={{
+              backgroundColor: '#101014',
+              maxHeight: 'calc((var(--vh, 1vh) * 100) - max(var(--safe-top), 24px) - max(var(--safe-bottom), 16px) - 24px)',
+              isolation: 'isolate',
+            }}
             onClick={(e) => e.stopPropagation()}
           >
             {children}

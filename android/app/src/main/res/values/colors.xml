@@ -3,5 +3,6 @@
     <color name="colorPrimary">#6366F1</color>
     <color name="colorPrimaryDark">#4F46E5</color>
     <color name="colorAccent">#6366F1</color>
-    <color name="window_canvas">#FDFDFD</color>
+    <color name="window_canvas">#000000</color>
+    <color name="lifeos_nav_bar_bg">#040706</color>
 </resources>

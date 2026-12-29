@@ -17,9 +17,9 @@ export interface PaletteDefinition {
 export const PER_INTERFACE_PALETTE: PaletteDefinition = {
   id: 'obsidian-chromatic-ink',
   name: 'Chromatic Ink (Per-Interface)',
-  seed: '#2563EB',
-  secondarySeed: '#60A5FA',
-  tertiarySeed: '#93C5FD',
+  seed: '#0D9488',
+  secondarySeed: '#14B8A6',
+  tertiarySeed: '#2DD4BF',
   description: 'Neutral Apple Liquid Glass cards with distinct high-contrast icon & font colors per interface',
   isDefault: true,
 };

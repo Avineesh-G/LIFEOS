@@ -55,20 +55,20 @@ export const CapsuleHeader = React.memo(function CapsuleHeader({
               <span
                 className="w-5 h-5 rounded-[6px] flex items-center justify-center shrink-0 bg-[#1B1B20]"
                 style={{
-                  color: 'var(--app-accent-text, #93C5FD)',
+                  color: 'var(--app-accent-text, #2DD4BF)',
                 }}
               >
                 {icon}
               </span>
               <span
                 className="text-[12.5px] sm:text-[13px] font-bold tracking-tight leading-none whitespace-nowrap truncate min-w-0"
-                style={{ color: 'var(--app-accent-text, #93C5FD)' }}
+                style={{ color: 'var(--app-accent-text, #2DD4BF)' }}
               >
                 {title}
               </span>
               <span
                 className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{ backgroundColor: 'var(--app-accent-text, #93C5FD)' }}
+                style={{ backgroundColor: 'var(--app-accent-text, #2DD4BF)' }}
               />
             </button>
           ) : (
@@ -76,20 +76,20 @@ export const CapsuleHeader = React.memo(function CapsuleHeader({
               <span
                 className="w-5 h-5 rounded-[6px] flex items-center justify-center shrink-0 bg-[#1B1B20]"
                 style={{
-                  color: 'var(--app-accent-text, #93C5FD)',
+                  color: 'var(--app-accent-text, #2DD4BF)',
                 }}
               >
                 {icon}
               </span>
               <span
                 className="text-[12.5px] sm:text-[13px] font-bold tracking-tight leading-none whitespace-nowrap truncate min-w-0"
-                style={{ color: 'var(--app-accent-text, #93C5FD)' }}
+                style={{ color: 'var(--app-accent-text, #2DD4BF)' }}
               >
                 {title}
               </span>
               <span
                 className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{ backgroundColor: 'var(--app-accent-text, #93C5FD)' }}
+                style={{ backgroundColor: 'var(--app-accent-text, #2DD4BF)' }}
               />
             </div>
           )}

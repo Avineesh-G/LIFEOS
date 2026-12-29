@@ -8,13 +8,13 @@ export interface AppVersionConfig {
 }
 
 export const APP_VERSION: AppVersionConfig = {
-  versionCode: 117,
-  versionName: '4.6.18',
-  releaseDate: '2026-12-27',
-  apkSize: '12.51 MB',
-  apkSizeBytes: 12514608,
+  versionCode: 118,
+  versionName: '4.6.19',
+  releaseDate: '2026-12-29',
+  apkSize: '12.52 MB',
+  apkSizeBytes: 12517090,
   releaseNotes:
-    'LifeOS v4.6.18 (4.6.18 · Build 117):\n• JioHotstar-Style Curved Navigation Bar: Full-width edge-to-edge OLED dock with a seamless luminous breathing curve, active-tab clipped radial spotlight aligned precisely behind each icon, module-tinted icons, refined profile/More avatar ring, and the floating animated Ask Luna pill.\n• Gesture & 3-Button Android Compatibility: Native WindowInsets bridge now detects gesture, 2-button, and 3-button modes, pushes 4-sided + landscape cutouts and separate IME insets, disables OEM bar contrast scrims (API 29+), and re-injects insets on reload/config change via canonical --safe-* / --dock-* tokens.\n• Update Loop & Performance Fixes: Fixed InAppUpdateModal re-opening repeatedly by enforcing per-session guard, 24h per-version snooze, and native version comparison; replaced layout-thrashing height animation in HomeCalendarSync with compositor-only scaleY + opacity.',
+    'LifeOS v4.6.19 (4.6.19 · Build 118):\n• Emerald & Teal Signature Theme: Recolored the curved navigation bar, active spotlight, flowing animated border wave, Ask Luna pill, profile avatar ring, and Home interface preset to a unified Emerald & Teal palette (#0D9488 → #14B8A6 → #2DD4BF).\n• OS Light Mode System Bar Fix: Locked native Android themes and MainActivity/ThemeBridgePlugin to pure dark OLED bars (#040706 with crisp white icons) across all OEMs, even when the phone is in OS Light Mode.\n• MoreHubSheet Bleed-Through & Blink Fix: Added opaque backdrop to Tier-3/budget devices, fixed invalid bg-black/82, removed sheet opacity flicker, simplified non-Tier-1 sheet fills to solid #101014, and added safe-area clamping.\n• Action-First Quick Search & Header Polish: Redesigned GlobalCommandModal with 2×2 Quick-Capture tiles, Recent & Pinned chips, Today at a Glance, and real per-module icons in a 3-column grid; replaced Home top-left Search button with symmetrical Calendar & Sync controls.',
 };
 
 export const CURRENT_VERSION_CODE = APP_VERSION.versionCode;

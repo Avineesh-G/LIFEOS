@@ -161,7 +161,7 @@ export interface SectionAccentDef {
 }
 
 export const SECTION_ACCENTS: Record<AppSection, SectionAccentDef> = {
-  home: { primary: '#2563EB', secondary: '#60A5FA', tertiary: '#93C5FD' },       // Ice Cobalt Ink
+  home: { primary: '#0D9488', secondary: '#14B8A6', tertiary: '#2DD4BF' },       // Emerald Teal Ink (matches curved nav bar)
   calendar: { primary: '#4F46E5', secondary: '#6366F1', tertiary: '#818CF8' },   // Periwinkle Indigo Ink
   gym: { primary: '#EA580C', secondary: '#F97316', tertiary: '#FFA94D' },        // Kinetic Amber Ink
   nutrition: { primary: '#059669', secondary: '#10B981', tertiary: '#4ADE80' },  // Botanical Mint Ink
