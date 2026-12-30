@@ -25,13 +25,32 @@ export const OFFICIAL_DEVELOPER_GITHUB = 'https://github.com/Avineesh-G/LIFEOS';
 
 export const APP_UPDATES: AppUpdate[] = [
   {
+    id: 'update-v4-6-20-morehub-perf-no-scrollbars',
+    category: 'Performance & Polish',
+    icon: React.createElement(Lightning, { size: 18, weight: 'duotone' }),
+    title: 'LifeOS v4.6.20: Smoother More Interfaces & Global Scrollbar Removal',
+    dateTime: '30 Dec 2026, 09:04 PM',
+    fullDateTime: 'Wednesday, December 30, 2026 at 09:04:00 PM IST',
+    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    colorClass: 'text-[var(--app-accent-text)]',
+    summary:
+      'Eliminated stuttering and bottlenecks inside the More Interfaces directory and completely removed visible scrollbars across every page, sheet, and native Android WebView container.',
+    points: [
+      'MoreHubSheet Bottleneck Fix: Wrapped MoreHubSheet in React.memo, removed nested scroll-snap stalls inside the updates carousel, switched heavy shadowed carousel and recent cards to lightweight flat surfaces, added CSS layout/paint containment on every section group, and moved route prefetching off touch pointer-down events so vertical scrolling stays silky smooth.',
+      'Global Scrollbar Removal (CSS + Native WebView): Disabled Android WebView vertical/horizontal scrollbars and fading tracks inside MainActivity, replaced global scrollbar-width: thin with scrollbar-width: none !important across all elements, and hid .custom-table-scrollbar and Sheet scroll indicators permanently.',
+      'Update Modal & Theme Parity: Hardened the update details modal surface with solid #101014 isolation and updated remaining #93C5FD fallback references in MoreHubSheet to #2DD4BF.',
+    ],
+    contactEmails: OFFICIAL_DEVELOPER_EMAILS,
+    developerGithub: OFFICIAL_DEVELOPER_GITHUB,
+  },
+  {
     id: 'update-v4-6-19-emerald-teal-darkbars-search',
     category: 'Design & Stability',
     icon: React.createElement(Sparkle, { size: 18, weight: 'duotone' }),
     title: 'LifeOS v4.6.19: Emerald & Teal Theme, Dark System Bars & Action-First Search',
     dateTime: '29 Dec 2026, 09:56 PM',
     fullDateTime: 'Tuesday, December 29, 2026 at 09:56:00 PM IST',
-    tag: `v${CURRENT_VERSION_NAME} • Latest`,
+    tag: 'v4.6.19',
     colorClass: 'text-[var(--app-accent-text)]',
     summary:
       'Unified Emerald & Teal theme across Home and the curved animated navigation bar, permanent dark OLED system bars on Light Mode phones, flicker-free MoreHubSheet on budget devices, and an action-first Quick Search & Capture redesign.',

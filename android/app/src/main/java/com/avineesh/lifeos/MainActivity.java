@@ -161,6 +161,9 @@ public class MainActivity extends BridgeActivity {
             WebView webView = getBridge().getWebView();
             if (webView != null) {
                 webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+                webView.setVerticalScrollBarEnabled(false);
+                webView.setHorizontalScrollBarEnabled(false);
+                webView.setScrollbarFadingEnabled(false);
                 webView.setBackgroundColor(Color.parseColor("#000000"));
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);

@@ -143,20 +143,11 @@
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6) !important;
   }
 
-  /* Custom smooth horizontal table scrollbar */
+  /* All scrollbars hidden globally across the entire application */
   .custom-table-scrollbar::-webkit-scrollbar {
-    height: 5px;
-  }
-  .custom-table-scrollbar::-webkit-scrollbar-track {
-    background: var(--md-surface-container-highest, rgba(128, 128, 128, 0.15));
-    border-radius: 9999px;
-  }
-  .custom-table-scrollbar::-webkit-scrollbar-thumb {
-    background: var(--md-outline-variant, rgba(128, 128, 128, 0.4));
-    border-radius: 9999px;
-  }
-  .custom-table-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: var(--app-accent-text, #93C5FD);
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
   }
 
   *, *::before, *::after {
@@ -589,9 +580,18 @@
     color: var(--md-on-surface);
   }
 
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(0,0,0,0.08) transparent;
+  *, *::before, *::after {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  *::-webkit-scrollbar,
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent !important;
   }
 
   @media (prefers-reduced-motion: reduce) {

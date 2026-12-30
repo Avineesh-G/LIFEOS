@@ -72,7 +72,7 @@ interface NavSection {
   items: HubItem[];
 }
 
-export function MoreHubSheet({
+export const MoreHubSheet = React.memo(function MoreHubSheet({
   isOpen,
   onClose,
   items,
@@ -176,7 +176,7 @@ export function MoreHubSheet({
               {/* Online Indicator Dot */}
               <span
                 className="w-2.5 h-2.5 rounded-full absolute -bottom-0.5 -right-0.5 shadow-sm"
-                style={{ backgroundColor: 'var(--app-accent-text, #93C5FD)' }}
+                style={{ backgroundColor: 'var(--app-accent-text, #2DD4BF)' }}
               />
             </div>
 
@@ -220,8 +220,8 @@ export function MoreHubSheet({
                   key={item.id}
                   type="button"
                   onMouseEnter={() => item.route && prefetchRoute(item.route)}
-                  onPointerDown={() => item.route && prefetchRoute(item.route)}
                   onClick={() => {
+                    if (item.route) prefetchRoute(item.route);
                     triggerHaptic('selection');
                     onSelect(item);
                   }}
@@ -264,7 +264,7 @@ export function MoreHubSheet({
                   </span>
                     <span
                       className="text-[10px] px-2 py-0.5 rounded-full font-semibold tabular-nums bg-[#1B1B20]"
-                      style={{ color: 'var(--app-accent-text, #93C5FD)' }}
+                      style={{ color: 'var(--app-accent-text, #2DD4BF)' }}
                     >
                       v{CURRENT_VERSION_NAME}
                     </span>
@@ -274,8 +274,8 @@ export function MoreHubSheet({
                 </span>
               </div>
 
-              {/* Horizontal Scrolling Release Cards (2-line readable title, zero text crushing) */}
-              <div className="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory py-0.5 px-0.5">
+              {/* Horizontal Scrolling Release Cards (zero scroll-snap stalls, lightweight flat cards) */}
+              <div className="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar py-0.5 px-0.5">
                 {visibleUpdates.map((card, cardIdx) => {
                   const isLatest = cardIdx === 0;
                   const shortDateTime = card.dateTime.replace(/\s+\d{4},\s*/, ', ');
@@ -288,7 +288,7 @@ export function MoreHubSheet({
                         triggerHaptic('selection');
                         setSelectedUpdate(card);
                       }}
-                      className="w-[238px] min-w-[232px] max-w-[244px] min-h-[112px] p-3.5 rounded-2xl glass-tile transition-transform flex flex-col justify-between text-left cursor-pointer select-none active:scale-[0.98] shrink-0 snap-start"
+                      className="w-[238px] min-w-[232px] max-w-[244px] min-h-[112px] p-3.5 rounded-2xl glass-flat transition-transform flex flex-col justify-between text-left cursor-pointer select-none active:scale-[0.98] shrink-0"
                     >
                       <div className="w-full flex flex-col gap-2">
                         {/* Top Meta Row: Icon + Version Tag + Compact Date/Time */}
@@ -297,7 +297,7 @@ export function MoreHubSheet({
                             <span
                               className="w-5 h-5 rounded-md flex items-center justify-center shrink-0 [&>svg]:w-3.5 [&>svg]:h-3.5 bg-[#1B1B20]"
                               style={{
-                                color: 'var(--app-accent-text, #93C5FD)',
+                                color: 'var(--app-accent-text, #2DD4BF)',
                               }}
                             >
                               {card.icon}
@@ -306,7 +306,7 @@ export function MoreHubSheet({
                               className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums whitespace-nowrap shrink-0 bg-[#1B1B20]"
                               style={{
                                 color: isLatest
-                                  ? 'var(--app-accent-text, #93C5FD)'
+                                  ? 'var(--app-accent-text, #2DD4BF)'
                                   : 'rgba(235, 235, 245, 0.72)',
                               }}
                             >
@@ -332,7 +332,7 @@ export function MoreHubSheet({
                         </span>
                         <span
                           className="text-[10.5px] font-semibold shrink-0"
-                          style={{ color: 'var(--app-accent-text, #93C5FD)' }}
+                          style={{ color: 'var(--app-accent-text, #2DD4BF)' }}
                         >
                           Details
                         </span>
@@ -347,11 +347,11 @@ export function MoreHubSheet({
                       triggerHaptic('light');
                       setShowAllUpdates(true);
                     }}
-                    className="min-w-[116px] min-h-[112px] px-3 rounded-2xl glass-tile flex flex-col items-center justify-center gap-1 text-center cursor-pointer select-none shrink-0 snap-start active:scale-[0.98] transition-transform"
+                    className="min-w-[116px] min-h-[112px] px-3 rounded-2xl glass-flat flex flex-col items-center justify-center gap-1 text-center cursor-pointer select-none shrink-0 active:scale-[0.98] transition-transform"
                   >
                     <span
                       className="text-[12px] font-semibold"
-                      style={{ color: 'var(--app-accent-text, #93C5FD)' }}
+                      style={{ color: 'var(--app-accent-text, #2DD4BF)' }}
                     >
                       +{APP_UPDATES.length - 4} Earlier
                     </span>
@@ -383,12 +383,12 @@ export function MoreHubSheet({
                         key={`recent-${item.id}`}
                         type="button"
                         onMouseEnter={() => item.route && prefetchRoute(item.route)}
-                        onPointerDown={() => item.route && prefetchRoute(item.route)}
                         onClick={() => {
+                          if (item.route) prefetchRoute(item.route);
                           triggerHaptic('selection');
                           onSelect(item);
                         }}
-                        className="flex items-center gap-2 px-3 py-2 rounded-2xl glass-tile shrink-0 cursor-pointer select-none active:scale-[0.97] transition-transform"
+                        className="flex items-center gap-2 px-3 py-2 rounded-2xl glass-flat shrink-0 cursor-pointer select-none active:scale-[0.97] transition-transform"
                       >
                         <span
                           className="w-6 h-6 rounded-lg flex items-center justify-center text-[15px] shrink-0 bg-[#1B1B20] [&>svg]:w-4 [&>svg]:h-4"
@@ -412,7 +412,7 @@ export function MoreHubSheet({
             {/* ── 2. Categorized Sleek List of All LifeOS Interfaces ── */}
             <div className="flex flex-col gap-3.5 pt-1">
               {sections.map((section, sIdx) => (
-                <div key={section.title} className="flex flex-col gap-1">
+                <div key={section.title} className="flex flex-col gap-1 lifeos-contain-item">
                   {sIdx > 0 && <div className="h-[1px] bg-white/[0.05] my-1" />}
                   <span
                     className="text-[11.5px] uppercase tracking-wider font-semibold px-2.5 pt-1 text-white/60"
@@ -428,8 +428,8 @@ export function MoreHubSheet({
                           key={item.id}
                           type="button"
                           onMouseEnter={() => item.route && prefetchRoute(item.route)}
-                          onPointerDown={() => item.route && prefetchRoute(item.route)}
                           onClick={() => {
+                            if (item.route) prefetchRoute(item.route);
                             triggerHaptic('selection');
                             onSelect(item);
                           }}
@@ -473,13 +473,16 @@ export function MoreHubSheet({
             className="absolute inset-0 cursor-pointer"
             onClick={() => setSelectedUpdate(null)}
           />
-          <div className="relative w-full max-w-md max-h-[86vh] glass-sheet rounded-3xl p-4 sm:p-5 flex flex-col shadow-[0_24px_64px_rgba(0,0,0,0.9)] overflow-hidden z-10">
+          <div
+            className="relative w-full max-w-md max-h-[86vh] glass-sheet rounded-3xl p-4 sm:p-5 flex flex-col shadow-[0_24px_64px_rgba(0,0,0,0.9)] overflow-hidden z-10"
+            style={{ backgroundColor: '#101014', isolation: 'isolate' }}
+          >
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-3 shrink-0" style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
               <div className="flex items-center gap-2.5 min-w-0">
                 <div
                   className="w-9 h-9 rounded-xl glass-tile flex items-center justify-center shrink-0"
-                  style={{ color: 'var(--app-accent-text, #93C5FD)' }}
+                  style={{ color: 'var(--app-accent-text, #2DD4BF)' }}
                 >
                   {selectedUpdate.icon}
                 </div>
@@ -536,7 +539,7 @@ export function MoreHubSheet({
                         key={idx}
                         className="flex items-start gap-2.5 p-2.5 rounded-xl glass-flat"
                       >
-                        <div className="mt-0.5 shrink-0" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
+                        <div className="mt-0.5 shrink-0" style={{ color: 'var(--app-accent-text, #2DD4BF)' }}>
                           <CheckCircle size={14} weight="fill" />
                         </div>
                         <div className="text-[12px] text-white/85 leading-snug">
@@ -555,7 +558,7 @@ export function MoreHubSheet({
 
               {/* Recommendations & Feedback Box with Contact Emails */}
               <div className="p-3 rounded-2xl glass-tile space-y-2.5">
-                <div className="flex items-center gap-1.5" style={{ color: 'var(--app-accent-text, #93C5FD)' }}>
+                <div className="flex items-center gap-1.5" style={{ color: 'var(--app-accent-text, #2DD4BF)' }}>
                   <EnvelopeSimple size={15} weight="bold" />
                   <span className="text-[11.5px] font-semibold tracking-wide uppercase">
                     Recommendations & Feedback
@@ -590,13 +593,13 @@ export function MoreHubSheet({
                             }}
                             className="flex-1 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-[11px] font-medium text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                           >
-                            {isCopied ? <Check size={12} style={{ color: 'var(--app-accent-text, #93C5FD)' }} /> : <Copy size={12} />}
+                            {isCopied ? <Check size={12} style={{ color: 'var(--app-accent-text, #2DD4BF)' }} /> : <Copy size={12} />}
                             <span>{isCopied ? 'Copied' : 'Copy Email'}</span>
                           </button>
                           <a
                             href={`mailto:${email}?subject=LifeOS%20Feature%20Recommendation%20-%20${encodeURIComponent(selectedUpdate.title)}`}
                             className="flex-1 py-1 rounded-lg bg-[#1B1B20] text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-opacity hover:opacity-90 cursor-pointer"
-                            style={{ color: 'var(--app-accent-text, #93C5FD)' }}
+                            style={{ color: 'var(--app-accent-text, #2DD4BF)' }}
                           >
                             <ArrowSquareOut size={12} weight="bold" />
                             <span>Send Mail</span>
@@ -614,6 +617,6 @@ export function MoreHubSheet({
       )}
     </Sheet>
   );
-}
+});
 
 export default MoreHubSheet;

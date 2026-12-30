@@ -8,13 +8,13 @@ export interface AppVersionConfig {
 }
 
 export const APP_VERSION: AppVersionConfig = {
-  versionCode: 118,
-  versionName: '4.6.19',
-  releaseDate: '2026-12-29',
+  versionCode: 119,
+  versionName: '4.6.20',
+  releaseDate: '2026-12-30',
   apkSize: '12.52 MB',
-  apkSizeBytes: 12517090,
+  apkSizeBytes: 12517459,
   releaseNotes:
-    'LifeOS v4.6.19 (4.6.19 · Build 118):\n• Emerald & Teal Signature Theme: Recolored the curved navigation bar, active spotlight, flowing animated border wave, Ask Luna pill, profile avatar ring, and Home interface preset to a unified Emerald & Teal palette (#0D9488 → #14B8A6 → #2DD4BF).\n• OS Light Mode System Bar Fix: Locked native Android themes and MainActivity/ThemeBridgePlugin to pure dark OLED bars (#040706 with crisp white icons) across all OEMs, even when the phone is in OS Light Mode.\n• MoreHubSheet Bleed-Through & Blink Fix: Added opaque backdrop to Tier-3/budget devices, fixed invalid bg-black/82, removed sheet opacity flicker, simplified non-Tier-1 sheet fills to solid #101014, and added safe-area clamping.\n• Action-First Quick Search & Header Polish: Redesigned GlobalCommandModal with 2×2 Quick-Capture tiles, Recent & Pinned chips, Today at a Glance, and real per-module icons in a 3-column grid; replaced Home top-left Search button with symmetrical Calendar & Sync controls.',
+    'LifeOS v4.6.20 (4.6.20 · Build 119):\n• MoreHubSheet Performance Overhaul: Memoized MoreHubSheet, removed nested scroll-snap stalls, swapped heavy shadowed carousel/recent cards for lightweight flat surfaces, eliminated route prefetch stalls on touch scroll drags, added layout/paint containment to section groups, and hardened the update details modal with solid #101014 backing.\n• Global Scrollbar Removal: Completely hid all vertical and horizontal scrollbars across both Web CSS (html, body, *, .custom-table-scrollbar, Sheet) and native Android WebView (setVerticalScrollBarEnabled/setHorizontalScrollBarEnabled/setScrollbarFadingEnabled = false).',
 };
 
 export const CURRENT_VERSION_CODE = APP_VERSION.versionCode;

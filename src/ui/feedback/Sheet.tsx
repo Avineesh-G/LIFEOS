@@ -207,7 +207,10 @@ export function Sheet({
             )}
 
             {/* Scrollable Content Area */}
-            <div className={`flex-1 ${contentClassName ? contentClassName : 'overflow-y-auto px-5 py-3.5 overscroll-contain touch-pan-y'}`}>
+            <div
+              className={`flex-1 no-scrollbar ${contentClassName ? contentClassName : 'overflow-y-auto px-5 py-3.5 overscroll-contain touch-pan-y'}`}
+              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+            >
               {children}
             </div>
 
